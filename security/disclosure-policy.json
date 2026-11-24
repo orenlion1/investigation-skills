@@ -2,7 +2,7 @@
   "version": 1,
   "blocked_fingerprints": [
     {
-      "length": 12,
+      "length": 32,
       "sha256": "410ee9f3f3d84844b1dcf5b89fd0239fad0529fd8c77aaef0eb6ada7ac2b408e"
     }
   ],
