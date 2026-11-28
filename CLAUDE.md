@@ -25,7 +25,7 @@ holds.
 | AWS architecture, topology, and data-flow diagrams | [AWS Architecture Diagrams](skills/aws-architecture-diagrams/SKILL.md) |
 | gcx setup, Grafana authentication and connectivity, and read-only Grafana investigations | [Grafana CLI](skills/gcx-cli/SKILL.md) |
 | Slack MCP configuration, connectivity, and OAuth diagnosis | [Slack MCP](skills/slack-mcp/SKILL.md) |
-| Finding rhyming incidents and related prior investigations across configured historical endpoints | [Rhyming Incident Search](skills/rhyming-incident-search/SKILL.md) |
+| Finding rhyming issues and related prior investigations across configured historical endpoints | [Rhyming Issue Search](skills/rhyming-issue-search/SKILL.md) |
 | Multi-store, multi-repository or multi-channel fan-out: inspection briefs, launch, manifest, disabling fan-out | [Per-Store Fan-Out](skills/per-store-fan-out/SKILL.md) |
 | Any Grafana query: parallel Assistant and direct gcx sub-agents using relevant bundled skills | [Parallel Grafana Investigation](skills/parallel-grafana-investigation/SKILL.md) |
 | Auditing this repository against the skill ownership principle, running or changing the ownership checks, economizing a skill, and syncing the carried copy and its pin | [Skill Ownership](skills/skill-ownership/SKILL.md) |
@@ -94,7 +94,7 @@ until the orchestrating session verifies it. A delegating skill links that contr
 its co-copy sentinel; it never restates those rules.
 
 What stays with each caller is its own units, its own questions, and its own numeric bounds.
-`per-store-fan-out` stating three follow-up rounds and `rhyming-incident-search` stating two is
+`per-store-fan-out` stating three follow-up rounds and `rhyming-issue-search` stating two is
 an intentional difference, not drift.
 
 [policy/delegation-contract.json](policy/delegation-contract.json) is the registry, and it lives

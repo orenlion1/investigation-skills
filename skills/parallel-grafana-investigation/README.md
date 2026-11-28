@@ -41,7 +41,7 @@ Where each rule lives:
 | Manifest contents, Source snapshot citation, values-only or JSON output | [SKILL.md](SKILL.md) Workflow step 3 |
 | Reconciliation, leads versus verified findings | [SKILL.md](SKILL.md) Workflow step 4 |
 | Manifest schema, harness launching and continuation, capacity, degradation | [Shared Delegation Contract](../per-store-fan-out/references/delegation-contract.md) |
-| Prepared `grafana-assistant-search` handoff sharing the initial prompt | [Assistant matching](../rhyming-incident-search/references/assistant-search.md) |
+| Prepared `grafana-assistant-search` handoff sharing the initial prompt | [Assistant matching](../rhyming-issue-search/references/assistant-search.md) |
 | Nesting inside a multi-store task's Grafana branch | [Per-Store Fan-Out](../per-store-fan-out/SKILL.md) |
 | Installation, skill bundle location and refresh, context, authentication | [gcx-cli](../gcx-cli/SKILL.md#ensure-gcx-and-its-skills-are-ready) |
 

@@ -1,15 +1,15 @@
-# Rhyming incident search
+# Rhyming issue search
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="DIAGRAM-rhyming-incident-search-dark.png">
-  <img src="DIAGRAM-rhyming-incident-search-light.png" alt="A selected local profile supplies validated historical endpoints. A separate read-only agent probes each endpoint: prior investigations, prior Assistant conversations, Confluence, Slack and a code repository. The parent compares leads, verifies relationships and reports evidence, hypotheses and gaps.">
+  <source media="(prefers-color-scheme: dark)" srcset="DIAGRAM-rhyming-issue-search-dark.png">
+  <img src="DIAGRAM-rhyming-issue-search-light.png" alt="A selected local profile supplies validated historical endpoints. A separate read-only agent probes each endpoint: prior investigations, prior Assistant conversations, Confluence, Slack and a code repository. The parent compares leads, verifies relationships and reports evidence, hypotheses and gaps.">
 </picture>
 
 The profile supplies the endpoint inventory; the five boxes illustrate supported kinds, not
 mandatory integrations. Instantiate one agent for every configured endpoint, including multiple
 endpoints of the same kind. Independent queries launch in parallel capacity waves; a disabled
 parent fan-out or unavailable delegation is recorded explicitly. Children receive identical
-investigation questions, environment and incident/historical windows with an explicit timezone.
+investigation questions, environment and current-issue/historical windows with an explicit timezone.
 
 Solid arrows show handoffs; dashed arrows show skill invocation. Ovals identify activities;
 boxes identify endpoint agents. The parent verifies material claims against retrievable
@@ -18,16 +18,16 @@ searched scope, and unavailable endpoints. Similarity alone never proves a share
 History reads send no new Grafana Assistant prompts. No child mutates, acknowledges, messages
 or publishes. This is the documented skill workflow, not evidence of a live investigation.
 
-Source: [Rhyming Incident Search](../skills/rhyming-incident-search/SKILL.md),
+Source: [Rhyming Issue Search](../skills/rhyming-issue-search/SKILL.md),
 [endpoint schema](../skills/profile-manager/references/profile-store.md#rhyming-endpoints).
 Visual reference: [Per-store fan-out](DIAGRAM-per-store-fan-out.dot).
 
-Editable [Graphviz source](DIAGRAM-rhyming-incident-search.dot),
-[adaptive SVG](DIAGRAM-rhyming-incident-search.svg), explicit
-[light SVG](DIAGRAM-rhyming-incident-search-light.svg) /
-[dark SVG](DIAGRAM-rhyming-incident-search-dark.svg), and
-[light PNG](DIAGRAM-rhyming-incident-search-light.png) /
-[dark PNG](DIAGRAM-rhyming-incident-search-dark.png) are included.
+Editable [Graphviz source](DIAGRAM-rhyming-issue-search.dot),
+[adaptive SVG](DIAGRAM-rhyming-issue-search.svg), explicit
+[light SVG](DIAGRAM-rhyming-issue-search-light.svg) /
+[dark SVG](DIAGRAM-rhyming-issue-search-dark.svg), and
+[light PNG](DIAGRAM-rhyming-issue-search-light.png) /
+[dark PNG](DIAGRAM-rhyming-issue-search-dark.png) are included.
 Regenerate with `bash scripts/render-workflow-diagram.sh` from the repository root.
 The renderer derives both palettes from the canonical source and checks SVG overlaps.
 
@@ -39,4 +39,4 @@ every configured endpoint retains its own child and manifest row. Disabled Assis
 prompt while history-only reads and the direct investigation continue. An already-sent prompt
 cannot retroactively include matching; no automatic duplicate is submitted. Assistant output is
 leads until the parent verifies material source evidence. See
-[Assistant matching](../skills/rhyming-incident-search/references/assistant-search.md).
+[Assistant matching](../skills/rhyming-issue-search/references/assistant-search.md).

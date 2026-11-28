@@ -13,7 +13,7 @@
   [stroke="#aaaa33"] { stroke: #9ca3af; }
 }
 </style><g id="graph0" class="graph" transform="scale(2 2) rotate(0) translate(4 401.48)">
-<title>RhymingIncidentSearch</title>
+<title>RhymingIssueSearch</title>
 <polygon fill="#ffffff" stroke="none" points="-4,4 -4,-401.48 1479,-401.48 1479,4 -4,4" />
 <g id="clust1" class="cluster">
 <title>cluster_setup</title>
