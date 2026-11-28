@@ -131,10 +131,16 @@ class EndToEndChainTests(unittest.TestCase):
             loaded = self.ok('load', '--profile', 'payments', '--task', 'docs/tasks/TASK.md')
             self.assertTrue(loaded['verified'])
             body = self.task.read_text(encoding='utf-8')
-            self.assertIn('- Repo (Bitbucket/Github): `payments-service`\n'
-                          '- Slack channel: `#payments-oncall`\n'
-                          '- Grafana Assistant: `enabled`\n'
-                          '- Alert: `Checkout latency`; UID `ab12cd34`\n', body)
+            resources = [line for line in body.split('## Resources\n', 1)[1].splitlines()
+                         if line.startswith('- ')]
+            self.assertEqual(resources[:4], [
+                '- Repo (Bitbucket/Github): `payments-service`',
+                '- Slack channel: `#payments-oncall`',
+                '- Alert: `Checkout latency`; UID `ab12cd34`',
+                '- Grafana Assistant: `enabled`'])
+            self.assertEqual([line for line in body.splitlines() if not line.startswith('- ')],
+                             [line for line in TEMPLATE.read_text().splitlines()
+                              if not line.startswith('- ')])
             self.assertNotIn('<enter repo name>', body)
             self.assertNotIn('- AWS account:', body)
             self.assertIn('## Acceptance Tests', body)
@@ -214,6 +220,47 @@ class EndToEndChainTests(unittest.TestCase):
         loaded = self.task.read_text().split('## Resources')[1]
         expected_bullets = [line for line in expected.splitlines() if line.startswith('- ')]
         self.assertEqual([line for line in loaded.splitlines() if line.startswith('- ')], expected_bullets)
+        self.assertEqual(self.git('ls-files', '.env').stdout, '')
+
+    def test_re_invent_three_week_alert_example(self):
+        fixture = ROOT / 'skill_evals' / 'fixtures' / 'profile-manager-re-invent'
+        profile = json.loads((fixture / 'profile.json').read_text())
+        request = (fixture / 'request.txt').read_text()
+        self.assertIn('open task\n', request)
+        self.assertIn('look back 3 weeks', request)
+        self.assertIn('load profile: re-invent', request)
+        alert = next(line.removeprefix('alert: ') for line in request.splitlines()
+                     if line.startswith('alert: '))
+        self.ok('schema')
+        self.ok('ignore')
+        self.ok('init')
+        fields = [argument for key, value in profile['fields'].items()
+                  for argument in ('--field', key + '=' + value)]
+        self.ok('set', '--profile', profile['profile'], *fields, '--dry-run')
+        self.ok('set', '--profile', profile['profile'], *fields)
+        before = self.store.read_bytes()
+        self.task.write_text(TEMPLATE.read_text())
+        original = self.task.read_bytes()
+        arguments = ('load', '--profile', profile['profile'],
+                     '--task', 'docs/tasks/TASK.md', '--field', 'ALERT=' + alert,
+                     '--field', 'RHYMING_HISTORICAL_WINDOW_DAYS=21')
+        preview = self.ok(*arguments, '--dry-run')
+        self.assertEqual(self.task.read_bytes(), original)
+        loaded = self.ok(*arguments)
+        expected = [line for line in (fixture / 'expected-resources.md').read_text().splitlines()
+                    if line.startswith('- ')]
+        actual = [line for line in self.task.read_text().splitlines() if line.startswith('- ')
+                  and not line.startswith('- [')]
+        self.assertEqual(actual, expected)
+        self.assertEqual(preview['resources'], expected)
+        self.assertEqual(loaded['resources'], expected)
+        self.assertTrue(loaded['verified'])
+        self.assertEqual(self.store.read_bytes(), before)
+        shown = self.ok('show', '--profile', 're-invent')['fields']
+        self.assertEqual(shown['RHYMING_HISTORICAL_WINDOW_DAYS'], '14')
+        self.assertEqual(self.ok('endpoints', '--profile', 're-invent')
+                         ['historical_window_days'], 14)
+        self.assertTrue(self.ok('list')['ignored'])
         self.assertEqual(self.git('ls-files', '.env').stdout, '')
 
 

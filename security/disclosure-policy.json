@@ -34,6 +34,11 @@
     "platform.claude.com",
     "agentskills.io"
   ],
+  "public_urls": [
+    "https://bitbucket.org/example-org/observability-config/src/master/",
+    "https://example-org.grafana.net/a/grafana-irm-app/alert-groups/C01AGEEXAMPLE01",
+    "https://example-org.atlassian.net/wiki/spaces/OPS/pages/123456789/Investigations"
+  ],
   "public_email_domains": [
     "users.noreply.github.com"
   ],
