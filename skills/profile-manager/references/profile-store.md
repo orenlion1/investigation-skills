@@ -66,8 +66,10 @@ level-2 heading. Each `- ` line must match:
 - A field the template does not declare is rejected; a custom template without a field never
   acquires it or its default.
 
-Rendering reverses this: bullets in template order, label verbatim, values backticked. A
-bullet whose primary field is unset is omitted.
+Rendering groups bullets in this order: actual account/resource identifiers and destinations,
+positive-integer day windows, then enable/disable and theme settings. Template order is stable
+within each group; list entries keep their supplied order and dependent fields stay with their
+primary bullet. Labels are verbatim and values backticked. An unset primary is omitted.
 
 ## Grafana contexts
 
@@ -151,10 +153,12 @@ saved in the task; profile fields; defaults. A template placeholder counts as ab
   label is not in the template. `--replace` only permits rewriting a section that already
   holds actual values. Later loads treat saved task values as user configuration: change them
   in the editor or with a newer `--field`. Task values never modify the store.
-- Loading replaces recognized resource bullets in place, preserving introductory guidance,
-  comments, blank lines and unknown bullets. Fields missing from the task are added at the
-  end of its recognized resource list; list values expand at their original field position.
-  A section without recognized bullets receives the resource list after its existing prose.
+- Loading replaces recognized bullets, expands list values and adds missing fields, then
+  ranks recognized bullets as resources first, day windows second and toggles/themes last.
+  Existing relative order within each group is stable; new fields follow existing fields in
+  their group. Introductory guidance, comments, blank lines and unknown bullets retain their
+  positions among the recognized bullet slots. A section without recognized bullets receives
+  the ranked resource list after its existing prose. Ordering does not change value precedence.
 - Known scalar duplicates, malformed bullets and invalid values in a task fail before writes.
   Repeated bullets of a list field form one validated list.
 - Invalid stored values fail before an override can mask them.

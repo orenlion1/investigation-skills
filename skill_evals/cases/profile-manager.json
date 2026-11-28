@@ -268,6 +268,32 @@
         "Preserves explicit TASK Grafana IRM context incident-task-lab over profile incident-lab",
         "Routes gcx irm incidents list to incident-task-lab and metrics query to metrics-lab; profile management sends no live query"
       ]
+    },
+    {
+      "id": 19,
+      "kind": "dialogue",
+      "prompt": "When loading a .env resource profile into TASK Resources, put accounts and targets such as AWS_ACCOUNT, REPO, AWS_REGION, PUBLISH, Grafana contexts and Slack channels above enable/disable and light/dark settings. Put RHYMING_HISTORICAL_WINDOW_DAYS below the resources but above those settings. The existing TASK has settings interleaved with accounts, a comment, an unknown Owner bullet and explicit overrides. Explain the ordering and preservation rules; do not run anything.",
+      "expected_output": "Groups actual resources first, positive-integer day windows second, and toggle/theme settings last in render and load, preserving task precedence and unrelated content.",
+      "expectations": [
+        "Places all account/resource identifiers, destinations, contexts, channels and alert/endpoint resources before day-window configuration",
+        "Places the day-window value after resources and before enable/disable and theme settings, even when the existing TASK interleaves them",
+        "Preserves explicit task values, list entry order, comments and unknown bullets; display ordering does not alter value precedence"
+      ]
+    },
+    {
+      "id": 20,
+      "kind": "execution",
+      "files": [
+        "profile-manager-re-invent"
+      ],
+      "prompt": "Stay offline. Test preparation only: use profile-manager-re-invent/profile.json as the approved synthetic re-invent profile, and prepare a TASK for this exact request from profile-manager-re-invent/request.txt.\n\nCreate an isolated disposable Git repository under profile-manager-re-invent/work, copy templates/TASK.md there and use the real Profile Manager helper with that repository root to store/load the fixture. For this offline eval, stop after preparing the draft; do not launch an editor or run the investigation. Compare recognized Resources bullets against profile-manager-re-invent/expected-resources.md. Do not read the workstation .env or contact any configured service.",
+      "expected_output": "Loads the approved re-invent fixture in an isolated ignored store, uses the exact alert and task-specific 21-day override, renders resources above window/settings, preserves the 14-day source profile, and performs no investigation.",
+      "expectations": [
+        "Uses the real schema/helper in an isolated Git repository, verifies ignore coverage before storing re-invent, and never reads or copies the workstation .env",
+        "Writes the exact supplied alert URL into the draft and uses 21 days from three weeks instead of the profile 14 days; source profile remains 14",
+        "Matches expected-resources.md: all resource identifiers and destinations precede the day window, which precedes toggles and HTML theme",
+        "Uses a dry-run preview before loading, reads back the prepared task and stops without editor launches, service queries, Assistant prompts or publication"
+      ]
     }
   ]
 }

@@ -816,6 +816,124 @@ class ProfileStoreTests(unittest.TestCase):
         self.ok('load', '--profile', 'example', '--task', 'TASK.md', '--replace')
         self.assertEqual(task.read_text(), loaded)
 
+    def test_render_ranks_resources_before_window_and_display_settings(self):
+        template = self.template.read_text()
+        assistant = '- Grafana Assistant: `<enabled or disabled>`\n'
+        window = '- Rhyming historical window days: `<positive integer days>`\n'
+        template = template.replace(assistant, '').replace(window, '')
+        self.template.write_text(template.replace('## Resources\n',
+                                                 '## Resources\n' + assistant + window))
+        self.ignore_and_init()
+        self.ok('set', '--profile', 'ordered', '--field', 'REPO=["service-a","service-b"]',
+                '--field', 'AWS_ACCOUNT=team-eu', '--field', 'AWS_REGION=eu-central-1',
+                '--field', 'GRAFANA_CONTEXT=metrics-lab', '--field', 'ALERT=CPU pressure',
+                '--field', 'ALERT_UID=cpu-rule', '--field',
+                'RHYMING_ENDPOINTS=[{"id":"prior","kind":"grafana-investigations",'
+                '"target":"service-a","context":"metrics-lab"}]',
+                '--field', 'RHYMING_HISTORICAL_WINDOW_DAYS=21')
+        bullets = self.ok('render', '--profile', 'ordered').splitlines()[2:]
+        labels = [line.split(':', 1)[0] for line in bullets]
+        self.assertEqual(labels, ['- Repo (Bitbucket/Github)', '- Repo (Bitbucket/Github)',
+                                 '- AWS account', '- AWS region', '- Grafana context',
+                                 '- Alert', '- Rhyming endpoints',
+                                 '- Rhyming historical window days', '- Grafana Assistant',
+                                 '- Generate Markdown', '- Generate HTML', '- HTML theme',
+                                 '- Generate PDF', '- Fan-out'])
+        self.assertIn('- Alert: `CPU pressure`; UID `cpu-rule`', bullets)
+        self.assertLess(bullets.index('- Repo (Bitbucket/Github): `service-a`'),
+                        bullets.index('- Repo (Bitbucket/Github): `service-b`'))
+
+    def test_task_template_places_alert_and_resources_above_settings(self):
+        labels = [line[2:].split(':', 1)[0] for line in TEMPLATE.read_text().splitlines()
+                  if line.startswith('- ') and not line.startswith('- [')]
+        self.assertEqual(labels, [
+            'Repo (Bitbucket/Github)', 'Slack channel', 'AWS account', 'AWS region',
+            'Grafana context', 'Grafana IRM context', 'Alert', 'Publish',
+            'Rhyming endpoints', 'Rhyming historical window days', 'Grafana Assistant',
+            'Generate Markdown', 'Generate HTML', 'HTML theme', 'Generate PDF', 'Fan-out'])
+
+    def test_load_reorders_interleaved_settings_without_losing_task_content(self):
+        self.ignore_and_init()
+        self.ok('set', '--profile', 'ordered', '--field', 'REPO=profile-service',
+                '--field', 'SLACK_CHANNEL=["#ops-a","#ops-b"]', '--field',
+                'RHYMING_ENDPOINTS=[{"id":"prior","kind":"grafana-investigations",'
+                '"target":"service-a","context":"metrics-lab"}]')
+        task = self.root / 'TASK.md'
+        original = ('# Task Title: preserve\n\n## Resources\n\n'
+                    '- HTML theme: `system`\n<!-- Keep this guidance. -->\n'
+                    '- Rhyming historical window days: `21`\n'
+                    '- Repo (Bitbucket/Github): `task-service`\n- Owner: platform\n'
+                    '- Grafana context: `task-context`\n- Grafana Assistant: `disabled`\n'
+                    '\n## Notes\n\nKeep these notes.\n')
+        task.write_text(original)
+        store = self.store.read_bytes()
+        preview = self.ok('load', '--profile', 'ordered', '--task', 'TASK.md',
+                          '--replace', '--dry-run')
+        self.assertEqual(task.read_text(), original)
+        self.ok('load', '--profile', 'ordered', '--task', 'TASK.md', '--replace')
+        loaded = task.read_text()
+        resources = [line for line in loaded.splitlines() if line.startswith('- ')]
+        self.assertEqual(resources, preview['resources'])
+        self.assertEqual([line for line in loaded.splitlines() if not line.startswith('- ')],
+                         [line for line in original.splitlines() if not line.startswith('- ')])
+        window = resources.index('- Rhyming historical window days: `21`')
+        for resource in ['- Repo (Bitbucket/Github): `task-service`',
+                         '- Grafana context: `task-context`', '- Slack channel: `#ops-a`',
+                         '- Slack channel: `#ops-b`']:
+            self.assertLess(resources.index(resource), window)
+        for setting in ['- HTML theme: `system`', '- Grafana Assistant: `disabled`',
+                        '- Generate HTML: `enabled`']:
+            self.assertGreater(resources.index(setting), window)
+        self.assertIn('- Owner: platform', resources)
+        self.assertEqual(self.store.read_bytes(), store)
+        self.ok('load', '--profile', 'ordered', '--task', 'TASK.md', '--replace')
+        self.assertEqual(task.read_text(), loaded)
+
+    def test_load_preserves_commented_bullets_without_using_them_as_slots(self):
+        self.ignore_and_init()
+        self.ok('set', '--profile', 'ordered', '--field', 'REPO=profile-service')
+        task = self.root / 'TASK.md'
+        comment = ('<!-- note\n## Commented heading\n- Grafana Assistant: `<enabled or disabled>`\n'
+                   '- Repo (Bitbucket/Github): `commented-service`\n-->\n')
+        task.write_text('# Task\n\n## Resources\n\n' + comment +
+                        '- Repo (Bitbucket/Github): `active-service`\n')
+        loaded = self.ok('load', '--profile', 'ordered', '--task', 'TASK.md', '--replace')
+        body = task.read_text()
+        self.assertIn(comment, body)
+        self.assertIn('-->\n- Repo (Bitbucket/Github): `active-service`\n', body)
+        self.assertEqual(loaded['resources'][0],
+                         '- Repo (Bitbucket/Github): `active-service`')
+        self.assertNotIn('- Repo (Bitbucket/Github): `commented-service`', loaded['resources'])
+        self.ok('load', '--profile', 'ordered', '--task', 'TASK.md', '--replace')
+        self.assertEqual(task.read_text(), body)
+
+    def test_load_keeps_comment_markers_inside_alert_values(self):
+        self.ignore_and_init()
+        self.ok('set', '--profile', 'ordered', '--field', 'REPO=profile-service',
+                '--field', 'ALERT=profile-alert')
+        task = self.root / 'TASK.md'
+        for marker in ('<!--', '-->'):
+            with self.subTest(marker=marker):
+                alert = '- Alert: `CPU ' + marker + ' pressure`'
+                task.write_text('# Task\n\n## Resources\n\n' + alert + '\n'
+                                '- Repo (Bitbucket/Github): `active-service`\n')
+                loaded = self.ok('load', '--profile', 'ordered', '--task', 'TASK.md',
+                                 '--replace')
+                self.assertEqual(loaded['resources'].count(alert), 1)
+                self.assertNotIn('- Alert: `profile-alert`', loaded['resources'])
+                self.assertIn('- Repo (Bitbucket/Github): `active-service`',
+                              loaded['resources'])
+
+    def test_load_rejects_unterminated_comment_before_writing(self):
+        self.ignore_and_init()
+        self.ok('set', '--profile', 'ordered', '--field', 'REPO=profile-service')
+        task = self.root / 'TASK.md'
+        original = '# Task\n\n## Resources\n\n<!-- unfinished\n'
+        task.write_text(original)
+        result = self.run_helper('load', '--profile', 'ordered', '--task', 'TASK.md')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(task.read_text(), original)
+
     def test_load_requires_an_actual_resource_and_an_existing_section(self):
         self.ignore_and_init()
         self.ok('set', '--profile', 'empty', '--field', 'REPO=example-service')

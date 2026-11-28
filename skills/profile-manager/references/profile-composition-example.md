@@ -60,10 +60,10 @@ The effective task Resources are:
 - AWS account: `demo-prod-us-readonly`
 - AWS region: `us-east-1`
 - Grafana context: `demo-prod-us`
-- Grafana Assistant: `enabled`
 - Publish: `https://example.atlassian.net/wiki/spaces/OPS/pages/123/Investigations`
 - Rhyming endpoints: `[{"id":"prior-work","kind":"confluence","target":"https://example.atlassian.net/wiki/spaces/OPS/pages/456/History"}]`
 - Rhyming historical window days: `7`
+- Grafana Assistant: `enabled`
 - Generate Markdown: `disabled`
 - Generate HTML: `enabled`
 - HTML theme: `light, dark`

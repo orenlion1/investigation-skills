@@ -1,0 +1,4 @@
+open task
+investigate flapping alert, look back 3 weeks
+alert: https://example-org.grafana.net/a/grafana-irm-app/alert-groups/C01AGEEXAMPLE01
+load profile: re-invent
