@@ -169,12 +169,13 @@ def parse_assignment(assignment, schema):
 
 def section_bounds(lines, description):
     """Locate the single Resources section; its body ends at the next level-2 heading."""
-    starts = [index for index, line in enumerate(lines) if line.strip() == HEADING]
+    visible = list(active_lines(lines))
+    starts = [index for index, line in visible if line.strip() == HEADING]
     if len(starts) != 1:
         raise ProfileError(description + ' needs exactly one "' + HEADING + '" section')
     start = starts[0]
-    for index in range(start + 1, len(lines)):
-        if lines[index].startswith('## '):
+    for index, line in visible:
+        if index > start and line.startswith('## '):
             return start, index
     return start, len(lines)
 
@@ -184,7 +185,7 @@ def parse_template(text):
     lines = text.splitlines()
     start, end = section_bounds(lines, 'template')
     bullets, fields = [], {}
-    for line in lines[start + 1:end]:
+    for _, line in active_lines(lines[start + 1:end]):
         if not line.startswith('- '):
             continue
         match = BULLET.fullmatch(EXAMPLES.sub('', line.rstrip()))
@@ -239,10 +240,23 @@ def parse_template(text):
     return {'schema': SCHEMA, 'fields': fields, 'bullets': bullets}
 
 
+def active_lines(lines):
+    """Yield indexed lines outside HTML comments, retaining original slot indices."""
+    in_comment = False
+    for index, line in enumerate(lines):
+        if in_comment or line.lstrip().startswith('<!--'):
+            for marker in re.finditer(r'<!--|-->', line):
+                in_comment = marker.group() == '<!--'
+        else:
+            yield index, line
+    if in_comment:
+        raise ProfileError('unterminated HTML comment in Resources document')
+
+
 def supplied_values(section_lines):
     """Report backticked values already present in a Resources section body."""
     supplied = []
-    for line in section_lines:
+    for _, line in active_lines(section_lines):
         if not line.startswith('- '):
             continue
         for value in QUOTED.findall(EXAMPLES.sub('', line.rstrip())):
@@ -552,6 +566,14 @@ def render_store(lines, managed, name, values):
     return kept + prefix + [MARKER + name] + block
 
 
+def resource_rank(field, schema):
+    """Display resources, day windows, then presentation and execution settings."""
+    definition = schema['fields'][field]
+    if definition.get('type') == 'positive-integer-days':
+        return 1
+    return 2 if definition.get('resource') is False else 0
+
+
 def render_section(schema, values):
     """Render the Resources section body from resolved values, omitting unset bullets."""
     values = dict(values)
@@ -566,7 +588,8 @@ def render_section(schema, values):
         if field in values and required is not None and required not in values:
             raise ProfileError('field ' + field + ' requires ' + required)
     bullets = []
-    for bullet in schema['bullets']:
+    for bullet in sorted(schema['bullets'],
+                         key=lambda item: resource_rank(item['keys'][0], schema)):
         primary = bullet['keys'][0]
         if primary not in values:
             continue
@@ -857,13 +880,13 @@ def command_load(arguments, context):
     bullets = render_section(context['schema'], known)
     toggles = {squash(bullet['label']) for bullet in context['schema']['bullets']
                if bullet['keys'][0] in SETTING_DEFAULTS}
-    supplied = supplied_values([line for line in section
+    supplied = supplied_values([line for _, line in active_lines(section)
                                 if squash(line[2:].split(':', 1)[0]) not in toggles])
     if supplied and not arguments.replace:
         raise ProfileError('task Resources already supplies ' + ', '.join(supplied) +
                            '; re-run with --replace to rewrite while preserving user fields')
     section = replace_resource_bullets(section, bullets, context['schema'])
-    resources = [line for line in section if line.startswith('- ')]
+    resources = [line for _, line in active_lines(section) if line.startswith('- ')]
     updated = lines[:start + 1] + section + lines[end:]
     body = '\n'.join(updated) + ('\n' if text.endswith('\n') or not text else '')
     result = {'profile': arguments.profile, 'task': str(task_path), 'fields': known,
@@ -873,14 +896,15 @@ def command_load(arguments, context):
         write_file(task_path, body)
         verified = read_text(task_path, 'task', MAX_TASK_BYTES).splitlines()
         start, end = section_bounds(verified, 'task')
-        if [line for line in verified[start + 1:end] if line.startswith('- ')] != resources:
+        if [line for _, line in active_lines(verified[start + 1:end])
+                if line.startswith('- ')] != resources:
             raise ProfileError('task Resources did not read back as written: ' + str(task_path))
         result['verified'] = True
     return result
 
 
 def replace_resource_bullets(section, bullets, schema):
-    """Replace known fields in place, retaining surrounding prose and whitespace."""
+    """Rank known bullets while retaining other lines in their existing positions."""
     labels = {squash(bullet['label']) for bullet in schema['bullets']}
 
     def field(line):
@@ -889,16 +913,21 @@ def replace_resource_bullets(section, bullets, schema):
     pending = {}
     for bullet in bullets:
         pending.setdefault(field(bullet), []).append(bullet)
-    positions = [index for index, line in enumerate(section) if field(line) in labels]
+    positions = {index for index, line in active_lines(section) if field(line) in labels}
+    last_positions = {field(section[index]): index for index in sorted(positions)}
+    last_position = max(positions, default=None)
     updated = []
     for index, line in enumerate(section):
         key = field(line)
-        if key in labels:
-            updated.extend(pending.pop(key, []))
+        if index in positions:
+            if index == last_positions[key]:
+                updated.extend(pending.pop(key, []))
+            elif pending.get(key):
+                updated.append(pending[key].pop(0))
         else:
             updated.append(line)
         # Fields absent from the task join the end of its existing resource list.
-        if positions and index == positions[-1]:
+        if index == last_position:
             updated.extend(bullet for group in pending.values() for bullet in group)
             pending.clear()
     if pending:
@@ -907,7 +936,12 @@ def replace_resource_bullets(section, bullets, schema):
             updated.append('')
         updated.extend(bullet for group in pending.values() for bullet in group)
         updated.append('')
-    return updated
+    ranks = {squash(bullet['label']): resource_rank(bullet['keys'][0], schema)
+             for bullet in schema['bullets']}
+    slots = {index for index, line in active_lines(updated) if field(line) in ranks}
+    ordered = iter(sorted((updated[index] for index in sorted(slots)),
+                          key=lambda line: ranks[field(line)]))
+    return [next(ordered) if index in slots else line for index, line in enumerate(updated)]
 
 
 def explicit_fields(assignments, schema):
@@ -927,7 +961,7 @@ def task_fields(lines, schema):
     definitions = {squash(bullet['label']): bullet for bullet in schema['bullets']}
     values, preserved, seen = {}, [], set()
     lists = {field: [] for field in LIST_FIELDS}
-    for line in lines:
+    for _, line in active_lines(lines):
         match = BULLET.fullmatch(EXAMPLES.sub('', line.rstrip()))
         # A malformed known label must not be silently replaced by a profile.
         label = line[2:].split(':', 1)[0].strip() if line.startswith('- ') else None

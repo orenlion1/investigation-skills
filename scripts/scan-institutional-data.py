@@ -58,6 +58,12 @@ def load_policy(path, require_private=False):
         if not isinstance(policy[key], list) or not all(
                 isinstance(host, str) and re.fullmatch('[a-z0-9.-]+', host) for host in policy[key]):
             raise ValueError('invalid public domain list')
+    approved_urls = policy.get('public_urls', [])
+    if not isinstance(approved_urls, list) or not all(
+            isinstance(url, str) and url.startswith('https://') and urlsplit(url).hostname
+            and not urlsplit(url).username and not urlsplit(url).password
+            for url in approved_urls):
+        raise ValueError('invalid public URL list')
     if not isinstance(policy['public_email_addresses'], list) or not all(
             isinstance(address, str) and EMAIL.fullmatch(address)
             for address in policy['public_email_addresses']):
@@ -106,7 +112,8 @@ def content_rules(text, policy):
             host = parsed.hostname
             if parsed.username is not None or parsed.password is not None:
                 rules.add('url-userinfo')
-            if host and not reserved(host) and host not in policy['public_url_hosts']:
+            if (host and not reserved(host) and host not in policy['public_url_hosts']
+                    and match.group() not in policy.get('public_urls', [])):
                 rules.add('unreviewed-host')
             if host:
                 try:

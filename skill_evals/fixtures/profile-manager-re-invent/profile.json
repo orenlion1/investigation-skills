@@ -1,0 +1,21 @@
+{
+  "description": "User-approved synthetic re-invent profile fixture; never refresh from a private workstation store automatically.",
+  "profile": "re-invent",
+  "fields": {
+    "AWS_ACCOUNT": "demo-eu",
+    "AWS_REGION": "eu-central-1",
+    "FAN_OUT": "enabled",
+    "GENERATE_HTML": "enabled",
+    "GENERATE_MARKDOWN": "disabled",
+    "GENERATE_PDF": "disabled",
+    "GRAFANA_ASSISTANT": "enabled",
+    "GRAFANA_CONTEXT": "example-org-eu",
+    "GRAFANA_IRM_CONTEXT": "example-org-irm",
+    "HTML_THEME": "light, dark",
+    "PUBLISH": "https://example-org.atlassian.net/wiki/spaces/OPS/pages/123456789/Investigations",
+    "REPO": "https://bitbucket.org/example-org/observability-config/src/master/",
+    "RHYMING_ENDPOINTS": "[{\"id\":\"prior\",\"kind\":\"grafana-investigations\",\"target\":\"eventstore\",\"context\":\"example-org-eu\"}]",
+    "RHYMING_HISTORICAL_WINDOW_DAYS": "14",
+    "SLACK_CHANNEL": "C01EXAMPLE01"
+  }
+}

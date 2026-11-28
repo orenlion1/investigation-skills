@@ -59,6 +59,24 @@ class InstitutionalScanTests(unittest.TestCase):
         result = self.scan()
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_exact_fixture_urls_do_not_allow_other_urls_on_the_same_hosts(self):
+        approved = json.loads(POLICY.read_text())['public_urls']
+        self.write('links.json', json.dumps({'urls': approved}))
+        self.git('add', '.')
+        result = self.scan('--staged')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for url in approved:
+            with self.subTest(url=url):
+                self.write('links.json', json.dumps({'url': url + '/unapproved'}))
+                self.git('add', '.')
+                result = self.scan('--staged')
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn('unreviewed-host', result.stdout)
+        self.write('links.json', json.dumps({'prompt': approved[0] + '\n' +
+                                           approved[1] + '/unapproved'}))
+        self.git('add', '.')
+        self.assertEqual(self.scan('--staged').returncode, 1)
+
     def test_unborn_repository_supports_staged_preflight(self):
         unborn = Path(self.temp.name) / 'unborn'
         self.git('init', '-q', str(unborn))
