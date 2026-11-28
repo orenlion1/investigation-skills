@@ -47,7 +47,7 @@ every configured endpoint retains its own child and manifest row. Disabled Assis
 prompt while history-only reads and the direct investigation continue. An already-sent prompt
 cannot retroactively include matching; no automatic duplicate is submitted. Assistant output is
 leads until the parent verifies material source evidence. See
-[Assistant matching](../skills/rhyming-incident-search/references/assistant-search.md).
+[Assistant matching](../skills/rhyming-issue-search/references/assistant-search.md).
 
 Assistant incurs additional cost and can be disabled with `Grafana Assistant: disabled`.
 When disabled, only the direct agent invokes gcx and relevant gcx agent skills; no

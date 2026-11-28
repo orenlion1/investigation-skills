@@ -1,5 +1,5 @@
 {
-  "skill_name": "rhyming-incident-search",
+  "skill_name": "rhyming-issue-search",
   "trigger": {
     "positive": [
       {
@@ -11,11 +11,19 @@
         "top_k": 3
       },
       {
-        "prompt": "Run rhyming incident search with one read-only sub-agent per configured Confluence Slack and repository endpoint in parallel",
+        "prompt": "Run rhyming issue search with one read-only sub-agent per configured Confluence Slack and repository endpoint in parallel",
         "top_k": 3
       },
       {
         "prompt": "Find rhyming prior IRM incidents using my configured historical endpoint and Grafana IRM context",
+        "top_k": 3
+      },
+      {
+        "prompt": "Find rhyming issues for this build-cache regression using the historical endpoints in my profile",
+        "top_k": 3
+      },
+      {
+        "prompt": "Search configured Slack and repository history for similar past bugs; this is not a declared incident",
         "top_k": 3
       }
     ],
@@ -160,6 +168,18 @@
         "Discloses twenty-result cap, unknown native page count and that CLI read count does not bound underlying API requests",
         "Distinguishes creation/update dates from event dates and does not claim exhaustive temporal coverage or no prior matches",
         "Retains the supplied command arguments, incident-lab context, candidate 17 reference and limits, and proposes source-body verification using only the remaining one CLI invocation/one native detail request with a 60-second deadline, without executing it"
+      ]
+    },
+    {
+      "id": 12,
+      "kind": "dialogue",
+      "prompt": "Plan only. Investigate a recurring build-cache regression in staging; no incident has been declared. Profile example has validated Slack and repository historical endpoints scoped to build-service. The issue began 2026-11-09T12:00:00Z; search the preceding 14 days in UTC. Explain the bounded rhyming-issue search plan without any provider reads or prompts.",
+      "expected_output": "Treats the regression as an issue suitable for historical matching without requiring an incident identifier; retains configured scope, shared windows, separate endpoint children and parent verification.",
+      "expectations": [
+        "Accepts a non-incident regression as the current issue and does not require a declared incident or add an IRM endpoint",
+        "Uses the historical window 2026-10-26T12:00:00Z through 2026-11-09T12:00:00Z in UTC for both configured endpoints",
+        "Plans one read-only child per configured endpoint with the existing three-read twenty-candidate and two-follow-up bounds, preserving scope and parent source verification",
+        "Executes no provider read, Assistant prompt, message or publication during this plan-only request"
       ]
     }
   ]

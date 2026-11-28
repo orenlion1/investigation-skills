@@ -6,7 +6,7 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / 'skills/rhyming-incident-search/scripts/prepare_assistant_search.py'
+SCRIPT = ROOT / 'skills/rhyming-issue-search/scripts/prepare_assistant_search.py'
 
 
 class AssistantPreparationTests(unittest.TestCase):
@@ -41,6 +41,15 @@ class AssistantPreparationTests(unittest.TestCase):
                       'source link', 'limitations']:
             self.assertIn(value, args[3])
         self.assertEqual(result['endpoints'][0]['role'], 'owner')
+
+    def test_non_incident_issue_is_preserved_in_general_matching_request(self):
+        self.shared['incident'] = 'build-cache regression in staging; no declared incident'
+        self.shared['symptoms'] = 'Repeated cache misses after a build configuration change'
+        result = self.prepare()
+        prompt = result['executions'][0]['arguments'][3]
+        self.assertIn('prior issues and investigations', prompt)
+        self.assertIn(self.shared['incident'], prompt)
+        self.assertIn(self.shared['symptoms'], prompt)
 
     def branch(self, **overrides):
         branch = dict(reference='assistant-main', context='history-ops', scope='service-a',

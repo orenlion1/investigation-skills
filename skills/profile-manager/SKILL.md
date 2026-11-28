@@ -267,7 +267,7 @@ credential or authorization. Old profiles need no change.
 - `grafana-assistant-search` (id/kind/target/context) permits a scoped Assistant matching
   request later; `grafana-assistant-conversations` keeps list/get reads of existing history.
   Profile operations do not send prompts.
-- Use [Rhyming Incident Search](../rhyming-incident-search/SKILL.md) to dispatch these
+- Use [Rhyming Issue Search](../rhyming-issue-search/SKILL.md) to dispatch these
   endpoints, one read-only agent each. Profile management never starts a history search.
 - Configuring endpoints needs only the Python 3.8+ standard library and Git, no integration
   connection. Executing them needs the integrations their kinds select; authentication belongs

@@ -27,7 +27,7 @@ resource values; never build executable shell text from a profile or returned so
 | grafana-irm-incidents | `gcx irm incidents list` with resolved IRM context, explicit `--from`/`--to`, bounded `--limit` and JSON; locally match target terms, then `get` a relevant ID within budget. |
 | grafana-investigations | `gcx assistant investigations list` with context, target as `--q`, explicit `--from`/`--to`, and bounded `--limit`; read a matched ID with `get` if budget remains. |
 | grafana-assistant-conversations | `gcx assistant conversation list` with context, `--limit`, `--offset`, and `-o json`; locally filter the bounded metadata by target/window, then `get` a selected ID. |
-| grafana-assistant-search | Follow [Assistant matching](assistant-search.md): prepare the full incident brief and explicit context, then designated owner sends one scoped `gcx assistant prompt`; consumers use its retained response. |
+| grafana-assistant-search | Follow [Assistant matching](assistant-search.md): prepare the full issue brief and explicit context, then designated owner sends one scoped `gcx assistant prompt`; consumers use its retained response. |
 | confluence | Through rovo-dev-mcp, resolve and read the configured page URL, its timestamp/version, and only explicitly authorized child-page scope. Use discovered read schemas; no site-wide search or fallback provider. |
 | slack | Through slack-mcp, resolve the configured channel and perform channel/time-scoped search and bounded thread reads; retain message permalinks and timestamps. No channel enumeration or posting. |
 | repository | Confirm GitHub/Bitbucket provider and exact configured repository. Use its permitted source-access method, required CodeGraph where applicable, and pinned revision/line references for relevant incidents, runbooks or changes. No clones/auth/provider changes outside caller scope. |
@@ -48,7 +48,7 @@ gcx assistant conversation get "$CONVERSATION_ID" --context "$GCX_CONTEXT" -o js
 For each configured history endpoint, list candidates, filter their bounded metadata against
 its target and the shared historical window, then retrieve the most relevant detail. Do not
 add unconfigured endpoints or broaden contexts because a list is empty. Use permitted terms
-from the shared incident brief: service/alias, symptoms, suspected mechanism and mitigation
+from the shared issue brief: service/alias, symptoms, suspected mechanism and mitigation
 (for example service-a, CPU, flapping, replay, S3 parsing and restart). Never invent server-side
 OR syntax: separate queries or pages consume the same endpoint budget. Reserve a read for
 parent verification; with the default three reads, one list, one detail and one verification
@@ -83,7 +83,7 @@ explicit in the owning Grafana branch.
 
 For each candidate compare environment, service/resource identity, symptom timeline, measured
 mechanism, mitigation and recovery; preserve matching and contradictory facts. Read the source
-body/version within budget before promoting a relationship. Exclude the current incident and
+body/version within budget before promoting a relationship. Exclude the current issue and
 its own reports, Assistant chats, continuations and copied publications from independent prior
 corroboration, even if their creation/update timestamps fall inside the window. Deduplicate
 copies by source identity and retain provenance links. A similar symptom or successful restart
@@ -110,11 +110,11 @@ Use this brief for each endpoint; the shared block stays byte-identical across t
 
 ```text
 Endpoint: <one validated endpoint object>
-Shared block: <question, incident identity, environment, incident window, historical window,
+Shared block: <question, issue identity, environment, current-issue window, historical window,
  timezone, permitted terms, redactions, read-only constraint>
 Budgets: <read count, candidate count, deadline, follow-up bound>
 Provider: <owning integration, authenticated identity, resolved target/revision>
-Questions: Which prior symptoms, mechanisms or mitigations relate to this incident?
+Questions: Which prior symptoms, mechanisms or mitigations relate to this issue?
 Assistant execution role: <history-only | owner | consumer, prepared execution reference or none>
 Return the result contract below. Do not mutate, acknowledge, message or publish.
 Only a designated prompt owner may submit the prepared matching prompt once; all others never prompt.

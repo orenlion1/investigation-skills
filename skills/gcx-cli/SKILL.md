@@ -220,7 +220,7 @@ gcx assistant prompt "$GCX_PROBLEM" --context "$GCX_CONTEXT" \
 ```
 
 Only that designated branch sends the prompt, including any compatible prepared matching handoff
-under [Assistant matching](../rhyming-incident-search/references/assistant-search.md).
+under [Assistant matching](../rhyming-issue-search/references/assistant-search.md).
 For a compatible handoff, use its prepared `arguments` as the single initial prompt, with
 its explicit context and original plus matching request. Read the matching contract first,
 including for preparation-only work. Retain a pending receipt (prepared/owner references,

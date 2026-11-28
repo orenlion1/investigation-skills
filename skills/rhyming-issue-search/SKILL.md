@@ -1,9 +1,9 @@
 ---
-name: rhyming-incident-search
-description: "Find rhyming incidents and related prior investigations through the historical endpoints configured in a local .env resource profile, with one read-only sub-agent per endpoint. Use when asked to find similar past incidents, search prior gcx investigations or Grafana Assistant conversations, or correlate configured Confluence pages, Slack channels and code repositories with the current incident. Similarity alone never establishes a common root cause."
+name: rhyming-issue-search
+description: "Find rhyming issues and related prior investigations through historical endpoints configured in a local .env resource profile, with one read-only sub-agent per endpoint. Use when asked for similar past issues, bugs, regressions or incidents, prior gcx investigations or Grafana Assistant conversations, or related evidence in configured Confluence pages, Slack channels and code repositories. Similarity alone never establishes a common root cause."
 ---
 
-# Rhyming Incident Search
+# Rhyming Issue Search
 
 ## Overview
 
@@ -29,9 +29,9 @@ Reuse verified setup and shared evidence; preserve this skill's required coverag
 
 ## When to Use
 
-- Find rhyming incidents or similar prior investigations in the selected profile's endpoints.
+- Find rhyming issues, bugs, regressions, incidents or prior investigations in the selected profile's endpoints.
 - Search prior IRM incidents, gcx investigations and Assistant conversations.
-- Look for incident relationships in configured Confluence, Slack or repository endpoints.
+- Look for issue relationships in configured Confluence, Slack or repository endpoints.
 - Invoke once from the parent of a per-store fan-out when rhyming endpoints are configured.
 
 For ordinary profile edits use Profile Manager. For current telemetry, alert investigation,
@@ -54,14 +54,14 @@ those workflows or authorize new resource mutations.
 2. Read the [endpoint and probe contract](references/endpoint-probes.md). A validation
    error stops all endpoint launch. An absent optional field returns an empty list: record
    `not configured` and skip, without querying an integration or treating it as no matches.
-3. Resolve one shared block: investigation question, concrete incident identity, environment,
-   current-incident window, historical-search window (both with explicit timezone), permitted
+3. Resolve one shared block: investigation question, concrete issue identity, environment,
+   current-issue window, historical-search window (both with explicit timezone), permitted
    query terms and redactions. Use an explicit caller historical window first. Otherwise consume
    `historical_window_days` from the validated endpoint read (seven days for legacy endpoint
-   profiles), freeze the historical end at the explicit caller end or current-incident start,
+   profiles), freeze the historical end at the explicit caller end or current-issue start,
    and subtract that many 24-hour days in UTC. Resolve both window ends once
    and reuse them in every brief/query; do not slide the window between reads or
-   inherit the current-incident duration. Where an endpoint cannot filter by time server-side,
+   inherit the current-issue duration. Where an endpoint cannot filter by time server-side,
    check candidate timestamps and disclose incomplete temporal coverage. Ask only when the
    anchor/timezone is missing or the requested duration cannot be represented; never invent a window. No endpoints means
    no injected historical-window setting and no history search.
@@ -78,7 +78,7 @@ those workflows or authorize new resource mutations.
 Before either current-investigation or matching prompts launch, apply the
 [Assistant matching contract](references/assistant-search.md). Prepare the structured brief and
 owner/consumer map; include matching in a compatible existing branch's initial prompt. The brief
-carries incident identity, symptoms, services, environment, both windows with timezones, matching
+carries issue identity, symptoms, services, environment, both windows with timezones, matching
 criteria and evidence requirements. Retain every endpoint child and manifest row. The owner keeps
 one shared execution receipt; record conversation references only once observed, and verify them
 in the parent. Assistant disablement sends zero prompts and is a configured limitation, while

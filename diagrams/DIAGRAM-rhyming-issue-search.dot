@@ -1,6 +1,6 @@
 // Visual reference: DIAGRAM-per-store-fan-out.dot.
 // Shared renderer derives both palettes from this canonical source.
-digraph RhymingIncidentSearch {
+digraph RhymingIssueSearch {
   rankdir=TB; newrank=true; compound=true;
   graph [fontname="Trebuchet MS", fontsize=12, splines=true,
          nodesep=0.8, ranksep=1.0];

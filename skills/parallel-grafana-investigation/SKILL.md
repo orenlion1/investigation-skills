@@ -49,7 +49,7 @@ it does not replace this orchestration or widen the user's scope.
    not applicable for non-temporal inventory. Ask only for missing required inputs; never
    guess context through live discovery. The request authorizes this read-only workflow.
    Before launch, accept a parent-prepared `grafana-assistant-search` handoff under
-   [Assistant matching](../rhyming-incident-search/references/assistant-search.md). Register the
+   [Assistant matching](../rhyming-issue-search/references/assistant-search.md). Register the
    prospective branch with its original request, exact context/scope/shared block and unsent
    state. Only a compatible branch owns one combined initial prompt; retain separate endpoint
    children and manifest rows linked to its execution receipt. Do not broaden scope to combine
