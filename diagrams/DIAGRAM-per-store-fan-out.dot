@@ -11,7 +11,7 @@ digraph PerStoreFanOut {
     label="Fan-out setup"; labeljust=l; style=filled;
     scope [shape=oval, label="Task Resources name\nthe stores in scope"];
     resolve [shape=oval, label="Resolve shared inputs\nand prompt ownership"];
-    rhyming [shape=box, label="Rhyming incident\nsearch skill"];
+    rhyming [shape=box, label="Rhyming issue\nsearch skill"];
     launch [shape=oval, label="Launch one agent\nper store"];
     { rank=same; scope; resolve; rhyming; launch; }
     scope -> resolve [weight=100];

@@ -2,11 +2,11 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="DIAGRAM-per-store-fan-out-dark.png">
-  <img src="DIAGRAM-per-store-fan-out-light.png" alt="The task's Resources name the stores in scope; the parent resolves shared inputs, invokes rhyming incident search for configured historical endpoints, and launches one read-only agent per store in parallel; their candidate evidence is related on the shared timeline, material claims are verified, and findings, gaps, and limitations are reported. Findings route back as the next query.">
+  <img src="DIAGRAM-per-store-fan-out-light.png" alt="The task's Resources name the stores in scope; the parent resolves shared inputs, invokes rhyming issue search for configured historical endpoints, and launches one read-only agent per store in parallel; their candidate evidence is related on the shared timeline, material claims are verified, and findings, gaps, and limitations are reported. Findings route back as the next query.">
 </picture>
 
 After resolving shared inputs, the parent invokes
-[Rhyming Incident Search](../skills/rhyming-incident-search/SKILL.md) once when the selected
+[Rhyming Issue Search](../skills/rhyming-issue-search/SKILL.md) once when the selected
 profile supplies validated historical endpoints. That skill runs one read-only agent per
 endpoint, even when several endpoints use the same store, and returns historical leads before
 the ordinary store batch. Its separate manifest records capacity waves and failures. Unset
@@ -48,4 +48,4 @@ every configured endpoint retains its own child and manifest row. Disabled Assis
 prompt while history-only reads and the direct investigation continue. An already-sent prompt
 cannot retroactively include matching; no automatic duplicate is submitted. Assistant output is
 leads until the parent verifies material source evidence. See
-[Assistant matching](../skills/rhyming-incident-search/references/assistant-search.md).
+[Assistant matching](../skills/rhyming-issue-search/references/assistant-search.md).

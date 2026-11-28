@@ -51,7 +51,7 @@
 <text xml:space="preserve" text-anchor="middle" x="391" y="-232.35" font-family="Trebuchet MS" font-size="15.00" fill="#f1f5f9">Investigation Delivery</text>
 <text xml:space="preserve" text-anchor="middle" x="391" y="-214.35" font-family="Trebuchet MS" font-size="15.00" fill="#f1f5f9">Per&#45;Store Fan&#45;Out</text>
 <text xml:space="preserve" text-anchor="middle" x="391" y="-196.35" font-family="Trebuchet MS" font-size="15.00" fill="#f1f5f9">Parallel Grafana Investigation</text>
-<text xml:space="preserve" text-anchor="middle" x="391" y="-178.35" font-family="Trebuchet MS" font-size="15.00" fill="#f1f5f9">Rhyming Incident Search</text>
+<text xml:space="preserve" text-anchor="middle" x="391" y="-178.35" font-family="Trebuchet MS" font-size="15.00" fill="#f1f5f9">Rhyming Issue Search</text>
 </g>
 <!-- investigate&#45;&gt;orchestration_skills -->
 <g id="edge5" class="edge">

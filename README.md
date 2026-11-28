@@ -193,7 +193,7 @@ full rules:
 | --- | --- | --- |
 | Per-store fan-out | When a task names several stores, repositories, or Slack channels, one read-only sub-agent inspects each in parallel. The main session alone relates, verifies, and reports. | [Skill](skills/per-store-fan-out/SKILL.md) · [diagram](diagrams/DIAGRAM-per-store-fan-out.svg) · [notes](diagrams/DIAGRAM-per-store-fan-out.md) |
 | Parallel Grafana queries | Every Grafana query runs twice at once — Grafana Assistant and direct `gcx` — and the results are reconciled. Assistant conclusions are leads until verified. | [Skill](skills/parallel-grafana-investigation/SKILL.md) · [diagram](diagrams/DIAGRAM-parallel-alert-investigation.svg) · [notes](diagrams/DIAGRAM-parallel-alert-investigation.md) |
-| Rhyming incident search | When rhyming endpoints are configured, one read-only sub-agent per endpoint looks for similar past incidents. | [Skill](skills/rhyming-incident-search/SKILL.md) · [diagram](diagrams/DIAGRAM-rhyming-incident-search.svg) · [notes](diagrams/DIAGRAM-rhyming-incident-search.md) |
+| Rhyming issue search | When rhyming endpoints are configured, one read-only sub-agent per endpoint looks for similar past issues. | [Skill](skills/rhyming-issue-search/SKILL.md) · [diagram](diagrams/DIAGRAM-rhyming-issue-search.svg) · [notes](diagrams/DIAGRAM-rhyming-issue-search.md) |
 
 Sub-agents only read: they never mutate, acknowledge, message, or publish. Long
 runs pause at a ten-minute soft checkpoint to surface findings and gaps before
@@ -300,7 +300,7 @@ fails, the others still publish.
 | [Profile Manager](skills/profile-manager/SKILL.md) | Maintain local resource profiles and load them into a task. |
 | [Per-Store Fan-Out](skills/per-store-fan-out/SKILL.md) | Inspect multiple stores, repositories, or channels in parallel. |
 | [Parallel Grafana Investigation](skills/parallel-grafana-investigation/SKILL.md) | Answer Grafana queries with Assistant and direct `gcx` agents, then reconcile. |
-| [Rhyming Incident Search](skills/rhyming-incident-search/SKILL.md) | Find related prior incidents. |
+| [Rhyming Issue Search](skills/rhyming-issue-search/SKILL.md) | Find related prior issues. |
 | [Investigation Reasoning](skills/investigation-reasoning/SKILL.md) | Choose evidence questions, test competing explanations and select the next bounded check. |
 | [Source Investigation](skills/source-investigation/SKILL.md) | Trace a problem to source code, root cause, and a proposed fix. |
 | [Investigation Delivery](skills/investigation-delivery/SKILL.md) | Shared investigation timing, selected-output orchestration and verified handoff. |
@@ -319,7 +319,7 @@ fails, the others still publish.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="diagrams/DIAGRAM-investigation-skill-routing-dark.png">
-  <img alt="Initialize in Open and Edit mode invokes the naming, editor, and profile skills; Investigate in Close and Execute mode routes to the orchestration skills, Investigation Reasoning, Investigation Delivery, Per-Store Fan-Out, Parallel Grafana Investigation, and Rhyming Incident Search, which invoke the resource skills including Source Investigation; Report invokes Report Continuation, naming, token usage, report authoring, diagramming, and AWS architecture diagram skills; Publish invokes Publish It, Release It, and Rovo Dev MCP, which deliver the artifact to a repository or content system where the next lifecycle step picks it up." src="diagrams/DIAGRAM-investigation-skill-routing-light.png">
+  <img alt="Initialize in Open and Edit mode invokes the naming, editor, and profile skills; Investigate in Close and Execute mode routes to the orchestration skills, Investigation Reasoning, Investigation Delivery, Per-Store Fan-Out, Parallel Grafana Investigation, and Rhyming Issue Search, which invoke the resource skills including Source Investigation; Report invokes Report Continuation, naming, token usage, report authoring, diagramming, and AWS architecture diagram skills; Publish invokes Publish It, Release It, and Rovo Dev MCP, which deliver the artifact to a repository or content system where the next lifecycle step picks it up." src="diagrams/DIAGRAM-investigation-skill-routing-light.png">
 </picture>
 
 **Figure 2 — Skill routing.** The lifecycle of Figure 1 expanded into the skill

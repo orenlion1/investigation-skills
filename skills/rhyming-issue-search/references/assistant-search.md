@@ -11,11 +11,15 @@ Assistant work. Run the pure standard-library preparation helper (Python 3.9+ fo
 validation) with sanitized JSON on stdin:
 
 ```sh
-python3 -B skills/rhyming-incident-search/scripts/prepare_assistant_search.py < resolved-input.json
+python3 -B skills/rhyming-issue-search/scripts/prepare_assistant_search.py < resolved-input.json
 ```
 
 Use the validated endpoint read from Profile Manager, not a second `.env` parser. The helper imports
 that complete sibling package and validates endpoints again. Input shape:
+
+Issues include bugs, regressions and incidents; no declared incident is required. The serialized
+keys `incident` and `incident_window` retain their existing names for handoff compatibility;
+populate them with the current issue's identity and time window.
 
 ```json
 {
@@ -35,13 +39,13 @@ that complete sibling package and validates endpoints again. Input shape:
 ```
 
 A prospective current-investigation Assistant branch is an object with `reference`, `context`,
-`scope`, `shared`, `prompt_sent` (boolean) and `initial_prompt`. Pass its exact resolved incident
+`scope`, `shared`, `prompt_sent` (boolean) and `initial_prompt`. Pass its exact resolved issue
 block as `shared`, its exact permitted scope as `scope`, and its original request as `initial_prompt`.
 Do not mark an already submitted prompt unsent. Resolve ambiguous branch ownership before execution.
 The helper produces arguments and owner/consumer references only: it sends nothing, authenticates
 nowhere, and allocates no agents. Prepared output is sensitive local evidence, never committed.
 
-The prompt passes incident identity, symptoms, services/environment, both windows/timezones,
+The prompt passes issue identity, symptoms, services/environment, both windows/timezones,
 permitted terms/redactions, configured endpoint scope, matching criteria, read-only constraints and
 evidence requirements. It asks for candidate identifiers, source links, timestamps/versions,
 matching facts, contradictions, mechanisms/mitigations and limitations. Similarities remain hypotheses.

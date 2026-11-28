@@ -385,13 +385,13 @@ or kinds are errors. `schema` exposes type, kinds, limits, required and conditio
   endpoint unavailable. Profile storage validates structure; it never authenticates or asserts
   runtime applicability. Old profiles and endpoint lists stay unchanged.
 - `grafana-assistant-search` permits a scoped billable Assistant prompt through
-  [Rhyming Incident Search](../../rhyming-incident-search/SKILL.md);
+  [Rhyming Issue Search](../../rhyming-issue-search/SKILL.md);
   `grafana-assistant-conversations` reads existing history only. Profile commands never
   launch a prompt. Honor `Grafana Assistant: disabled` during execution.
 - Search needs gcx-cli for the Grafana kinds, rovo-dev-mcp for Confluence and Bitbucket,
   slack-mcp for Slack, GitHub tooling for GitHub, and native agent delegation. Profile
   management itself needs only Python and Git; an unavailable integration is handled later
-  by Rhyming Incident Search.
+  by Rhyming Issue Search.
 
 ## Rhyming historical window
 

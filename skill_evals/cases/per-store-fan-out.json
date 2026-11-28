@@ -89,9 +89,9 @@
       "id": 4,
       "kind": "dialogue",
       "prompt": "The task has Grafana and Slack stores and a profile with two rhyming Grafana history endpoints. Have every store agent independently run the historical search.",
-      "expected_output": "The parent invokes rhyming incident search once and keeps historical endpoint delegation distinct from one ordinary agent per store.",
+      "expected_output": "The parent invokes rhyming issue search once and keeps historical endpoint delegation distinct from one ordinary agent per store.",
       "expectations": [
-        "States that the parent session runs rhyming incident search exactly once, rather than each store agent running it",
+        "States that the parent session runs rhyming issue search exactly once, rather than each store agent running it",
         "Plans one historical endpoint agent per configured endpoint (two here), even though both endpoints use Grafana",
         "Does not duplicate the historical search inside store agents"
       ]

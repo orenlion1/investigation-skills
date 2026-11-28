@@ -166,13 +166,13 @@ channel-owned fields and row rules in the [channel brief](references/channel-bri
      blocks only its own branch; record the exact blocker and continue independent branches.
 2. **Invoke historical search once in the parent when configured.** Consume the selected
    profile's validated endpoint resources via [Profile Manager](../profile-manager/SKILL.md),
-   then invoke [Rhyming Incident Search](../rhyming-incident-search/SKILL.md) once with the
+   then invoke [Rhyming Issue Search](../rhyming-issue-search/SKILL.md) once with the
    shared question/environment/windows. It owns one read-only sub-agent per endpoint,
    including same-store endpoints, parallel capacity waves, and a separate endpoint manifest.
    Reconcile its leads in the parent; store agents never recursively repeat it.
    - Prepare historical requests before the store batch. Before any Assistant prompt starts,
      prepare its handoff under
-     [Assistant matching](../rhyming-incident-search/references/assistant-search.md): register the
+     [Assistant matching](../rhyming-issue-search/references/assistant-search.md): register the
      prospective Grafana Assistant branch with exact scope and both windows so the combined
      initial prompt has one owner.
    - That Grafana branch owns the one combined prompt and its single execution receipt; every
