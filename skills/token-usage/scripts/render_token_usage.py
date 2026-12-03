@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import sys
 
+from context_usage import collect as collect_context, render as render_context
 from collect_token_usage import EvidenceError, identity, require, summary, timestamp, unique_object, usage
 
 
@@ -52,7 +53,7 @@ def number(value):
     return 'unavailable' if value is None else str(value)
 
 
-def render(accounting, subject=None, scope=None, completed=None):
+def render(accounting, subject=None, scope=None, completed=None, context=None):
     rows, threads = validate(accounting)
     tokens, window = accounting['usage']['tokens'], accounting['window']
     total = number(tokens['total_tokens'])
@@ -61,14 +62,22 @@ def render(accounting, subject=None, scope=None, completed=None):
              'Input tokens: ' + number(tokens['input_tokens']),
              'Output tokens: ' + number(tokens['output_tokens'])]
     for field, title in (('cached_input_tokens', 'Cached input (input subset)'),
+                         ('cache_write_input_tokens', 'Cache creation (input subset)'),
                          ('reasoning_output_tokens', 'Reasoning output (output subset)')):
         if tokens[field] is not None:
             lines.append(title + ': ' + number(tokens[field]))
     lines.extend(['', 'Report processing duration: ' + duration,
                   'Observed start: ' + window['from'], 'Report-generation cutoff: ' + window['to'],
-                  'Timezone: explicit UTC offsets in the endpoints', '',
-                  '| Session | Model | Recorded tokens | Responses |',
-                  '| --- | --- | --- | --- |'])
+                  'Timezone: explicit UTC offsets in the endpoints', ''])
+    if context is not None:
+        require(context['task_artifact'] == accounting['task_artifact']
+                and timestamp(context['from']) == timestamp(window['from'])
+                and timestamp(context['to']) == timestamp(window['to']), 'context_accounting_scope_mismatch')
+        hosts = {session['thread_id']: session.get('host', 'codex') for session in accounting['sessions']}
+        require(all(hosts.get(row['session_id']) == row['host'] for row in context['sessions']),
+                'context_accounting_session_mismatch')
+        lines.extend([render_context(context), ''])
+    lines.extend(['| Session | Model | Recorded tokens | Responses |', '| --- | --- | --- | --- |'])
     for thread in threads:
         selected = [row for row in rows if row['thread_id'] == thread]
         models = sorted({row['model'] for row in selected}, key=lambda item: item or '') or [None]
@@ -89,6 +98,7 @@ def render(accounting, subject=None, scope=None, completed=None):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--accounting', required=True)
+    parser.add_argument('--context-manifest', help='Private manifest of captured context observations')
     parser.add_argument('--format', choices=('markdown', 'json'), default='markdown')
     parser.add_argument('--subject')
     parser.add_argument('--scope')
@@ -97,8 +107,11 @@ def main(argv=None):
     try:
         path = Path(args.accounting)
         require(path.stat().st_size <= 64 * 1024 * 1024, 'accounting_size_limit')
+        context = None
+        if args.context_manifest:
+            context = collect_context(args.context_manifest)
         sections = render(json.loads(path.read_text(), object_pairs_hook=unique_object),
-                          args.subject, args.scope, args.completed)
+                          args.subject, args.scope, args.completed, context)
     except EvidenceError as error:
         print(json.dumps({'schema': 'investigation-token-usage-error/v1', 'status': 'failed',
                           'code': error.code}), file=sys.stderr)

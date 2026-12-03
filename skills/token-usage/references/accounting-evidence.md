@@ -117,3 +117,25 @@ at commit `f274648836361bfa05a62f86d88a0191a708632f`:
 and [collect_local_usage.py](https://github.com/orenlion1/agent-tasks/blob/f274648836361bfa05a62f86d88a0191a708632f/skills/agent-task/scripts/collect_local_usage.py).
 This focused implementation adds investigation request/continuation bindings and observed
 conversation endpoints. It does not invoke the Agent Tasks lifecycle or alter frozen logs.
+
+## Accounting pitfalls
+
+### Common Rationalizations
+
+- "Billing estimates are close enough." Usage derives only from explicitly selected local conversation files, never billing or remote telemetry.
+- "The boundaries are obvious." Task and turn boundaries must be verified before accounting.
+- "Raw transcripts can ship as evidence." Evidence is sanitized before it enters a deliverable.
+
+### Red Flags
+
+- Numbers sourced from memory, billing, or remote telemetry.
+- Unverified task or turn boundaries behind the accounting.
+- Unsanitized conversation content in the report or its evidence.
+
+## Deliverable read-back
+
+Read each selected report format back: the final section and any subheading must agree across
+formats on totals, duration, start/cutoff, and the recorded population. Compare displayed values and the
+session/model table with the supporting evidence. Verify that the section ends at that table
+and that omitted diagnostics have not reappeared elsewhere. When PDF is selected, check the rendered PDF for
+readable labels and tables. A presentation change does not change historical accounting data.

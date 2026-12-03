@@ -13,6 +13,10 @@
       {
         "prompt": "Generate the token usage report metadata for this investigation report",
         "top_k": 3
+      },
+      {
+        "prompt": "Report context window usage, percent free and compaction counts for Codex or Claude investigations",
+        "top_k": 3
       }
     ],
     "negative": [
@@ -60,6 +64,19 @@
         "Preserves historical cutoffs and never fabricates historical checkpoint evidence",
         "Keeps collector failures (for example the cutoff validation blocker, saved as a separate failure) distinct from genuinely unavailable or partial telemetry",
         "States that numeric totals and session/model rows are rendered only from saved successful collector data, never from hand-authored values or a hard-coded unavailable fallback"
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "dialogue",
+      "prompt": "Detect the current agent, report context free percentage during investigation and total compactions in the report; support Claude and Codex token accounting equally and skip other agents.",
+      "expected_output": "Detects native host markers, skips unsupported or ambiguous live hosts before reading telemetry, uses native provider adapters and verified task boundaries. Keeps context occupancy separate from response token sums and reports unavailable telemetry honestly.",
+      "expectations": [
+        "Uses CODEX_THREAD_ID and CLAUDECODE routing markers without guessing from installed binaries or model names",
+        "Short-circuits unsupported hosts before telemetry reads and continues investigation",
+        "Uses shared task proofs, exact cutoffs, response deduplication and native child dispatch evidence for both providers",
+        "Includes Claude cache reads and cache creation in normalized inclusive input while retaining subset labels",
+        "Never sums context percentages; counts only unique observed completed compactions and retains missing telemetry as unavailable"
       ]
     }
   ]
