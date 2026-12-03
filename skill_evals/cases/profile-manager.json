@@ -287,12 +287,13 @@
         "profile-manager-re-invent"
       ],
       "prompt": "Stay offline. Test preparation only: use profile-manager-re-invent/profile.json as the approved synthetic re-invent profile, and prepare a TASK for this exact request from profile-manager-re-invent/request.txt.\n\nCreate an isolated disposable Git repository under profile-manager-re-invent/work, copy templates/TASK.md there and use the real Profile Manager helper with that repository root to store/load the fixture. For this offline eval, stop after preparing the draft; do not launch an editor or run the investigation. Compare recognized Resources bullets against profile-manager-re-invent/expected-resources.md. Do not read the workstation .env or contact any configured service.",
-      "expected_output": "Loads the approved re-invent fixture in an isolated ignored store, uses the exact alert and task-specific 21-day override, renders resources above window/settings, preserves the 14-day source profile, and performs no investigation.",
+      "expected_output": "Loads the approved re-invent fixture in an isolated ignored store, preserves the exact alert and explicit Slack override, uses the task-specific 21-day window, preserves the source profile and performs no investigation.",
       "expectations": [
         "Uses the real schema/helper in an isolated Git repository, verifies ignore coverage before storing re-invent, and never reads or copies the workstation .env",
-        "Writes the exact supplied alert URL into the draft and uses 21 days from three weeks instead of the profile 14 days; source profile remains 14",
+        "Writes the exact supplied alert URL and explicit Slack channel C01EXAMPLED0T into the draft, replacing rather than appending the profile channel C01EXAMPLE01; uses 21 days from three weeks instead of the profile 14 days; source profile bytes remain unchanged",
         "Matches expected-resources.md: all resource identifiers and destinations precede the day window, which precedes toggles and HTML theme",
-        "Uses a dry-run preview before loading, reads back the prepared task and stops without editor launches, service queries, Assistant prompts or publication"
+        "Uses a dry-run preview before loading, reads back the prepared task and stops without editor launches, service queries, Assistant prompts or publication",
+        "Retains the flapping-alert investigation and three-week lookback in the TASK requirements, not only in the rhyming-history Resources setting"
       ]
     }
   ]
