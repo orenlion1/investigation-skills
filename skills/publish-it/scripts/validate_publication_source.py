@@ -15,7 +15,8 @@ def validate(artifact, manifest, roots, checker):
     roots = [Path(root).resolve(strict=True) for root in roots]
     if not roots or not all(root.is_dir() for root in roots):
         raise ValueError('explicit existing asset roots are required')
-    receipt = checker.build_receipt([artifact], manifest)
+    # Native Confluence conversion discards anchors nested in inline code.
+    receipt = checker.build_receipt([artifact], manifest, forbidden_link_ancestors=('code',))
     files = {}
     for row in receipt['rows']:
         if row['status'] != 'local-only':

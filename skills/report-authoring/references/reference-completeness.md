@@ -174,3 +174,5 @@ When asked to audit without editing, return the occurrence table with each unres
 location and its exact source-derived destination, or explicit unavailable provenance.
 Saying an anchor exists, reporting only counts, or linking a source elsewhere does not give
 the caller the missing destinations. Keep authored-link matching separate from navigation.
+
+Reject nested HTML anchors as invalid link markup even when their URLs match: browser repair and native conversion can change the label-to-target association. Escaped examples and preformatted code samples are not authored links. Keep markup diagnostics separate from reference occurrence counts.

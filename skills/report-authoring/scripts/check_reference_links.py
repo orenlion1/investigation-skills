@@ -55,8 +55,10 @@ def validate_manifest(data):
 
 class VisibleHTML(HTMLParser):
     """Keep a link and a location for every visible character, including split labels."""
-    def __init__(self):
+    def __init__(self, forbidden_link_ancestors=()):
         super().__init__(convert_charrefs=True)
+        self.forbidden_link_ancestors = set(forbidden_link_ancestors)
+        self.markup_errors = []
         self.chars = []
         self.stack = []
         self.section = 'Document'
@@ -75,6 +77,12 @@ class VisibleHTML(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        ancestors = {name for name, _ in self.stack}
+        if tag == 'a' and not ancestors.intersection(('pre', 'script', 'style')):
+            if 'a' in ancestors:
+                self.markup_errors.append(('nested anchor markup', self.getpos()[0]))
+            if ancestors.intersection(self.forbidden_link_ancestors):
+                self.markup_errors.append(('unsupported link ancestor markup', self.getpos()[0]))
         if attrs.get('id'):
             self.anchors.add(attrs['id'])
         if tag in BLOCKS or re.fullmatch('h[1-6]', tag):
@@ -249,7 +257,7 @@ def inventory(chars, anchors, data, artifact):
     return rows
 
 
-def audit_text(text, fmt, data, artifact):
+def audit_text(text, fmt, data, artifact, *, forbidden_link_ancestors=()):
     if fmt == 'markdown':
         from markdown_it import MarkdownIt
         markdown = MarkdownIt('commonmark').enable('table')
@@ -259,25 +267,35 @@ def audit_text(text, fmt, data, artifact):
         text = markdown.render(text)
     elif fmt != 'html':
         raise ValueError('unsupported text format')
-    chars, anchors = html_document(text)
-    return inventory(chars, anchors, data, artifact)
+    parser = VisibleHTML(forbidden_link_ancestors)
+    parser.feed(text)
+    parser.close()
+    rows = inventory(parser.chars, parser.anchors, data, artifact)
+    for diagnostic, line in parser.markup_errors:
+        rows.append({'artifact': str(artifact), 'section': 'Document',
+                     'locator': 'line %s' % line, 'occurrence': None, 'reference': None,
+                     'type': 'markup', 'text': None, 'identity': None, 'source': None,
+                     'expected': None, 'actual': None, 'status': 'invalid-link-markup',
+                     'diagnostic': diagnostic})
+    return rows
 
 
-def audit_file(path, data):
+def audit_file(path, data, *, forbidden_link_ancestors=()):
     path = Path(path)
     if path.suffix.lower() == '.pdf':
         return inventory(*pdf_document(path), data, path.name)
     formats = {'.md': 'markdown', '.html': 'html', '.htm': 'html'}
     if path.suffix.lower() not in formats:
         raise ValueError('supported artifacts are Markdown, HTML and PDF')
-    return audit_text(path.read_text(encoding='utf-8'), formats[path.suffix.lower()], data, path.name)
+    return audit_text(path.read_text(encoding='utf-8'), formats[path.suffix.lower()], data, path.name,
+                      forbidden_link_ancestors=forbidden_link_ancestors)
 
 
-def build_receipt(paths, data):
+def build_receipt(paths, data, *, forbidden_link_ancestors=()):
     rows, artifacts = [], []
     for path in map(Path, paths):
         before = path.read_bytes()
-        current = audit_file(path, data)
+        current = audit_file(path, data, forbidden_link_ancestors=forbidden_link_ancestors)
         if path.read_bytes() != before:
             raise ValueError('artifact changed during validation')
         rows.extend(current)
