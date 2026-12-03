@@ -40,6 +40,25 @@ class ReferenceLinksTests(unittest.TestCase):
         rows = self.audit(f'<p><a href="{URL}"><b>ABCDEFG</b>HIJKLM</a> ABCDEFGHIJKLM</p>', 'html')
         self.assertEqual([r['status'] for r in rows], ['linked', 'missing'])
 
+    def test_nested_anchors_fail_closed_with_a_markup_diagnostic(self):
+        url = 'https://example.com/evidence'
+        data = manifest('E1', url)
+        rows = self.audit(f'<p><a href="{url}"><a href="{url}">E1</a></a></p>',
+                          'html', data)
+        self.assertTrue(any(row['status'] != 'linked' for row in rows), rows)
+        self.assertIn('markup', json.dumps(rows).lower())
+
+    def test_escaped_and_preformatted_anchor_examples_are_not_markup_defects(self):
+        url = 'https://example.com/evidence'
+        example = '<a href="https://example.com/example"><a>example</a></a>'
+        for fmt, text in (
+                ('html', '<p>&lt;a&gt;&lt;a&gt;example&lt;/a&gt;&lt;/a&gt;</p>'
+                 f'<pre>{example}</pre><p><a href="{url}">E1</a></p>'),
+                ('markdown', f'```html\n{example}\n```\n\n[E1]({url})')):
+            with self.subTest(fmt=fmt):
+                rows = self.audit(text, fmt, manifest('E1', url))
+                self.assertEqual([row['status'] for row in rows], ['linked'])
+
     def test_bold_evidence_entry_is_a_section_without_becoming_a_reference(self):
         data = manifest('E4', 'https://example.atlassian.net/wiki/spaces/TEST/pages/123#E4')
         data['references'][0]['section'] = 'E13'

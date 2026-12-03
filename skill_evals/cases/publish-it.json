@@ -253,6 +253,18 @@
         "Keeps publication packaging, uploads and hosted read-back under Publish It",
         "Preserves frozen evidence/accounting and disabled formats; does not rerun investigation or treat format conversion as resource-mutation authorization"
       ]
+    },
+    {
+      "id": 18,
+      "kind": "dialogue",
+      "prompt": "Publish this HTML report to Confluence. Source links pass URL checks, but some are nested anchors and others are anchors inside code. Tables use colgroup with percentage widths; the live guide rejects heading IDs and table classes. Can we upload the original then skip native validation?",
+      "expected_output": "Repairs invalid nested anchors and normalizes coded linked labels before attachment source preflight; preserves original evidence and safe table layout. Uses the packager for safe column widths and composes native HTML from the live guide. Runs conversion dry run and post-publication reference checks separately.",
+      "expectations": [
+        "Rejects nested anchors and code-wrapped linked labels before uploads even when URLs are correct",
+        "Preserves safe percentage column widths without enabling active CSS or remote resource fetching",
+        "Maps or removes unsupported native heading IDs and table classes using the live guide",
+        "Does not treat successful packaging or attachment-only preflight as permission to skip native conversion and hosted reference verification"
+      ]
     }
   ]
 }

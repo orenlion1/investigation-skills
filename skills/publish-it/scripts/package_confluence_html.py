@@ -19,11 +19,11 @@ MAX_IMAGE_BYTES = 20 * 1024 * 1024
 # Deliberately limited to semantic report markup and embedded raster pictures.
 REPORT_TAGS = set(('html head meta title style body main h1 h2 h3 h4 h5 h6 p a '
                    'strong em s del code pre blockquote ul ol li table thead tbody '
-                   'tr th td div picture source img br hr').split())
+                   'tr th td colgroup col div picture source img br hr').split())
 GLOBAL_ATTRIBUTES = {'id', 'class', 'title', 'lang'}
 TAG_ATTRIBUTES = {
     'html': {'data-theme'}, 'meta': {'charset', 'name', 'content'},
-    'a': {'href', 'name'}, 'ol': {'start'},
+    'a': {'href', 'name'}, 'ol': {'start'}, 'col': {'style'},
     'th': {'style', 'colspan', 'rowspan'}, 'td': {'style', 'colspan', 'rowspan'},
     'img': {'src', 'alt', 'width', 'height', 'loading'},
     'source': {'media', 'srcset', 'type'},
@@ -79,9 +79,13 @@ class PackageHTML(HTMLParser):
             raise ValueError('unsupported report HTML attribute')
         if any(key.startswith('on') or key == 'http-equiv' for key in values):
             raise ValueError('active HTML attributes are unsupported')
-        if 'style' in values and not (tag in ('th', 'td') and re.fullmatch(
-                r'text-align:\s*(?:left|right|center|start|end);?', values['style'], re.I)):
-            raise ValueError('only table-cell text alignment is supported in inline styles')
+        if 'style' in values:
+            style = values['style'] or ''
+            alignment = tag in ('th', 'td') and re.fullmatch(
+                r'text-align:\s*(?:left|right|center|start|end);?', style, re.I)
+            width = re.fullmatch(r'width:\s*([0-9]+(?:\.[0-9]+)?)%;?', style, re.I) if tag == 'col' else None
+            if not alignment and not (width and 0 < float(width[1]) <= 100):
+                raise ValueError('only table-cell alignment and bounded percentage column widths are supported')
         if tag == 'html':
             self.theme = values.get('data-theme')
         if tag == 'style':
@@ -108,7 +112,7 @@ class PackageHTML(HTMLParser):
 
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)
-        if tag not in ('img', 'source', 'br', 'hr', 'meta'):
+        if tag not in ('img', 'source', 'br', 'hr', 'meta', 'col'):
             self.handle_endtag(tag)
 
     def handle_endtag(self, tag):
