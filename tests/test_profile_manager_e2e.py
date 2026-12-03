@@ -226,10 +226,13 @@ class EndToEndChainTests(unittest.TestCase):
         fixture = ROOT / 'skill_evals' / 'fixtures' / 'profile-manager-re-invent'
         profile = json.loads((fixture / 'profile.json').read_text())
         request = (fixture / 'request.txt').read_text()
+        lines = [line.strip() for line in request.splitlines()]
+        slack = next(line.removeprefix('slack: ') for line in lines
+                     if line.startswith('slack: '))
         self.assertIn('open task\n', request)
         self.assertIn('look back 3 weeks', request)
         self.assertIn('load profile: re-invent', request)
-        alert = next(line.removeprefix('alert: ') for line in request.splitlines()
+        alert = next(line.removeprefix('alert: ') for line in lines
                      if line.startswith('alert: '))
         self.ok('schema')
         self.ok('ignore')
@@ -243,7 +246,8 @@ class EndToEndChainTests(unittest.TestCase):
         original = self.task.read_bytes()
         arguments = ('load', '--profile', profile['profile'],
                      '--task', 'docs/tasks/TASK.md', '--field', 'ALERT=' + alert,
-                     '--field', 'RHYMING_HISTORICAL_WINDOW_DAYS=21')
+                     '--field', 'RHYMING_HISTORICAL_WINDOW_DAYS=21',
+                     '--field', 'SLACK_CHANNEL=' + slack)
         preview = self.ok(*arguments, '--dry-run')
         self.assertEqual(self.task.read_bytes(), original)
         loaded = self.ok(*arguments)
@@ -258,10 +262,29 @@ class EndToEndChainTests(unittest.TestCase):
         self.assertEqual(self.store.read_bytes(), before)
         shown = self.ok('show', '--profile', 're-invent')['fields']
         self.assertEqual(shown['RHYMING_HISTORICAL_WINDOW_DAYS'], '14')
+        self.assertEqual(shown['SLACK_CHANNEL'], 'C01EXAMPLE01')
+        self.assertNotEqual(slack, shown['SLACK_CHANNEL'])
         self.assertEqual(self.ok('endpoints', '--profile', 're-invent')
                          ['historical_window_days'], 14)
         self.assertTrue(self.ok('list')['ignored'])
         self.assertEqual(self.git('ls-files', '.env').stdout, '')
+
+    def test_missing_demo_profile_preserves_draft_and_store(self):
+        """A missing named profile cannot become invented task resources."""
+        self.ok('schema')
+        self.ok('ignore')
+        self.ok('init')
+        self.task.write_text(TEMPLATE.read_text())
+        original_task = self.task.read_bytes()
+        original_store = self.store.read_bytes()
+        for preview in (('--dry-run',), ()):
+            with self.subTest(preview=bool(preview)):
+                self.assertIn('re-invent', self.fails(
+                    'load', '--profile', 're-invent',
+                    '--task', 'docs/tasks/TASK.md', *preview))
+                self.assertEqual(self.task.read_bytes(), original_task)
+                self.assertEqual(self.store.read_bytes(), original_store)
+        self.assertEqual(self.ok('list')['profiles'], [])
 
 
 if __name__ == '__main__':
