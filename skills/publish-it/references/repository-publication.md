@@ -65,6 +65,17 @@ was unavoidable. Commit only inventoried files: no task or log directories, cred
 transcripts or unreferenced files. A task-only publication commits the TASK and a `README.md`
 stating its actual scope.
 
+For an investigation report, always include a package `README.md` with the investigation title,
+relative links to the selected report formats and parent TASK, and a concise **Root cause summary**.
+Summarize what the report establishes, the causal explanation it supports, and the remediation
+it proposes. When root cause is open, state that directly and distinguish observed evidence from
+candidate mechanisms, missing verification and proposed fixes. Use only the canonical report;
+do not invent a cause or rerun the investigation to populate the README. Keep publication
+mechanics, packaging notes and branch/merge status in the publication receipt or pull request,
+rather than using them as the README's summary. A task-only package still states its actual scope
+and does not invent investigation findings.
+
+
 ## Resume instead of duplicating
 
 Before creating anything, look for an existing `publish/<slug>` branch or an open pull request
