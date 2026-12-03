@@ -1,7 +1,7 @@
 ## Resources
 
 - Repo (Bitbucket/Github): `https://bitbucket.org/example-org/observability-config/src/master/`
-- Slack channel: `C01EXAMPLE01`
+- Slack channel: `C01EXAMPLED0T`
 - AWS account: `demo-eu`
 - AWS region: `eu-central-1`
 - Grafana context: `example-org-eu`
