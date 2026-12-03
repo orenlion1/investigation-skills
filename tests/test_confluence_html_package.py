@@ -113,6 +113,29 @@ class ConfluenceHtmlPackageTests(unittest.TestCase):
         self.assertNotEqual(self.run_package().returncode, 0)
         self.assertFalse(self.output.exists())
 
+    def test_safe_report_column_widths_are_preserved(self):
+        self.source.write_text('<html data-theme="light"><table><colgroup>'
+                               '<col style="width:25%"><col style="width:75%">'
+                               '</colgroup><tbody><tr><td>Finding</td><td>Evidence</td>'
+                               '</tr></tbody></table></html>')
+        before = self.source.read_bytes()
+        result = self.run_package()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        columns = [attrs for tag, attrs in Tags(self.output.read_text()).tags if tag == 'col']
+        self.assertEqual([attrs['style'] for attrs in columns], ['width:25%', 'width:75%'])
+        self.assertEqual(self.source.read_bytes(), before)
+
+    def test_column_width_support_rejects_active_or_unbounded_styles(self):
+        for width in ('25%;background:url(https://example.com/image.png)',
+                      'expression(alert(1))', '-1%', '101%', 'calc(100% - 1px)',
+                      r'25%;\62 ackground:red'):
+            with self.subTest(width=width):
+                self.source.write_text('<html data-theme="light"><table><colgroup>'
+                                       f'<col style="width:{width}"></colgroup>'
+                                       '<tr><td>Finding</td></tr></table></html>')
+                self.assertNotEqual(self.run_package().returncode, 0)
+                self.assertFalse(self.output.exists())
+
     def test_local_links_remain_explicit_mapping_work_and_existing_output_is_preserved(self):
         self.source.write_text('<html data-theme="system"><a href="prior.md#E1">Prior</a></html>')
         result = self.run_package()

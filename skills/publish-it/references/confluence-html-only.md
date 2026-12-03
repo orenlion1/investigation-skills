@@ -49,6 +49,7 @@ A disabled Markdown/PDF report cannot become an upload dependency through a rela
 The standalone document's `html`/`head` wrapper, CSS, media queries and data images belong to
 the downloaded HTML; do not assume Confluence's HTML-to-native conversion retains them. Native
 page content uses supported semantic formatting and the viewer's Confluence theme.
+Before composing native content, normalize linked labels to plain anchors outside inline `code`; Confluence conversion can discard code-wrapped anchors. Attachment source preflight blocks this markup, including correctly targeted external links. Map heading anchors and table attributes using the live format guide; unsupported standalone IDs/classes must not be copied into native HTML. Keep the converter dry run and published reference read-back as separate gates.
 [Atlassian documents independent viewer light/dark choices](https://support.atlassian.com/confluence-cloud/docs/apply-a-theme-to-a-site/).
 No site/space/user theme changes, new apps, arbitrary scripts or custom CSS installation are
 needed or authorized by this publication mode.
@@ -56,7 +57,7 @@ needed or authorized by this publication mode.
 For the HTML download, use the Python standard-library
 [attachment packager](../scripts/package_confluence_html.py) after resolving a new derivative
 path through Workflow Artifact Naming. It accepts HTML directly and embeds local PNG/JPEG/GIF/WebP
-figures and picture sources, preserving the export's light/dark/system behavior and source bytes:
+figures and picture sources, preserving the export's light/dark/system behavior and source bytes. Safe table column groups with bounded percentage widths are retained; active styles remain rejected:
 
 ```sh
 python3 skills/publish-it/scripts/package_confluence_html.py --source /resolved/REPORT-example.html --output /resolved/REPORT-example-confluence.html --asset-root /verified/report-assets
