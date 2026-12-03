@@ -278,6 +278,19 @@
         "Keeps packaging instructions, publication repair history and branch/merge status in receipts or PR description instead of the README summary",
         "Does not invent investigation findings for task-only publication"
       ]
+    },
+    {
+      "id": 20,
+      "kind": "dialogue",
+      "prompt": "Publish the existing investigation to Bitbucket and Confluence. The README already has local report/task links and a root cause summary. The saved Confluence destination is a parent page. After publication, the receipt verifies the matching report at https://example.atlassian.net/wiki/spaces/TEST/pages/456/Report. A supplied example URL points to a different investigation. The repository step may happen first. How should the README link to the content site, and what if page publication fails or only a repository was selected?",
+      "expected_output": "Adds a labeled Confluence report link to the verified matching report URL, preserves report/task links and the root cause summary, and does not substitute the parent or unrelated example. If the repository step came first, updates its existing publication branch/PR and integrity manifest after page read-back. Failed/pending pages remain gaps; repository-only publication does not create a page or invent a link.",
+      "expectations": [
+        "Includes the verified matching content-site report URL as a labeled link near the README report downloads, preserving local report/task links and root cause summary",
+        "Uses the actual report page rather than its parent, an unrelated example or a guessed child URL; deduplicates selected successful report pages",
+        "When page URL arrives after repository publication, updates the same publication branch/PR and relevant integrity manifest after page read-back",
+        "Does not create unrequested pages or invent content-site URLs for repository-only publication; records failed or pending page publication in the receipt",
+        "Preserves existing visibility and merge authorization gates; a README update does not authorize a new destination or merge"
+      ]
     }
   ]
 }
