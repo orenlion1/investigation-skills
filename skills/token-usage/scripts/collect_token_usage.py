@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read explicitly selected Codex transcripts; emit task-bound metadata only.
+"""Read explicitly selected Codex/Claude transcripts; emit task-bound metadata only.
 
 Adapted from Agent Tasks local-usage semantics at commit
 f274648836361bfa05a62f86d88a0191a708632f: skills/agent-task/scripts/collect_local_usage.py
@@ -87,6 +87,96 @@ def parent_id(metadata):
     return identity(parent) if parent else None
 
 
+def claude_usage(values):
+    """Anthropic input excludes cache reads/writes; normalize to inclusive input."""
+    require(isinstance(values, dict), "invalid_usage")
+    keys = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
+    for key in keys:
+        require(values.get(key) is None or type(values[key]) is int and values[key] >= 0,
+                "invalid_usage_count")
+    inclusive = (sum(values[key] for key in keys[:3])
+                 if all(values.get(key) is not None for key in keys[:3]) else None)
+    output = values.get("output_tokens")
+    return usage({"input_tokens": inclusive, "output_tokens": output,
+                  "cached_input_tokens": values.get("cache_read_input_tokens"),
+                  "cache_write_input_tokens": values.get("cache_creation_input_tokens"),
+                  "total_tokens": inclusive + output if inclusive is not None and output is not None else None})
+
+
+def read_claude(selected, records, gaps, raw):
+    thread = identity(selected["thread_id"])
+    own = [row for row in records.values() if row.get("sessionId")]
+    require(own, "missing_session_identity")
+    agent = selected.get("agent_id")
+    native_session = identity(own[0]["sessionId"])
+    require(all(row["sessionId"] == native_session for row in own), "source_identity_mismatch")
+    if agent:
+        require(identity(agent) == thread and any(row.get("agentId") == agent for row in own)
+                and all(row.get("agentId", agent) == agent for row in own), "source_identity_mismatch")
+    else:
+        require(native_session == thread and not any(row.get("isSidechain") for row in own),
+                "source_identity_mismatch")
+    source = {"host": "claude", "thread_id": thread, "parent": None, "records": records,
+              "sha256": hashlib.sha256(raw).hexdigest(), "gaps": gaps,
+              "turns": {}, "active": {}, "native": [], "snapshots": [], "compactions": set()}
+    ancestry, active = {}, None
+    responses, unmetered = {}, []
+    for number, record in records.items():
+        message = record.get("message") or {}
+        content = message.get("content", []) if isinstance(message, dict) else []
+        tool_result = isinstance(content, list) and any(item.get("type") == "tool_result"
+                                                      for item in content if isinstance(item, dict))
+        parent = record.get("parentUuid")
+        if record.get("type") == "user" and not tool_result and not record.get("isMeta") and not record.get("isCompactSummary"):
+            active = identity(record.get("uuid"))
+            source["turns"][active] = {"root_turn_id": active, "parent_turn_id": None}
+        elif parent in ancestry:
+            active = ancestry[parent]
+        elif record.get("type") == "assistant":
+            # Missing native ancestry is not permission to charge the latest user.
+            active = None
+        if record.get("uuid"):
+            uid = identity(record["uuid"])
+            require(uid not in ancestry or ancestry[uid] == active, "conflicting_turn_identity")
+            ancestry[uid] = active
+        source["active"][number] = active
+        if record.get("type") == "assistant" and isinstance(message, dict) and message.get("usage") is None:
+            unmetered.append({"response_id": message.get("id"), "turn_id": active,
+                              "observed_at": record["timestamp"], "source_line": number,
+                              "record_sha256": digest(record)})
+        if record.get("type") == "assistant" and isinstance(message, dict) and message.get("usage") is not None:
+            response_id = identity(message.get("id"))
+            values = claude_usage(message["usage"])
+            if response_id in responses:
+                require(responses[response_id]["usage"] == values and responses[response_id]["turn_id"] == active,
+                        "conflicting_response_usage")
+                continue
+            model = message.get("model")
+            require(model is None or isinstance(model, str) and re.fullmatch(r"[A-Za-z0-9._:/-]{1,160}", model),
+                    "invalid_identity")
+            row = {"thread_id": thread, "session_id": thread, "turn_id": active,
+                   "root_turn_id": active, "response_id": response_id, "observed_at": record["timestamp"],
+                   "usage": values, "turn_cumulative_usage": None, "source_line": number,
+                   "record_sha256": digest(record), "source_kind": "claude_response", "model": model}
+            responses[response_id] = row
+            source["native"].append(row)
+    source["unmetered"] = unmetered
+    return source
+
+
+def request_content(source, record):
+    if source["host"] == "claude":
+        require(record.get("type") == "user" and not record.get("isMeta")
+                and not record.get("isCompactSummary") and not any(
+                    part.get("type") == "tool_result" for part in record.get("message", {}).get("content", [])
+                    if isinstance(part, dict)), "user_request_required")
+        return record.get("message", {}).get("content", [])
+    payload = record.get("payload", {})
+    require(record.get("type") == "response_item" and payload.get("role") == "user",
+            "user_request_required")
+    return payload.get("content", [])
+
+
 def read_source(selected):
     path = Path(selected["path"])
     require(path.is_absolute() and path.is_file() and not path.is_symlink()
@@ -109,11 +199,14 @@ def read_source(selected):
         require(isinstance(record, dict), "malformed_source")
         records[number] = record
     first = records.get(1, {})
-    require(first.get("type") == "session_meta", "missing_session_identity")
+    if first.get("type") != "session_meta":
+        require(selected.get("host", "claude") == "claude", "source_host_mismatch")
+        return read_claude(selected, records, gaps, raw)
+    require(selected.get("host", "codex") == "codex", "source_host_mismatch")
     meta = first["payload"]
     thread = identity(selected["thread_id"])
     require(meta.get("id") == thread, "source_identity_mismatch")
-    source = {"thread_id": thread, "parent": parent_id(meta), "records": records,
+    source = {"host": "codex", "thread_id": thread, "parent": parent_id(meta), "records": records,
               "sha256": hashlib.sha256(raw).hexdigest(), "gaps": gaps,
               "turns": {}, "active": {}, "native": [], "snapshots": [], "compactions": set()}
     active, models = None, {}
@@ -174,6 +267,24 @@ def prove_task_resolution(sources, binding, artifact, end, continuations, proof_
     _, record, active = proved_record(sources, proof)
     payload = record.get('payload', {})
     item = payload.get('item', {})
+    if sources[thread]['host'] == 'claude':
+        # Native Bash tool results report failure through is_error/interrupted.
+        result = record.get('toolUseResult', {})
+        parts = record.get('message', {}).get('content', [])
+        results = [part for part in parts if part.get('type') == 'tool_result'] if isinstance(parts, list) else []
+        require(record.get('type') == 'user' and len(results) == 1
+                and not results[0].get('is_error', False) and result.get('interrupted') is False,
+                'successful_task_resolution_required')
+        call = results[0].get('tool_use_id')
+        require(any(part.get('type') == 'tool_use' and part.get('id') == call and part.get('name') == 'Bash'
+                    for line, prior in sources[thread]['records'].items()
+                    if line < proof['source_line'] and sources[thread]['active'][line] == active
+                    for part in (prior.get('message', {}).get('content', [])
+                                 if isinstance(prior.get('message', {}).get('content'), list) else [])),
+                'successful_task_resolution_required')
+        payload = {'turn_id': active, 'type': 'item_completed'}
+        item = {'type': 'CommandExecution', 'status': 'completed', 'exit_code': 0,
+                'cwd': record.get('cwd', ''), 'aggregated_output': result.get('stdout', '')}
     require(payload.get('turn_id') == active, 'task_resolution_wrong_turn')
     resolved = (thread, active)
     while resolved != (thread, turn) and resolved in continuations:
@@ -181,7 +292,7 @@ def prove_task_resolution(sources, binding, artifact, end, continuations, proof_
     require(resolved == (thread, turn), 'task_resolution_wrong_turn')
     require(proof['source_line'] > proof_lines[(thread, active)],
             'task_resolution_before_turn_request')
-    require(record.get('type') == 'event_msg' and payload.get('type') == 'item_completed'
+    require((record.get('type') == 'event_msg' or sources[thread]['host'] == 'claude') and payload.get('type') == 'item_completed'
             and item.get('type') == 'CommandExecution' and item.get('status') == 'completed'
             and type(item.get('exit_code')) is int and item['exit_code'] == 0,
             'successful_task_resolution_required')
@@ -214,10 +325,7 @@ def bind_turns(sources, bindings, artifact, end):
         require(binding["proof"].get("thread_id", thread) == thread, "request_proof_wrong_thread")
         source, record, active = proved_record(sources, {**binding["proof"], "thread_id": thread})
         require(source["parent"] is None and active == turn, "root_turn_proof_mismatch")
-        payload = record.get("payload", {})
-        require(record.get("type") == "response_item" and payload.get("role") == "user",
-                "user_request_required")
-        content = payload.get("content", [])
+        content = request_content(source, record)
         text = content if isinstance(content, str) else "\n".join(
             item.get("text", "") for item in content if item.get("type") in ("text", "input_text"))
         require(not re.search(r"#\s*AGENTS\.md|<INSTRUCTIONS>|<environment_context>|<system>|<developer>",
@@ -259,7 +367,8 @@ def bind_turns(sources, bindings, artifact, end):
         for thread, source in sources.items():
             for turn, boundary in source["turns"].items():
                 parent = admitted.get((source["parent"], boundary["parent_turn_id"]))
-                if source["parent"] and parent and boundary["root_turn_id"] == parent[1] and (thread, turn) not in admitted:
+                if (source["parent"] and parent and (boundary.get("verified_parent_link")
+                        or boundary["root_turn_id"] == parent[1]) and (thread, turn) not in admitted):
                     admitted[(thread, turn)] = parent
                     changed = True
     return admitted
@@ -304,8 +413,13 @@ def missing_sources(manifest, sources, admitted, start, end):
         calls = {}
         for number, record in source["records"].items():
             turn = source["active"][number]
-            if (thread, turn) not in admitted or not start <= timestamp(record["timestamp"]) <= end:
+            if ((thread, turn) not in admitted or not record.get("timestamp")
+                    or not start <= timestamp(record["timestamp"]) <= end):
                 continue
+            if source["host"] == "claude":
+                child = record.get("toolUseResult", {})
+                if isinstance(child, dict) and child.get("agentId"):
+                    expected.add(identity(child["agentId"]))
             payload = record.get("payload", {})
             if record.get("type") != "response_item" or not isinstance(payload, dict):
                 continue
@@ -365,6 +479,46 @@ def prove_endpoint(sources, admitted, proof, expected, artifact, key):
             "source_line": proof["source_line"], "sha256": proof["sha256"]}
 
 
+def link_claude_children(sources, selected):
+    for item in selected:
+        source = sources[item["thread_id"]]
+        if source["host"] != "claude" or not item.get("agent_id"):
+            continue
+        proof = item.get("parent_link")
+        require(isinstance(proof, dict), "child_parent_proof_required")
+        parent, record, parent_turn = proved_record(sources, proof)
+        require(parent["host"] == "claude" and parent is not source
+                and record.get("toolUseResult", {}).get("agentId") == source["thread_id"],
+                "child_parent_mismatch")
+        parts = record.get("message", {}).get("content", [])
+        results = [part for part in parts if part.get("type") == "tool_result"] if isinstance(parts, list) else []
+        require(len(results) == 1 and not results[0].get("is_error", False), "child_parent_mismatch")
+        call_id = results[0].get("tool_use_id")
+        calls = [part for line, prior in parent["records"].items() if line < proof["source_line"]
+                 and parent["active"][line] == parent_turn
+                 for part in (prior.get("message", {}).get("content", [])
+                              if isinstance(prior.get("message", {}).get("content"), list) else [])
+                 if part.get("type") == "tool_use" and part.get("id") == call_id
+                 and part.get("name") in ("Task", "Agent")]
+        require(calls and all(call.get("input") == calls[0].get("input") for call in calls),
+                "child_dispatch_required")
+        child, prompt, child_turn = proved_record(sources, {**proof["child_prompt"],
+                                                           "thread_id": source["thread_id"]})
+        dispatches = [prior for line, prior in parent["records"].items() if line < proof["source_line"]
+                      and parent["active"][line] == parent_turn
+                      and any(part.get("type") == "tool_use" and part.get("id") == call_id
+                              for part in (prior.get("message", {}).get("content", [])
+                                  if isinstance(prior.get("message", {}).get("content"), list) else []))]
+        require(dispatches and timestamp(dispatches[0]["timestamp"]) <= timestamp(prompt["timestamp"])
+                <= timestamp(record["timestamp"]), "child_dispatch_time_mismatch")
+        require(prompt.get("type") == "user" and prompt.get("message", {}).get("content")
+                == calls[0].get("input", {}).get("prompt") and child_turn in source["turns"],
+                "child_prompt_mismatch")
+        source["parent"] = parent["thread_id"]
+        # Admit this dispatched run only, never a reused child's later user turns.
+        source["turns"][child_turn].update(parent_turn_id=parent_turn, verified_parent_link=True)
+
+
 def collect(manifest):
     require(manifest.get("schema") == "investigation-token-usage-bindings/v1", "invalid_manifest_schema")
     artifact = manifest["task_artifact"]
@@ -377,6 +531,7 @@ def collect(manifest):
         source = read_source(item)
         require(source["thread_id"] not in sources, "duplicate_source_thread")
         sources[source["thread_id"]] = source
+    link_claude_children(sources, selected)
     window = manifest["window"]
     start, end = timestamp(window["from"]), timestamp(window["to"])
     require(start <= end, "invalid_window")
@@ -388,6 +543,21 @@ def collect(manifest):
     for thread, source in sources.items():
         gaps.extend({"thread_id": thread, **gap} for gap in source["gaps"]
                     if gap.get("after") is None or timestamp(gap["after"]) <= end)
+        if source["host"] == "claude":
+            metered = {(row["response_id"], row["turn_id"]) for row in source["native"]
+                       if start <= timestamp(row["observed_at"]) <= end}
+            gaps.extend({"thread_id": thread, "turn_id": row["turn_id"],
+                         "source_line": row["source_line"], "record_sha256": row["record_sha256"],
+                         "reason": "claude_response_usage_unavailable"}
+                        for row in source["unmetered"] if (thread, row["turn_id"]) in admitted
+                        and (row["response_id"], row["turn_id"]) not in metered
+                        and start <= timestamp(row["observed_at"]) <= end)
+            gaps.extend({"thread_id": thread, "turn_id": source["active"][line],
+                         "source_line": line, "reason": "compaction_usage_unavailable"}
+                        for line, record in source["records"].items()
+                        if record.get("type") == "system" and record.get("subtype") == "compact_boundary"
+                        and (thread, source["active"][line]) in admitted
+                        and start <= timestamp(record["timestamp"]) <= end)
         native_turns = {row["turn_id"] for row in source["native"]}
         candidates = list(source["native"])
         previous = None
@@ -420,6 +590,8 @@ def collect(manifest):
             if not root or not start <= timestamp(row["observed_at"]) <= end:
                 excluded += 1
                 continue
+            if source["host"] == "claude" and source["parent"]:
+                row = {**row, "session_id": root[0], "root_turn_id": root[1]}
             require((row["session_id"], row["root_turn_id"]) == root, "native_lineage_mismatch")
             key = (thread, row["response_id"])
             comparable = {field: row.get(field) for field in ("session_id", "turn_id", "root_turn_id", "usage", "observed_at", "turn_cumulative_usage")}
@@ -455,7 +627,7 @@ def collect(manifest):
         "compaction_usage": summary([row for row in rows if row["is_compaction"]]),
         "model_usage": [{"model": model, **summary([row for row in rows if row["model"] == model])}
                         for model in sorted({row["model"] for row in rows}, key=lambda item: item or "")],
-        "sessions": [{"thread_id": thread, "source_sha256": source["sha256"],
+        "sessions": [{"thread_id": thread, "host": source["host"], "source_sha256": source["sha256"],
                       **summary([row for row in rows if row["thread_id"] == thread])}
                      for thread, source in sources.items()],
         "coverage": {"scope": "explicitly selected sources and proved turns within the window",
@@ -474,7 +646,15 @@ def collect(manifest):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", required=True)
+    parser.add_argument("--host", default="evidence", help="auto for live host detection; evidence for offline accounting")
     args = parser.parse_args(argv)
+    if args.host != "evidence":
+        from context_usage import detect
+        import os
+        host = detect(os.environ) if args.host == "auto" else args.host
+        if host not in ("codex", "claude"):
+            print(json.dumps({"status": "skipped", "reason": "unsupported_or_ambiguous_host"}))
+            return 0
     try:
         path = Path(args.manifest)
         require(path.stat().st_size <= 2 * 1024 * 1024, "manifest_size_limit")

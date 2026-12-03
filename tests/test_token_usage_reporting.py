@@ -94,6 +94,30 @@ class TokenReportingTests(unittest.TestCase):
         for omitted in ('coverage', 'sha256', 'source_line', 'Method', str(f.root)):
             self.assertNotIn(omitted, sections['details'])
 
+    def test_context_renderer_requires_same_task_window_and_sessions(self):
+        sys.path.insert(0, str(SCRIPTS))
+        try:
+            import context_usage
+        finally:
+            sys.path.pop(0)
+        data = fixtures.collector.collect(self.fixture.manifest())
+        row = context_usage.observation('codex', {'type': 'event_msg', 'payload': {
+            'type': 'token_count', 'info': {'model_context_window': 1000,
+            'last_token_usage': {'total_tokens': 750}}}}, fixtures.TASK, 'root')
+        row['observed_at'] = data['window']['from']
+        context = context_usage.summarize([row], fixtures.TASK, data['window']['from'], data['window']['to'])
+        sections = renderer().render(data, context=context)
+        self.assertIn('| codex / root | 75.0 | 25.0 | unavailable |', sections['details'])
+        self.assertIn('Total recorded tokens: 110', sections['details'])
+        self.assertLess(sections['details'].index('### Context usage'), sections['details'].index('| Session |'))
+        for key, value in (('task_artifact', 'docs/tasks/TASK-other.md'), ('to', '2026-10-16T10:01:00Z')):
+            invalid = {**context, key: value}
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                renderer().render(data, context=invalid)
+        context['sessions'][0]['host'] = 'claude'
+        with self.assertRaises(ValueError):
+            renderer().render(data, context=context)
+
     def test_renderer_preserves_partial_subtotal_and_genuine_empty_telemetry(self):
         f = self.fixture
         manifest = f.manifest(); manifest['expected_threads'] = ['absent-child']

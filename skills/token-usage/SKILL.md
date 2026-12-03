@@ -8,10 +8,9 @@ description: "Derive an investigation's duration and token usage from explicitly
 ## Overview
 
 Use local conversation evidence to report an observed wall-clock interval and the tokens
-recorded for that investigation. The bundled Python 3.8+ [collector](scripts/collect_token_usage.py)
-uses only the standard library and does not require a lifecycle log or another checkout. It
-supports Codex JSONL; other hosts require a verified adapter, and another provider's counters
-are never reinterpreted using Codex semantics.
+recorded for that investigation. The Python 3.8+ [collector](scripts/collect_token_usage.py) uses the standard library. It
+supports Codex and Claude Code JSONL through native adapters; unsupported hosts skip telemetry
+collection. Provider counters are normalized explicitly, never reinterpreted using Codex semantics.
 
 This skill owns token-usage collection, accounting, report presentation, and validation for
 all repository reports. Other skills and policies reference it instead of maintaining separate
@@ -26,6 +25,12 @@ building or repairing a manifest.
 - Reporting or checking investigation effort (duration and tokens) for an investigation report.
 - Generating the token usage report and report metadata required by repository policy.
 - Attributing editor-driven task turns after an editor/check barrier.
+
+## Host and context telemetry
+
+See [context-telemetry.md](references/context-telemetry.md) for host detection, live progress,
+Codex/Claude adapters, task proofs and context reports. Skip unsupported live
+hosts before telemetry reads; continue the investigation. Context occupancy is never summed.
 
 ## Select the evidence
 
@@ -73,7 +78,7 @@ artifacts before writes. Every manifest must satisfy these rules:
 - Each proof is a 1-based source line plus the SHA-256 of the record's canonical JSON.
 - The first binding proves the exact `run <task-path>` or `edit task <task-path>` user request.
   A shorthand request also needs a `task_resolution` proof of the `Finalized:` command record.
-- Request proofs select the canonical `response_item` with `role: user`, not the adjacent
+- Codex request proofs select the canonical `response_item` with `role: user`, not the adjacent
   `UserMessage` completion event. Never repair a failed hash by inventing a user record.
 - A later user revision is another binding whose `continuation_of` names a previously bound
   turn in that thread, added only after independently verifying that it continues the same
@@ -121,7 +126,7 @@ an authentic original boundary source can be supported. Publication preserves th
 
 ## Interpret and retain accounting evidence
 
-- Sum unique native `token_usage_record.usage` responses once, including identified compaction.
+- Sum unique native `token_usage_record.usage` or Claude `message.id`/`message.usage` responses once, including identified compaction.
   Prefer those records over overlapping `token_count` notifications. Cached input is already
   inside input, reasoning output is already inside output, and total is input plus output.
 - Never sum snapshots, inherited history, or last-context counts as request usage. Baseline
@@ -160,12 +165,14 @@ End the report with **Token usage details**, containing only these elements in t
    and reasoning output as an output subset. Use `unavailable` when no defensible total exists.
 2. **Report processing duration**, observed start, report-generation cutoff, and timezone.
    Keep the exact endpoints and resulting elapsed duration consistent.
-3. A **session/model breakdown table** for the recorded population, with recorded tokens
+3. When captured, **Context usage**: per-session peak used %, minimum free %, and observed
+   completed compactions, through `--context-manifest`.
+4. A **session/model breakdown table** for the recorded population, with recorded tokens
    and response counts where available. Use `unavailable` for missing values; do not invent
    session identities, model names, or counts. This table is the end of the rendered section.
 
 Omit Method, coverage/partial-coverage caveat prose, sourcing diagnostics, proof hashes and
-source-line references, root/child or compaction accounting narratives, inclusion/exclusion
+source-line references, root/child or compaction token accounting narratives, inclusion/exclusion
 explanations, and extraction/refresh commentary. Remove them even when they previously
 appeared before the table; do not move them into another part of the rendered report.
 Keep this metadata in sanitized supporting evidence. Factual `unavailable` fields and
@@ -202,23 +209,15 @@ regenerating selected formats, then apply the owning delivery and evidence check
 - Render the collector's numeric fields and session/model rows from the saved accounting data;
   do not hard-code `unavailable` in a renderer after records have been recovered.
 
-Read each selected report format back: the final section and any subheading must agree across
-formats on totals, duration, start/cutoff, and the recorded population. Compare displayed values and the
-session/model table with the supporting evidence. Verify that the section ends at that table
-and that omitted diagnostics have not reappeared elsewhere. When PDF is selected, check the rendered PDF for
-readable labels and tables. A presentation change does not change historical accounting data.
+Read back every selected format using the [deliverable checks](references/accounting-evidence.md#deliverable-read-back).
 
 ## Common Rationalizations
 
-- "Billing estimates are close enough." Usage derives only from explicitly selected local conversation files, never billing or remote telemetry.
-- "The boundaries are obvious." Task and turn boundaries must be verified before accounting.
-- "Raw transcripts can ship as evidence." Evidence is sanitized before it enters a deliverable.
+- "The provider name proves scope." Native task and ancestry proofs establish scope.
 
 ## Red Flags
 
-- Numbers sourced from memory, billing, or remote telemetry.
-- Unverified task or turn boundaries behind the accounting.
-- Unsanitized conversation content in the report or its evidence.
+- Missing host/session evidence or estimated percentages; see the [adapter reference](references/context-telemetry.md).
 
 ## Verification
 
