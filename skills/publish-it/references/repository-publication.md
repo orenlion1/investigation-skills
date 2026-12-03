@@ -75,6 +75,20 @@ mechanics, packaging notes and branch/merge status in the publication receipt or
 rather than using them as the README's summary. A task-only package still states its actual scope
 and does not invent investigation findings.
 
+When the same investigation also has a content-site publication, include a labeled link near the
+report downloads in this README, such as **Confluence report**. Use the verified published report
+page URL from this publication's receipt or a caller-supplied page whose identity matches the
+report. Link the actual report page, not its configured parent, an unrelated investigation or an
+invented child URL. Include each selected, successfully published content-site report once.
+For repository-only publication with no verified matching page, omit the link; do not create a
+page or reuse another investigation's URL merely to fill the README.
+
+If the repository is published before the page URL is available, finish the page's read-back,
+then update the README and its integrity-manifest entry on the same publication branch/PR.
+Resume an existing matching publication rather than duplicating it. A failed or pending page
+publication remains an explicit gap in the receipt; never label its link as published. Existing
+publication, visibility and merge authorization boundaries still apply.
+
 
 ## Resume instead of duplicating
 
@@ -107,6 +121,8 @@ Verify from the provider, not from the local clone:
 
 - the pushed commit on `publish/<slug>` contains exactly the inventoried files, and each
   file's hash matches the package manifest;
+- the README's content-site links navigate to the verified matching report pages, and its
+  selected report/TASK links still resolve;
 - the report renders in the provider's Markdown view with its figures and adjacent captions,
   and its relative links resolve on that branch;
 - the pull request is open, unmerged, targets the resolved base branch, and contains only the
