@@ -1,6 +1,6 @@
 ---
 name: gcx-cli
-description: "Install gcx and its official Claude or Codex skills, keep them refreshed, and authenticate a selected Grafana context, including browser sign-in. Use when handling gcx setup, Grafana connectivity, or expired sessions. Grafana resource queries belong to parallel-grafana-investigation; this skill supplies their command mechanics."
+description: "Install gcx and its official Claude or Codex skills, keep them refreshed, and authenticate a selected Grafana context, including browser sign-in. Use when handling gcx setup, Grafana connectivity, or expired sessions. Host workflows own query orchestration; this skill supplies command mechanics."
 ---
 <!-- source: self; self-authored: self; managed-by: https://github.com/orenlion1/dotfiles; sync-from: https://github.com/orenlion1/dotfiles; dotfiles-sync-date: 2026-08-30; dotfiles-sync-commit: 42a3e852aa9d6786e9e7f27e3fc77790fea09ffd -->
 
@@ -23,23 +23,12 @@ between <start> and <end> UTC through the parallel Grafana investigation.
 The context names are examples, not defaults. Resolve the actual configured context before
 authentication or live queries, as `aws-mcp` resolves the supplied AWS profile.
 
-When this skill runs as part of an investigation, use the root
-[soft delivery budget](../investigation-delivery/references/delivery-contract.md)
-from request receipt; carry its original start into this work and check it at control boundaries.
-Reuse verified setup and shared evidence; preserve this skill's required coverage and gates.
-
 ## When to Use
 
 Use for gcx installation, bundle preparation, authentication, connectivity and command mechanics.
-Route every user-requested Grafana resource query to
-[Parallel Grafana Investigation](../parallel-grafana-investigation/SKILL.md), including alerts,
-non-alert troubleshooting, exact expressions, telemetry reads, health checks and inventory. That
-skill owns both parallel branches, shared request scope, manifest, reconciliation, Assistant cost
-controls and verification; this skill supplies setup, bundle refresh, context, authentication
-and gcx command mechanics. Setup-only requests stop after the authorized checks; a resource read
-explicitly requested after setup enters that workflow. Internal setup probes, metadata discovery
-and queries within its existing branches never recursively launch another pair. Task-specific
-authoring and incident handling retain their own scope; connecting does not authorize mutations.
+The host supplies query orchestration and timing. Setup-only requests stop after their checks;
+connecting does not authorize mutations. Follow an explicitly selected host query workflow
+when supplied; this skill never installs an investigation workflow as a prerequisite.
 
 ## Ensure gcx and its skills are ready
 
@@ -219,20 +208,11 @@ gcx assistant prompt "$GCX_PROBLEM" --context "$GCX_CONTEXT" \
   --json --no-stream --timeout 300
 ```
 
-Only that designated branch sends the prompt, including any compatible prepared matching handoff
-under [Assistant matching](../rhyming-issue-search/references/assistant-search.md).
-For a compatible handoff, use its prepared `arguments` as the single initial prompt, with
-its explicit context and original plus matching request. Read the matching contract first,
-including for preparation-only work. Retain a pending receipt (prepared/owner references,
-endpoint IDs, context and prompt). Both receipt and summary explicitly keep future matches
-as unverified leads until parent source checks. Append identifiers only after submission;
-never send a separate matching prompt.
-The direct branch uses relevant bundled gcx skills and dedicated reads concurrently; it never
-starts another Assistant prompt. `gcx agent skills get <name>` displays instructions rather
-than executing them. Honor disabled Assistant with zero prompts and direct gcx work only.
-Retain prompt/response identifiers, references and limitations; treat conclusions as leads.
-If Assistant fails, record the sanitized blocker and continue authorized direct reads without
-switching context. Changes, acknowledgments, messages and publication need separate authority.
+Submit Assistant prompts only when requested or authorized by the selected host workflow.
+Honor disabled Assistant with zero prompts; retain identifiers, references and limitations
+and treat conclusions as leads. Direct reads use the relevant refreshed gcx skills.
+`gcx agent skills get <name>` displays instructions rather than executing them.
+Changes, acknowledgments, messages and publication need separate authority.
 
 Direct reads follow [gcx query mechanics](references/query-mechanics.md): datasource and label
 discovery, metrics/logs/traces and inventory command forms, instant versus range flags, limits

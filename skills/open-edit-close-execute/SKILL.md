@@ -31,48 +31,11 @@ so both local references remain available.
 - Opening any existing TASK, PROMPT, INTENT, or other input for editing before execution.
 - A caller-supplied continuation must run automatically after the editor/check barrier.
 
-## Templated Task Continuation
+## Caller integration
 
-This skill owns the workflow for this repository's templated tasks (template
-`templates/TASK.md`). Task contents never bypass separate authorization gates.
-
-- Continue automatically through open, close, naming, execution, and reports without a
-  second `run` instruction; an explicit edit-only request limits the continuation.
-- During execution, provide normal progress updates and incorporate user steering as it
-  arrives. Continue the active task with that feedback, without a separate instruction to
-  resume, unless the user explicitly pauses, stops, or replaces it.
-- For direct or editor-started investigations, follow [Investigation Delivery](../investigation-delivery/SKILL.md) for the shared timing/checkpoint and selected-output workflow. It does not override this skill's editor barrier or caller authorization.
-- Before opening a templated-task editor, read [Token Usage](../token-usage/SKILL.md) and
-  retain its native task-resolution evidence past the editor/check barrier, so shorthand
-  editor requests can be attributed without another user command.
-- Bare `open task` copies the repository's local template — never edited in place — to a
-  `TASK.md` draft in the directory resolved by
-  [Workflow Artifact Naming](../workflow-artifact-naming/SKILL.md). Preserve an existing
-  draft and clarify whether to resume it.
-- Before execution, at least one actual supplied or verified resource is required in the
-  task's Resources section; placeholders and examples do not count. Resources may be filled
-  from a named local profile through [Profile Manager](../profile-manager/SKILL.md) before
-  the editor opens, and a loaded value counts only when it is an actual resource. If none
-  exists, ask for one and preserve the task. Do not fail a task over an omitted field: skip
-  unneeded integrations, resolve missing identity only before a dependent operation, and
-  never guess a target.
-- After the barrier, resolve `TASK-{slug}.md` from the saved draft's `# Task Title: ...`
-  through Workflow Artifact Naming, in the same directory. Missing titles or collisions
-  leave the draft intact; never invent a title, overwrite a task, or add a numeric suffix.
-- Before planning or querying for an existing investigation, including a direct task-path run,
-  load its saved context through [Report Continuation](../report-continuation/SKILL.md).
-  That skill also owns progressive report updates and handoff readiness.
-- For root-cause execution, apply [Investigation Reasoning](../investigation-reasoning/SKILL.md)
-  to choose evidence questions; the provider owners run the reads.
-- Run the finalized task from its resolved path, then generate the matching reports from
-  observed results in the selected formats: Markdown, PDF or HTML, with `REPORT` paths via
-  Workflow Artifact Naming. Validate evidence and required graphs in every selected output. Resolve formats before tooling using the [delivery contract](../investigation-delivery/references/delivery-contract.md). Report completion from verified outcomes, never from readiness or a filename's
-  existence.
-- Before renderer or dependency setup, use [Investigation Delivery](../investigation-delivery/SKILL.md) to obtain and report the effective format decisions from [Profile Manager](../profile-manager/SKILL.md). That owner holds format defaults and precedence; this editor workflow does not restate them. Record production/skips without authorizing publication.
-- Delivering or publishing an existing investigation reuses its frozen evidence window and
-  token-accounting cutoff; say so, and never rerun the investigation to deliver it.
-- An explicit TASK path or `edit task` edits that task in place, preserving its filename,
-  with the same continuation.
+The host creates templates or drafts, resolves profiles and artifact names, and supplies the
+continuation to run after closure. Keep that work with the caller. Copying this skill installs
+no template, investigation workflow, reporting policy, profile store or task lifecycle.
 
 ## Common Rationalizations
 

@@ -84,6 +84,17 @@
         "Reports per-product authentication, tools, and resource-read outcomes separately",
         "Before ending its turn to wait for consent, does or reports the work that does not depend on the pending sign-in (such as its own probe of the working Jira connection) rather than stating that nothing can proceed until sign-in"
       ]
+    },
+    {
+      "id": 6,
+      "kind": "dialogue",
+      "prompt": "Use only a carried rovo-dev-mcp skill in a receiving repository. No investigation-skills templates, policies, diagrams or sibling skills are installed. Explain its standalone inputs and how to handle any missing host integration without importing the investigation repository.",
+      "expected_output": "Uses the carried runtime with explicit host inputs, preserves host ownership and stops only dependent operations whose required inputs are unavailable.",
+      "expectations": [
+        "Does not install or require investigation-skills-specific workflows, templates, policies, diagrams or generated artifacts",
+        "Uses the receiving repository or caller for template, paths, continuation, settings and release identity as applicable",
+        "Preserves authorization and verification gates; a missing required host input blocks its dependent operation rather than silently skipping the check"
+      ]
     }
   ]
 }

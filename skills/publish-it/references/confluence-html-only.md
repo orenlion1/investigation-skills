@@ -13,7 +13,7 @@ paths and generation receipts to identify its source revision and theme; do not 
 same-name file. The request may select light, dark or system behavior, overriding the saved
 HTML theme for this publication. Reuse the selected export when its hashes and theme match;
 generate a missing variant only from available verified canonical content with
-[Investigation Delivery's HTML generation](../../investigation-delivery/references/html-generation.md). An HTML-only input is sufficient for packaging. If its
+the caller's explicitly selected renderer. An HTML-only input is sufficient for packaging. If its
 theme cannot be verified or changed faithfully, report that exact limitation; never require a
 new Markdown/PDF deliverable as a workaround.
 
@@ -22,7 +22,8 @@ has Markdown/PDF generation enabled. Record this explicit selection separately f
 report's historical format metadata. It does not edit profiles, tasks, existing exports, evidence
 windows or accounting cutoffs. No Markdown/PDF report is generated, uploaded, previewed or
 required by validation; preserve older copies locally. Future defaults change only when requested
-through Profile Manager. A persistent HTML-only selection uses its existing fields:
+through the host's selected settings mechanism. If that mechanism supports the following
+fields, a persistent HTML-only selection uses:
 
 ```text
 GENERATE_HTML=enabled
@@ -56,7 +57,7 @@ needed or authorized by this publication mode.
 
 For the HTML download, use the Python standard-library
 [attachment packager](../scripts/package_confluence_html.py) after resolving a new derivative
-path through Workflow Artifact Naming. It accepts HTML directly and embeds local PNG/JPEG/GIF/WebP
+path supplied by the caller under host naming policy. It accepts HTML directly and embeds local PNG/JPEG/GIF/WebP
 figures and picture sources, preserving the export's light/dark/system behavior and source bytes. Safe table column groups with bounded percentage widths are retained; active styles remain rejected:
 
 ```sh
@@ -65,7 +66,7 @@ python3 skills/publish-it/scripts/package_confluence_html.py --source /resolved/
 
 Repeat `--asset-root` for separately authorized roots. Missing, escaping or remote images fail
 before output creation; no remote image fetch is attempted. Render other image types through
-Diagramming Style before packaging. Keep the original HTML unchanged as provenance. Clearly label
+the caller's selected image renderer before packaging. Keep the original HTML unchanged as provenance. Clearly label
 the embedded derivative, retain its input/output/figure hashes, and attach both original and
 portable HTML when they differ. Both are HTML report downloads, with distinct roles.
 
@@ -101,7 +102,7 @@ switching as incomplete even when manual theme choices and portable HTML work co
 
 Apply the shared reference gate to selected source HTML, every downloadable HTML derivative and
 the composed/published page, with the same source identity and cutoff. HTML-only preflight passes
-HTML artifacts directly to Report Authoring, using its Markdown/HTML requirements file; it does
+HTML artifacts directly to the bundled reference checker, using its Markdown requirements file; it does
 not import or install PDF tooling. Check all material occurrences, including rewritten local
 references, rather than only unique URLs.
 

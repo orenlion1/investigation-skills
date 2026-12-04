@@ -381,3 +381,29 @@ the catalog private from the executor; sandboxing and spend enforcement remain a
 ## License
 
 [MIT License](LICENSE). External tools retain their own licenses.
+
+## Distributable skills
+
+The [catalog](skill-sync-catalog.json) exposes these 11 independent packages:
+`profile-manager`, `aws-mcp`, `aws-architecture-diagrams`, `gcx-cli`,
+`open-edit-close-execute`, `publish-it`, `release-it`, `rovo-dev-mcp`, `slack-mcp`,
+`token-usage`, and `workflow-artifact-naming`. Their complete skill folders are the runtime
+boundaries; no investigation-specific skill, root policy, template, diagram, profile store
+or generated artifact is installed.
+
+[Skill Sync](https://github.com/orenlion1/skill-sync) owns publishing reproducible packages,
+adoption, read-only freshness/drift checks and explicit updates. It is a separate private
+tool repository; receiving repositories use their existing access to the selected source.
+Select released catalog versions, not main. Distribution release identity and checksums live
+in the downstream lock; imported skills retain their original upstream metadata.
+
+Profile Manager reads the receiving host's own template through `--template`,
+`profile-manager.json`, or its existing `templates/TASK.md`. Release It requires the receiving
+host's own release contract and verified remote. No host input is invented by adoption.
+Publication reference validation is bundled with Publish It; renderer dependencies remain
+conditional on the supplied formats.
+
+This repository's templated investigation continuation and provider orchestration remain in
+[Investigation Delivery's host integration](skills/investigation-delivery/references/host-integration.md),
+loaded through root routing. Independent editor and naming packages receive caller-selected
+continuations instead. Existing investigation gates and authorization remain applicable here.

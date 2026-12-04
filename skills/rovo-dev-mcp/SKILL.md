@@ -15,10 +15,8 @@ Bitbucket discovery. Rovo Dev is one client context; the endpoint and tool contr
 the current Atlassian Rovo MCP server. Keep Git transport and broader Jira or Confluence
 workflows in their owning tools or skills.
 
-When this skill runs as part of an investigation, use the root
-[soft delivery budget](../investigation-delivery/references/delivery-contract.md)
-from request receipt; carry its original start into this work and check it at control boundaries.
-Reuse verified setup and shared evidence; preserve this skill's required coverage and gates.
+When a host supplies investigation timing or checkpoints, retain its original request
+boundary and shared evidence. Provider setup alone requires no investigation workflow.
 
 ## When to Use
 

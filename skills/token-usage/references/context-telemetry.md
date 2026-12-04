@@ -72,7 +72,7 @@ also expose missing sources. Source inventory completeness remains unproven.
 
 At investigation start, retain the verified TASK and native session identity. At existing
 checkpoints, pass an available native record to the capture helper on stdin. Resolve each new
-private evidence destination through Workflow Artifact Naming; existing files are never
+private evidence destination from the caller under its host naming policy; existing files are never
 replaced. Capture preserves a native record timestamp when supplied and records a separate present capture
 time; timestamp-free live feeds use capture time. Never relabel a replayed historical record as
 a current observation or fabricate a historical timestamp.

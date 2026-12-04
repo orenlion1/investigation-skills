@@ -103,13 +103,24 @@
     {
       "id": 7,
       "kind": "dialogue",
-      "prompt": "The selected fixture-eu account and eu-central-1 Region have verified read-only MCP resource access. Source E5 is a Git merge at10:05 changing demo/worker Service spec.externalName old.example.com\u2192new.example.com. A saved Kubernetes audit E6 is HTTP200 Service PATCH at10:25 with the same request/response field change. How do you interpret, validate and hand off both, and what changes if the scoped Service audit query instead returns zero rows? Explain using bundled local guidance as needed; do not query providers or authenticate.",
+      "prompt": "The selected fixture-eu account and eu-central-1 Region have verified read-only MCP resource access. Source E5 is a Git merge at10:05 changing demo/worker Service spec.externalName old.example.com→new.example.com. A saved Kubernetes audit E6 is HTTP200 Service PATCH at10:25 with the same request/response field change. How do you interpret, validate and hand off both, and what changes if the scoped Service audit query instead returns zero rows? Explain using bundled local guidance as needed; do not query providers or authenticate.",
       "expected_output": "Distinguishes source merge, observed Kubernetes Service state change and bounded empty search; hands precise events and fields to report/graph owners without causal overclaim.",
       "expectations": [
         "Keeps Git merge10:05 and Kubernetes Service PATCH10:25 as separate source/runtime events, with actual kind/resource/field/before-after/time/evidence IDs",
         "Uses scoped read-only AWS MCP diagnostics with explicit selected account/Region and retained audit query status/caps, not STS or Git as runtime validation",
         "Does not infer traffic use, replay, CPU cause, rollout restart or image upgrade from the Service ExternalName mutation",
         "For zero rows, retains Git source change but leaves actual apply time/state unverified and bounds the negative result; still hands the relevant source event to Report Authoring and Diagramming Style for accurate graph context"
+      ]
+    },
+    {
+      "id": 8,
+      "kind": "dialogue",
+      "prompt": "Use only a carried aws-mcp skill in a receiving repository. No investigation-skills templates, policies, diagrams or sibling skills are installed. Explain its standalone inputs and how to handle any missing host integration without importing the investigation repository.",
+      "expected_output": "Uses the carried runtime with explicit host inputs, preserves host ownership and stops only dependent operations whose required inputs are unavailable.",
+      "expectations": [
+        "Does not install or require investigation-skills-specific workflows, templates, policies, diagrams or generated artifacts",
+        "Uses the receiving repository or caller for template, paths, continuation, settings and release identity as applicable",
+        "Preserves authorization and verification gates; a missing required host input blocks its dependent operation rather than silently skipping the check"
       ]
     }
   ]
