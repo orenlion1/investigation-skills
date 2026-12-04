@@ -3,7 +3,7 @@
 Use this guidance only within an explicitly authorized publication whose effective destination
 list names a repository. It delivers the packaged investigation artifacts to a GitHub or
 Bitbucket repository as one publication branch and one pull request. The package, the
-[reference gate](../../report-authoring/references/reference-completeness.md) and the evidence
+reference gate (when supplied by the host) and the evidence
 rules are the ones [Publish It](../SKILL.md) already applied; this procedure adds only what a
 repository destination needs.
 
@@ -34,7 +34,7 @@ record the destination as blocked and continue with the others.
 ## Access and tooling
 
 - GitHub: approved GitHub tooling with the user's existing access.
-- Bitbucket: [Rovo Dev MCP](../../rovo-dev-mcp/SKILL.md) for authentication, discovery and pull
+- Bitbucket: Rovo Dev MCP (when supplied by the host) for authentication, discovery and pull
   request operations its live tool schemas offer; Git over the user's existing authenticated
   remote for the branch push.
 
@@ -45,7 +45,7 @@ configuration, store credentials, or embed tokens in remote URLs, commit message
 
 Work in a fresh clone or worktree of the destination repository outside the caller's working
 tree, on the branch `publish/<slug>` created from the base branch, where `<slug>` is the
-verified artifact slug from [Workflow Artifact Naming](../../workflow-artifact-naming/SKILL.md).
+verified artifact slug from Workflow Artifact Naming (when supplied by the host).
 
 Place the package under `<directory>/<slug>/`, keeping the report's own relative layout so its
 figures and cited assets resolve without edits:

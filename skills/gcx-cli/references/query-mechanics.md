@@ -1,7 +1,7 @@
 # gcx query mechanics
 
 Command mechanics for the direct reads that
-[Parallel Grafana Investigation](../../parallel-grafana-investigation/SKILL.md) owns. Every
+Parallel Grafana Investigation (when supplied by the host) owns. Every
 command passes the resolved `--context`; refresh, context and authentication rules are in
 [SKILL.md](../SKILL.md).
 

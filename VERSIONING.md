@@ -103,3 +103,18 @@ remains immutable; fix forward through a new protected PR and version.
 Report the preparation PR/head, merge SHA, annotated tag/peeled SHA, successful workflow,
 published Release URL and notes verification, validation results, and remaining gaps.
 Do not claim native plugin installation or host parity: this release ships source skills.
+
+## Carried-skill distribution
+
+`skill-sync-catalog.json` declares the 11 independently adoptable skill folders. A source
+release supplies the distribution version and immutable commit; it does not rewrite imported
+`metadata.version` or their upstream provenance pins. Skill Sync computes per-file checksums
+and executable modes from the release tree. Its exporter creates reproducible archives and
+manifests on explicit invocation; generated packages stay outside tracked source paths.
+Only listed skill runtime folders travel. Host policies, templates, integration adapters,
+private stores and generated investigation outputs never become package payloads.
+
+The private Skill Sync repository owns the updater and export implementation. This public
+repository's CI validates its catalog and independent runtime boundaries without requiring
+credentials to download that private tool. Before publication, use the released tool to
+validate/export the tagged catalog and verify adoption against isolated receiving repos.

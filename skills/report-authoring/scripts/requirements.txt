@@ -1,4 +1,2 @@
-# Full validation for PDF-enabled investigations and repository CI.
-# PyMuPDF retains AGPL-3.0/commercial licensing, not the repository MIT license.
--r requirements-markdown.txt
-PyMuPDF==1.26.7
+# Reference validation runtime is owned by Publish It.
+-r ../../publish-it/scripts/requirements.txt
