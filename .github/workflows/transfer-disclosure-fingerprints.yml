@@ -21,7 +21,7 @@ jobs:
           python-version: '3.14'
       - name: Install pinned encryption dependencies without source credentials
         run: |
-          python3 -m pip install --disable-pip-version-check --only-binary=:all: PyNaCl==1.6.1 cffi==2.0.0 pycparser==2.23
+          python3 -m pip install --disable-pip-version-check --only-binary=:all: PyNaCl==1.6.2 cffi==2.0.0 pycparser==2.23
       - name: Seal only for orenlion1/skill-sync
         env:
           FINGERPRINTS: ${{ secrets.DISCLOSURE_PRIVATE_FINGERPRINTS }}
