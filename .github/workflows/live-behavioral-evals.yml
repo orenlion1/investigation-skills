@@ -45,6 +45,7 @@ permissions:
 
 jobs:
   skills:
+    if: github.repository == 'orenlion1/investigation-skills' && github.ref == 'refs/heads/main'
     name: Resolve requested skills and calculate spend
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -97,7 +98,9 @@ jobs:
   live-evals:
     name: Live evals (${{ matrix.skill }}, ${{ inputs.model }})
     needs: skills
-    runs-on: ubuntu-latest
+    if: github.repository == 'orenlion1/investigation-skills' && github.ref == 'refs/heads/main'
+    environment: live-evals
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
       contents: read
@@ -128,22 +131,31 @@ jobs:
             echo "::error::Repository variables not set:$missing"
             exit 1
           fi
-
-      - name: Install the pinned Claude Code runner
+      - name: Install the checksum-pinned Claude Code runner
         run: |
           set -euo pipefail
-          # Outside the runner's home, so the isolated eval user can run it.
-          sudo "$(command -v npm)" install --global --prefix /opt/claude-code --no-fund --no-audit \
-            @anthropic-ai/claude-code@2.1.332
+          archive="$RUNNER_TEMP/claude-code.tgz"
+          curl --fail --silent --show-error --proto '=https' \
+            https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-2.1.332.tgz \
+            --output "$archive"
+          expected='f4JWhzwYutJIHScC7/dYOPX6s28tt7ZADhsOi8zwOHq5fFPEuUeChh2NMfinSg0GrUckYxaeebC4h0DqiKzLcw=='
+          actual="$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)"
+          test "$actual" = "$expected"
+          tar -xOf "$archive" package/claude > "$RUNNER_TEMP/claude"
+          sudo install -D -m 0755 "$RUNNER_TEMP/claude" /opt/claude-code/bin/claude
           /opt/claude-code/bin/claude --version
-
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.14'
       - name: Prepare offline report and plotting tools
         run: |
           set -euo pipefail
           # Shared read-only runtime outside the private checkout and runner home.
-          sudo python3 -m venv /opt/live-eval-python
-          sudo /opt/live-eval-python/bin/python -m pip install --disable-pip-version-check \
-            -r skill_evals/requirements.txt
+          sudo install -d -o "$(id -u)" -g "$(id -g)" -m 0755 /opt/live-eval-python
+          python3 -m venv /opt/live-eval-python
+          /opt/live-eval-python/bin/python -m pip install --disable-pip-version-check \
+            --require-hashes --only-binary=:all: -r skill_evals/requirements-ci.lock
+          sudo chown -hRP root:root /opt/live-eval-python
           /opt/live-eval-python/bin/python -c 'import matplotlib, markdown_it, fitz; print(matplotlib.__version__, markdown_it.__version__, fitz.VersionBind)'
 
       # Every model call runs as an unprivileged user that cannot read the runner's checkout or
@@ -195,7 +207,7 @@ jobs:
           scripts/run-skill-quality-gate.sh --execute-behavioral --skill "$SKILL" \
             --cases-dir "$RUNNER_TEMP/live-eval-cases" \
             --runner-dir scripts/live-evals-runner \
-            --output-dir "$results" 2>&1 | tee "$results/runner.log"
+            --output-dir "$results" >"$results/runner.log" 2>&1
 
       - name: Record this job's spend
         if: always()
@@ -209,11 +221,6 @@ jobs:
           python3 scripts/live_eval_spend.py summary --ledger "$ledger" \
             --output "$RUNNER_TEMP/live-eval-spend/spend.json" \
             --skill "$SKILL" --model "$MODEL" --run-id "$GITHUB_RUN_ID"
-          cp "$ledger" "$RUNNER_TEMP/live-eval-results/ledger.jsonl"
-          cp "$RUNNER_TEMP/live-eval-proxy.log" "$RUNNER_TEMP/live-eval-results/proxy.log" 2>/dev/null || true
-          if [ -d "$HOME/.claude/projects" ]; then
-            cp -R "$HOME/.claude/projects" "$RUNNER_TEMP/live-eval-results/sessions"
-          fi
 
       - name: Upload the spend record
         if: always()
@@ -221,16 +228,6 @@ jobs:
         with:
           # The budget check reads these back, so keep them past the end of the month.
           name: live-evals-spend-${{ matrix.skill }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/live-eval-spend
+          path: ${{ runner.temp }}/live-eval-spend/spend.json
           if-no-files-found: error
           retention-days: 40
-
-      - name: Upload grading files, model calls and ledger
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: live-evals-${{ matrix.skill }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/live-eval-results
-          if-no-files-found: warn
-          include-hidden-files: true
-          retention-days: 7

@@ -12,13 +12,13 @@ tag. After initializing the fresh repository, enable the checked-in pre-push hoo
 
 ```sh
 git config --local core.hooksPath .githooks
-bash scripts/check-disclosure.sh
+bash scripts/check-disclosure.sh --require-private-fingerprints
 ```
 
 Gitleaks **8.30.1**, Git, Bash, and Python 3.10+ must be available. The hook fails when a
-scanner or policy is missing; it never installs tools during a push. Do not use `--no-verify`
-or relax a rule to publish a finding. The hook is supplied but is not enabled in this
-directory while it has no Git metadata. The scanners read Git objects and the index, so
+scanner or policy is missing, including the approved private fingerprint policy. It never
+installs tools during a push. Do not use `--no-verify` or relax a rule to publish a finding.
+The scanners read Git objects and the index, so
 stage intended files again after editing; unstaged and ignored local files are not audited.
 Before the initial commit, the institutional preflight can run with
 `python3 scripts/scan-institutional-data.py --staged`.
@@ -26,8 +26,8 @@ Before the initial commit, the institutional preflight can run with
 ## GitHub gates
 
 [Security](.github/workflows/security.yml) runs on pull requests, merge queues, all branch
-and tag pushes, and manual dispatch. It has read-only permissions, no supplied repository
-secrets, disabled checkout credential persistence, full-depth fetches, SHA-pinned actions,
+and tag pushes, and manual dispatch. It has read-only permissions, disabled checkout
+credential persistence, full-depth fetches, SHA-pinned actions,
 and a checksum-pinned standalone Gitleaks release. It uses `pull_request`, never privileged
 `pull_request_target`, and uploads no scanner output or sensitive findings as artifacts.
 
@@ -82,10 +82,21 @@ code, workflows, and tests, a maintainer may import the reviewed changes into a 
 in this repository and open a replacement PR. Require all checks, including private disclosure
 coverage, on that replacement's exact head before merging. Never pass secrets to fork code,
 use a privileged PR trigger, skip the required check, or merge first and rely on a later scan.
-The local `scripts/check-disclosure.sh` reads fingerprints from
+The pre-push hook requires local private fingerprints. The local `scripts/check-disclosure.sh` reads them from
 `~/.config/disclosure/private-fingerprints.json` (or
-`DISCLOSURE_PRIVATE_FINGERPRINTS_FILE`) and warns when it is absent. Do not submit the original values to a
+`DISCLOSURE_PRIVATE_FINGERPRINTS_FILE`). Invoking that script without the flag allows a
+standalone public-policy scan when the file is absent. Do not submit the original values to a
 public issue, PR discussion, workflow variable, test fixture, or scan log.
+
+## Live behavioral evaluations
+
+The credentialed job runs from `main` in the `live-evals` environment. Before enabling the
+workflow, verify that Anthropic requires this repository's immutable GitHub identity, the
+`refs/heads/main` ref, the `live-evals` environment, the `workflow_dispatch` event, the
+exact live-eval workflow ref, and the audience `https://api.anthropic.com`. Replace any
+broader rule for this workflow. The job installs a checksum-pinned Claude binary and
+hash-locked Python wheels. It publishes only the structured spend record. Model output
+and grading files remain on the runner for the duration of the job.
 
 Private paths (`docs`, `logs`, `outputs`, `inputs`, tool caches, real environment files, key
 material, and history bundles) are blocked independently of `.gitignore`. Use generic source

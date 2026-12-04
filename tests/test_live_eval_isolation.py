@@ -38,16 +38,21 @@ class ExecutorTraceTests(unittest.TestCase):
         self.assertEqual(compact['tool_use_result']['file']['dimensions'], {'originalWidth': 900})
         self.assertEqual(raw['tool_use_result']['file']['base64'], data)
 
-    def test_executor_retains_raw_stream_and_exit_status(self):
+    def test_executor_relays_compacted_records_and_returns_numeric_cost(self):
         row = {'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/png', 'data': 'AAAA'}}
-        script = f'import sys; print({json.dumps(json.dumps(row))}); print("plain diagnostic"); sys.exit(7)'
-        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()) as output:
-            raw = Path(directory) / 'raw.jsonl'
-            code = sandbox.run_executor([sys.executable, '-c', script], raw_path=raw)
-            self.assertEqual(code, 7)
-            self.assertEqual(json.loads(raw.read_text().splitlines()[0]), row)
-            self.assertIn('plain diagnostic', output.getvalue())
+        result = {'type': 'result', 'total_cost_usd': 0.0125}
+        script = f'import sys; print({json.dumps(json.dumps(row))}); print({json.dumps(json.dumps(result))}); sys.exit(7)'
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(sandbox.run_claude([sys.executable, '-c', script], True), (7, 0.0125))
+            self.assertIn('base64_sha256', output.getvalue())
             self.assertNotIn('AAAA', output.getvalue())
+
+    def test_grader_relays_only_result_text_and_rejects_invalid_cost(self):
+        result = {'type': 'result', 'result': '{"passed": true}', 'total_cost_usd': True}
+        script = f'print({json.dumps(json.dumps(result))})'
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(sandbox.run_claude([sys.executable, '-c', script], False), (1, None))
+            self.assertEqual(output.getvalue(), '{"passed": true}\n')
 
 
 class IsolationFlagTests(unittest.TestCase):
@@ -165,14 +170,15 @@ class SkillPackageTests(unittest.TestCase):
 
         with patch.object(sandbox.os, 'getcwd', return_value=str(self.work)), \
                 patch.object(sandbox.tempfile, 'mkdtemp', return_value=str(home)), \
-                patch.object(sandbox, 'run_executor', side_effect=lambda command, **kw: run(command).returncode), \
+                patch.object(sandbox, 'run_claude', side_effect=lambda command, *args: (run(command).returncode, 0.1)), \
                 patch.object(sandbox.subprocess, 'run', side_effect=run):
             code = sandbox.run_isolated('eval', 'http://localhost:3128', '/bin/claude',
                                         ['-p', '--output-format', 'stream-json',
                                          '--append-system-prompt', 'skill instructions'],
-                                        {'LIVE_EVAL_SKILLS_DIR': str(self.catalog)}, self.root / 'sessions')
-        self.assertEqual(code, 0)
+                                        {'LIVE_EVAL_SKILLS_DIR': str(self.catalog)})
+        self.assertEqual(code, (0, 0.1))
         self.assertEqual(len(launched), 1)
+        self.assertIn('--no-session-persistence', launched[0])
 
     def test_grader_does_not_receive_skill_packages(self):
         def temporary(prefix):
@@ -182,10 +188,14 @@ class SkillPackageTests(unittest.TestCase):
 
         with patch.object(sandbox.tempfile, 'mkdtemp', side_effect=temporary), \
                 patch.object(sandbox, 'stage_skill_catalog', side_effect=AssertionError('grader packages')), \
+                patch.object(sandbox, 'run_claude', return_value=(0, 0.1)) as run_claude, \
                 patch.object(sandbox.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0)):
             self.assertEqual(sandbox.run_isolated(
                 'eval', 'http://localhost:3128', '/bin/claude', ['-p'],
-                {'LIVE_EVAL_SKILLS_DIR': str(self.catalog)}, self.root / 'sessions'), 0)
+                {'LIVE_EVAL_SKILLS_DIR': str(self.catalog)}), (0, 0.1))
+        command, executor, _ = run_claude.call_args.args
+        self.assertFalse(executor)
+        self.assertEqual(command[-3:], ['--output-format', 'json', '--no-session-persistence'])
 
     def test_package_rejects_symlinks_and_existing_destination(self):
         target = self.catalog / 'report-authoring/references/evidence.md'

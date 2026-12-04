@@ -3,14 +3,14 @@
 The workflow creates the user, closes the runner's home directory to it, and lets it reach
 only the allowlist proxy (scripts/live_eval_proxy.py) through iptables. For every call this
 module gives that user a fresh home directory and a clean environment, runs the real claude
-there, then stops anything the call left running, copies its session files back for spend
-metering, and returns the workspace to the runner. `selftest` proves the isolation holds
+there, then stops anything the call left running and returns the workspace to the runner.
+Only the Claude result stream crosses back for grading and metering. `selftest` proves the isolation holds
 before any model call is made.
 """
 import argparse
-import contextlib
 import hashlib
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -81,24 +81,40 @@ def compact_image_payloads(value):
         reference = {'media_type': source.get('media_type'), 'base64_chars': len(data),
                      'base64_sha256': hashlib.sha256(data.encode()).hexdigest()}
         return {'type': 'text', 'text': 'Image inspection; binary omitted from textual grading trace; '
-                'original retained in raw executor stream. ' + json.dumps(reference, sort_keys=True)}
+                                      + json.dumps(reference, sort_keys=True)}
     return {key: compact_image_payloads(item) for key, item in value.items()}
 
 
-def run_executor(command, stdin=None, raw_path=None):
-    """Relay execution records without exceeding the grader's stdin limit; retain raw bytes."""
-    raw = Path(raw_path).open('x', encoding='utf-8') if raw_path else contextlib.nullcontext()
-    with raw as saved, subprocess.Popen(command, stdin=stdin, stdout=subprocess.PIPE, text=True) as process:
-        for line in process.stdout:
-            if saved is not None:
-                saved.write(line)
+def result_cost(record):
+    value = record.get('total_cost_usd')
+    if type(value) in (int, float) and 0 <= value <= 1_000_000 and math.isfinite(value):
+        return value
+    return None
+
+
+def run_claude(command, executor, stdin=None):
+    """Send executor records or grader text to the harness and retain only a numeric cost."""
+    limit = 32 * 1024 * 1024  # A stream record can contain an image inspected by the executor.
+    cost = None
+    with subprocess.Popen(command, stdin=stdin, stdout=subprocess.PIPE) as process:
+        while line := process.stdout.readline(limit + 1):
+            if len(line) > limit:
+                process.kill()
+                break
             try:
-                record = compact_image_payloads(json.loads(line))
-            except json.JSONDecodeError:
-                print(line, end='', flush=True)
-            else:
-                print(json.dumps(record), flush=True)
-        return process.wait()
+                record = json.loads(line)
+            except (UnicodeError, ValueError, RecursionError):
+                continue
+            if not isinstance(record, dict):
+                continue
+            if record.get('type') == 'result':
+                cost = result_cost(record)
+                if not executor and isinstance(record.get('result'), str):
+                    print(record['result'], flush=True)
+            if executor:
+                print(json.dumps(compact_image_payloads(record)), flush=True)
+        code = process.wait()
+        return code or int(cost is None), cost
 
 
 def stage_skill_catalog(catalog, work, argv):
@@ -138,8 +154,8 @@ def stage_skill_catalog(catalog, work, argv):
     return args
 
 
-def run_isolated(user, proxy, real, argv, env, projects, token=None, stdin=None):
-    """Run one call as `user` and return its exit code."""
+def run_isolated(user, proxy, real, argv, env, token=None, stdin=None):
+    """Run one call as `user` and return its exit code and metered cost."""
     executor = '--output-format' in argv
     home = Path(tempfile.mkdtemp(prefix='live-eval-home-'))
     work = Path(os.getcwd()) if executor else Path(tempfile.mkdtemp(prefix='live-eval-grader-'))
@@ -149,26 +165,24 @@ def run_isolated(user, proxy, real, argv, env, projects, token=None, stdin=None)
         fd = os.open(token_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, 'w', encoding='utf-8') as handle:
             handle.write(token)
-    (home / '.claude' / 'projects').mkdir(parents=True)
     owner = f'{os.getuid()}:{os.getgid()}'
     try:
         if executor:
             if not env.get('LIVE_EVAL_SKILLS_DIR'):
                 raise ValueError('LIVE_EVAL_SKILLS_DIR is required for isolated executors')
             argv = stage_skill_catalog(env['LIVE_EVAL_SKILLS_DIR'], work, argv)
-        sudo('chown', '-R', user, str(home), str(work))
+        else:
+            argv = [*argv, '--output-format', 'json']
+        argv = [*argv, '--no-session-persistence']
+        sudo('chown', '-hRP', user, str(home), str(work))
         command = isolated_command(user, isolated_environment(env, home, proxy, real, token_file), real, argv, work)
-        if executor:
-            projects.mkdir(parents=True, exist_ok=True)
-            return run_executor(command, stdin=stdin, raw_path=projects / f'raw-{home.name}.jsonl')
-        return subprocess.run(command, stdin=stdin, check=False).returncode
+        return run_claude(command, executor, stdin)
     finally:
         subprocess.run(['sudo', '-n', 'pkill', '-KILL', '-u', user], check=False)
-        projects.mkdir(parents=True, exist_ok=True)
-        subprocess.run(['sudo', '-n', 'cp', '-a', f'{home}/.claude/projects/.', str(projects)], check=False)
-        subprocess.run(['sudo', '-n', 'chown', '-R', owner, str(projects), str(work)], check=False)
         subprocess.run(['sudo', '-n', 'rm', '-rf', str(home)], check=False)
-        if not executor:
+        if executor:
+            sudo('chown', '-hRP', owner, str(work))
+        else:
             subprocess.run(['sudo', '-n', 'rm', '-rf', str(work)], check=False)
 
 
