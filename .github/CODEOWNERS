@@ -7,3 +7,7 @@
 /scripts/scan-* @orenlion1
 /scripts/test_secret_scan.py @orenlion1
 /tests/test_institutional_scan.py @orenlion1
+/scripts/live-evals-runner/ @orenlion1
+/scripts/live_eval_*.py @orenlion1
+/tests/test_live_eval_*.py @orenlion1
+/skill_evals/requirements-ci.lock @orenlion1

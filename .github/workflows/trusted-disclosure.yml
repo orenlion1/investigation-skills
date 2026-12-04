@@ -1,0 +1,74 @@
+name: Trusted disclosure
+
+on:
+  workflow_run:
+    workflows: [Security]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  scan:
+    name: Scan candidate as Git data
+    if: >-
+      github.repository_id == '1446115044' &&
+      github.event.workflow_run.path == '.github/workflows/security.yml'
+    environment: disclosure-scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      statuses: write
+    env:
+      CANDIDATE_SHA: ${{ github.event.workflow_run.head_sha }}
+      CANDIDATE_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+      CANDIDATE_EVENT: ${{ github.event.workflow_run.event }}
+      CANDIDATE_BRANCH: ${{ github.event.workflow_run.head_branch }}
+    steps:
+      - name: Check out protected scanner and policy
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Fetch candidate into a bare repository
+        run: |
+          set -euo pipefail
+          [[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          case "$CANDIDATE_EVENT" in
+            pull_request) ;;
+            merge_group|push|workflow_dispatch) test "$CANDIDATE_REPO" = "$GITHUB_REPOSITORY" ;;
+            *) exit 1 ;;
+          esac
+          candidate="$RUNNER_TEMP/disclosure-candidate.git"
+          git init --quiet --bare "$candidate"
+          git -C "$candidate" fetch --quiet --no-tags --no-recurse-submodules \
+            "https://github.com/$GITHUB_REPOSITORY.git" "$CANDIDATE_SHA" \
+            '+refs/tags/*:refs/tags/*' >/dev/null 2>&1
+          git -C "$candidate" update-ref --no-deref HEAD "$CANDIDATE_SHA"
+          if [ -n "$CANDIDATE_BRANCH" ]; then
+            git -C "$candidate" update-ref "refs/candidate/$CANDIDATE_BRANCH" "$CANDIDATE_SHA" 2>/dev/null
+          fi
+
+      - name: Scan bare Git objects with private fingerprints
+        env:
+          DISCLOSURE_PRIVATE_FINGERPRINTS: ${{ secrets.DISCLOSURE_PRIVATE_FINGERPRINTS }}
+        run: |
+          python3 scripts/scan-institutional-data.py --require-private-fingerprints \
+            --repository "$RUNNER_TEMP/disclosure-candidate.git"
+
+      - name: Report the outcome on the candidate commit
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          set -euo pipefail
+          [[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          state=failure
+          if [ "$JOB_STATUS" = success ]; then
+            state=success
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$CANDIDATE_SHA" \
+            -f context='Trusted institutional data' -f state="$state" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --silent

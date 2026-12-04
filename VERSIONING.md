@@ -62,8 +62,9 @@ bash scripts/check.sh
 
 The bumper validates all inputs before writing VERSION and package metadata. Review all
 changes, including MIT attribution and local-output exclusion. Commit only authorized files.
-Run `bash scripts/check-disclosure.sh` before pushing. Push the preparation branch, open a
-PR, and wait for `Tests`, `Skill Quality Gate`, `Secret scan`, and `Institutional data`.
+Run `bash scripts/check-disclosure.sh --require-private-fingerprints` before pushing. Push
+the preparation branch, open a PR, and wait for `Tests`, `Skill Quality Gate`, `Secret scan`,
+and `Institutional data`.
 Immediately reread protection, mergeability, review threads, checks, and head SHA.
 Use `gh pr merge --squash --match-head-commit <reviewed-head>` without bypass flags.
 

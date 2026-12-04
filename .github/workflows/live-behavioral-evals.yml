@@ -6,10 +6,9 @@ name: Live Behavioral Evals
 # (ANTHROPIC_FEDERATION_RULE_ID, ANTHROPIC_ORGANIZATION_ID, ANTHROPIC_SERVICE_ACCOUNT_ID and
 # ANTHROPIC_WORKSPACE_ID repository variables).
 #
-# Spend is metered and capped: every model call goes through scripts/live-evals-runner/claude,
-# which records its cost, and runs pause once the month's spend reaches the
-# LIVE_EVALS_MONTHLY_BUDGET_USD repository variable (default $10). See
-# scripts/live_eval_spend.py.
+# Anthropic enforces the workspace cap. The runner records cost and allots the configured
+# monthly budget (default $10). Protected live-evals environment variables attest the
+# workspace cap verified by an administrator.
 on:
   workflow_dispatch:
     inputs:
@@ -45,6 +44,7 @@ permissions:
 
 jobs:
   skills:
+    if: github.repository == 'orenlion1/investigation-skills' && github.ref == 'refs/heads/main'
     name: Resolve requested skills and calculate spend
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -97,7 +97,9 @@ jobs:
   live-evals:
     name: Live evals (${{ matrix.skill }}, ${{ inputs.model }})
     needs: skills
-    runs-on: ubuntu-latest
+    if: github.repository == 'orenlion1/investigation-skills' && github.ref == 'refs/heads/main'
+    environment: live-evals
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
       contents: read
@@ -113,12 +115,14 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Require the model credential
+      - name: Require the model identity and a verified workspace cap
         env:
           ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
           ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
           ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          VERIFIED_WORKSPACE: ${{ vars.LIVE_EVAL_VERIFIED_WORKSPACE }}
+          VERIFIED_CAP_USD: ${{ vars.LIVE_EVAL_VERIFIED_CAP_USD }}
         run: |
           missing=''
           for name in ANTHROPIC_FEDERATION_RULE_ID ANTHROPIC_ORGANIZATION_ID ANTHROPIC_SERVICE_ACCOUNT_ID ANTHROPIC_WORKSPACE_ID; do
@@ -128,40 +132,58 @@ jobs:
             echo "::error::Repository variables not set:$missing"
             exit 1
           fi
+          python3 - <<'PY'
+          from decimal import Decimal, InvalidOperation
+          import os
 
-      - name: Install the pinned Claude Code runner
+          try:
+              cap = Decimal(os.environ['VERIFIED_CAP_USD'])
+              budget = Decimal(os.environ['MONTHLY_BUDGET_USD'])
+              verified = (os.environ['VERIFIED_WORKSPACE'] == os.environ['ANTHROPIC_WORKSPACE_ID']
+                          and cap.is_finite() and budget.is_finite() and 0 < cap <= budget)
+          except InvalidOperation:
+              verified = False
+          if not verified:
+              raise SystemExit('Verify the dedicated Anthropic workspace cap before enabling live evaluations.')
+          PY
+      - name: Install the checksum-pinned Claude Code runner
         run: |
           set -euo pipefail
-          # Outside the runner's home, so the isolated eval user can run it.
-          sudo "$(command -v npm)" install --global --prefix /opt/claude-code --no-fund --no-audit \
-            @anthropic-ai/claude-code@2.1.332
+          archive="$RUNNER_TEMP/claude-code.tgz"
+          curl --fail --silent --show-error --proto '=https' \
+            https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-2.1.332.tgz \
+            --output "$archive"
+          expected='f4JWhzwYutJIHScC7/dYOPX6s28tt7ZADhsOi8zwOHq5fFPEuUeChh2NMfinSg0GrUckYxaeebC4h0DqiKzLcw=='
+          actual="$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)"
+          test "$actual" = "$expected"
+          tar -xOf "$archive" package/claude > "$RUNNER_TEMP/claude"
+          sudo install -D -m 0755 "$RUNNER_TEMP/claude" /opt/claude-code/bin/claude
           /opt/claude-code/bin/claude --version
-
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.14'
       - name: Prepare offline report and plotting tools
         run: |
           set -euo pipefail
           # Shared read-only runtime outside the private checkout and runner home.
-          sudo python3 -m venv /opt/live-eval-python
-          sudo /opt/live-eval-python/bin/python -m pip install --disable-pip-version-check \
-            -r skill_evals/requirements.txt
+          sudo install -d -o "$(id -u)" -g "$(id -g)" -m 0755 /opt/live-eval-python
+          python3 -m venv /opt/live-eval-python
+          /opt/live-eval-python/bin/python -m pip install --disable-pip-version-check \
+            --require-hashes --only-binary=:all: -r skill_evals/requirements-ci.lock
+          sudo chown -hRP root:root /opt/live-eval-python
           /opt/live-eval-python/bin/python -c 'import matplotlib, markdown_it, fitz; print(matplotlib.__version__, markdown_it.__version__, fitz.VersionBind)'
 
-      # Every model call runs as an unprivileged user that cannot read the runner's checkout or
-      # home, and whose only network path is a proxy that tunnels to the Anthropic API alone.
+      # The evaluation UID can reach only the runner-owned local Messages gateway.
       - name: Isolate the agent under test
         run: |
           set -euo pipefail
           sudo useradd --system --no-create-home --shell /usr/sbin/nologin live-eval
           chmod 700 "$HOME"
-          nohup python3 scripts/live_eval_proxy.py --listen 127.0.0.1:3128 --allow api.anthropic.com:443 \
-            >"$RUNNER_TEMP/live-eval-proxy.log" 2>&1 &
           uid=$(id -u live-eval)
-          for table in iptables ip6tables; do
-            sudo "$table" -A OUTPUT -m owner --uid-owner "$uid" -o lo -p tcp --dport 3128 -j ACCEPT
-            sudo "$table" -A OUTPUT -m owner --uid-owner "$uid" -j REJECT
-          done
-          sleep 1
-          python3 scripts/live_eval_sandbox.py selftest --user live-eval --proxy http://localhost:3128 \
+          sudo iptables -I OUTPUT 1 -m owner --uid-owner "$uid" -j REJECT
+          sudo iptables -I OUTPUT 1 -m owner --uid-owner "$uid" -o lo -d 127.0.0.1 -p tcp --dport 3128 -j ACCEPT
+          sudo ip6tables -I OUTPUT 1 -m owner --uid-owner "$uid" -j REJECT
+          python3 scripts/live_eval_sandbox.py selftest --user live-eval \
             --private-path "$GITHUB_WORKSPACE/README.md" --claude /opt/claude-code/bin/claude
 
       - name: Execute the skill's behavioral evals
@@ -171,7 +193,7 @@ jobs:
           ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
           ANTHROPIC_MODEL: ${{ inputs.model }}
-          # The runner shim mints one GitHub OIDC token per model call for this audience.
+          # GitHub assertions and Anthropic tokens stay in the runner-owned gateway.
           LIVE_EVAL_OIDC_AUDIENCE: https://api.anthropic.com
           SKILL: ${{ matrix.skill }}
           CASE_IDS: ${{ inputs.case_ids }}
@@ -187,15 +209,14 @@ jobs:
             >"$results/selection.json"
           LIVE_EVAL_REAL_CLAUDE=/opt/claude-code/bin/claude
           LIVE_EVAL_ISOLATION_USER=live-eval
-          LIVE_EVAL_PROXY=http://localhost:3128
-          export LIVE_EVAL_ISOLATION_USER LIVE_EVAL_PROXY
+          export LIVE_EVAL_ISOLATION_USER
           LIVE_EVAL_LEDGER="$RUNNER_TEMP/live-eval-ledger.jsonl"
           export LIVE_EVAL_REAL_CLAUDE LIVE_EVAL_LEDGER
-          echo "This job may spend up to \$$LIVE_EVAL_JOB_BUDGET_USD."
+          echo "This job has a metering allocation of \$$LIVE_EVAL_JOB_BUDGET_USD."
           scripts/run-skill-quality-gate.sh --execute-behavioral --skill "$SKILL" \
             --cases-dir "$RUNNER_TEMP/live-eval-cases" \
             --runner-dir scripts/live-evals-runner \
-            --output-dir "$results" 2>&1 | tee "$results/runner.log"
+            --output-dir "$results" >"$results/runner.log" 2>&1
 
       - name: Record this job's spend
         if: always()
@@ -209,11 +230,6 @@ jobs:
           python3 scripts/live_eval_spend.py summary --ledger "$ledger" \
             --output "$RUNNER_TEMP/live-eval-spend/spend.json" \
             --skill "$SKILL" --model "$MODEL" --run-id "$GITHUB_RUN_ID"
-          cp "$ledger" "$RUNNER_TEMP/live-eval-results/ledger.jsonl"
-          cp "$RUNNER_TEMP/live-eval-proxy.log" "$RUNNER_TEMP/live-eval-results/proxy.log" 2>/dev/null || true
-          if [ -d "$HOME/.claude/projects" ]; then
-            cp -R "$HOME/.claude/projects" "$RUNNER_TEMP/live-eval-results/sessions"
-          fi
 
       - name: Upload the spend record
         if: always()
@@ -221,16 +237,6 @@ jobs:
         with:
           # The budget check reads these back, so keep them past the end of the month.
           name: live-evals-spend-${{ matrix.skill }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/live-eval-spend
+          path: ${{ runner.temp }}/live-eval-spend/spend.json
           if-no-files-found: error
           retention-days: 40
-
-      - name: Upload grading files, model calls and ledger
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: live-evals-${{ matrix.skill }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/live-eval-results
-          if-no-files-found: warn
-          include-hidden-files: true
-          retention-days: 7

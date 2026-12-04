@@ -3,11 +3,10 @@ import contextlib
 import hashlib
 import io
 import json
-import socket
+import http.client
 import subprocess
 import sys
 import tempfile
-import threading
 import time
 import unittest
 from unittest.mock import patch
@@ -15,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-import live_eval_proxy  # noqa: E402
+import live_eval_gateway as gateway  # noqa: E402
 import live_eval_sandbox as sandbox  # noqa: E402
 
 SHIM = ROOT / 'scripts' / 'live-evals-runner' / 'claude'
@@ -38,16 +37,21 @@ class ExecutorTraceTests(unittest.TestCase):
         self.assertEqual(compact['tool_use_result']['file']['dimensions'], {'originalWidth': 900})
         self.assertEqual(raw['tool_use_result']['file']['base64'], data)
 
-    def test_executor_retains_raw_stream_and_exit_status(self):
+    def test_executor_relays_compacted_records_and_returns_numeric_cost(self):
         row = {'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/png', 'data': 'AAAA'}}
-        script = f'import sys; print({json.dumps(json.dumps(row))}); print("plain diagnostic"); sys.exit(7)'
-        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()) as output:
-            raw = Path(directory) / 'raw.jsonl'
-            code = sandbox.run_executor([sys.executable, '-c', script], raw_path=raw)
-            self.assertEqual(code, 7)
-            self.assertEqual(json.loads(raw.read_text().splitlines()[0]), row)
-            self.assertIn('plain diagnostic', output.getvalue())
+        result = {'type': 'result', 'total_cost_usd': 0.0125}
+        script = f'import sys; print({json.dumps(json.dumps(row))}); print({json.dumps(json.dumps(result))}); sys.exit(7)'
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(sandbox.run_claude([sys.executable, '-c', script], True), (7, 0.0125))
+            self.assertIn('base64_sha256', output.getvalue())
             self.assertNotIn('AAAA', output.getvalue())
+
+    def test_grader_relays_only_result_text_and_rejects_invalid_cost(self):
+        result = {'type': 'result', 'result': '{"passed": true}', 'total_cost_usd': True}
+        script = f'print({json.dumps(json.dumps(result))})'
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(sandbox.run_claude([sys.executable, '-c', script], False), (1, None))
+            self.assertEqual(output.getvalue(), '{"passed": true}\n')
 
 
 class IsolationFlagTests(unittest.TestCase):
@@ -82,12 +86,14 @@ class IsolationFlagTests(unittest.TestCase):
     def test_isolated_environment_passes_only_allowlisted_variables(self):
         env = {'PATH': os.environ['PATH'], 'ANTHROPIC_MODEL': 'm', 'ANTHROPIC_FEDERATION_RULE_ID': 'r',
                'ACTIONS_ID_TOKEN_REQUEST_TOKEN': 'secret', 'GITHUB_TOKEN': 'secret', 'HOME': '/home/runner'}
-        child = sandbox.isolated_environment(env, '/tmp/h', 'http://localhost:3128', '/opt/c/bin/claude', '/tmp/h/t')
+        child = sandbox.isolated_environment(env, '/tmp/h', 'http://localhost:3128', '/opt/c/bin/claude')
         self.assertNotIn('ACTIONS_ID_TOKEN_REQUEST_TOKEN', child)
         self.assertNotIn('GITHUB_TOKEN', child)
         self.assertEqual(child['HOME'], '/tmp/h')
-        self.assertEqual(child['HTTPS_PROXY'], 'http://localhost:3128')
-        self.assertEqual(child['ANTHROPIC_IDENTITY_TOKEN_FILE'], '/tmp/h/t')
+        self.assertEqual(child['ANTHROPIC_BASE_URL'], 'http://localhost:3128')
+        self.assertNotIn('HTTPS_PROXY', child)
+        self.assertNotIn('ANTHROPIC_FEDERATION_RULE_ID', child)
+        self.assertNotIn('ANTHROPIC_IDENTITY_TOKEN_FILE', child)
         self.assertEqual(child['ANTHROPIC_MODEL'], 'm')
         self.assertTrue(child['PATH'].startswith('/opt/c/bin:'))
         command = sandbox.isolated_command('live-eval', child, '/opt/c/bin/claude', ['-p'], '/tmp/work')
@@ -165,14 +171,15 @@ class SkillPackageTests(unittest.TestCase):
 
         with patch.object(sandbox.os, 'getcwd', return_value=str(self.work)), \
                 patch.object(sandbox.tempfile, 'mkdtemp', return_value=str(home)), \
-                patch.object(sandbox, 'run_executor', side_effect=lambda command, **kw: run(command).returncode), \
+                patch.object(sandbox, 'run_claude', side_effect=lambda command, *args: (run(command).returncode, 0.1)), \
                 patch.object(sandbox.subprocess, 'run', side_effect=run):
             code = sandbox.run_isolated('eval', 'http://localhost:3128', '/bin/claude',
                                         ['-p', '--output-format', 'stream-json',
                                          '--append-system-prompt', 'skill instructions'],
-                                        {'LIVE_EVAL_SKILLS_DIR': str(self.catalog)}, self.root / 'sessions')
-        self.assertEqual(code, 0)
+                                        {'LIVE_EVAL_SKILLS_DIR': str(self.catalog)})
+        self.assertEqual(code, (0, 0.1))
         self.assertEqual(len(launched), 1)
+        self.assertIn('--no-session-persistence', launched[0])
 
     def test_grader_does_not_receive_skill_packages(self):
         def temporary(prefix):
@@ -182,10 +189,14 @@ class SkillPackageTests(unittest.TestCase):
 
         with patch.object(sandbox.tempfile, 'mkdtemp', side_effect=temporary), \
                 patch.object(sandbox, 'stage_skill_catalog', side_effect=AssertionError('grader packages')), \
+                patch.object(sandbox, 'run_claude', return_value=(0, 0.1)) as run_claude, \
                 patch.object(sandbox.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0)):
             self.assertEqual(sandbox.run_isolated(
                 'eval', 'http://localhost:3128', '/bin/claude', ['-p'],
-                {'LIVE_EVAL_SKILLS_DIR': str(self.catalog)}, self.root / 'sessions'), 0)
+                {'LIVE_EVAL_SKILLS_DIR': str(self.catalog)}), (0, 0.1))
+        command, executor, _ = run_claude.call_args.args
+        self.assertFalse(executor)
+        self.assertEqual(command[-3:], ['--output-format', 'json', '--no-session-persistence'])
 
     def test_package_rejects_symlinks_and_existing_destination(self):
         target = self.catalog / 'report-authoring/references/evidence.md'
@@ -210,46 +221,42 @@ class SkillPackageTests(unittest.TestCase):
         self.assertFalse((self.work / '.eval-skills').exists())
 
 
-class ProxyTests(unittest.TestCase):
-    def setUp(self):
-        self.echo = socket.socket()
-        self.echo.bind(('localhost', 0))
-        self.echo.listen()
-        threading.Thread(target=self.serve_echo, daemon=True).start()
-        allowed = f'localhost:{self.echo.getsockname()[1]}'
-        self.proxy = live_eval_proxy.Proxy(('localhost', 0), [allowed], log=open(os.devnull, 'w'))
-        threading.Thread(target=self.proxy.serve_forever, daemon=True).start()
-        self.addCleanup(self.proxy.shutdown)
-        self.allowed = allowed
+class GatewayTests(unittest.TestCase):
+    def request(self, address, path):
+        with contextlib.closing(http.client.HTTPConnection(*address, timeout=5)) as client:
+            client.request('POST', path, b'{}', {'Authorization': 'Bearer executor-value',
+                                                   'X-API-Key': 'executor-value'})
+            reply = client.getresponse()
+            return reply.status, reply.read()
 
-    def serve_echo(self):
-        while True:
-            try:
-                conn, _ = self.echo.accept()
-            except OSError:
-                return
-            data = conn.recv(1024)
-            conn.sendall(data)
-            conn.close()
+    def test_only_messages_receive_runner_credentials(self):
+        response = type('Response', (), {
+            'status': 200, 'headers': {'Content-Type': 'application/json'},
+            'read1': io.BytesIO(b'{}').read1,
+        })()
+        with patch.object(gateway, 'exchange', return_value=('provider-value', 120)) as exchange, \
+                patch.object(gateway.http.client, 'HTTPSConnection') as upstream, \
+                gateway.serve(lambda: 'github-value', {}, ('127.0.0.1', 0)) as address:
+            self.assertEqual(self.request(address, '/v1/oauth/token')[0], 404)
+            exchange.assert_not_called()
+            upstream.assert_not_called()
+            upstream.return_value.getresponse.return_value = response
+            self.assertEqual(self.request(address, '/v1/messages?beta=true'), (200, b'{}'))
+            exchange.assert_called_once_with('github-value', {})
+            upstream.assert_called_once_with(gateway.PROVIDER, timeout=120)
+            method, path, body, headers = upstream.return_value.request.call_args.args
+            self.assertEqual((method, path, body), ('POST', '/v1/messages?beta=true', b'{}'))
+            self.assertEqual(headers['Authorization'], 'Bearer provider-value')
+            self.assertNotIn('X-API-Key', headers)
 
-    def connect(self, target):
-        sock = socket.create_connection(self.proxy.server_address[:2], timeout=5)
-        sock.sendall(f'CONNECT {target} HTTP/1.1\r\nHost: {target}\r\n\r\n'.encode())
-        status = sock.recv(1024).split(b'\r\n')[0]
-        return sock, status
-
-    def test_allowlisted_target_is_tunnelled(self):
-        sock, status = self.connect(self.allowed)
-        self.assertIn(b'200', status)
-        sock.sendall(b'ping')
-        self.assertEqual(sock.recv(1024), b'ping')
-
-    def test_other_targets_and_plain_requests_are_refused(self):
-        _, status = self.connect('example.com:443')
-        self.assertIn(b'403', status)
-        sock = socket.create_connection(self.proxy.server_address[:2], timeout=5)
-        sock.sendall(b'GET http://example.com/ HTTP/1.1\r\nHost: example.com\r\n\r\n')
-        self.assertIn(b'405', sock.recv(1024))
+    def test_exchange_failure_never_reaches_messages_upstream(self):
+        with patch.object(gateway, 'exchange', side_effect=ValueError('private value')), \
+                patch.object(gateway.http.client, 'HTTPSConnection') as upstream, \
+                gateway.serve(lambda: 'github-value', {}, ('127.0.0.1', 0)) as address:
+            status, data = self.request(address, '/v1/messages')
+            self.assertEqual(status, 502)
+            self.assertNotIn(b'private value', data)
+            upstream.return_value.request.assert_not_called()
 
 
 if __name__ == '__main__':
