@@ -34,6 +34,8 @@ the host explicitly defines one and there are no existing stable releases.
 
 Run the host bumper's check/preview mode before mutation. Review the complete preparation
 diff, run all required tests and security/disclosure gates, then use the protected PR path.
+Interpret optional local fingerprints and required CI coverage through
+[disclosure checks](references/disclosure-checks.md); do not invent a local secret-copy prerequisite.
 Reread checks, protection, review threads, mergeability and the head immediately before
 merge. Bind the host-supported merge operation to the exact reviewed head; never use bypass
 flags. Auto-merge configuration does not make pending or failed checks pass.
