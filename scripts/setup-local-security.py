@@ -53,12 +53,17 @@ def private_entry():
 
 
 def setup_fingerprints(source, *, from_identifiers=False):
-    destination = Path.home() / '.config' / 'disclosure' / 'private-fingerprints.json'
+    home = Path.home()
+    default_source = home / 'private' / 'fingerprints.json'
+    destination = home / '.config' / 'disclosure' / 'private-fingerprints.json'
+    if source is None and not from_identifiers and default_source.exists():
+        source = default_source
     if destination.resolve() == ROOT or ROOT in destination.resolve().parents:
         raise ValueError('The destination for private fingerprints must be outside this checkout.')
     if destination.is_symlink() or destination.parent.is_symlink():
         raise ValueError('The disclosure directory and fingerprint file must use regular paths.')
     if source:
+        source = source.expanduser()
         mode = source.stat().st_mode
         if not stat.S_ISREG(mode) or ROOT in source.resolve().parents:
             raise ValueError('Use an approved regular file outside this checkout.')
@@ -73,7 +78,7 @@ def setup_fingerprints(source, *, from_identifiers=False):
         elif not destination.is_file() or read_fingerprints(destination) != entries:
             raise ValueError('The existing local fingerprint file differs. Review it before replacing it.')
     elif not destination.is_file():
-        raise ValueError('Supply approved JSON with --fingerprints PATH, or use --from-approved-identifiers.')
+        raise ValueError('Place approved JSON at ~/private/fingerprints.json or supply --fingerprints PATH.')
     read_fingerprints(destination)
     if stat.S_IMODE(destination.stat().st_mode) != 0o600:
         raise ValueError('Set the local fingerprint file permissions to 0600, then retry.')
@@ -159,7 +164,7 @@ def configure_federation():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group()
-    source.add_argument('--fingerprints', type=Path, help='Original approved JSON file outside this checkout')
+    source.add_argument('--fingerprints', type=Path, help='Approved JSON source (default: ~/private/fingerprints.json)')
     source.add_argument('--from-approved-identifiers', action='store_true',
                         help='Generate JSON by entering the complete approved list through hidden terminal prompts')
     parser.add_argument('--anthropic-login', action='store_true', help='Sign in through the browser as an Anthropic admin')

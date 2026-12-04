@@ -88,11 +88,13 @@ The pre-push hook requires local private fingerprints. The local `scripts/check-
 standalone public-policy scan when the file is absent. Do not submit the original values to a
 public issue, PR discussion, workflow variable, test fixture, or scan log.
 
-To install an approved local copy and run the private preflight:
+To install the approved JSON from `~/private/fingerprints.json` and run the private preflight:
 
 ```sh
-python3 scripts/setup-local-security.py --fingerprints /absolute/path/to/approved-fingerprints.json
+python3 scripts/setup-local-security.py
 ```
+
+Use `--fingerprints /absolute/path/to/fingerprints.json` to select another source.
 
 If you have the complete approved identifier list, regenerate the JSON through hidden
 terminal prompts and run the same private preflight:
