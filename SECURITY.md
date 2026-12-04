@@ -42,8 +42,10 @@ and a checksum-pinned standalone Gitleaks release. It uses `pull_request`, never
   blob, commit, and tag object, including intermediate annotations without their own refs.
   Every reachable tree's unquoted paths and all ref names are scanned as text too.
   Exports use object IDs as filenames and never materialize repository paths or symlinks.
-- **Institutional data** tests the disclosure controls, then scans the index, all reachable
-  commit trees, branch/ref names, and commit and annotated-tag metadata, including every
+- [**Trusted institutional data**](.github/workflows/trusted-disclosure.yml) runs from protected
+  `main` after Security completes. It checks out the protected scanner and policy only, fetches the
+  candidate and tags into a separate bare Git repository, and records the result on the candidate SHA.
+  It scans reachable commit trees, ref names, and commit and annotated-tag metadata, including every
   annotation in a nested tag chain even when only its outer ref remains. It blocks private
   artifact paths even if force-added, non-public email addresses, unreviewed URL hosts,
   account and ticket identifiers, and configured institution-name fingerprints. Identifier
@@ -53,7 +55,7 @@ and a checksum-pinned standalone Gitleaks release. It uses `pull_request`, never
   require an exact path and SHA-256 digest in the reviewed policy. Scanner failures omit
   matched content and paths, including filenames that could contain workflow commands.
 
-Require **Secret scan**, **Institutional data**,
+Require **Secret scan**, **Trusted institutional data**,
 **Tests**, and **Skill Quality Gate** in its branch rules. Require code-owner review for
 workflow, scanner, hook, and policy changes, disallow direct pushes and protection bypasses,
 and restrict release tags. Review the destination's native secret protection and push
@@ -74,14 +76,13 @@ plus the normalized length. The scanner hashes sliding windows, detecting names 
 domains, longer identifiers, or punctuation-separated text. Fingerprints avoid committing the
 literal names; they do not hide easily guessed names from dictionary attacks, so real
 fingerprints are never committed. The public policy holds only a placeholder. The scanner adds
-a JSON list of `{"length", "sha256"}` entries from `DISCLOSURE_PRIVATE_FINGERPRINTS`: CI
-reads it from the repository secret of that name and requires it on every run. Fork and
-Dependabot pull requests receive no private secret, so their required **Institutional data**
-check fails closed even when public-policy checks would pass. After reviewing all proposed
-code, workflows, and tests, a maintainer may import the reviewed changes into a trusted branch
-in this repository and open a replacement PR. Require all checks, including private disclosure
-coverage, on that replacement's exact head before merging. Never pass secrets to fork code,
-use a privileged PR trigger, skip the required check, or merge first and rely on a later scan.
+an approved JSON list from the `DISCLOSURE_PRIVATE_FINGERPRINTS` secret in the `disclosure-scan`
+environment. GitHub permits only `main` to enter that environment. Store this value at environment
+scope only. The fingerprint transfer job is also confined to that environment and seals the value
+to its pinned destination key. Repository, pull request, merge group, and tag jobs must stay free of
+this secret. If a fork candidate cannot receive an exact-SHA status, use a maintainer-reviewed import
+into a branch and verify the new PR's status. To add a public allowlist entry or new binary approval,
+merge the reviewed policy change before proposing content that depends on it.
 The pre-push hook requires local private fingerprints. The local `scripts/check-disclosure.sh` reads them from
 `~/.config/disclosure/private-fingerprints.json` (or
 `DISCLOSURE_PRIVATE_FINGERPRINTS_FILE`). Invoking that script without the flag allows a
