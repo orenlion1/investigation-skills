@@ -1,7 +1,7 @@
 """Run each live-eval model call as an isolated, unprivileged user (CI only).
 
 The workflow creates the user, closes the runner's home directory to it, and lets it reach
-only the allowlist proxy (scripts/live_eval_proxy.py) through iptables. For every call this
+only the loopback Messages gateway through iptables. For every call this
 module gives that user a fresh home directory and a clean environment, runs the real claude
 there, then stops anything the call left running and returns the workspace to the runner.
 Only the Claude result stream crosses back for grading and metering. `selftest` proves the isolation holds
@@ -19,8 +19,7 @@ import tempfile
 from pathlib import Path
 
 # Variables the isolated call may receive from the job; nothing else passes through.
-PASSTHROUGH = ('ANTHROPIC_FEDERATION_RULE_ID', 'ANTHROPIC_ORGANIZATION_ID', 'ANTHROPIC_SERVICE_ACCOUNT_ID',
-               'ANTHROPIC_WORKSPACE_ID', 'ANTHROPIC_MODEL', 'LANG')
+PASSTHROUGH = ('ANTHROPIC_MODEL', 'LANG')
 QUIET = {'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC': '1', 'DISABLE_TELEMETRY': '1',
          'DISABLE_ERROR_REPORTING': '1', 'DISABLE_AUTOUPDATER': '1'}
 
@@ -32,7 +31,7 @@ def isolation_flags(argv):
     return ['--strict-mcp-config', '--tools', '']
 
 
-def isolated_environment(env, home, proxy, real, token_file=None):
+def isolated_environment(env, home, gateway, real):
     child = {k: env[k] for k in PASSTHROUGH if env.get(k)}
     node = shutil.which('node', path=env.get('PATH'))
     path = [str(Path(real).parent)] + ([str(Path(node).parent)] if node else [])
@@ -43,10 +42,8 @@ def isolated_environment(env, home, proxy, real, token_file=None):
             raise ValueError('LIVE_EVAL_TOOLS_BIN must name one existing absolute directory')
         path.append(str(directory))
     path += ['/usr/local/bin', '/usr/bin', '/bin']
-    child.update(QUIET, HOME=str(home), PATH=':'.join(dict.fromkeys(path)), HTTPS_PROXY=proxy, HTTP_PROXY=proxy,
-                 https_proxy=proxy, http_proxy=proxy, NO_PROXY='', no_proxy='')
-    if token_file is not None:
-        child['ANTHROPIC_IDENTITY_TOKEN_FILE'] = str(token_file)
+    child.update(QUIET, HOME=str(home), PATH=':'.join(dict.fromkeys(path)),
+                 ANTHROPIC_BASE_URL=gateway, ANTHROPIC_AUTH_TOKEN='local-eval-gateway')
     return child
 
 
@@ -154,17 +151,11 @@ def stage_skill_catalog(catalog, work, argv):
     return args
 
 
-def run_isolated(user, proxy, real, argv, env, token=None, stdin=None):
+def run_isolated(user, gateway, real, argv, env, stdin=None):
     """Run one call as `user` and return its exit code and metered cost."""
     executor = '--output-format' in argv
     home = Path(tempfile.mkdtemp(prefix='live-eval-home-'))
     work = Path(os.getcwd()) if executor else Path(tempfile.mkdtemp(prefix='live-eval-grader-'))
-    token_file = None
-    if token is not None:
-        token_file = home / 'identity-token'
-        fd = os.open(token_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(fd, 'w', encoding='utf-8') as handle:
-            handle.write(token)
     owner = f'{os.getuid()}:{os.getgid()}'
     try:
         if executor:
@@ -175,7 +166,7 @@ def run_isolated(user, proxy, real, argv, env, token=None, stdin=None):
             argv = [*argv, '--output-format', 'json']
         argv = [*argv, '--no-session-persistence']
         sudo('chown', '-hRP', user, str(home), str(work))
-        command = isolated_command(user, isolated_environment(env, home, proxy, real, token_file), real, argv, work)
+        command = isolated_command(user, isolated_environment(env, home, gateway, real), real, argv, work)
         return run_claude(command, executor, stdin)
     finally:
         subprocess.run(['sudo', '-n', 'pkill', '-KILL', '-u', user], check=False)
@@ -186,7 +177,7 @@ def run_isolated(user, proxy, real, argv, env, token=None, stdin=None):
             subprocess.run(['sudo', '-n', 'rm', '-rf', str(work)], check=False)
 
 
-def selftest(user, proxy, private_path, real):
+def selftest(user, private_path, real):
     """Return the list of isolation failures (empty when isolation holds)."""
     def as_user(*command):
         return subprocess.run(['sudo', '-n', '-u', user, '--', 'env', '-i', 'PATH=/usr/local/bin:/usr/bin:/bin',
@@ -196,10 +187,8 @@ def selftest(user, proxy, private_path, real):
         failures.append(f'the eval user can read {private_path}')
     if as_user('curl', '-sS', '-m', '10', '-o', '/dev/null', 'https://example.com').returncode == 0:
         failures.append('the eval user reached example.com directly')
-    if as_user('curl', '-sS', '-m', '10', '-o', '/dev/null', '-x', proxy, 'https://example.com').returncode == 0:
-        failures.append('the proxy tunnelled example.com')
-    if as_user('curl', '-sS', '-m', '20', '-o', '/dev/null', '-x', proxy, 'https://api.anthropic.com/').returncode != 0:
-        failures.append('the eval user cannot reach api.anthropic.com through the proxy')
+    if as_user('curl', '-sS', '-m', '10', '-o', '/dev/null', 'https://api.anthropic.com/').returncode == 0:
+        failures.append('the eval user reached the Anthropic API directly')
     if as_user(real, '--version').returncode != 0:
         failures.append(f'the eval user cannot run {real}')
     return failures
@@ -210,15 +199,14 @@ def main(argv=None):
     sub = parser.add_subparsers(dest='command', required=True)
     s = sub.add_parser('selftest', help='prove the isolation holds before any model call')
     s.add_argument('--user', required=True)
-    s.add_argument('--proxy', required=True)
     s.add_argument('--private-path', required=True, help='a file in the runner checkout the eval user must not read')
     s.add_argument('--claude', required=True)
     args = parser.parse_args(argv)
-    failures = selftest(args.user, args.proxy, args.private_path, args.claude)
+    failures = selftest(args.user, args.private_path, args.claude)
     for failure in failures:
         print(f'::error::Live eval isolation failed: {failure}')
     if not failures:
-        print('Live eval isolation holds: no checkout access, no direct network, proxy allows only the Anthropic API.')
+        print('Live eval isolation holds: no checkout access and no direct network.')
     return 1 if failures else 0
 
 

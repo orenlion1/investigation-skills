@@ -53,7 +53,7 @@ and a checksum-pinned standalone Gitleaks release. It uses `pull_request`, never
   require an exact path and SHA-256 digest in the reviewed policy. Scanner failures omit
   matched content and paths, including filenames that could contain workflow commands.
 
-After choosing the new GitHub destination, require **Secret scan**, **Institutional data**,
+Require **Secret scan**, **Institutional data**,
 **Tests**, and **Skill Quality Gate** in its branch rules. Require code-owner review for
 workflow, scanner, hook, and policy changes, disallow direct pushes and protection bypasses,
 and restrict release tags. Review the destination's native secret protection and push
@@ -118,13 +118,21 @@ python3 scripts/generate_disclosure_fingerprints.py /path/to/identifiers.txt /pa
 
 ## Live behavioral evaluations
 
-The credentialed job runs from `main` in the `live-evals` environment. Before enabling the
-workflow, verify that Anthropic requires this repository's immutable GitHub identity, the
-`refs/heads/main` ref, the `live-evals` environment, the `workflow_dispatch` event, the
-exact live-eval workflow ref, and the audience `https://api.anthropic.com`. Replace any
-broader rule for this workflow. The job installs a checksum-pinned Claude binary and
-hash-locked Python wheels. It publishes only the structured spend record. Model output
-and grading files remain on the runner for the duration of the job.
+The credentialed job runs from `main` in the `live-evals` environment. Before enabling it,
+verify that Anthropic requires this repository's immutable GitHub identity, the
+`refs/heads/main` ref, the `live-evals` environment, the `workflow_dispatch` event, the exact
+live-eval workflow ref, and the audience `https://api.anthropic.com`. Replace any broader rule
+for this workload. A runner-owned loopback gateway exchanges GitHub assertions and keeps provider
+bearer tokens outside the evaluation UID. It forwards only Claude Messages and token-count requests.
+The evaluation UID has no direct network route. Model output and grading files stay on the runner.
+The workflow uploads only the structured spend record.
+
+Set a monthly provider-enforced spend limit on the dedicated Anthropic workspace. Confirm the
+workspace ID and cap in the Claude Console before setting the `live-evals` environment variables
+`LIVE_EVAL_VERIFIED_WORKSPACE` and `LIVE_EVAL_VERIFIED_CAP_USD`. The cap must be positive and at or
+below the repository budget. Leave those variables unset whenever that verification no longer
+applies. The runner's cost records and allocations support planning and auditing. Anthropic enforces
+the actual billing boundary.
 
 With authenticated GitHub CLI access and the Anthropic CLI installed, an Anthropic
 organization admin can tighten and verify the configured rule while the workflow is paused:
@@ -153,4 +161,4 @@ approvals are not OCR or content analysis.
 If a credential reaches a remote, revoke or rotate it before history cleanup. Remove
 institutional data from every affected ref and address hosted copies separately. Avoid
 echoing the finding into CI logs or a public issue. Use a private reporting channel with
-the repository owner; no hosted reporting channel has been configured for the new repository.
+the repository owner or GitHub private vulnerability reporting.

@@ -272,6 +272,24 @@ class InstitutionalScanTests(unittest.TestCase):
         self.assertIn('institution-fingerprint', result.stdout)
         self.assertNotIn('SYNTHETIC', result.stdout + result.stderr)
 
+    def test_trusted_scan_reads_bare_candidate_with_no_checkout(self):
+        bare = Path(self.temp.name) / 'candidate.git'
+        self.git('init', '-q', '--bare', str(bare))
+        canonical = 'syntheticinstitution'
+        private = json.dumps([{'length': len(canonical),
+                               'sha256': hashlib.sha256(canonical.encode()).hexdigest()}])
+        self.write('policy.json', '{"blocked_fingerprints": []}')
+        self.write('note.md', 'SYNTHETIC-Institution')
+        self.commit()
+        sha = self.git('rev-parse', 'HEAD').stdout.decode().strip()
+        self.git('fetch', '--no-tags', str(self.repo), sha, cwd=bare)
+        self.git('update-ref', '--no-deref', 'HEAD', sha, cwd=bare)
+        self.assertFalse((bare / 'note.md').exists())
+        result = self.scan('--require-private-fingerprints', repo=bare, private=private)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('institution-fingerprint', result.stdout)
+        self.assertNotIn('SYNTHETIC', result.stdout + result.stderr)
+
     def test_encoded_institution_in_public_url_is_blocked(self):
         policy = json.loads(POLICY.read_text())
         canonical = 'syntheticinstitution'

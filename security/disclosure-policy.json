@@ -40,6 +40,7 @@
     "https://example-org.atlassian.net/wiki/spaces/OPS/pages/123456789/Investigations",
     "https://code.claude.com/docs/en/statusline#context-window-fields",
     "https://code.claude.com/docs/en/agent-sdk/cost-tracking",
+    "https://pypi.org/simple",
     "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-2.1.332.tgz",
     "https://token.actions.githubusercontent.com"
   ],
