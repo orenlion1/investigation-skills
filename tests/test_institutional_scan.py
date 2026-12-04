@@ -242,35 +242,15 @@ class InstitutionalScanTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 2)
                 self.assertNotIn(invalid, result.stdout + result.stderr)
 
-    def test_required_workflow_gate_never_falls_back_to_public_only(self):
-        # Execute the workflow's actual scan shell against a disposable repository.
-        workflow = (ROOT / '.github/workflows/security.yml').read_text()
-        block = workflow.rsplit('        run: |\n', 1)[1]
-        command = '\n'.join(line[10:] for line in block.splitlines())
-        (self.repo / 'scripts').symlink_to(ROOT / 'scripts', target_is_directory=True)
-        canonical = 'syntheticinstitution'
-        private = json.dumps([{
-            'length': len(canonical), 'sha256': hashlib.sha256(canonical.encode()).hexdigest()}])
-        environment = {k: v for k, v in os.environ.items()
-                       if k != 'DISCLOSURE_PRIVATE_FINGERPRINTS'}
-        # Fork and Dependabot runs must fail even when their public content is clean.
-        for withheld in ('true', 'false'):
-            with self.subTest(withheld=withheld):
-                result = subprocess.run(['bash', '-e', '-c', command], cwd=self.repo,
-                                        env=dict(environment, SECRETS_WITHHELD=withheld),
-                                        capture_output=True, text=True, timeout=30)
-                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
-        environment['DISCLOSURE_PRIVATE_FINGERPRINTS'] = private
-        result = subprocess.run(['bash', '-e', '-c', command], cwd=self.repo,
-                                env=environment, capture_output=True, text=True, timeout=30)
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.write('note.md', 'SYNTHETIC-Institution internal details')
-        self.git('add', 'note.md')
-        result = subprocess.run(['bash', '-e', '-c', command], cwd=self.repo,
-                                env=environment, capture_output=True, text=True, timeout=30)
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn('institution-fingerprint', result.stdout)
-        self.assertNotIn('SYNTHETIC', result.stdout + result.stderr)
+    def test_trusted_workflow_keeps_private_scan_in_main_environment(self):
+        candidate_workflow = (ROOT / '.github/workflows/security.yml').read_text()
+        trusted_workflow = (ROOT / '.github/workflows/trusted-disclosure.yml').read_text()
+        transfer_workflow = (ROOT / '.github/workflows/transfer-disclosure-fingerprints.yml').read_text()
+        self.assertNotIn('DISCLOSURE_PRIVATE_FINGERPRINTS', candidate_workflow)
+        self.assertIn('environment: disclosure-scan', trusted_workflow)
+        self.assertIn('environment: disclosure-scan', transfer_workflow)
+        self.assertIn('ref: ${{ github.sha }}', trusted_workflow)
+        self.assertIn('--require-private-fingerprints', trusted_workflow)
 
     def test_trusted_scan_reads_bare_candidate_with_no_checkout(self):
         bare = Path(self.temp.name) / 'candidate.git'
@@ -285,6 +265,7 @@ class InstitutionalScanTests(unittest.TestCase):
         self.git('fetch', '--no-tags', str(self.repo), sha, cwd=bare)
         self.git('update-ref', '--no-deref', 'HEAD', sha, cwd=bare)
         self.assertFalse((bare / 'note.md').exists())
+        self.assertEqual(self.scan('--require-private-fingerprints', repo=bare).returncode, 2)
         result = self.scan('--require-private-fingerprints', repo=bare, private=private)
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn('institution-fingerprint', result.stdout)

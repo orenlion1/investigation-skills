@@ -11,7 +11,7 @@ An existing approved local environment value or external file can add private co
 preserve it and never print its value.
 
 If that host requires private institutional coverage in GitHub Actions, verify the configured
-repository secret through metadata only and require successful private disclosure and secret
+secret scope through metadata only and require successful private disclosure and secret
 checks on the exact reviewed PR head and pushed release tag/SHA. A local public-only pass
 does not establish private coverage. Never substitute placeholders or remove a required gate.
 Repair missing CI configuration only through the caller-authorized setup workflow; do not
