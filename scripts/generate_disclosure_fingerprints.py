@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import runpy
 import sys
 import tempfile
@@ -13,10 +14,13 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_BYTES = 48 * 1024
+SCANNER = runpy.run_path(str(ROOT / 'scripts' / 'scan-institutional-data.py'))
+valid_fingerprint = SCANNER['valid_fingerprint']
 
 
-def generate_fingerprints(identifiers):
-    normalize = runpy.run_path(str(ROOT / 'scripts' / 'scan-institutional-data.py'))['normalize']
+def generate_fingerprints(identifiers, *, token_lines=()):
+    normalize = SCANNER['normalize']
+    pending = set(token_lines)
     entries = {}
     for line_number, identifier in enumerate(identifiers, 1):
         if not identifier.strip():
@@ -25,7 +29,16 @@ def generate_fingerprints(identifiers):
         if not 3 <= len(canonical) <= 128:
             raise ValueError(f'Line {line_number} must normalize to 3–128 ASCII letters or digits.')
         digest = hashlib.sha256(canonical.encode()).hexdigest()
-        entries.setdefault(digest, {'length': len(canonical), 'sha256': digest})
+        entry = {'length': len(canonical), 'sha256': digest}
+        if line_number in pending:
+            if not re.fullmatch('[A-Za-z0-9]+', identifier.strip()):
+                raise ValueError(f'Line {line_number} must contain one ASCII token.')
+            entry['match'] = 'token'
+            pending.remove(line_number)
+        if entries.setdefault(digest, entry) != entry:
+            raise ValueError(f'Line {line_number} duplicates an identifier with a different match mode.')
+    if pending:
+        raise ValueError('Each --token-line must point to a nonblank line in the source.')
     if not entries:
         raise ValueError('The identifier list is empty.')
     return list(entries.values())
@@ -53,10 +66,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('input', type=Path, help='Text file with one identifier per line')
     parser.add_argument('output', type=Path, help='New JSON file outside this checkout')
+    parser.add_argument('--token-line', action='append', type=int, default=[],
+                        help='Match this line as a standalone token only; repeat to select more lines')
     args = parser.parse_args()
     try:
         with args.input.expanduser().open(encoding='utf-8-sig') as source:
-            entries = generate_fingerprints(source)
+            entries = generate_fingerprints(source, token_lines=args.token_line)
         write_fingerprints(args.output.expanduser(), entries)
     except FileExistsError:
         print('The output path already exists. Choose a new filename.', file=sys.stderr)

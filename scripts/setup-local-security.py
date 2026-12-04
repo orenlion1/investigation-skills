@@ -12,7 +12,7 @@ import subprocess
 import sys
 import warnings
 
-from generate_disclosure_fingerprints import MAX_BYTES, generate_fingerprints, write_fingerprints
+from generate_disclosure_fingerprints import MAX_BYTES, generate_fingerprints, valid_fingerprint, write_fingerprints
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,13 +32,8 @@ def read_fingerprints(path):
         entries = json.loads(data)
     except (UnicodeError, ValueError):
         raise ValueError('The fingerprint file must contain approved JSON.') from None
-    if not isinstance(entries, list) or not entries or any(
-        not isinstance(entry, dict) or set(entry) != {'length', 'sha256'}
-        or type(entry['length']) is not int or not 3 <= entry['length'] <= 128
-        or not isinstance(entry['sha256'], str) or not re.fullmatch('[0-9a-f]{64}', entry['sha256'])
-        for entry in entries
-    ):
-        raise ValueError('Expected a nonempty list of approved length and sha256 entries.')
+    if not isinstance(entries, list) or not entries or not all(valid_fingerprint(entry) for entry in entries):
+        raise ValueError('Expected approved fingerprint entries with length, sha256 and optional match mode.')
     return entries
 
 

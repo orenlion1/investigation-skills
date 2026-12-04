@@ -88,6 +88,11 @@ The pre-push hook requires local private fingerprints. The local `scripts/check-
 standalone public-policy scan when the file is absent. Do not submit the original values to a
 public issue, PR discussion, workflow variable, test fixture, or scan log.
 
+An approved abbreviation can use `"match": "token"` to match a complete ASCII
+alphanumeric token after Unicode normalization and case folding. Other entries retain
+substring matching. To select token matching when generating JSON from a list, repeat
+`--token-line` for each approved source line number.
+
 To install the approved JSON from `~/private/fingerprints.json` and run the private preflight:
 
 ```sh

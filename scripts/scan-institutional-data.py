@@ -31,6 +31,14 @@ def normalize(text):
                    if c.isascii() and c.isalnum())
 
 
+def valid_fingerprint(entry):
+    return (isinstance(entry, dict)
+            and {'length', 'sha256'} <= entry.keys() <= {'length', 'sha256', 'match'}
+            and type(entry['length']) is int and 3 <= entry['length'] <= 128
+            and isinstance(entry['sha256'], str) and re.fullmatch('[a-f0-9]{64}', entry['sha256'])
+            and entry.get('match', 'substring') in ('substring', 'token'))
+
+
 def reserved(host):
     return host in {'example.com', 'example.net', 'example.org', 'localhost',
                     'example.atlassian.net', 'example.grafana.net', 'example.slack.com'} or any(
@@ -50,10 +58,8 @@ def load_policy(path, require_private=False):
         policy['blocked_fingerprints'] = policy['blocked_fingerprints'] + extra
     elif require_private:
         raise ValueError('private fingerprints required')
-    for entry in policy['blocked_fingerprints']:
-        if (type(entry['length']) is not int or not 3 <= entry['length'] <= 128
-                or not re.fullmatch('[a-f0-9]{64}', entry['sha256'])):
-            raise ValueError('invalid fingerprint')
+    if not all(valid_fingerprint(entry) for entry in policy['blocked_fingerprints']):
+        raise ValueError('invalid fingerprint')
     for key in ('public_url_hosts', 'public_email_domains'):
         if not isinstance(policy[key], list) or not all(
                 isinstance(host, str) and re.fullmatch('[a-z0-9.-]+', host) for host in policy[key]):
@@ -84,11 +90,22 @@ def load_policy(path, require_private=False):
 def identifier_rules(text, policy):
     rules = set()
     canonical = normalize(text)
+    token_hashes = {}
+    if any(entry.get('match') == 'token' for entry in policy['blocked_fingerprints']):
+        for token in set(re.findall('[a-z0-9]+', unicodedata.normalize('NFKC', text).casefold())):
+            if 3 <= len(token) <= 128:
+                token_hashes.setdefault(len(token), set()).add(hashlib.sha256(token.encode()).hexdigest())
     for entry in policy['blocked_fingerprints']:
         width = entry['length']
-        if any(hashlib.sha256(canonical[i:i + width].encode()).hexdigest() == entry['sha256']
-               for i in range(len(canonical) - width + 1)):
+        digest = entry['sha256']
+        if entry.get('match') == 'token':
+            matched = digest in token_hashes.get(width, ())
+        else:
+            matched = any(hashlib.sha256(canonical[i:i + width].encode()).hexdigest() == digest
+                          for i in range(len(canonical) - width + 1))
+        if matched:
             rules.add('institution-fingerprint')
+            break
     if any(not reserved(m.group(1).lower()) and m.group(1).lower()
            not in policy['public_email_domains'] and m.group().lower()
            not in policy['public_email_addresses'] for m in EMAIL.finditer(text)):

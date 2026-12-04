@@ -118,6 +118,25 @@ class InstitutionalScanTests(unittest.TestCase):
         result = self.scan()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_standalone_fingerprint_does_not_match_across_separators_or_inside_words(self):
+        alias = 'q' + 'z' + 'a'
+        digest = hashlib.sha256(alias.encode()).hexdigest()
+        token = json.dumps([{'length': 3, 'sha256': digest, 'match': 'token'}])
+        substring = json.dumps([{'length': 3, 'sha256': digest}])
+        self.write('example.md', f'prefix{alias}suffix, q-z-a, q z a\n')
+        self.git('add', '.')
+        self.assertEqual(self.scan('--staged', private=token).returncode, 0)
+        self.assertEqual(self.scan('--staged', private=substring).returncode, 1)
+        for value in (f'({alias.upper()})', 'https://example.invalid/?q=%71%7a%61'):
+            with self.subTest(value=value):
+                self.write('example.md', value)
+                self.git('add', '.')
+                result = self.scan('--staged', private=token)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn('rule=institution-fingerprint', result.stdout)
+        unknown = json.dumps([{'length': 3, 'sha256': digest, 'match': 'unknown'}])
+        self.assertEqual(self.scan('--staged', private=unknown).returncode, 2)
+
     def test_github_merge_bot_is_allowed_without_allowing_other_github_addresses(self):
         self.git('-c', 'user.email=noreply@github.com', 'commit', '--allow-empty', '-qm',
                  'Public merge fixture')
