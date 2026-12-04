@@ -122,9 +122,10 @@ pull requests, merge queues, and pushes to `main`. The Live Behavioral Evals wor
 executes behavioral evals against a model only when someone starts it, for one skill or the
 whole catalog and with a chosen model; it is opt-in, spends model usage, and authenticates to
 Anthropic through GitHub OIDC workload identity federation scoped to this repository.
-Each model call runs as an unprivileged user that cannot read the runner's checkout and can
-reach only the Anthropic API. It meters every model call and pauses once the month's spend reaches the
-`LIVE_EVALS_MONTHLY_BUDGET_USD` repository variable, $10 when unset. Every skill needs a case file in
+Each model call runs as an unprivileged user with access only to a runner-owned loopback
+gateway. The gateway holds provider credentials and forwards only Claude Messages and
+token-count requests. The Anthropic workspace enforces the verified monthly spend cap.
+`LIVE_EVALS_MONTHLY_BUDGET_USD` allocates the runner's metering budget and defaults to $10. Every skill needs a case file in
 `skill_evals/cases/<name>.json` with at least 3 positive triggers, 2 negatives, and
 1 behavioral eval.
 

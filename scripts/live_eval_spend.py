@@ -1,9 +1,9 @@
 """Meter and cap the model spend of the Live Behavioral Evals workflow.
 
-Claude Code records each session's cumulative cost (`totalCostUSD`, at list price) in its
-session file under ~/.claude/projects. The runner shim in scripts/live-evals-runner/claude
-wraps every model call the eval harness makes, reads that cost after the call, appends it
-to a ledger, and refuses further calls once the job's share of the monthly budget is spent.
+The runner shim in scripts/live-evals-runner/claude wraps every model call the eval harness
+makes, appends its list-price cost to a ledger, and refuses further calls once the job's
+share of the monthly budget is spent. CI uses the result stream's numeric cost and local
+runs use Claude's session accounting.
 The `month` command sums the spend artifacts of this month's earlier runs; the `summary`
 command turns a ledger into the spend artifact and a job summary.
 
@@ -27,6 +27,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+import live_eval_gateway
 import live_eval_sandbox
 
 SPEND_ARTIFACT_PREFIX = 'live-evals-spend-'
@@ -126,9 +127,8 @@ def child_environment(env, token_file=None):
 def run_metered(argv, real, ledger, projects, budget, stdin=None, env=None):
     """Run the real claude, record what the call cost, and return its exit code.
 
-    When LIVE_EVAL_OIDC_AUDIENCE is set inside GitHub Actions, each call gets a freshly minted
-    OIDC token in a private file that is deleted afterwards: tokens last minutes and are
-    exchanged once, so one token per call.
+    In CI the runner owns the OIDC assertions and the provider bearer tokens. The isolated
+    Claude Code process can send only Messages requests through the loopback gateway.
     """
     env = dict(os.environ if env is None else env)
     reason = refusal(read_ledger(ledger), budget)
@@ -141,20 +141,27 @@ def run_metered(argv, real, ledger, projects, budget, stdin=None, env=None):
               file=sys.stderr)
         return REFUSED_EXIT
     audience = env.get('LIVE_EVAL_OIDC_AUDIENCE')
-    token = None
+    if env.get('GITHUB_ACTIONS') == 'true' and not audience:
+        print('live-eval gateway requires GitHub OIDC in CI.', file=sys.stderr)
+        return REFUSED_EXIT
     if audience:
         if not all(env.get(name) for name in OIDC_REQUEST_VARIABLES):
             print('live-eval OIDC: the job has no id-token: write permission; no model call was made.',
                   file=sys.stderr)
             return REFUSED_EXIT
-        token = mint_identity_token(audience, env)
     args = [*argv, *live_eval_sandbox.isolation_flags(argv)]
-    before = snapshot(projects)
     started = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    touched, models = [], set()
     if user:
-        code = live_eval_sandbox.run_isolated(user, env['LIVE_EVAL_PROXY'], real, args, env, projects,
-                                              token=token, stdin=stdin)
+        if not audience:
+            print('live-eval gateway requires a configured OIDC audience.', file=sys.stderr)
+            return REFUSED_EXIT
+        with live_eval_gateway.serve(lambda: mint_identity_token(audience, env), env):
+            code, cost = live_eval_sandbox.run_isolated(user, live_eval_gateway.ENDPOINT, real, args, env,
+                                                       stdin=stdin)
     else:
+        token = mint_identity_token(audience, env) if audience else None
+        before = snapshot(projects)
         token_dir = None
         token_file = None
         if token is not None:
@@ -169,14 +176,13 @@ def run_metered(argv, real, ledger, projects, budget, stdin=None, env=None):
         finally:
             if token_dir:
                 shutil.rmtree(token_dir, ignore_errors=True)
-    after = snapshot(projects)
-    touched = [p for p, mtime in after.items() if before.get(p) != mtime]
-    cost, models = None, set()
-    for path in touched:
-        value, used = session_cost(path)
-        models.update(used)
-        if value is not None:
-            cost = (cost or 0.0) + value
+        touched = [p for p, mtime in snapshot(projects).items() if before.get(p) != mtime]
+        cost = None
+        for path in touched:
+            value, used = session_cost(path)
+            models.update(used)
+            if value is not None:
+                cost = (cost or 0.0) + value
     role = 'executor' if '--output-format' in argv else 'grader'
     entry = {'started': started, 'role': role, 'exit_code': code, 'cost_usd': cost, 'models': sorted(models),
              'sessions': [p.name for p in touched]}
@@ -332,7 +338,7 @@ def main(argv=None):
     summary = (f"### Live eval spend: {args.skill}\n\n| Calls | Executor | Grader | Total | Unknown-cost calls |\n"
                f"|---:|---:|---:|---:|---:|\n| {t['calls']} | ${record['by_role']['executor']:.4f} | "
                f"${record['by_role']['grader']:.4f} | ${t['total_usd']:.4f} | {t['unknown_cost_calls']} |\n\n"
-               'Costs are Claude Code list-price figures from its session files.\n')
+               'Costs are Claude Code list-price figures.\n')
     target = os.environ.get('GITHUB_STEP_SUMMARY')
     if target:
         with open(target, 'a', encoding='utf-8') as handle:

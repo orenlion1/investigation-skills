@@ -359,7 +359,7 @@ Run the checks CI runs, from the repository root:
 bash scripts/check.sh                    # tests and the carried ownership checks
 bash scripts/run-skill-quality-gate.sh   # also required after changing a skill or eval case
 bash scripts/render-workflow-diagram.sh  # regenerate diagrams after editing a .dot source
-bash scripts/check-disclosure.sh         # credential and institutional-data scan before a first upload
+bash scripts/check-disclosure.sh --require-private-fingerprints
 ```
 
 The opt-in Live Behavioral Evals workflow accepts optional `case_ids` for one selected skill,

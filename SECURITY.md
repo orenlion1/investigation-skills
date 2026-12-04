@@ -12,13 +12,13 @@ tag. After initializing the fresh repository, enable the checked-in pre-push hoo
 
 ```sh
 git config --local core.hooksPath .githooks
-bash scripts/check-disclosure.sh
+bash scripts/check-disclosure.sh --require-private-fingerprints
 ```
 
 Gitleaks **8.30.1**, Git, Bash, and Python 3.10+ must be available. The hook fails when a
-scanner or policy is missing; it never installs tools during a push. Do not use `--no-verify`
-or relax a rule to publish a finding. The hook is supplied but is not enabled in this
-directory while it has no Git metadata. The scanners read Git objects and the index, so
+scanner or policy is missing, including the approved private fingerprint policy. It never
+installs tools during a push. Do not use `--no-verify` or relax a rule to publish a finding.
+The scanners read Git objects and the index, so
 stage intended files again after editing; unstaged and ignored local files are not audited.
 Before the initial commit, the institutional preflight can run with
 `python3 scripts/scan-institutional-data.py --staged`.
@@ -26,8 +26,8 @@ Before the initial commit, the institutional preflight can run with
 ## GitHub gates
 
 [Security](.github/workflows/security.yml) runs on pull requests, merge queues, all branch
-and tag pushes, and manual dispatch. It has read-only permissions, no supplied repository
-secrets, disabled checkout credential persistence, full-depth fetches, SHA-pinned actions,
+and tag pushes, and manual dispatch. It has read-only permissions, disabled checkout
+credential persistence, full-depth fetches, SHA-pinned actions,
 and a checksum-pinned standalone Gitleaks release. It uses `pull_request`, never privileged
 `pull_request_target`, and uploads no scanner output or sensitive findings as artifacts.
 
@@ -53,7 +53,7 @@ and a checksum-pinned standalone Gitleaks release. It uses `pull_request`, never
   require an exact path and SHA-256 digest in the reviewed policy. Scanner failures omit
   matched content and paths, including filenames that could contain workflow commands.
 
-After choosing the new GitHub destination, require **Secret scan**, **Institutional data**,
+Require **Secret scan**, **Institutional data**,
 **Tests**, and **Skill Quality Gate** in its branch rules. Require code-owner review for
 workflow, scanner, hook, and policy changes, disallow direct pushes and protection bypasses,
 and restrict release tags. Review the destination's native secret protection and push
@@ -82,10 +82,67 @@ code, workflows, and tests, a maintainer may import the reviewed changes into a 
 in this repository and open a replacement PR. Require all checks, including private disclosure
 coverage, on that replacement's exact head before merging. Never pass secrets to fork code,
 use a privileged PR trigger, skip the required check, or merge first and rely on a later scan.
-The local `scripts/check-disclosure.sh` reads fingerprints from
+The pre-push hook requires local private fingerprints. The local `scripts/check-disclosure.sh` reads them from
 `~/.config/disclosure/private-fingerprints.json` (or
-`DISCLOSURE_PRIVATE_FINGERPRINTS_FILE`) and warns when it is absent. Do not submit the original values to a
+`DISCLOSURE_PRIVATE_FINGERPRINTS_FILE`). Invoking that script without the flag allows a
+standalone public-policy scan when the file is absent. Do not submit the original values to a
 public issue, PR discussion, workflow variable, test fixture, or scan log.
+
+An approved abbreviation can use `"match": "token"` to match a complete ASCII
+alphanumeric token after Unicode normalization and case folding. Other entries retain
+substring matching. To select token matching when generating JSON from a list, repeat
+`--token-line` for each approved source line number.
+
+To install the approved JSON from `~/private/fingerprints.json` and run the private preflight:
+
+```sh
+python3 scripts/setup-local-security.py
+```
+
+Use `--fingerprints /absolute/path/to/fingerprints.json` to select another source.
+
+If you have the complete approved identifier list, regenerate the JSON through hidden
+terminal prompts and run the same private preflight:
+
+```sh
+python3 scripts/setup-local-security.py --from-approved-identifiers
+```
+
+To generate a separate JSON file from a new list, put one identifier per line in a UTF-8
+text file. The generator skips blank lines, combines duplicate fingerprints, and writes a
+new file with owner-only permissions.
+
+```sh
+python3 scripts/generate_disclosure_fingerprints.py /path/to/identifiers.txt /path/to/fingerprints.json
+```
+
+## Live behavioral evaluations
+
+The credentialed job runs from `main` in the `live-evals` environment. Before enabling it,
+verify that Anthropic requires this repository's immutable GitHub identity, the
+`refs/heads/main` ref, the `live-evals` environment, the `workflow_dispatch` event, the exact
+live-eval workflow ref, and the audience `https://api.anthropic.com`. Replace any broader rule
+for this workload. A runner-owned loopback gateway exchanges GitHub assertions and keeps provider
+bearer tokens outside the evaluation UID. It forwards only Claude Messages and token-count requests.
+The evaluation UID has no direct network route. Model output and grading files stay on the runner.
+The workflow uploads only the structured spend record.
+
+Set a monthly provider-enforced spend limit on the dedicated Anthropic workspace. Confirm the
+workspace ID and cap in the Claude Console before setting the `live-evals` environment variables
+`LIVE_EVAL_VERIFIED_WORKSPACE` and `LIVE_EVAL_VERIFIED_CAP_USD`. The cap must be positive and at or
+below the repository budget. Leave those variables unset whenever that verification no longer
+applies. The runner's cost records and allocations support planning and auditing. Anthropic enforces
+the actual billing boundary.
+
+With authenticated GitHub CLI access and the Anthropic CLI installed, an Anthropic
+organization admin can tighten and verify the configured rule while the workflow is paused:
+
+```sh
+python3 scripts/setup-local-security.py --anthropic-login --configure-federation
+```
+
+The helper updates the configured rule and reads it back. Re-enable live evaluations
+after the hardened workflow reaches protected main and the federation rule is verified.
 
 Private paths (`docs`, `logs`, `outputs`, `inputs`, tool caches, real environment files, key
 material, and history bundles) are blocked independently of `.gitignore`. Use generic source
@@ -104,4 +161,4 @@ approvals are not OCR or content analysis.
 If a credential reaches a remote, revoke or rotate it before history cleanup. Remove
 institutional data from every affected ref and address hosted copies separately. Avoid
 echoing the finding into CI logs or a public issue. Use a private reporting channel with
-the repository owner; no hosted reporting channel has been configured for the new repository.
+the repository owner or GitHub private vulnerability reporting.
