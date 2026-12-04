@@ -13,6 +13,7 @@ permissions:
 jobs:
   seal:
     if: github.repository == 'orenlion1/investigation-skills' && github.ref == 'refs/heads/main'
+    environment: disclosure-scan
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -81,7 +82,8 @@ jobs:
               if not isinstance(value, list) or not value:
                   raise ValueError('missing approved fingerprints')
               for row in value:
-                  if (not isinstance(row, dict) or set(row) != {'length', 'sha256'}
+                  if (not isinstance(row, dict) or not {'length', 'sha256'} <= row.keys() <= {'length', 'sha256', 'match'}
+                          or row.get('match', 'substring') not in ('substring', 'token')
                           or type(row['length']) is not int or not 3 <= row['length'] <= 128
                           or not isinstance(row['sha256'], str) or not re.fullmatch('[a-f0-9]{64}', row['sha256'])):
                       raise ValueError('invalid fingerprint format')

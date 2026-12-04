@@ -64,16 +64,16 @@ The bumper validates all inputs before writing VERSION and package metadata. Rev
 changes, including MIT attribution and local-output exclusion. Commit only authorized files.
 Run `bash scripts/check-disclosure.sh --require-private-fingerprints` before pushing. Push
 the preparation branch, open a PR, and wait for `Tests`, `Skill Quality Gate`, `Secret scan`,
-and `Institutional data`.
+and `Trusted institutional data`.
 Immediately reread protection, mergeability, review threads, checks, and head SHA.
 Use `gh pr merge --squash --match-head-commit <reviewed-head>` without bypass flags.
 
 ## Private disclosure coverage
 
-The required **Institutional data** check always requires the repository's private
-fingerprints. Fork and Dependabot PRs without that secret fail closed; follow the reviewed
-trusted-branch import process in `SECURITY.md`. A public-policy-only result cannot satisfy
-this required check. Verify successful private coverage on the exact PR head before merge.
+The required **Trusted institutional data** status always requires the private fingerprints
+from the protected `disclosure-scan` environment. Verify successful private coverage on the
+exact PR head before merge. Follow `SECURITY.md` if a fork candidate cannot receive the status.
+A public-policy-only result cannot satisfy this required check.
 
 ## Tag verification and publication
 
@@ -90,7 +90,7 @@ git ls-remote --tags origin "refs/tags/$RELEASE_VERSION" "refs/tags/$RELEASE_VER
 Require an annotated tag whose peeled SHA equals the verified merge SHA. Select the
 push-triggered `Verify Release` run for that exact tag and SHA, wait for success, and
 read back its event, head SHA, conclusion, and URL. Require the `Secret scan` and
-`Institutional data` tag checks on that exact SHA before publishing. Verify Release validates metadata,
+`Trusted institutional data` tag checks on that exact SHA before publishing. Verify Release validates metadata,
 runs all checks, and extracts a Git archive of the tag to compare tracked skill/template
 bytes and the MIT license. Local tasks, reports, logs, and caches must not be tracked.
 
