@@ -88,6 +88,12 @@ The pre-push hook requires local private fingerprints. The local `scripts/check-
 standalone public-policy scan when the file is absent. Do not submit the original values to a
 public issue, PR discussion, workflow variable, test fixture, or scan log.
 
+To install an approved local copy and run the private preflight:
+
+```sh
+python3 scripts/setup-local-security.py --fingerprints /absolute/path/to/approved-fingerprints.json
+```
+
 ## Live behavioral evaluations
 
 The credentialed job runs from `main` in the `live-evals` environment. Before enabling the
@@ -97,6 +103,16 @@ exact live-eval workflow ref, and the audience `https://api.anthropic.com`. Repl
 broader rule for this workflow. The job installs a checksum-pinned Claude binary and
 hash-locked Python wheels. It publishes only the structured spend record. Model output
 and grading files remain on the runner for the duration of the job.
+
+With authenticated GitHub CLI access and the Anthropic CLI installed, an Anthropic
+organization admin can tighten and verify the configured rule while the workflow is paused:
+
+```sh
+python3 scripts/setup-local-security.py --anthropic-login --configure-federation
+```
+
+The helper updates the configured rule and reads it back. Re-enable live evaluations
+after the hardened workflow reaches protected main and the federation rule is verified.
 
 Private paths (`docs`, `logs`, `outputs`, `inputs`, tool caches, real environment files, key
 material, and history bundles) are blocked independently of `.gitignore`. Use generic source
