@@ -67,6 +67,13 @@ PR, and wait for `Tests`, `Skill Quality Gate`, `Secret scan`, and `Institutiona
 Immediately reread protection, mergeability, review threads, checks, and head SHA.
 Use `gh pr merge --squash --match-head-commit <reviewed-head>` without bypass flags.
 
+## Private disclosure coverage
+
+The required **Institutional data** check always requires the repository's private
+fingerprints. Fork and Dependabot PRs without that secret fail closed; follow the reviewed
+trusted-branch import process in `SECURITY.md`. A public-policy-only result cannot satisfy
+this required check. Verify successful private coverage on the exact PR head before merge.
+
 ## Tag verification and publication
 
 Fetch and fast-forward main to the merge revision; require `HEAD == origin/main` and a
