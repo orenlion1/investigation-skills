@@ -256,8 +256,8 @@ Read the authoritative declared defaults with `python3 -B skills/profile-manager
 Each can be the only enabled format. Defaults select HTML alone, with Markdown and PDF disabled. Disabling Markdown never suppresses HTML or PDF. Resolve settings before dependencies;
 only selected formats require renderers and format-specific checks. All outputs retain the same
 findings, evidence, graphs and accounting cutoff. The
-[delivery contract](../../investigation-delivery/references/delivery-contract.md#report-formats)
-owns source identity, generation and validation; [Publish It](../../publish-it/references/html-packaging.md)
+delivery contract (when supplied by the host)
+owns source identity, generation and validation; Publish It (when supplied by the host)
 owns publication packaging. Settings do not authorize publication.
 
 ### HTML theme
@@ -280,8 +280,8 @@ For the standalone HTML, `system` follows the browser preference. Fixed `light` 
 and theme-aware diagram selection in that mode, even when the viewer uses the opposite theme.
 Confluence native figures follow Publish It's separate theme procedure.
 The setting does not enable HTML generation or authorize publication. Resolve it before
-rendering; generate a separate HTML variant and receipt for every selected theme. Investigation Delivery owns the
-[renderer behavior](../../investigation-delivery/references/html-generation.md#appearance).
+rendering; generate a separate HTML variant and receipt for every selected theme. The host's selected renderer owns the
+renderer behavior (when supplied by the host).
 
 ### Generate PDF
 
@@ -297,7 +297,7 @@ Profile commands never prompt Assistant or query Grafana.
 ### Fan-out
 
 `disabled` runs the investigation inline instead of fanning out;
-[Per-Store Fan-Out](../../per-store-fan-out/SKILL.md) owns what that means for a run. The
+Per-Store Fan-Out (when supplied by the host) owns what that means for a run. The
 setting creates no scope or authority.
 
 ## Lint
@@ -385,13 +385,13 @@ or kinds are errors. `schema` exposes type, kinds, limits, required and conditio
   endpoint unavailable. Profile storage validates structure; it never authenticates or asserts
   runtime applicability. Old profiles and endpoint lists stay unchanged.
 - `grafana-assistant-search` permits a scoped billable Assistant prompt through
-  [Rhyming Issue Search](../../rhyming-issue-search/SKILL.md);
+  Rhyming Issue Search (when supplied by the host);
   `grafana-assistant-conversations` reads existing history only. Profile commands never
   launch a prompt. Honor `Grafana Assistant: disabled` during execution.
 - Search needs gcx-cli for the Grafana kinds, rovo-dev-mcp for Confluence and Bitbucket,
   slack-mcp for Slack, GitHub tooling for GitHub, and native agent delegation. Profile
   management itself needs only Python and Git; an unavailable integration is handled later
-  by Rhyming Issue Search.
+  by the host's explicitly selected historical-search integration.
 
 ## Rhyming historical window
 
@@ -408,3 +408,17 @@ zeroes or whitespace. `schema` reports type `positive-integer-days`, default `7`
 - **Rendering.** `render` and `load` include it only with validated endpoints, resolving the
   default for profiles that lack it. Alone it is not an actual resource.
 - **`endpoints`** returns integer `historical_window_days`, or `null` without endpoints.
+
+## Receiving repository configuration
+
+A copied Profile Manager requires the host's own Resources template. Selection order is
+explicit `--template`, then `profile-manager.json`, then `templates/TASK.md` under the
+explicit repository root. No upstream template is bundled or copied.
+
+```json
+{"schema":"profile-manager-host/v1","template":"templates/INPUT.md"}
+```
+
+Relative template paths resolve against that receiving root; absolute selections remain
+explicit. Malformed, duplicate or unknown configuration keys fail before any store or task
+write, even with a command-line override. Adoption and updates never edit this config file.

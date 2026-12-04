@@ -7,6 +7,10 @@ description: "Render local HTML investigation reports from saved canonical findi
 
 ## Overview
 
+For this repository's templated tasks and investigation coordination, first read the
+[host integration](references/host-integration.md); it supplies the caller continuation
+for the independent editor, providers and naming resolver.
+
 Own the shared investigation timing and delivery workflow, independently of task editing.
 Read the [delivery contract](references/delivery-contract.md) before setup or final handoff.
 It contains the timing helper interface, checkpoint, source identity, output orchestration,

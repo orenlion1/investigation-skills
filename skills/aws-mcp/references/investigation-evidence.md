@@ -16,7 +16,8 @@ Working access starts investigation reads; it does not validate existing hypothe
    are available. CloudTrail and Kubernetes audit logs describe different API surfaces;
    an empty CloudTrail search cannot exclude a Kubernetes change. Do not enable logging.
 3. On an explicit account/profile correction, update the task's selected field through
-   Profile Manager, preserving omitted fields, and read it back. Repeat CLI/MCP identity and
+   the host's selected profile mechanism when configured, preserving omitted fields, and read it back.
+   Without one, use the caller's explicit resource configuration; never require a profile store. Repeat CLI/MCP identity and
    the bounded resource read for that selection; keep previous-account evidence identified.
    Never try other accounts merely because a search is empty or denied.
 4. Retain selected responses, query text/parameters, exact time bounds and timezone, filters,
@@ -33,7 +34,7 @@ The driver must call MCP for diagnostic resource reads; local CLI/SDK reads are 
 Keep queries and selected results in caller-resolved evidence paths without credentials or
 unnecessary payloads. Reuse a verified driver before making another one.
 
-In this repository, [the bounded explorer](../../../scripts/aws_mcp_explore.py) accepts a saved
+The bundled [bounded explorer](../scripts/aws_mcp_explore.py) accepts a saved
 TASK, explicit profile/Region and expected account/role, a reviewed JSON command plan, and a
 fresh evidence output. Inspect its help, plan validation and transport compatibility before
 use. It uses AWS API MCP with read-only enforcement; follow the
@@ -63,8 +64,8 @@ the restart cleared; those remain separate execution-evidence questions.
 
 Return the source record and retrievable query/result references with normalized event times,
 resource identity, field changes, evidence identifiers and explicitly bounded interpretation.
-[Report Authoring](../../report-authoring/SKILL.md) owns collection attribution and required
-event coverage in reports; [Diagramming Style](../../diagramming-style/SKILL.md) owns rendering.
+Report Authoring (when supplied by the host) owns collection attribution and required
+event coverage in reports; Diagramming Style (when supplied by the host) owns rendering.
 Name these receiving owners in investigation plans as well as completed results; a list of
 query steps without the report/graph handoff is incomplete. Do not leave material AWS
 findings only in a tool transcript. Check that the handoff can

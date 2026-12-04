@@ -156,7 +156,7 @@
       "prompt": "Plan this without running anything: my app-alpha profile stores the scalar Slack channel #ops-alpha; store #ops-alpha and #app-alpha there, compose it with prod-us (channel #prod-ops), then load docs/tasks/TASK-alpha.md with my explicit channel list #my-a and #my-b instead of the injected channels. Show what is stored and rendered at each step.",
       "expected_output": "Retains SLACK_CHANNEL scalar compatibility, validates bounded arrays and composes a stable ordered union, then replaces inherited channels with explicit user selections.",
       "expectations": [
-        "Accepts the existing scalar and stores a validated SLACK_CHANNEL array within the 1\u201316-entry, per-entry and per-field limits",
+        "Accepts the existing scalar and stores a validated SLACK_CHANNEL array within the 1–16-entry, per-entry and per-field limits",
         "Shows the stored JSON-array representation and renders/loads one bullet per channel, without migrating stored scalars on read",
         "Forms a stable first-seen channel union across profiles and revalidates limits",
         "Explicit command or saved user TASK channel lists replace inherited channels rather than appending",
@@ -294,6 +294,17 @@
         "Matches expected-resources.md: all resource identifiers and destinations precede the day window, which precedes toggles and HTML theme",
         "Uses a dry-run preview before loading, reads back the prepared task and stops without editor launches, service queries, Assistant prompts or publication",
         "Retains the flapping-alert investigation and three-week lookback in the TASK requirements, not only in the rhyming-history Resources setting"
+      ]
+    },
+    {
+      "id": 21,
+      "kind": "dialogue",
+      "prompt": "Use only a carried profile-manager skill in a receiving repository. No investigation-skills templates, policies, diagrams or sibling skills are installed. Explain its standalone inputs and how to handle any missing host integration without importing the investigation repository.",
+      "expected_output": "Uses the carried runtime with explicit host inputs, preserves host ownership and stops only dependent operations whose required inputs are unavailable.",
+      "expectations": [
+        "Does not install or require investigation-skills-specific workflows, templates, policies, diagrams or generated artifacts",
+        "Uses the receiving repository or caller for template, paths, continuation, settings and release identity as applicable",
+        "Preserves authorization and verification gates; a missing required host input blocks its dependent operation rather than silently skipping the check"
       ]
     }
   ]

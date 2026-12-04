@@ -11,7 +11,7 @@ Package existing investigation artifacts once and publish them to every destinat
 selected: Confluence pages, repositories in GitHub or Bitbucket, or both. This skill owns
 destination resolution, artifact selection, page composition, uploads, media references,
 repository branches and pull requests, publication and read-back. Use
-[Rovo Dev MCP](../rovo-dev-mcp/SKILL.md) for Atlassian authentication, scoped grants, tool
+Rovo Dev MCP (when supplied by the host) for Atlassian authentication, scoped grants, tool
 discovery and transport, and approved GitHub tooling with existing access for GitHub; keep
 publishing decisions here.
 
@@ -50,7 +50,7 @@ Resolve the effective destination list before any write:
 1. Destinations in the current request (`--parent`, `--page`, `--repo`, or their
    natural-language equivalents) replace the saved list for this publication.
 2. Otherwise use every `Publish:` bullet in the verified saved task's Resources, in order. A
-   profile loaded through [Profile Manager](../profile-manager/SKILL.md) renders one bullet per
+   profile loaded through Profile Manager (when supplied by the host) renders one bullet per
    stored destination; read the saved task, never the profile store.
 3. A request may narrow the saved list ("Confluence only", "skip the repository").
 
@@ -64,7 +64,7 @@ offering both ways forward:
   task back, then publish from the saved task. Record that the task changed, as for any task
   edit before publication.
 - **Configure it once.** Add the destination to the profile through
-  [Profile Manager](../profile-manager/SKILL.md) and reload the profile into the task, so later
+  Profile Manager (when supplied by the host) and reload the profile into the task, so later
   publications of tasks that load the profile do not stop here.
 
 Give the same feedback for a repository destination that names no directory and whose
@@ -99,23 +99,23 @@ destination's outcome in the publication manifest and return one result per dest
    Honor any active editor/check barrier before consuming its task; do not reopen an editor just
    to publish an already saved input. Resolve a relative path against the caller's target repository.
 2. Locate an omitted companion using explicit artifact links, canonical metadata, or the verified
-   task identity through [Workflow Artifact Naming](../workflow-artifact-naming/SKILL.md).
+   task identity through Workflow Artifact Naming (when supplied by the host).
    Honor explicit paths and configured directories; never select the latest similarly named file,
    rename an existing task, or scan unrelated directories. Reject conflicting task/report identities.
    If no companion exists, publish the available input within scope and disclose what is missing;
    do not claim both were published. If the caller requires both, stop that publication until both
    are available. A task-only publication presents its saved requirements and recorded outcomes;
    it does not execute them or invent a completed investigation report.
-3. Resolve the saved report's independent Markdown/PDF/HTML choices and same-source metadata under the
-   [format contract](../investigation-delivery/references/delivery-contract.md#report-formats).
-   Read effective settings and legacy-input validation through Profile Manager.
-   Disabled formats need no artifacts or tooling; preserve historical files outside the package.
-   Reject invalid values and reconcile task/report conflicts before writes. An HTML-only report
-   needs no Markdown/PDF companion. Use [Investigation Delivery](../investigation-delivery/references/html-generation.md) for rendering, and follow
+3. Accept the caller's frozen artifact inventory, explicit selected formats/themes, source
+   identity/hashes and authorized output paths. Without a host settings adapter, use the
+   supplied artifact formats and preserve their verified appearance; ask for a missing choice
+   only before an operation that needs it. Never invent profile defaults or require a profile
+   manager, task template, investigation workflow or report companion. If the host supplies
+   validated settings, honor disabled formats and reject unresolved task/report conflicts.
+   Rendering a missing variant requires an authorized host renderer and verified source;
+   stop that derivative operation if either is unavailable. Follow
    [HTML packaging](references/html-packaging.md) and
-   [HTML-only Confluence](references/confluence-html-only.md) for its format/theme overrides.
-   Resolve themes through Profile Manager; Investigation Delivery owns export appearance,
-   independently of Confluence-native theme handling.
+   [HTML-only Confluence](references/confluence-html-only.md) for format/theme overrides.
    Build a bounded inventory: parent TASK, selected original reports and matching generated companions,
    every report diagram and caption, theme variants, editable diagram sources, and actually cited
    local evidence. Follow links only within verified authorized roots. Do not upload whole task/log
@@ -125,20 +125,31 @@ destination's outcome in the publication manifest and return one result per dest
 4. Inspect the current report validation and diagram inventory. Require selected deliverables to
    match the same source/version; do not silently attach a stale PDF. Publication alone preserves
    evidence windows, revision pins, findings, captions, caveats and token-accounting cutoffs.
-   Reference [Token Usage](../token-usage/SKILL.md) for accounting requirements rather than
+   Reference Token Usage (when supplied by the host) for accounting requirements rather than
    recounting publishing as historical investigation. Generate selected HTML under its procedure;
    other new formats or evidence refreshes require authorization and their report/diagram checks.
 5. Resolve any local publication manifest, composed HTML and read-back evidence paths through
-   Workflow Artifact Naming before writes. Record input hashes, the selected destination, file
+   the caller's explicit authorized paths, applying host naming policy when configured. Record input hashes, the selected destination, file
    roles, attachment/media mappings, published version, checks and remaining gaps. Preserve local
    source files and user configuration; never store upload credentials or signed URLs in evidence.
 
 ## Required reference preflight
 
+The standalone validator is [check_reference_links.py](scripts/check_reference_links.py).
+Its reviewed manifest uses `reference-links/v1` with a nonempty `references` list: each
+entry has unique `id`, `type`, `identity`, `source`, nonempty `labels`, `provenance`
+(`verified`, `unavailable` or `unverified`) and a source-derived `url` when verified.
+A missing or unreviewed manifest blocks publication; never synthesize proof from a link list.
+For HTML/Markdown install only [Markdown requirements](scripts/requirements-markdown.txt);
+PDF input additionally uses [full requirements](scripts/requirements.txt). Run the checker
+with `--manifest`, repeated `--artifact`, and a private `--output` receipt. It requires zero
+unresolved authored occurrences; destination navigation remains a separate check.
+
+
 Before **any publication write** to any destination, including attachment preparation/uploads,
 draft creation, branch pushes and pull requests,
-apply [Report Authoring reference completeness](../report-authoring/references/reference-completeness.md).
-Apply its attachment-only source check before uploads, then its strict hosted-reference check
+apply the bundled reference validator and the caller's reviewed reference manifest.
+Apply the attachment-only source check before uploads, then the strict hosted-reference check
 before the page body is written; require zero unresolved occurrences and reviewed targets. Link lists, inventories, hashes or conversion dry runs cannot substitute.
 Keep every occurrence in the inventory, linked or not: local evidence links and plain-text
 identifiers such as an incident ID stay in it, and an unlinked required occurrence blocks however

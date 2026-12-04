@@ -19,7 +19,7 @@ end-to-end run is in [profile-composition-example.md](references/profile-composi
   never parsed, printed, or rewritten. Never source `.env` as shell; read it through the helper.
   See [store format](references/profile-store.md#store-format).
 - **Schema.** Derived, never hardcoded: each labeled bullet in the `## Resources` section of
-  [the task template](../../templates/TASK.md) is one field, and a trailing labeled segment on
+  the receiving repository's selected task template is one field, and a trailing labeled segment on
   the same bullet is a dependent field that cannot be stored or rendered without its primary.
   A template change changes the schema on the next command; an undeclared field is rejected.
   Verify the derived schema before trusting a stored profile. See
@@ -28,7 +28,7 @@ end-to-end run is in [profile-composition-example.md](references/profile-composi
   library and works from any copied skill location with an explicit repository root. Every
   write supports `--dry-run`, reports what it changed, and reads the result back. Resolve paths
   for saved supporting artifacts through
-  [Workflow Artifact Naming](../workflow-artifact-naming/SKILL.md) before writing them.
+  the host's artifact-naming contract before writing them.
 - **Not authorization, not a credential store.** A stored AWS profile name or Grafana context
   still authenticates through its own skill, and a loaded value stays subject to every gate the
   requested operation has. Credential-shaped values are refused.
@@ -44,7 +44,7 @@ end-to-end run is in [profile-composition-example.md](references/profile-composi
 ## Commands
 
 Every command is run as below; the later forms show only what follows `--repository-root .`.
-Name the template with `--template` when it is not the repository default. Options, write
+Select the host template with `--template` or `profile-manager.json` when it is not the repository default. Options, write
 guards and scope are in the [command reference](references/profile-store.md#commands).
 
 ```sh
@@ -148,11 +148,10 @@ never migrate it. Entry rules are in [list fields](references/profile-store.md#l
   unless the user asked to remove it.
 - `PUBLISH` may name Confluence parent pages, GitHub or Bitbucket repositories, or both.
   Profile operations never contact a destination and storing one authorizes nothing;
-  [Publish It](../publish-it/SKILL.md#destinations) resolves each saved bullet's kind, identity
+  the host's selected publication workflow resolves each saved bullet's kind, identity
   and access when the user asks to publish.
 - Profile operations never query Slack. The parent resolves actual workspace/channel
-  identities and cardinality after user overrides, then routes multiple channels to
-  [Per-Store Fan-Out](../per-store-fan-out/SKILL.md#channel-resolution-and-scheduling).
+  identities and cardinality after user overrides, then applies its explicitly selected channel workflow. Profile storage installs no fan-out workflow.
 
 ## Compose environmental and application profiles
 
@@ -205,7 +204,7 @@ back; preview with `--dry-run`. Its guards are in the
 
 - Load into the draft the repository created for `open task`, before the editor opens, so the
   person edits resolved values rather than placeholders. The editor and check barrier stays
-  with [Open/Edit/Close/Execute](../open-edit-close-execute/SKILL.md); loading a profile is
+  with Open/Edit/Close/Execute (when supplied by the host); loading a profile is
   not a close signal and does not start execution.
 - A saved finalized task is an existing artifact: change its resources through that editor
   route, at its actual path, and never rename it.
@@ -230,7 +229,7 @@ formats.
 `HTML_THEME` accepts 1–3 unique `light`, `dark` or `system` themes (default `light, dark`); see
 [HTML theme](references/profile-store.md#html-theme) for validation. Fixed themes keep page
 colors and diagrams in that mode under any viewer preference.
-[Investigation Delivery](../investigation-delivery/SKILL.md) owns variant generation/validation;
+Investigation Delivery (when supplied by the host) owns variant generation/validation;
 Publish It owns packaging. Themes never enable generation.
 
 A toggle or historical-window setting alone is configuration: never an actual resource, never
@@ -267,8 +266,7 @@ credential or authorization. Old profiles need no change.
 - `grafana-assistant-search` (id/kind/target/context) permits a scoped Assistant matching
   request later; `grafana-assistant-conversations` keeps list/get reads of existing history.
   Profile operations do not send prompts.
-- Use [Rhyming Issue Search](../rhyming-issue-search/SKILL.md) to dispatch these
-  endpoints, one read-only agent each. Profile management never starts a history search.
+- The host selects the historical-search workflow to dispatch these endpoints. Profile management never starts a history search.
 - Configuring endpoints needs only the Python 3.8+ standard library and Git, no integration
   connection. Executing them needs the integrations their kinds select; authentication belongs
   to those integrations, and a dependency absent during execution is reported per endpoint.

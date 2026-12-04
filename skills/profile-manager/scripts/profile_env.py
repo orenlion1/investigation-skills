@@ -1250,16 +1250,42 @@ def build_parser():
     return parser
 
 
+def host_template(root, explicit):
+    """Select host-owned schema without copying an upstream investigation template."""
+    config_path = root / 'profile-manager.json'
+    config = None
+    if os.path.lexists(config_path):
+        def unique(pairs):
+            result = {}
+            for key, value in pairs:
+                if key in result:
+                    raise ProfileError('duplicate profile-manager configuration key')
+                result[key] = value
+            return result
+        try:
+            config = json.loads(read_text(config_path, 'profile-manager configuration', MAX_TEMPLATE_BYTES),
+                                object_pairs_hook=unique)
+        except (ValueError, OSError) as error:
+            raise ProfileError('invalid profile-manager configuration') from error
+        if (not isinstance(config, dict) or set(config) != {'schema', 'template'}
+                or config['schema'] != 'profile-manager-host/v1'
+                or not isinstance(config['template'], str) or not config['template'].strip()):
+            raise ProfileError('invalid profile-manager configuration')
+    selected = explicit or (config['template'] if config else 'templates/TASK.md')
+    template = Path(selected)
+    if not template.is_absolute():
+        template = root / template
+    if not os.path.lexists(template):
+        raise ProfileError('TASK template does not exist: ' + str(template))
+    return template
+
+
 def build_context(arguments):
     root = repository_root(arguments.repository_root)
     env_path = Path(arguments.env) if arguments.env else root / '.env'
     if not env_path.is_absolute():
         env_path = root / env_path
-    template = Path(arguments.template) if arguments.template else root / 'templates' / 'TASK.md'
-    if not template.is_absolute():
-        template = root / template
-    if not os.path.lexists(template):
-        raise ProfileError('TASK template does not exist: ' + str(template))
+    template = host_template(root, arguments.template)
     lines, managed, exists = load_store(env_path)
     return {'root': root, 'env_path': env_path, 'exists': exists, 'lines': lines,
             'managed': managed, 'template_path': template,

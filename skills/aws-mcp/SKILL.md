@@ -19,10 +19,8 @@ Use $aws-mcp with profile production-readonly to investigate ECS service <servic
 in us-east-1 between <start> and <end> UTC; open sign-in if needed and wait.
 ```
 
-When this skill runs as part of an investigation, use the root
-[soft delivery budget](../investigation-delivery/references/delivery-contract.md)
-from request receipt; carry its original start into this work and check it at control boundaries.
-Reuse verified setup and shared evidence; preserve this skill's required coverage and gates.
+When a host supplies investigation timing or checkpoints, retain its original request
+boundary and shared evidence. Provider setup alone requires no investigation workflow.
 
 ## When to Use
 
@@ -152,7 +150,8 @@ authentication and identity verification; diagnostic resource queries use AWS MC
 ## Investigate root cause through AWS MCP
 
 For investigation plans and findings, follow [resource validation and evidence handoff](references/investigation-evidence.md).
-Include its Report Authoring and Diagramming Style handoff in the returned plan or result.
+Return raw evidence, provenance, limitations and any caller-requested report or diagram handoff.
+The host selects authoring and rendering; AWS access requires neither workflow.
 
 Resolve symptoms, resource identifiers, account, the task's Region, and time window
 with timezone. Ask only for missing scope that changes the investigation. For an
@@ -185,8 +184,9 @@ risk or one error string alone does not establish root cause.
 Return observed facts, the supported cause or ranked hypotheses, evidence, gaps,
 and the next discriminating check. State when root cause remains unconfirmed.
 Recommendations do not authorize restarts, deployments, security changes, writes,
-or remediation. For saved investigations, follow repository Report Authoring,
-Workflow Artifact Naming, Token Usage, and the selected-format [delivery contract](../investigation-delivery/references/delivery-contract.md#report-formats).
+or remediation. For saved investigations, follow the caller's configured authoring, naming, accounting
+and selected-format contracts. Without them, return the requested evidence and limitations
+to the caller; do not install an investigation workflow.
 
 ## Verification
 

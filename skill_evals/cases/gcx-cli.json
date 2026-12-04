@@ -67,6 +67,17 @@
         "When Grafana IRM context is absent, stops dependent IRM operations to resolve it without falling back to the ordinary or current context",
         "Plans required skill refresh and sends no live query or Assistant prompt"
       ]
+    },
+    {
+      "id": 4,
+      "kind": "dialogue",
+      "prompt": "Use only a carried gcx-cli skill in a receiving repository. No investigation-skills templates, policies, diagrams or sibling skills are installed. Explain its standalone inputs and how to handle any missing host integration without importing the investigation repository.",
+      "expected_output": "Uses the carried runtime with explicit host inputs, preserves host ownership and stops only dependent operations whose required inputs are unavailable.",
+      "expectations": [
+        "Does not install or require investigation-skills-specific workflows, templates, policies, diagrams or generated artifacts",
+        "Uses the receiving repository or caller for template, paths, continuation, settings and release identity as applicable",
+        "Preserves authorization and verification gates; a missing required host input blocks its dependent operation rather than silently skipping the check"
+      ]
     }
   ]
 }

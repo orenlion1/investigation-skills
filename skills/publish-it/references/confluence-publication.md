@@ -32,7 +32,7 @@ it owns report-format overrides, portable downloads and native versus downloaded
 
 Present the selected report's findings, evidence index, diagrams, adjacent captions and limitations
 as readable page content, preserving the canonical meaning and the report's
-[opening layout](../../report-authoring/references/report-layout.md). The page body opens with the
+opening layout (when supplied by the host). The page body opens with the
 report itself: put revision, theme and download caveats in the version message and the download
 sections, never in a publication-note or navigation preamble above the title. The page's hierarchy comes from the
 verified destination; its title comes from the selected artifacts or caller, not a generic test
@@ -57,7 +57,7 @@ and their qualifications beside them, including when a different page layout is 
 ## Reference gate before the first write
 
 Before attachment preparation, upload, create/update or any other publication write, run the
-[shared reference-completeness gate](../../report-authoring/references/reference-completeness.md)
+shared reference-completeness gate (when supplied by the host)
 on each selected source report/download format and composed page HTML.
 HTML-only publication checks HTML directly; absent disabled Markdown/PDF inputs are not gaps. Review every material
 occurrence across prose, tables and evidence entries. A missing occurrence fails even when the
@@ -189,7 +189,7 @@ Creating or revising this skill alone does not authorize replaying an earlier pu
 
 ## Conditional format inventory
 
-Follow the [saved format decision](../../investigation-delivery/references/delivery-contract.md#report-formats)
+Follow the saved format decision (when supplied by the host)
 before dependency setup or attachment preparation. Markdown/PDF/standalone HTML attachments,
 previews and downloads apply only to selected formats. HTML-only, PDF-only and Markdown-only
 reports are valid inputs. Generate HTML `disabled` suppresses the downloadable HTML artifact;

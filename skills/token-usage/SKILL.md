@@ -72,7 +72,7 @@ without implying a new investigation.
 
 Create a private manifest outside committed paths, following the
 [manifest reference](references/accounting-evidence.md#manifest). Use
-[Workflow Artifact Naming](../workflow-artifact-naming/SKILL.md) to resolve saved supporting
+Workflow Artifact Naming (when supplied by the host) to resolve saved supporting
 artifacts before writes. Every manifest must satisfy these rules:
 
 - Each proof is a 1-based source line plus the SHA-256 of the record's canonical JSON.
@@ -181,7 +181,7 @@ subset labels remain part of the compact presentation.
 ## Validate the deliverables
 
 Update the canonical report source and regenerate each selected deliverable format under the
-[delivery contract](../investigation-delivery/references/delivery-contract.md#report-formats).
+delivery contract (when supplied by the host).
 Generate PDF `disabled` skips PDF-only work; preserve historical PDFs without updating or claiming them.
 Use the [shared renderer](scripts/render_token_usage.py) for the saved successful collector JSON:
 
@@ -225,7 +225,7 @@ Read back every selected format using the [deliverable checks](references/accoun
 - The rendered report passed the checks in [Validate the deliverables](#validate-the-deliverables).
 - Evidence identifiers resolve and contain no credentials or private payloads.
 
-Delivery elapsed time and observed waits follow the [single investigation timing contract](../investigation-delivery/references/delivery-contract.md). Keep the accounting cutoff distinct from verified handoff; never infer processing time from elapsed wall time.
+Delivery elapsed time and observed waits follow the single investigation timing contract (when supplied by the host). Keep the accounting cutoff distinct from verified handoff; never infer processing time from elapsed wall time.
 **Report processing duration** is wall time from request to accounting cutoff, not
 agent-controlled time; describe it as wall time. With partial wait coverage, report only the observed
 waits and leave non-wait (processing) time and unmeasured phase timings `unavailable`.

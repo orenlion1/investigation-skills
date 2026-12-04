@@ -1,0 +1,82 @@
+"""Receiving repos get standalone skill runtime, not the source investigation workflow."""
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+SELECTED = set('profile-manager aws-mcp aws-architecture-diagrams gcx-cli open-edit-close-execute publish-it release-it rovo-dev-mcp slack-mcp token-usage workflow-artifact-naming'.split())
+
+
+class DistributionTests(unittest.TestCase):
+    def test_exact_catalog_roots_and_independent_runtime_links(self):
+        catalog = json.loads((ROOT / 'skill-sync-catalog.json').read_text())
+        self.assertEqual(catalog['schema'], 'skill-sync-catalog/v1')
+        self.assertEqual(set(catalog['roots']), SELECTED)
+        self.assertEqual(set(catalog['packages']), SELECTED)
+        for name, spec in catalog['packages'].items():
+            self.assertEqual(spec['dependencies'], [], name)
+            directory = ROOT / 'skills' / name
+            self.assertEqual((directory / 'LICENSE').read_bytes(), (ROOT / 'LICENSE').read_bytes())
+            for markdown in directory.rglob('*.md'):
+                for target in re.findall(r'\]\(([^)\s]+)\)', markdown.read_text()):
+                    path = target.split('#')[0]
+                    if not path or ':' in path:
+                        continue
+                    resolved = (markdown.parent / path).resolve()
+                    self.assertTrue(resolved.is_relative_to(directory.resolve()),
+                                    str(markdown.relative_to(ROOT)) + ' -> ' + target)
+                    self.assertTrue(resolved.is_file(), target)
+
+    def test_standalone_publication_and_provider_contracts_have_no_mandatory_siblings(self):
+        publication = (ROOT / 'skills/publish-it/SKILL.md').read_text()
+        self.assertIn("caller's frozen artifact inventory", publication)
+        self.assertIn('standalone validator', publication)
+        for old in ('Read effective settings and legacy-input validation through Profile Manager',
+                    'Resolve themes through Profile Manager', 'Workflow Artifact Naming before writes'):
+            self.assertNotIn(old, publication)
+        html = (ROOT / 'skills/publish-it/references/confluence-html-only.md').read_text()
+        self.assertIn('bundled reference checker', html)
+        self.assertNotIn('HTML artifacts directly to Report Authoring', html)
+        aws = (ROOT / 'skills/aws-mcp/references/investigation-evidence.md').read_text()
+        self.assertIn('never require a profile store', aws)
+
+    def test_publisher_validator_runs_without_authoring_skill(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            shutil.copytree(ROOT / 'skills/publish-it', root / 'publish-it',
+                            ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
+            artifact = root / 'report.html'
+            artifact.write_text('<html><body><a href="https://example.invalid/evidence">E1</a></body></html>')
+            manifest = root / 'manifest.json'
+            manifest.write_text(json.dumps({'schema':'reference-links/v1','reviewed':True,'references':[
+                {'id':'E1','type':'evidence','identity':'synthetic','source':'https://example.invalid/evidence',
+                 'provenance':'verified','url':'https://example.invalid/evidence','labels':['E1']}]}))
+            result = subprocess.run([sys.executable, str(root / 'publish-it/scripts/validate_publication_source.py'),
+                                     '--manifest', str(manifest), '--artifact', str(artifact),
+                                     '--asset-root', str(root), '--output', str(root / 'receipt.json')],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse(json.loads((root / 'receipt.json').read_text())['page_publication_allowed'])
+
+    def test_source_host_still_loads_investigation_composition(self):
+        root = (ROOT / 'AGENTS.md').read_text()
+        delivery = (ROOT / 'skills/investigation-delivery/SKILL.md').read_text()
+        host = (ROOT / 'skills/investigation-delivery/references/host-integration.md').read_text()
+        self.assertIn('templated investigation continuation', root)
+        self.assertIn('references/host-integration.md', delivery)
+        for gate in ('Before execution, at least one actual', 'Before opening a templated-task editor',
+                     'saved-and-closed', 'Parallel Grafana Investigation', 'Profile Manager',
+                     'Report Authoring', 'Token Usage'):
+            self.assertIn(gate, host)
+        editor = (ROOT / 'skills/open-edit-close-execute/SKILL.md').read_text()
+        self.assertNotIn('## Templated Task Continuation', editor)
+        self.assertIn('caller', editor)
+
+
+if __name__ == '__main__':
+    unittest.main()
