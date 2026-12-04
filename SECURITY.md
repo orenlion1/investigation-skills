@@ -101,6 +101,14 @@ terminal prompts and run the same private preflight:
 python3 scripts/setup-local-security.py --from-approved-identifiers
 ```
 
+To generate a separate JSON file from a new list, put one identifier per line in a UTF-8
+text file. The generator skips blank lines, combines duplicate fingerprints, and writes a
+new file with owner-only permissions.
+
+```sh
+python3 scripts/generate_disclosure_fingerprints.py /path/to/identifiers.txt /path/to/fingerprints.json
+```
+
 ## Live behavioral evaluations
 
 The credentialed job runs from `main` in the `live-evals` environment. Before enabling the

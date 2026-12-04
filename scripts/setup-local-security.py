@@ -3,17 +3,16 @@
 
 import argparse
 import getpass
-import hashlib
 import json
 import os
 from pathlib import Path
 import re
-import runpy
 import stat
 import subprocess
 import sys
-import tempfile
 import warnings
+
+from generate_disclosure_fingerprints import MAX_BYTES, generate_fingerprints, write_fingerprints
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,7 +21,6 @@ PROFILE = 'public-repo-security'
 WORKFLOW = 'live-behavioral-evals.yml'
 ENVIRONMENT = 'live-evals'
 AUDIENCE = 'https://api.anthropic.com'
-MAX_BYTES = 48 * 1024
 
 
 def read_fingerprints(path):
@@ -41,23 +39,6 @@ def read_fingerprints(path):
         for entry in entries
     ):
         raise ValueError('Expected a nonempty list of approved length and sha256 entries.')
-    return entries
-
-
-def generate_fingerprints(identifiers):
-    normalize = runpy.run_path(str(ROOT / 'scripts' / 'scan-institutional-data.py'))['normalize']
-    entries = []
-    seen = set()
-    for identifier in identifiers:
-        canonical = normalize(identifier)
-        if not 3 <= len(canonical) <= 128:
-            raise ValueError('Each approved identifier must normalize to between 3 and 128 letters or digits.')
-        digest = hashlib.sha256(canonical.encode()).hexdigest()
-        if digest not in seen:
-            entries.append({'length': len(canonical), 'sha256': digest})
-            seen.add(digest)
-    if not entries:
-        raise ValueError('Enter the complete approved identifier list before generating a file.')
     return entries
 
 
@@ -87,19 +68,8 @@ def setup_fingerprints(source, *, from_identifiers=False):
     else:
         entries = None
     if entries is not None:
-        payload = (json.dumps(entries, separators=(',', ':')) + '\n').encode()
-        if len(payload) > MAX_BYTES:
-            raise ValueError('The generated fingerprint file exceeds the supported size.')
-        destination.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         if not destination.exists():
-            with tempfile.NamedTemporaryFile(dir=destination.parent, delete=False) as handle:
-                temporary = Path(handle.name)
-                try:
-                    handle.write(payload)
-                    handle.flush()
-                    os.link(temporary, destination)
-                finally:
-                    temporary.unlink()
+            write_fingerprints(destination, entries)
         elif not destination.is_file() or read_fingerprints(destination) != entries:
             raise ValueError('The existing local fingerprint file differs. Review it before replacing it.')
     elif not destination.is_file():
