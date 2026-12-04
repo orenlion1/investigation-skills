@@ -2,14 +2,18 @@
 """Set up the private disclosure preflight and the live-eval federation rule."""
 
 import argparse
+import getpass
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import runpy
 import stat
 import subprocess
 import sys
 import tempfile
+import warnings
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,7 +44,34 @@ def read_fingerprints(path):
     return entries
 
 
-def setup_fingerprints(source):
+def generate_fingerprints(identifiers):
+    normalize = runpy.run_path(str(ROOT / 'scripts' / 'scan-institutional-data.py'))['normalize']
+    entries = []
+    seen = set()
+    for identifier in identifiers:
+        canonical = normalize(identifier)
+        if not 3 <= len(canonical) <= 128:
+            raise ValueError('Each approved identifier must normalize to between 3 and 128 letters or digits.')
+        digest = hashlib.sha256(canonical.encode()).hexdigest()
+        if digest not in seen:
+            entries.append({'length': len(canonical), 'sha256': digest})
+            seen.add(digest)
+    if not entries:
+        raise ValueError('Enter the complete approved identifier list before generating a file.')
+    return entries
+
+
+def private_entry():
+    print('Enter the exact approved identifiers, one per prompt. Submit a blank entry to finish.', flush=True)
+    with warnings.catch_warnings():
+        warnings.simplefilter('error', getpass.GetPassWarning)
+        try:
+            return generate_fingerprints(iter(lambda: getpass.getpass('Approved identifier: '), ''))
+        except (EOFError, getpass.GetPassWarning):
+            raise ValueError('Private entry requires a terminal that can hide input.') from None
+
+
+def setup_fingerprints(source, *, from_identifiers=False):
     destination = Path.home() / '.config' / 'disclosure' / 'private-fingerprints.json'
     if destination.resolve() == ROOT or ROOT in destination.resolve().parents:
         raise ValueError('The destination for private fingerprints must be outside this checkout.')
@@ -51,12 +82,20 @@ def setup_fingerprints(source):
         if not stat.S_ISREG(mode) or ROOT in source.resolve().parents:
             raise ValueError('Use an approved regular file outside this checkout.')
         entries = read_fingerprints(source)
+    elif from_identifiers:
+        entries = private_entry()
+    else:
+        entries = None
+    if entries is not None:
+        payload = (json.dumps(entries, separators=(',', ':')) + '\n').encode()
+        if len(payload) > MAX_BYTES:
+            raise ValueError('The generated fingerprint file exceeds the supported size.')
         destination.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         if not destination.exists():
             with tempfile.NamedTemporaryFile(dir=destination.parent, delete=False) as handle:
                 temporary = Path(handle.name)
                 try:
-                    handle.write((json.dumps(entries, separators=(',', ':')) + '\n').encode())
+                    handle.write(payload)
                     handle.flush()
                     os.link(temporary, destination)
                 finally:
@@ -64,7 +103,7 @@ def setup_fingerprints(source):
         elif not destination.is_file() or read_fingerprints(destination) != entries:
             raise ValueError('The existing local fingerprint file differs. Review it before replacing it.')
     elif not destination.is_file():
-        raise ValueError('Supply the original approved JSON with --fingerprints PATH.')
+        raise ValueError('Supply approved JSON with --fingerprints PATH, or use --from-approved-identifiers.')
     read_fingerprints(destination)
     if stat.S_IMODE(destination.stat().st_mode) != 0o600:
         raise ValueError('Set the local fingerprint file permissions to 0600, then retry.')
@@ -149,13 +188,16 @@ def configure_federation():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--fingerprints', type=Path, help='Original approved JSON file outside this checkout')
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument('--fingerprints', type=Path, help='Original approved JSON file outside this checkout')
+    source.add_argument('--from-approved-identifiers', action='store_true',
+                        help='Generate JSON by entering the complete approved list through hidden terminal prompts')
     parser.add_argument('--anthropic-login', action='store_true', help='Sign in through the browser as an Anthropic admin')
     parser.add_argument('--configure-federation', action='store_true', help='Tighten and verify the live-eval rule')
     args = parser.parse_args()
     try:
-        if args.fingerprints or not (args.anthropic_login or args.configure_federation):
-            setup_fingerprints(args.fingerprints)
+        if args.fingerprints or args.from_approved_identifiers or not (args.anthropic_login or args.configure_federation):
+            setup_fingerprints(args.fingerprints, from_identifiers=args.from_approved_identifiers)
         if args.anthropic_login:
             subprocess.run(['ant', '--profile', PROFILE, 'auth', 'login', '--admin',
                             '--console-url', 'https://platform.claude.com'], check=True)

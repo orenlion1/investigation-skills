@@ -94,6 +94,13 @@ To install an approved local copy and run the private preflight:
 python3 scripts/setup-local-security.py --fingerprints /absolute/path/to/approved-fingerprints.json
 ```
 
+If you have the complete approved identifier list, regenerate the JSON through hidden
+terminal prompts and run the same private preflight:
+
+```sh
+python3 scripts/setup-local-security.py --from-approved-identifiers
+```
+
 ## Live behavioral evaluations
 
 The credentialed job runs from `main` in the `live-evals` environment. Before enabling the
