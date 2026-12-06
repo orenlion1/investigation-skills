@@ -91,6 +91,66 @@ class LiveEvalSpendTests(unittest.TestCase):
         self.assertEqual(spend.sum_spend_zips([blob.getvalue(), blob.getvalue()]), (0.8, 2))
 
 
+    @staticmethod
+    def spend_zip(text):
+        blob = io.BytesIO()
+        with zipfile.ZipFile(blob, 'w') as archive:
+            archive.writestr('spend.json', text)
+        return blob.getvalue()
+
+    def test_forged_spend_values_are_rejected(self):
+        for text in ('{"run_id": "1", "total_usd": NaN}', '{"run_id": "1", "total_usd": Infinity}',
+                     '{"run_id": "1", "total_usd": -1000}', '{"run_id": "1", "total_usd": "5"}',
+                     '{"run_id": "1", "total_usd": 1, "unknown_cost_calls": -1}', '[]'):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                spend.spend_records([self.spend_zip(text)])
+        with self.assertRaises(ValueError):
+            spend.spend_records([self.spend_zip('{"run_id": "2", "total_usd": 1}')], run_ids=[1])
+        self.assertEqual(spend.spend_records([self.spend_zip('{"run_id": "1", "total_usd": 1}')], run_ids=[1]),
+                         [{'run_id': '1', 'total_usd': 1}])
+
+    def test_only_manual_main_runs_of_this_repository_report_spend(self):
+        repo, workflow = 'owner/repo', 'live-behavioral-evals.yml'
+        good = {'id': 1, 'event': 'workflow_dispatch', 'head_branch': 'main',
+                'head_repository': {'full_name': repo}, 'path': f'.github/workflows/{workflow}'}
+        forged = [{**good, 'id': 2, 'event': 'pull_request'}, {**good, 'id': 3, 'head_branch': 'patch-1'},
+                  {**good, 'id': 4, 'head_repository': {'full_name': 'fork/repo'}},
+                  {**good, 'id': 5, 'path': '.github/workflows/other.yml'}]
+        blobs = {1: self.spend_zip('{"run_id": "1", "total_usd": 2}'),
+                 **{run['id']: self.spend_zip('{"run_id": "%d", "total_usd": NaN}' % run['id']) for run in forged}}
+        calls = []
+
+        def fake_github(path, token, raw=False):
+            calls.append(path)
+            if '/workflows/' in path:
+                return {'workflow_runs': [good, *forged]}
+            if path.endswith('/artifacts?per_page=100'):
+                run_id = int(path.split('/runs/')[1].split('/')[0])
+                return {'artifacts': [{'id': run_id, 'name': f'live-evals-spend-demo-{run_id}-1'}]}
+            return blobs[int(path.split('/artifacts/')[1].split('/')[0])]
+
+        with patch.object(spend, 'github', side_effect=fake_github):
+            records = spend.month_spend(repo, workflow, '9', 'not-a-real-token',
+                                        spend.datetime.datetime(2026, 12, 6, tzinfo=spend.datetime.timezone.utc))
+        self.assertEqual(records, [{'run_id': '1', 'total_usd': 2}])
+        self.assertIn('event=workflow_dispatch&branch=main', calls[0])
+        self.assertFalse(any('/runs/2/' in c or '/runs/3/' in c for c in calls))
+
+    def test_unreadable_trusted_spend_fails_closed(self):
+        run = {'id': 1, 'event': 'workflow_dispatch', 'head_branch': 'main',
+               'head_repository': {'full_name': 'owner/repo'}, 'path': '.github/workflows/w.yml'}
+
+        def fake_github(path, token, raw=False):
+            if '/workflows/' in path:
+                return {'workflow_runs': [run]}
+            if path.endswith('/artifacts?per_page=100'):
+                return {'artifacts': [{'id': 7, 'name': 'live-evals-spend-demo-1-1'}]}
+            return self.spend_zip('{"run_id": "1", "total_usd": -5}')
+
+        with patch.object(spend, 'github', side_effect=fake_github), self.assertRaises(SystemExit):
+            spend.month_spend('owner/repo', 'w.yml', '9', 'not-a-real-token',
+                              spend.datetime.datetime(2026, 12, 6, tzinfo=spend.datetime.timezone.utc))
+
     def test_budget_is_allotted_by_eval_count(self):
         self.assertEqual(spend.allot(50, {'a': 17, 'b': 1, 'c': 2}), {'a': 42.5, 'b': 2.5, 'c': 5.0})
         self.assertEqual(spend.allot(-1, {'a': 3}), {'a': 0.0})

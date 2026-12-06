@@ -14,6 +14,7 @@ import argparse
 import datetime
 import io
 import json
+import math
 import os
 import shutil
 import statistics
@@ -32,6 +33,9 @@ import live_eval_gateway
 import live_eval_sandbox
 
 SPEND_ARTIFACT_PREFIX = 'live-evals-spend-'
+# Spend artifacts are small JSON files; refuse anything that could exhaust memory.
+MAX_SPEND_ZIP_BYTES = 1 << 20
+MAX_SPEND_RECORD_BYTES = 64 << 10
 # GitHub's variables for minting OIDC tokens. The shim uses them; the model under test never
 # receives them, so it cannot mint tokens of its own.
 OIDC_REQUEST_VARIABLES = ('ACTIONS_ID_TOKEN_REQUEST_URL', 'ACTIONS_ID_TOKEN_REQUEST_TOKEN')
@@ -200,14 +204,47 @@ def month_start(now):
     return now.astimezone(datetime.timezone.utc).strftime('%Y-%m-01')
 
 
-def spend_records(blobs):
-    """Read every JSON spend record from spend artifacts (zip bytes)."""
+def _reject_constant(name):
+    raise ValueError(f'non-finite number {name} in spend record')
+
+
+def validate_record(record, run_id=None):
+    """Return the record when its spend fields are well formed, else raise ValueError.
+
+    A record can only lower or raise month-to-date spend through these fields, so they must be
+    finite, non-negative numbers and, when known, belong to the run that uploaded them.
+    """
+    if not isinstance(record, dict):
+        raise ValueError('spend record is not a JSON object')
+    total = record.get('total_usd', 0)
+    if isinstance(total, bool) or not isinstance(total, (int, float)) or not math.isfinite(total) or total < 0:
+        raise ValueError(f'spend record has an invalid total_usd: {total!r}')
+    unknown = record.get('unknown_cost_calls', 0)
+    if isinstance(unknown, bool) or not isinstance(unknown, int) or unknown < 0:
+        raise ValueError(f'spend record has an invalid unknown_cost_calls: {unknown!r}')
+    if run_id is not None and str(record.get('run_id')) != str(run_id):
+        raise ValueError(f'spend record names run {record.get("run_id")!r}, not the run {run_id} that uploaded it')
+    return record
+
+
+def spend_records(blobs, run_ids=None):
+    """Read and validate every JSON spend record from spend artifacts (zip bytes).
+
+    When run_ids is given, it pairs each blob with the run that uploaded it.
+    """
     records = []
-    for blob in blobs:
+    for index, blob in enumerate(blobs):
+        if len(blob) > MAX_SPEND_ZIP_BYTES:
+            raise ValueError('spend artifact is larger than a spend record can be')
+        run_id = run_ids[index] if run_ids is not None else None
         with zipfile.ZipFile(io.BytesIO(blob)) as archive:
-            for name in archive.namelist():
-                if name.endswith('.json'):
-                    records.append(json.loads(archive.read(name)))
+            for info in archive.infolist():
+                if not info.filename.endswith('.json'):
+                    continue
+                if info.file_size > MAX_SPEND_RECORD_BYTES:
+                    raise ValueError(f'spend record {info.filename} is too large')
+                record = json.loads(archive.read(info), parse_constant=_reject_constant)
+                records.append(validate_record(record, run_id))
     return records
 
 
@@ -252,22 +289,41 @@ def github(path, token, raw=False):
     return body if raw else json.loads(body)
 
 
+def trusted_run(run, repository, workflow):
+    """Only manual runs of the workflow on main in this repository may report spend.
+
+    Pull requests, including ones from forks that edit the workflow, are listed under the same
+    workflow and can upload artifacts with any name and content.
+    """
+    head = run.get('head_repository') or {}
+    return (run.get('event') == 'workflow_dispatch' and run.get('head_branch') == 'main'
+            and head.get('full_name') == repository
+            and run.get('path') == f'.github/workflows/{workflow}')
+
+
 def month_spend(repository, workflow, current_run, token, now):
     created = urllib.parse.quote('>=' + month_start(now))
-    blobs, page = [], 1
+    blobs, run_ids, page = [], [], 1
     while True:
-        runs = github(f'repos/{repository}/actions/workflows/{workflow}/runs?created={created}&per_page=100&page={page}', token)
+        runs = github(f'repos/{repository}/actions/workflows/{workflow}/runs?event=workflow_dispatch&branch=main'
+                      f'&created={created}&per_page=100&page={page}', token)
         for run in runs['workflow_runs']:
+            if not trusted_run(run, repository, workflow):
+                continue
             artifacts = github(f"repos/{repository}/actions/runs/{run['id']}/artifacts?per_page=100", token)
             for artifact in artifacts['artifacts']:
                 if artifact['name'].startswith(SPEND_ARTIFACT_PREFIX):
                     if artifact.get('expired'):
                         raise SystemExit(f"spend artifact {artifact['name']} expired; month-to-date spend is unknown")
                     blobs.append(github(f"repos/{repository}/actions/artifacts/{artifact['id']}/zip", token, raw=True))
+                    run_ids.append(run['id'])
         if len(runs['workflow_runs']) < 100:
             break
         page += 1
-    return spend_records(blobs)
+    try:
+        return spend_records(blobs, run_ids)
+    except (ValueError, zipfile.BadZipFile) as error:
+        raise SystemExit(f'Earlier evaluation spend is unreadable ({error}). Reconcile before dispatch.')
 
 
 def allot(remaining, evals, measured=None):
@@ -322,7 +378,7 @@ def main(argv=None):
         records = month_spend(args.repository, args.workflow, args.run_id, token, now)
         if any(record.get('unknown_cost_calls') for record in records):
             raise SystemExit('Earlier evaluation spend is incomplete. Reconcile before dispatch.')
-        spent, files = round(sum(float(r.get('total_usd') or 0) for r in records), 6), len(records)
+        spent, files = round(sum(float(r.get('total_usd', 0)) for r in records), 6), len(records)
         remaining = round(args.budget - spent, 6)
         shares = allot(remaining, json.loads(args.evals), measured_costs(records, args.model))
         output(spent=f'{spent:.4f}', remaining=f'{remaining:.4f}', artifacts=files,
