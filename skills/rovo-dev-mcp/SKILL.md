@@ -116,7 +116,8 @@ cache, starts that product's scoped recovery; it is not a terminal capability bl
 
 **Hand off sign-in.** Run the platform opener yourself on the exact client-issued link before
 replying, including a link the user pastes as issued (`open` on macOS,
-`xdg-open` on Linux, `start` on Windows), and promptly give the user a clickable authorization
+`xdg-open` on Linux, `start` on Windows), only when it is an `https://` URL on the discovered
+authorization server; otherwise do not open it and show it as text with that reason. Promptly give the user a clickable authorization
 link issued by that active flow — the printed link is the fallback when a browser cannot be
 opened. Name the product and connection and say which read will resume, and that resources, the catalog
 and that read repeat after sign-in before access is claimed; do not wait for a timeout

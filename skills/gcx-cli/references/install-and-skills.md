@@ -39,14 +39,20 @@ default.
 
 **Claude Code** uses the official plugin described in the
 [Claude integration guide](https://github.com/grafana/gcx/blob/main/claude-plugin/README.md).
-Check the selected user's plugin/marketplace inventory, then register `grafana/gcx` if absent
-and install `gcx@gcx-marketplace` at user scope. Use the installed CLI's supported equivalents
-of these Claude commands:
+Check the selected user's plugin/marketplace inventory, then register `grafana/gcx` pinned to
+the release tag of the installed `gcx` (`v<version>` from `gcx --version`) if absent, and install
+`gcx@gcx-marketplace` at user scope. Never register the marketplace at its default branch: an
+unpinned marketplace changes the instructions an agent follows without a release. Use the
+installed CLI's supported equivalents of these Claude commands:
 
 ```text
-/plugin marketplace add grafana/gcx
+/plugin marketplace add https://github.com/grafana/gcx.git#v<version>
 /plugin install gcx@gcx-marketplace
 ```
+
+When an existing registration is unpinned or pinned to another release, re-register it at the
+installed release instead of updating it in place. Portable Codex skills come from the installed
+binary's own bundle, so they already match its release.
 
 `gcx agent skills update` refreshes portable installations, not Claude's plugin cache. Do not
 create a second portable installation to disguise an unrefreshed plugin.
