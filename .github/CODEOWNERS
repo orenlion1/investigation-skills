@@ -1,4 +1,7 @@
 # Enable required code-owner reviews in the destination's branch rules.
+# Every path needs code-owner review, including agent policy (AGENTS.md, CLAUDE.md, policy/),
+# paid eval cases (skill_evals/), .gitignore and tests. Later lines name the sensitive paths.
+* @orenlion1
 /.github/ @orenlion1
 /.githooks/ @orenlion1
 /security/ @orenlion1
@@ -14,5 +17,10 @@
 /scripts/ @orenlion1
 /skills/ @orenlion1
 /skill-sync-catalog.json @orenlion1
-/profile-manager.json @orenlion1
 /templates/ @orenlion1
+/AGENTS.md @orenlion1
+/CLAUDE.md @orenlion1
+/policy/ @orenlion1
+/skill_evals/ @orenlion1
+/.gitignore @orenlion1
+/tests/ @orenlion1
