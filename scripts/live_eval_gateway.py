@@ -13,6 +13,22 @@ LISTEN = ('127.0.0.1', 3128)
 ENDPOINT = urlunsplit(('http', '%s:%d' % LISTEN, '', '', ''))
 PATHS = frozenset(('/v1/messages', '/v1/messages/count_tokens'))
 HEADERS = ('anthropic-version', 'anthropic-beta', 'user-agent')
+# Protocol options emitted by the pinned Claude Code runner. Provider-hosted tools and
+# external connectors are deliberately excluded.
+BETAS = frozenset((
+    'claude-code-20250219', 'interleaved-thinking-2025-05-14',
+    'context-management-2025-06-27', 'per-turn-control-2026-07-01',
+    'mid-conversation-tool-changes-2026-07-01', 'thinking-token-count-2026-05-13',
+    'advanced-tool-use-2025-11-20', 'effort-2025-11-24',
+))
+MESSAGE_FIELDS = frozenset((
+    'model', 'messages', 'system', 'tools', 'tool_choice', 'context_management',
+    'max_tokens', 'metadata', 'output_config', 'stream', 'thinking',
+))
+TOOL_FIELDS = frozenset(('type', 'name', 'description', 'input_schema', 'cache_control', 'defer_loading'))
+CONTENT_TYPES = frozenset((
+    'text', 'thinking', 'redacted_thinking', 'tool_use', 'tool_result', 'tool_reference', 'image', 'document',
+))
 MAX_BODY = 32 * 1024 * 1024
 FEDERATION_FIELDS = ('federation_rule_id', 'organization_id', 'service_account_id', 'workspace_id')
 
@@ -38,6 +54,72 @@ def exchange(assertion, env):
         connection.close()
 
 
+def unique_object(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError('Duplicate inference field')
+    return result
+
+
+def reject_constant(_value):
+    raise ValueError('Invalid JSON number')
+
+
+def validate_content(content, allowed_types=CONTENT_TYPES):
+    pending = [(content, allowed_types)]
+    while pending:
+        value, permitted = pending.pop()
+        if isinstance(value, str):
+            continue
+        if not isinstance(value, list):
+            raise ValueError('Invalid inference content')
+        for block in value:
+            if not isinstance(block, dict) or block.get('type') not in permitted:
+                raise ValueError('Unsupported inference content')
+            kind = block['type']
+            if kind in ('image', 'document'):
+                source = block.get('source')
+                supported = ('base64',) if kind == 'image' else ('base64', 'text', 'content')
+                if not isinstance(source, dict) or source.get('type') not in supported:
+                    raise ValueError('Unsupported media source')
+                if source['type'] == 'content':
+                    pending.append((source.get('content'), frozenset(('text', 'image'))))
+            elif kind == 'tool_result' and 'content' in block:
+                pending.append((block['content'], CONTENT_TYPES))
+
+
+def validate_request(body, beta_headers):
+    if any(beta.strip() not in BETAS for header in beta_headers for beta in header.split(',')):
+        raise ValueError('Unsupported inference beta')
+    payload = json.loads(body.decode('utf-8'), object_pairs_hook=unique_object, parse_constant=reject_constant)
+    if not isinstance(payload, dict) or payload.keys() - MESSAGE_FIELDS:
+        raise ValueError('Unsupported inference fields')
+    tools = payload.get('tools', [])
+    if not isinstance(tools, list) or any(
+        not isinstance(tool, dict) or tool.keys() - TOOL_FIELDS
+        or tool.get('type', 'custom') != 'custom' or not isinstance(tool.get('input_schema'), dict)
+        for tool in tools
+    ):
+        raise ValueError('Only client-defined tools are supported')
+    messages = payload.get('messages')
+    if not isinstance(messages, list) or not messages:
+        raise ValueError('Inference messages are required')
+    for message in messages:
+        if not isinstance(message, dict):
+            raise ValueError('Invalid inference message')
+        role = message.get('role')
+        if role == 'system':
+            if message.keys() - {'role', 'content', 'output_config'}:
+                raise ValueError('Unsupported system message fields')
+            validate_content(message.get('content'), frozenset(('text',)))
+        else:
+            if role not in ('user', 'assistant') or message.keys() - {'role', 'content'}:
+                raise ValueError('Invalid inference message')
+            validate_content(message.get('content'))
+    if 'system' in payload:
+        validate_content(payload['system'], frozenset(('text',)))
+
+
 class Handler(BaseHTTPRequestHandler):
     def setup(self):
         self.request.settimeout(15)
@@ -61,12 +143,19 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(413)
             return
         started = False
-        upstream = http.client.HTTPSConnection(PROVIDER, timeout=120)
         try:
             body = self.rfile.read(size)
             if len(body) != size:
-                self.send_error(400)
-                return
+                raise ValueError('Incomplete inference request')
+            betas = self.headers.get_all('anthropic-beta', [])
+            if len(betas) > 1:
+                raise ValueError('Duplicate inference beta header')
+            validate_request(body, betas)
+        except (OSError, ValueError, TypeError, RecursionError):
+            self.send_error(400, 'Unsupported evaluation request')
+            return
+        upstream = http.client.HTTPSConnection(PROVIDER, timeout=120)
+        try:
             headers = {key: self.headers[key] for key in HEADERS if key in self.headers}
             headers.update({'Authorization': 'Bearer ' + self.server.bearer(),
                             'Content-Type': 'application/json', 'Accept-Encoding': 'identity'})

@@ -250,7 +250,9 @@ class InstitutionalScanTests(unittest.TestCase):
         self.assertIn('environment: disclosure-scan', trusted_workflow)
         self.assertIn('environment: disclosure-scan', transfer_workflow)
         self.assertIn('ref: ${{ github.sha }}', trusted_workflow)
-        self.assertIn('--require-private-fingerprints', trusted_workflow)
+        self.assertIn('github.event.workflow_run.head_repository.id == github.repository_id', trusted_workflow)
+        self.assertIn("github.event.workflow_run.event != 'pull_request'", trusted_workflow)
+        self.assertIn('--require-private-fingerprints --summary-only', trusted_workflow)
 
     def test_trusted_scan_reads_bare_candidate_with_no_checkout(self):
         bare = Path(self.temp.name) / 'candidate.git'
@@ -270,6 +272,10 @@ class InstitutionalScanTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn('institution-fingerprint', result.stdout)
         self.assertNotIn('SYNTHETIC', result.stdout + result.stderr)
+        public_result = self.scan('--require-private-fingerprints', '--summary-only', repo=bare, private=private)
+        self.assertEqual(public_result.returncode, 1)
+        self.assertEqual(public_result.stdout.strip(), 'Institutional data scan blocked the candidate.')
+        self.assertEqual(public_result.stderr, '')
 
     def test_encoded_institution_in_public_url_is_blocked(self):
         policy = json.loads(POLICY.read_text())

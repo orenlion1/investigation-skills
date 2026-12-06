@@ -43,8 +43,9 @@ and a checksum-pinned standalone Gitleaks release. It uses `pull_request`, never
   Every reachable tree's unquoted paths and all ref names are scanned as text too.
   Exports use object IDs as filenames and never materialize repository paths or symlinks.
 - [**Trusted institutional data**](.github/workflows/trusted-disclosure.yml) runs from protected
-  `main` after Security completes. It checks out the protected scanner and policy only, fetches the
-  candidate and tags into a separate bare Git repository, and records the result on the candidate SHA.
+  `main` after Security completes for a push, merge group, or manual run in this repository.
+  It checks out the protected scanner and policy, fetches the candidate and tags into a bare
+  Git repository, and records the result on the candidate SHA.
   It scans reachable commit trees, ref names, and commit and annotated-tag metadata, including every
   annotation in a nested tag chain even when only its outer ref remains. It blocks private
   artifact paths even if force-added, non-public email addresses, unreviewed URL hosts,
@@ -80,8 +81,9 @@ an approved JSON list from the `DISCLOSURE_PRIVATE_FINGERPRINTS` secret in the `
 environment. GitHub permits only `main` to enter that environment. Store this value at environment
 scope only. The fingerprint transfer job is also confined to that environment and seals the value
 to its pinned destination key. Repository, pull request, merge group, and tag jobs must stay free of
-this secret. If a fork candidate cannot receive an exact-SHA status, use a maintainer-reviewed import
-into a branch and verify the new PR's status. To add a public allowlist entry or new binary approval,
+this secret. Fork PRs run the public checks. Before private scanning, a maintainer reviews the
+proposed changes and imports the reviewed commit into a branch in this repository. Verify the
+private status on the exact head of that branch. Public scan output reports the overall result. To add a public allowlist entry or new binary approval,
 merge the reviewed policy change before proposing content that depends on it.
 The pre-push hook requires local private fingerprints. The local `scripts/check-disclosure.sh` reads them from
 `~/.config/disclosure/private-fingerprints.json` (or
@@ -123,8 +125,9 @@ The credentialed job runs from `main` in the `live-evals` environment. Before en
 verify that Anthropic requires this repository's immutable GitHub identity, the
 `refs/heads/main` ref, the `live-evals` environment, the `workflow_dispatch` event, the exact
 live-eval workflow ref, and the audience `https://api.anthropic.com`. Replace any broader rule
-for this workload. A runner-owned loopback gateway exchanges GitHub assertions and keeps provider
-bearer tokens outside the evaluation UID. It forwards only Claude Messages and token-count requests.
+for this workload. Bind the inference-only rule to the dedicated workspace. A runner-owned loopback gateway exchanges GitHub assertions and keeps provider
+bearer tokens outside the evaluation UID. It permits only Claude Messages and token-count requests
+with approved protocol features, client-defined tools, and inline media.
 The evaluation UID has no direct network route. Model output and grading files stay on the runner.
 The workflow uploads only the structured spend record.
 

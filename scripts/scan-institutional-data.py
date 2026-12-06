@@ -209,7 +209,7 @@ class Scanner:
             return
         self.content(oid, path)
 
-    def scan(self, staged):
+    def scan(self, staged, *, summary_only=False):
         if self.git('rev-parse', '--is-shallow-repository').strip() != b'false':
             raise ValueError('complete history required')
         for entry in self.git('ls-files', '--stage', '-z').split(b'\0'):
@@ -245,9 +245,13 @@ class Scanner:
                         self.report('noncommit-ref', oid)
                 elif kind != 'commit':
                     self.report('noncommit-ref', oid)
-        for rule, identity in sorted(self.failures):
-            print(f'Disclosure blocked: rule={rule} location={identity}; values and paths omitted')
-        if not self.failures:
+        if self.failures:
+            if summary_only:
+                print('Institutional data scan blocked the candidate.')
+            else:
+                for rule, identity in sorted(self.failures):
+                    print(f'Disclosure blocked: rule={rule} location={identity}; values and paths omitted')
+        else:
             print('Institutional data scan passed (values and paths are never logged).')
         return int(bool(self.failures))
 
@@ -259,10 +263,11 @@ def main():
     parser.add_argument('--staged', action='store_true', help='Index only; permits an unborn initial commit')
     parser.add_argument('--require-private-fingerprints', action='store_true',
                         help=f'Fail closed unless {PRIVATE_FINGERPRINTS} supplies fingerprints')
+    parser.add_argument('--summary-only', action='store_true', help='Suppress per-object diagnostics')
     args = parser.parse_args()
     try:
         return Scanner(args.repository, load_policy(
-            args.policy, args.require_private_fingerprints)).scan(args.staged)
+            args.policy, args.require_private_fingerprints)).scan(args.staged, summary_only=args.summary_only)
     except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError):
         print('Disclosure scan could not complete: verify Git, complete history, index, and policy; details omitted.',
               file=sys.stderr)
