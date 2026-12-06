@@ -90,7 +90,9 @@ async def run(args):
     commands = [command(c, args.region) for c in requested_commands]
     # Always verify server identity before executing the supplied discovery plan.
     identity = command("aws sts get-caller-identity", args.region)
-    env = dict(os.environ, AWS_API_MCP_PROFILE_NAME=args.profile, AWS_PROFILE=args.profile,
+    baseline = {key: os.environ[key] for key in ("HOME", "PATH", "LANG", "TMPDIR",
+                "AWS_CONFIG_FILE", "AWS_SHARED_CREDENTIALS_FILE", "AWS_CA_BUNDLE") if key in os.environ}
+    env = dict(baseline, AWS_API_MCP_PROFILE_NAME=args.profile, AWS_PROFILE=args.profile,
                AWS_REGION=args.region, AWS_DEFAULT_REGION=args.region,
                READ_OPERATIONS_ONLY="true", AWS_API_MCP_TELEMETRY="false",
                AWS_PAGER="", FASTMCP_LOG_LEVEL="ERROR")

@@ -53,34 +53,26 @@ function parseArgs(argv) {
   return out;
 }
 
-function shellQuote(value) {
-  return "'" + String(value).replace(/'/g, "'\\''") + "'";
-}
-
 function loadEnvFile(filePath) {
-  if (!filePath || !fs.existsSync(filePath)) return;
-  const keys = [
-    'ATLASSIAN_MCP_USER',
-    'ATLASSIAN_MCP_TOKEN',
-    'ATLASSIAN_MCP_AUTH',
-    'ATLASSIAN_MCP_AUTH_HEADER',
-    'MCP_OAUTH_TOKEN',
-  ];
-  const nodeCode = 'const keys=' + JSON.stringify(keys)
-    + '; console.log(JSON.stringify(Object.fromEntries(keys.map(k=>[k,process.env[k]||""]))))';
-  const command = 'set -a; source ' + shellQuote(filePath) + '; node -e ' + shellQuote(nodeCode);
-  let env;
+  if (!filePath) return;
+  const allowed = new Set(['ATLASSIAN_MCP_USER', 'ATLASSIAN_MCP_TOKEN', 'ATLASSIAN_MCP_AUTH',
+    'ATLASSIAN_MCP_AUTH_HEADER', 'MCP_OAUTH_TOKEN']);
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
   try {
-    const output = execFileSync('/bin/zsh', ['-lc', command], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    env = JSON.parse(output);
-  } catch {
-    throw new Error('Cannot load the selected environment file; command output omitted');
-  }
-  for (const [key, value] of Object.entries(env)) {
-    if (value && !process.env[key]) process.env[key] = value;
+    const stat = fs.fstatSync(fd);
+    if (!stat.isFile() || stat.uid !== process.getuid() || (stat.mode & 0o022) || stat.size > 65536)
+      throw new Error('Expected a bounded, owner-controlled credential file');
+    for (const line of fs.readFileSync(fd, 'utf8').split(/\r?\n/)) {
+      if (!line.trim() || line.trimStart().startsWith('#')) continue;
+      const entry = /^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)=(.*)$/.exec(line.trim());
+      if (!entry) throw new Error('Expected literal environment assignments');
+      const [, key, raw] = entry;
+      if (!allowed.has(key)) continue;
+      const value = raw.replace(/^(['"])(.*)\1$/, '$2');
+      if (!process.env[key]) process.env[key] = value;
+    }
+  } finally {
+    fs.closeSync(fd);
   }
 }
 

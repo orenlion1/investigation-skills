@@ -103,10 +103,10 @@ def carried_files(repository: Path) -> dict[str, bytes]:
     files = {}
     for path in sorted(directory.rglob('*')):
         relative = path.relative_to(directory).as_posix()
-        if '__pycache__' in path.parts or path.is_dir():
-            continue
         if path.is_symlink():
             raise ValueError(f'{CARRIED}/{relative} must not be a symlink')
+        if path.is_dir() or '__pycache__' in path.parts:
+            continue
         files[relative] = path.read_bytes()
     return files
 
@@ -188,6 +188,9 @@ def apply(repository: Path, source: str | None = None, to: str | None = None,
           repository_url: str | None = None) -> dict:
     """Replace the carried copy with a release and update the pin in the same change."""
     repository = Path(repository)
+    for parent in (repository / 'skills', repository / 'policy'):
+        if parent.is_symlink():
+            raise ValueError('refusing symlinked sync directory')
     pin = _load(repository)
     if pin is None and not source:
         raise ValueError('first adoption needs --upstream <repository>')

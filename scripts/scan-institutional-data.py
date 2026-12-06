@@ -264,8 +264,14 @@ def main():
     parser.add_argument('--require-private-fingerprints', action='store_true',
                         help=f'Fail closed unless {PRIVATE_FINGERPRINTS} supplies fingerprints')
     parser.add_argument('--summary-only', action='store_true', help='Suppress per-object diagnostics')
+    parser.add_argument('--text-file', type=Path, help='Scan proposed public metadata locally')
     args = parser.parse_args()
     try:
+        if args.text_file:
+            policy = load_policy(args.policy, require_private=True)
+            rejected = args.text_file.stat().st_size > MAX_BYTES or content_rules(args.text_file.read_text(), policy)
+            print('Metadata blocked.' if rejected else 'Metadata scan passed.')
+            return int(bool(rejected))
         return Scanner(args.repository, load_policy(
             args.policy, args.require_private_fingerprints)).scan(args.staged, summary_only=args.summary_only)
     except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError):

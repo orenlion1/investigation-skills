@@ -11,7 +11,7 @@ CI runs after GitHub receives content. Scan locally before uploading any commit,
 tag. After initializing the fresh repository, enable the checked-in pre-push hook:
 
 ```sh
-git config --local core.hooksPath .githooks
+bash scripts/install-disclosure-hook.sh origin/main
 bash scripts/check-disclosure.sh --require-private-fingerprints
 ```
 
@@ -166,3 +166,8 @@ If a credential reaches a remote, revoke or rotate it before history cleanup. Re
 institutional data from every affected ref and address hosted copies separately. Avoid
 echoing the finding into CI logs or a public issue. Use a private reporting channel with
 the repository owner or GitHub private vulnerability reporting.
+
+Install the hook from a reviewed checkout and refresh it after scanner or policy changes.
+It keeps a versioned scanner outside the checkout and inspects the outgoing ref names and objects.
+Before posting a PR, scan its title and description from a private local file with the
+installed helper `"$(git config --get core.hooksPath)/check-public-text" PATH`.

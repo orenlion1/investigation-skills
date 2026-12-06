@@ -27,6 +27,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+import live_eval_meter
 import live_eval_gateway
 import live_eval_sandbox
 
@@ -156,9 +157,12 @@ def run_metered(argv, real, ledger, projects, budget, stdin=None, env=None):
         if not audience:
             print('live-eval gateway requires a configured OIDC audience.', file=sys.stderr)
             return REFUSED_EXIT
-        with live_eval_gateway.serve(lambda: mint_identity_token(audience, env), env):
-            code, cost = live_eval_sandbox.run_isolated(user, live_eval_gateway.ENDPOINT, real, args, env,
+        role = 'executor' if '--output-format' in argv else 'grader'
+        meter = live_eval_meter.Meter(env['ANTHROPIC_MODEL'], budget, ledger, role)
+        with live_eval_gateway.serve(lambda: mint_identity_token(audience, env), env, meter=meter):
+            code, _ = live_eval_sandbox.run_isolated(user, live_eval_gateway.ENDPOINT, real, args, env,
                                                        stdin=stdin)
+        return code
     else:
         token = mint_identity_token(audience, env) if audience else None
         before = snapshot(projects)
@@ -254,8 +258,6 @@ def month_spend(repository, workflow, current_run, token, now):
     while True:
         runs = github(f'repos/{repository}/actions/workflows/{workflow}/runs?created={created}&per_page=100&page={page}', token)
         for run in runs['workflow_runs']:
-            if str(run['id']) == str(current_run):
-                continue
             artifacts = github(f"repos/{repository}/actions/runs/{run['id']}/artifacts?per_page=100", token)
             for artifact in artifacts['artifacts']:
                 if artifact['name'].startswith(SPEND_ARTIFACT_PREFIX):
@@ -318,6 +320,8 @@ def main(argv=None):
         if not token:
             raise SystemExit('GITHUB_TOKEN is required to read earlier spend')
         records = month_spend(args.repository, args.workflow, args.run_id, token, now)
+        if any(record.get('unknown_cost_calls') for record in records):
+            raise SystemExit('Earlier evaluation spend is incomplete. Reconcile before dispatch.')
         spent, files = round(sum(float(r.get('total_usd') or 0) for r in records), 6), len(records)
         remaining = round(args.budget - spent, 6)
         shares = allot(remaining, json.loads(args.evals), measured_costs(records, args.model))
@@ -338,7 +342,7 @@ def main(argv=None):
     summary = (f"### Live eval spend: {args.skill}\n\n| Calls | Executor | Grader | Total | Unknown-cost calls |\n"
                f"|---:|---:|---:|---:|---:|\n| {t['calls']} | ${record['by_role']['executor']:.4f} | "
                f"${record['by_role']['grader']:.4f} | ${t['total_usd']:.4f} | {t['unknown_cost_calls']} |\n\n"
-               'Costs are Claude Code list-price figures.\n')
+               'Gateway costs use provider usage and standard list prices.\n')
     target = os.environ.get('GITHUB_STEP_SUMMARY')
     if target:
         with open(target, 'a', encoding='utf-8') as handle:

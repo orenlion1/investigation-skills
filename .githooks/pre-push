@@ -1,4 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
-repository_root=$(git rev-parse --show-toplevel)
-exec bash "$repository_root/scripts/check-disclosure.sh" --require-private-fingerprints
+umask 077
+bundle=$(cd -- "$(dirname -- "$0")" && pwd -P)
+test -f "$bundle/scan-institutional-data.py" || { echo 'Install the reviewed disclosure hook first.' >&2; exit 1; }
+repo=$(git rev-parse --show-toplevel)
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+candidate="$scratch/candidate.git"
+git clone --quiet --mirror --shared -- "$repo" "$candidate"
+head=$(git -C "$repo" rev-parse HEAD)
+git -C "$candidate" update-ref --no-deref HEAD "$head"
+while read -r local_ref source destination previous; do
+  if [[ "$source" =~ ^0+$ ]]; then continue; fi
+  git check-ref-format "$destination" >/dev/null 2>&1
+  git -C "$candidate" update-ref "refs/outgoing/$destination" "$source" 2>/dev/null
+done
+bash "$bundle/scan-secrets.sh" "$candidate"
+private_file=${DISCLOSURE_PRIVATE_FINGERPRINTS_FILE:-$HOME/.config/disclosure/private-fingerprints.json}
+if [[ -z "${DISCLOSURE_PRIVATE_FINGERPRINTS:-}" ]]; then
+  DISCLOSURE_PRIVATE_FINGERPRINTS=$(cat -- "$private_file")
+fi
+export DISCLOSURE_PRIVATE_FINGERPRINTS
+python3 -I "$bundle/scan-institutional-data.py" --repository "$candidate" \
+  --policy "$bundle/security/disclosure-policy.json" --require-private-fingerprints
