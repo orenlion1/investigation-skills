@@ -54,6 +54,12 @@ Resolve the effective destination list before any write:
    stored destination; read the saved task, never the profile store.
 3. A request may narrow the saved list ("Confluence only", "skip the repository").
 
+When any destination comes from the saved task rather than the current request, list the
+effective destinations before the first write, each with its kind, site and space or provider
+and repository, and the visibility you can read, and get the user's confirmation of that list in
+the current conversation. Local packaging and preflight may run first; no destination is written
+until confirmed. A list the user already confirmed earlier in this conversation needs no repeat.
+
 There is no default destination. Do not reuse a previous investigation's site, parent or
 repository, or invent a location. When neither the request nor the saved task's Resources names
 a destination, write nothing and tell the requester that no publish destination is configured,
@@ -82,7 +88,8 @@ Classify each entry, deduplicating aliases of the same page or repository:
 Resolve an entry that fits neither kind, or both, with the user before dependent writes; never
 guess a provider, site or repository from a bare name.
 
-An explicit publish request authorizes each destination in the effective list: for a page, that
+An explicit publish request, together with that confirmation for saved destinations, authorizes
+each destination in the effective list: for a page, that
 page and its supporting uploads; for a repository, one publication branch, its commits and one
 pull request in that repository. It does not authorize investigation execution, messages,
 tickets, releases, merging or approving the pull request, pushing to a default or protected

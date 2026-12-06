@@ -37,7 +37,7 @@ reuse a working compatible installation. If `gcx` or the official gcx skill suit
 active harness is missing, install it per
 [Install gcx and its agent skills](references/install-and-skills.md) and continue the requested
 work **without requesting approval**: required installation, routine user-scoped PATH setup and
-the full skill suite are already authorized. Do not stop at suggesting installation or asking
+the full skill suite, pinned to the installed `gcx` release, are already authorized. Do not stop at suggesting installation or asking
 the user to run it. That reference also holds the ask-first safeguards (sudo, weakened
 verification, undocumented sources, credentials, billing, license) and the setup report.
 
