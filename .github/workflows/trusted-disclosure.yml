@@ -12,7 +12,9 @@ jobs:
     name: Scan candidate as Git data
     if: >-
       github.repository_id == '1446115044' &&
-      github.event.workflow_run.path == '.github/workflows/security.yml'
+      github.event.workflow_run.path == '.github/workflows/security.yml' &&
+      github.event.workflow_run.head_repository.id == github.repository_id &&
+      github.event.workflow_run.event != 'pull_request'
     environment: disclosure-scan
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -36,7 +38,6 @@ jobs:
           set -euo pipefail
           [[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]
           case "$CANDIDATE_EVENT" in
-            pull_request) ;;
             merge_group|push|workflow_dispatch) test "$CANDIDATE_REPO" = "$GITHUB_REPOSITORY" ;;
             *) exit 1 ;;
           esac
@@ -54,7 +55,7 @@ jobs:
         env:
           DISCLOSURE_PRIVATE_FINGERPRINTS: ${{ secrets.DISCLOSURE_PRIVATE_FINGERPRINTS }}
         run: |
-          python3 scripts/scan-institutional-data.py --require-private-fingerprints \
+          python3 scripts/scan-institutional-data.py --require-private-fingerprints --summary-only \
             --repository "$RUNNER_TEMP/disclosure-candidate.git"
 
       - name: Report the outcome on the candidate commit

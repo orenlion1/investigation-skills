@@ -118,6 +118,7 @@ def configure_federation():
 
     rule_id = github('actions/variables/ANTHROPIC_FEDERATION_RULE_ID')['value']
     service_account = github('actions/variables/ANTHROPIC_SERVICE_ACCOUNT_ID')['value']
+    workspace = github('actions/variables/ANTHROPIC_WORKSPACE_ID')['value']
     ant = ['ant', '--profile', PROFILE, '--format', 'json', '--base-url', AUDIENCE]
     rule_command = [*ant, 'organization:federation:rules']
     rule_option = ['--federation-rule-id', rule_id]
@@ -153,6 +154,11 @@ def configure_federation():
     verified_match = {key: value for key, value in verified.get('match', {}).items() if value is not None}
     if verified_match != desired:
         raise ValueError('The Anthropic rule read-back did not match the required restrictions.')
+    if (verified.get('archived_at') or verified.get('applies_to_all_workspaces')
+            or verified.get('workspace_id') != workspace
+            or set(verified.get('workspace_ids') or []) - {workspace}
+            or verified.get('oauth_scope') != 'workspace:inference'):
+        raise ValueError('The federation rule must grant inference only in the configured workspace.')
     print('Anthropic federation restrictions verified. The live-eval workflow is still paused.')
 
 

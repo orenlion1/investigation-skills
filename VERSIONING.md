@@ -72,7 +72,7 @@ Use `gh pr merge --squash --match-head-commit <reviewed-head>` without bypass fl
 
 The required **Trusted institutional data** status always requires the private fingerprints
 from the protected `disclosure-scan` environment. Verify successful private coverage on the
-exact PR head before merge. Follow `SECURITY.md` if a fork candidate cannot receive the status.
+exact PR head before merge. Follow the maintainer-reviewed import procedure in `SECURITY.md` for fork contributions.
 A public-policy-only result cannot satisfy this required check.
 
 ## Tag verification and publication
