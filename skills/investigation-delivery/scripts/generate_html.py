@@ -5,6 +5,7 @@ import hashlib
 from html import escape
 from html.parser import HTMLParser
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -179,7 +180,7 @@ def main():
             source = sys.stdin.buffer.read()
         document = render(source.decode('utf-8'), args.title, args.theme)
         # Exclusive creation also refuses existing files and dangling symlinks.
-        with args.output.open('x', encoding='utf-8') as handle:
+        with open(args.output, 'x', encoding='utf-8', opener=lambda path, flags: os.open(path, flags, 0o600)) as handle:
             handle.write(document)
         saved = args.output.read_bytes()
         print(json.dumps({'output': str(args.output), 'theme': args.theme, 'source_sha256': hashlib.sha256(source).hexdigest(),

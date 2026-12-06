@@ -12,4 +12,7 @@
 /tests/test_live_eval_*.py @orenlion1
 /skill_evals/requirements-ci.lock @orenlion1
 /scripts/ @orenlion1
-/skills/skill-ownership/scripts/ @orenlion1
+/skills/ @orenlion1
+/skill-sync-catalog.json @orenlion1
+/profile-manager.json @orenlion1
+/templates/ @orenlion1

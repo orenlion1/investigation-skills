@@ -1,6 +1,8 @@
 """HTML-only Confluence attachment packaging, independent of Markdown/PDF files."""
 import base64
 import hashlib
+import importlib.util
+import os
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -8,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 GENERATOR = ROOT / 'skills/investigation-delivery/scripts/generate_html.py'
@@ -49,6 +52,27 @@ class ConfluenceHtmlPackageTests(unittest.TestCase):
         subprocess.run([sys.executable, str(GENERATOR), '--output', str(self.source),
                         '--title', 'Report', '--theme', theme], input=content,
                        text=True, capture_output=True, check=True)
+
+    def test_source_and_package_are_owner_only_under_permissive_umask(self):
+        previous = os.umask(0)
+        try:
+            self.generate('light')
+            self.assertEqual(self.run_package().returncode, 0)
+        finally:
+            os.umask(previous)
+        for path in (self.source, self.output):
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+
+    def test_repeated_images_count_against_total_package_limit(self):
+        spec = importlib.util.spec_from_file_location('packager', PACKAGER)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        parser = module.PackageHTML(self.source.resolve(), [self.assets.resolve()])
+        tag = '<img src="assets/light.png">'
+        parser.feed(tag)
+        with patch.object(module, 'MAX_PACKAGE_BYTES', parser.output_bytes):
+            with self.assertRaisesRegex(ValueError, 'budget'):
+                parser.feed(tag)
 
     def test_html_only_packaging_preserves_all_three_themes_and_embeds_both_variants(self):
         for theme in ('light', 'dark', 'system'):
