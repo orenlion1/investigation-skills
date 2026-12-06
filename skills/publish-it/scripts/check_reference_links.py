@@ -16,6 +16,21 @@ import sys
 from urllib.parse import unquote, urlsplit
 
 
+MAX_ARTIFACT_BYTES = 64 * 1024 * 1024
+MAX_PDF_PAGES = 500
+MAX_PDF_LINKS = 10_000
+MAX_PDF_CHARS = 500_000
+MAX_PDF_LINK_CHECKS = 2_000_000
+
+
+def read_artifact(path):
+    with Path(path).open('rb') as handle:
+        value = handle.read(MAX_ARTIFACT_BYTES + 1)
+    if len(value) > MAX_ARTIFACT_BYTES:
+        raise ValueError('artifact exceeds the input size limit')
+    return value
+
+
 SCHEMA = 'reference-links/v1'
 IDENTIFIER = re.compile(r'\b(?:[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}|I[A-Z0-9]{12}|E[1-9][0-9]*)\b')
 BLOCKS = {'p', 'div', 'tr', 'li', 'br', 'hr', 'td', 'th'}
@@ -143,13 +158,35 @@ def html_document(text):
 def pdf_document(path):
     import pymupdf
     chars = []
+    if Path(path).stat().st_size > MAX_ARTIFACT_BYTES:
+        raise ValueError('PDF exceeds the input size limit')
+    link_count = link_checks = 0
     with pymupdf.open(path) as doc:
+        if doc.page_count > MAX_PDF_PAGES:
+            raise ValueError('PDF exceeds the page limit')
         if doc.needs_pass:
             raise ValueError('encrypted PDF cannot establish coverage')
         section = None
         for page in doc:
+            link = page.first_link
+            while link is not None:
+                link_count += 1
+                if link_count > MAX_PDF_LINKS:
+                    raise ValueError('PDF exceeds the annotation limit')
+                link = link.next
             uris = [(link['from'], link['uri']) for link in page.get_links() if 'uri' in link]
-            for block in page.get_text('rawdict', sort=True, flags=pymupdf.TEXTFLAGS_RAWDICT & ~pymupdf.TEXT_PRESERVE_IMAGES)['blocks']:
+            flags = pymupdf.TEXTFLAGS_RAWDICT & ~pymupdf.TEXT_PRESERVE_IMAGES
+            textpage = page.get_textpage(flags=flags)
+            # Check the compact text before materializing per-character Python dictionaries.
+            if len(chars) + len(textpage.extractText()) > MAX_PDF_CHARS:
+                raise ValueError('PDF exceeds the text limit')
+            for block in page.get_text('rawdict', sort=True, textpage=textpage)['blocks']:
+                count = sum(len(span['chars']) for line in block.get('lines', [])
+                            for span in line['spans'])
+                link_checks += count * len(uris)
+                if (len(chars) + count + len(block.get('lines', [])) + 1 > MAX_PDF_CHARS
+                        or link_checks > MAX_PDF_LINK_CHECKS):
+                    raise ValueError('PDF exceeds the text or link comparison limit')
                 block_text = ''.join(char['c'] for line in block.get('lines', [])
                                      for span in line['spans'] for char in span['chars'])
                 entry = EVIDENCE_ENTRY.match(block_text)
@@ -289,16 +326,16 @@ def audit_file(path, data, *, forbidden_link_ancestors=()):
     formats = {'.md': 'markdown', '.html': 'html', '.htm': 'html'}
     if path.suffix.lower() not in formats:
         raise ValueError('supported artifacts are Markdown, HTML and PDF')
-    return audit_text(path.read_text(encoding='utf-8'), formats[path.suffix.lower()], data, path.name,
+    return audit_text(read_artifact(path).decode('utf-8'), formats[path.suffix.lower()], data, path.name,
                       forbidden_link_ancestors=forbidden_link_ancestors)
 
 
 def build_receipt(paths, data, *, forbidden_link_ancestors=()):
     rows, artifacts = [], []
     for path in map(Path, paths):
-        before = path.read_bytes()
+        before = read_artifact(path)
         current = audit_file(path, data, forbidden_link_ancestors=forbidden_link_ancestors)
-        if path.read_bytes() != before:
+        if read_artifact(path) != before:
             raise ValueError('artifact changed during validation')
         rows.extend(current)
         artifacts.append({'name': path.name, 'sha256': hashlib.sha256(before).hexdigest()})
@@ -324,7 +361,7 @@ def build_receipt(paths, data, *, forbidden_link_ancestors=()):
 
 
 def verify_freshness(receipt, paths):
-    observed = {Path(path).name: hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    observed = {Path(path).name: hashlib.sha256(read_artifact(path)).hexdigest()
                 for path in paths}
     expected = {entry['name']: entry['sha256'] for entry in receipt['artifacts']}
     if observed != expected or receipt['unresolved']:

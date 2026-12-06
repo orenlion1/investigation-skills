@@ -129,6 +129,11 @@ class ReferenceLinksTests(unittest.TestCase):
             rows = links.audit_file(path, manifest())
             self.assertEqual([r['status'] for r in rows], ['linked', 'missing'])
             self.assertIn('page 1', rows[1]['locator'])
+            for limit in ('MAX_PDF_PAGES', 'MAX_PDF_LINKS', 'MAX_PDF_CHARS', 'MAX_PDF_LINK_CHECKS',
+                          'MAX_ARTIFACT_BYTES'):
+                with self.subTest(limit=limit), patch.dict(links.pdf_document.__globals__, {limit: 0}):
+                    with self.assertRaisesRegex(ValueError, 'limit'):
+                        links.audit_file(path, manifest())
 
     def test_cli_preflight_fails_even_when_an_existing_link_is_correct(self):
         with tempfile.TemporaryDirectory() as tmp:

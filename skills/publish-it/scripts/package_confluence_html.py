@@ -9,6 +9,7 @@ import hashlib
 from html import escape
 from html.parser import HTMLParser
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -24,6 +25,9 @@ STYLESHEETS = {
     '4ed32002510d9a12f511f94a52b4089a328176b9a49e5cd2b713edc448ec299e',
 }
 
+MAX_SOURCE_BYTES = 32 * 1024 * 1024
+MAX_PACKAGE_BYTES = 64 * 1024 * 1024
+MAX_HTML_PARTS = 200_000
 MAX_IMAGE_BYTES = 20 * 1024 * 1024
 # Deliberately limited to semantic report markup and embedded raster pictures.
 REPORT_TAGS = set(('html head meta title style body main h1 h2 h3 h4 h5 h6 p a '
@@ -54,9 +58,16 @@ class PackageHTML(HTMLParser):
         super().__init__(convert_charrefs=False)
         self.source, self.roots = source, roots
         self.parts, self.images, self.local_links = [], {}, []
+        self.output_bytes = 0
         self.theme, self.in_style = None, False
         self.root_end = None
         self.head_start = None
+
+    def append(self, part):
+        self.output_bytes += len(part.encode('utf-8'))
+        if self.output_bytes > MAX_PACKAGE_BYTES or len(self.parts) >= MAX_HTML_PARTS:
+            raise ValueError('HTML exceeds the package processing budget')
+        self.parts.append(part)
 
     def embed(self, value):
         if value.startswith('data:'):
@@ -75,7 +86,10 @@ class PackageHTML(HTMLParser):
             raise ValueError('figure escapes approved asset roots')
         if not path.is_file() or path.stat().st_size > MAX_IMAGE_BYTES:
             raise ValueError('figure is not a bounded regular file')
-        data = path.read_bytes()
+        with path.open('rb') as handle:
+            data = handle.read(MAX_IMAGE_BYTES + 1)
+        if len(data) > MAX_IMAGE_BYTES:
+            raise ValueError('figure exceeds size limit')
         mime = image_type(data)
         self.images[value] = {'sha256': hashlib.sha256(data).hexdigest(), 'bytes': len(data), 'mime': mime}
         return 'data:' + mime + ';base64,' + base64.b64encode(data).decode('ascii')
@@ -120,10 +134,10 @@ class PackageHTML(HTMLParser):
             if not values.get(key):
                 raise ValueError('figure is missing its image URL')
             values[key] = self.embed(values[key])
-            self.parts.append('<' + tag + ''.join(' ' + name + ('="' + escape(value, quote=True) + '"'
+            self.append('<' + tag + ''.join(' ' + name + ('="' + escape(value, quote=True) + '"'
                                if value is not None else '') for name, value in values.items()) + '>')
         else:
-            self.parts.append(self.get_starttag_text())
+            self.append(self.get_starttag_text())
             if tag == 'html':
                 self.root_end = len(self.parts)
             if tag == 'head' and self.head_start is None:
@@ -141,23 +155,23 @@ class PackageHTML(HTMLParser):
             raise ValueError('unsupported report HTML closing element')
         if tag == 'style':
             self.in_style = False
-        self.parts.append('</' + tag + '>')
+        self.append('</' + tag + '>')
 
     def handle_data(self, data):
         if self.in_style and hashlib.sha256(data.encode()).hexdigest() not in STYLESHEETS:
             raise ValueError('stylesheet must match a reviewed report theme')
-        self.parts.append(data)
+        self.append(data)
 
     def handle_entityref(self, name):
-        self.parts.append('&' + name + ';')
+        self.append('&' + name + ';')
 
     def handle_charref(self, name):
-        self.parts.append('&#' + name + ';')
+        self.append('&#' + name + ';')
 
     def handle_decl(self, decl):
         if decl.lower() != 'doctype html':
             raise ValueError('unsupported HTML declaration')
-        self.parts.append('<!' + decl + '>')
+        self.append('<!' + decl + '>')
 
     def handle_comment(self, data):
         pass
@@ -177,7 +191,10 @@ def main():
         roots = [root.resolve(strict=True) for root in args.asset_root]
         if not all(root.is_dir() for root in roots):
             raise ValueError('asset roots must be directories')
-        source = args.source.read_bytes()
+        with args.source.open('rb') as handle:
+            source = handle.read(MAX_SOURCE_BYTES + 1)
+        if len(source) > MAX_SOURCE_BYTES:
+            raise ValueError('HTML exceeds the source size limit')
         package = PackageHTML(args.source.resolve(), roots)
         package.feed(source.decode('utf-8'))
         package.close()
@@ -188,8 +205,10 @@ def main():
             package.parts.insert(package.root_end, '<head>' + policy + '</head>')
         else:
             package.parts.insert(package.head_start, policy)
+        if package.output_bytes + len(policy) + (13 if package.head_start is None else 0) > MAX_PACKAGE_BYTES:
+            raise ValueError('HTML exceeds the package size limit')
         result = ''.join(package.parts).encode('utf-8')
-        with args.output.open('xb') as handle:
+        with open(args.output, 'xb', opener=lambda path, flags: os.open(path, flags, 0o600)) as handle:
             handle.write(result)
         print(json.dumps({'source': str(args.source), 'output': str(args.output), 'theme': package.theme,
                           'source_sha256': hashlib.sha256(source).hexdigest(),
