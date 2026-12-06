@@ -1,6 +1,7 @@
 """Runner-owned Claude Messages gateway. The executor receives a loopback endpoint."""
 from contextlib import contextmanager
 import http.client
+import live_eval_meter
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 from socketserver import ThreadingMixIn
@@ -119,6 +120,8 @@ def validate_request(body, beta_headers):
     if 'system' in payload:
         validate_content(payload['system'], frozenset(('text',)))
 
+    return payload
+
 
 class Handler(BaseHTTPRequestHandler):
     def setup(self):
@@ -150,15 +153,39 @@ class Handler(BaseHTTPRequestHandler):
             betas = self.headers.get_all('anthropic-beta', [])
             if len(betas) > 1:
                 raise ValueError('Duplicate inference beta header')
-            validate_request(body, betas)
+            payload = validate_request(body, betas)
+            meter = self.server.meter
+            if meter and payload.get('model') != meter.model:
+                raise ValueError('Model differs from dispatch')
+
         except (OSError, ValueError, TypeError, RecursionError):
             self.send_error(400, 'Unsupported evaluation request')
             return
+        if not self.server.request_lock.acquire(blocking=False):
+            self.send_error(429)
+            return
         upstream = http.client.HTTPSConnection(PROVIDER, timeout=120)
         try:
+            self.server.requests += 1
+            if self.server.requests > 256:
+                self.send_error(429)
+                return
             headers = {key: self.headers[key] for key in HEADERS if key in self.headers}
             headers.update({'Authorization': 'Bearer ' + self.server.bearer(),
                             'Content-Type': 'application/json', 'Accept-Encoding': 'identity'})
+            entries = None
+            if meter and self.path.split('?')[0] == '/v1/messages':
+                counting = {key: value for key, value in payload.items()
+                            if key not in ('max_tokens', 'stream', 'metadata')}
+                count_path = self.path.replace('/v1/messages', '/v1/messages/count_tokens', 1)
+                upstream.request('POST', count_path, json.dumps(counting), headers)
+                counted = upstream.getresponse()
+                if counted.status != 200:
+                    self.send_error(502)
+                    return
+                estimate = json.loads(counted.read(65536))['input_tokens']
+                entries = meter.admit(payload, estimate)
+                body = json.dumps(payload).encode()
             upstream.request('POST', self.path, body, headers)
             reply = upstream.getresponse()
             if 300 <= reply.status < 400:
@@ -170,6 +197,10 @@ class Handler(BaseHTTPRequestHandler):
                 if name in reply.headers:
                     self.send_header(name, reply.headers[name])
             self.end_headers()
+            if entries is not None and reply.status == 200:
+                usage = live_eval_meter.forward_usage(reply, self.wfile)
+                meter.finish(entries, usage)
+                return
             while chunk := reply.read1(16384):
                 self.wfile.write(chunk)
                 self.wfile.flush()
@@ -178,10 +209,11 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_error(502)
         finally:
             upstream.close()
+            self.server.request_lock.release()
 
 
 @contextmanager
-def serve(assertion, env, address=LISTEN):
+def serve(assertion, env, address=LISTEN, *, meter=None):
     """Bind for one CLI invocation and refresh credentials outside the evaluation UID."""
     token = None
     deadline = 0
@@ -193,9 +225,9 @@ def serve(assertion, env, address=LISTEN):
             deadline = time.monotonic() + lifetime - 30
         return token
 
-    # Daemon handlers bound cleanup when an evaluated process leaves a request incomplete.
+    # Wait for handlers to finalize the ledger before the invocation returns.
     class Gateway(ThreadingMixIn, HTTPServer):
-        daemon_threads = True
+        daemon_threads = False
         allow_reuse_address = True
         lock = threading.Lock()
 
@@ -208,6 +240,9 @@ def serve(assertion, env, address=LISTEN):
             pass
 
     with Gateway(address, Handler) as gateway:
+        gateway.meter = meter
+        gateway.request_lock = threading.Lock()
+        gateway.requests = 0
         thread = threading.Thread(target=gateway.serve_forever, daemon=True)
         thread.start()
         try:

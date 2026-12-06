@@ -6,6 +6,8 @@ and output contain source identities: keep investigation manifests/receipts priv
 """
 import argparse
 import hashlib
+import os
+import tempfile
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -147,7 +149,7 @@ def pdf_document(path):
         section = None
         for page in doc:
             uris = [(link['from'], link['uri']) for link in page.get_links() if 'uri' in link]
-            for block in page.get_text('rawdict', sort=True)['blocks']:
+            for block in page.get_text('rawdict', sort=True, flags=pymupdf.TEXTFLAGS_RAWDICT & ~pymupdf.TEXT_PRESERVE_IMAGES)['blocks']:
                 block_text = ''.join(char['c'] for line in block.get('lines', [])
                                      for span in line['spans'] for char in span['chars'])
                 entry = EVIDENCE_ENTRY.match(block_text)
@@ -336,6 +338,20 @@ def require_complete(paths, data):
     return receipt
 
 
+def write_receipt(path, data, *, exclusive=False):
+    fd, temporary = tempfile.mkstemp(dir=path.parent)
+    try:
+        with os.fdopen(fd, 'w') as handle:
+            json.dump(data, handle, indent=2)
+            handle.write('\n')
+        if exclusive:
+            os.link(temporary, path)
+        else:
+            os.replace(temporary, path)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--manifest', type=Path, required=True)
@@ -349,15 +365,15 @@ def main():
         return 2
     try:
         receipt = build_receipt(args.artifact, json.loads(args.manifest.read_text()))
-        args.output.write_text(json.dumps(receipt, indent=2) + '\n')
+        write_receipt(args.output, receipt)
         print('%s occurrences, %s destinations, %s unresolved; authored-link coverage only' %
               (receipt['occurrences'], receipt['unique_destinations'], receipt['unresolved']))
         return int(bool(receipt['unresolved']))
     except (ValueError, OSError, ImportError, KeyError) as error:
         # Invalidate a prior receipt at this caller-selected output on extraction failure.
         try:
-            args.output.write_text(json.dumps({'schema': 'reference-link-coverage/v1',
-                                              'status': 'unavailable', 'unresolved': None}) + '\n')
+            write_receipt(args.output, {'schema': 'reference-link-coverage/v1',
+                                              'status': 'unavailable', 'unresolved': None})
         except OSError:
             pass
         # No raw source values or URLs in console diagnostics.

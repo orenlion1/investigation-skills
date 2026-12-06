@@ -51,7 +51,7 @@ class FigureHTML(HTMLParser):
             if name in ('src', 'srcset'):
                 # A theme source selects one URL; descriptors/lists require separate support.
                 if (not value or any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in value)
-                        or urlsplit(value).scheme.lower() not in ('', 'https', 'http')
+                        or urlsplit(value).scheme or value.startswith('/')
                         or '\\' in value or ',' in value):
                     raise ValueError('unsupported figure URL')
             if name in ('width', 'height') and not re.fullmatch(r'[1-9][0-9]*', value):
@@ -123,6 +123,10 @@ def render(content, title, theme="system"):
     # Validate raw HTML and reserve explicit IDs before assigning heading IDs.
     for token in tokens:
         for child in [token] + (token.children or []):
+            if child.type == 'image':
+                src = child.attrGet('src') or ''
+                if urlsplit(src).scheme or src.startswith('/') or '\\' in src:
+                    raise ValueError('report images require a local relative path')
             if child.type in ('html_inline', 'html_block'):
                 child.meta['safe_html'] = raw_html([child], 0, {}, {})
     parser.renderer.rules['html_inline'] = lambda ts, i, opts, env: ts[i].meta['safe_html']
@@ -148,6 +152,7 @@ def render(content, title, theme="system"):
     style += PRINT_STYLE
     scheme = 'light dark' if theme == 'system' else theme
     return ('<!doctype html>\n<html lang="en" data-theme="' + theme + '"><head><meta charset="utf-8">\n'
+            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src \'self\' data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">'
             '<meta name="color-scheme" content="' + scheme + '">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             '<title>' + escape(title) + '</title>\n<style>' + style + '</style>\n'

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Installed beside the trusted pre-push hook. Scan unpublished PR titles and bodies.
+set -euo pipefail
+test "$#" = 1
+bundle=$(cd -- "$(dirname -- "$0")" && pwd -P)
+if [[ -z "${DISCLOSURE_PRIVATE_FINGERPRINTS:-}" ]]; then
+  DISCLOSURE_PRIVATE_FINGERPRINTS=$(cat -- "${DISCLOSURE_PRIVATE_FINGERPRINTS_FILE:-$HOME/.config/disclosure/private-fingerprints.json}")
+fi
+export DISCLOSURE_PRIVATE_FINGERPRINTS
+python3 -I "$bundle/scan-institutional-data.py" --policy "$bundle/security/disclosure-policy.json" --text-file "$1"
+cd "$bundle"
+gitleaks stdin --config <(printf '[extend]\nuseDefault = true\n') --redact=100 --no-banner --ignore-gitleaks-allow < "$1" >/dev/null 2>&1

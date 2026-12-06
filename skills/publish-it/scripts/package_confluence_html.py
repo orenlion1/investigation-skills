@@ -15,6 +15,15 @@ import sys
 from urllib.parse import unquote, urlsplit
 
 
+RENDERER_CSP = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+PORTABLE_CSP = RENDERER_CSP.replace("img-src 'self' data:", "img-src data:")
+# SHA-256 of the three reviewed renderer stylesheets.
+STYLESHEETS = {
+    'c60b6abc40df06f3021d5c2d1359ffb5fee09d07d74d66bd410c57ebae0c41bd',
+    'd935a7465105ddcb0fa065516503149abc2671c9b586811acf23023126fafd14',
+    '4ed32002510d9a12f511f94a52b4089a328176b9a49e5cd2b713edc448ec299e',
+}
+
 MAX_IMAGE_BYTES = 20 * 1024 * 1024
 # Deliberately limited to semantic report markup and embedded raster pictures.
 REPORT_TAGS = set(('html head meta title style body main h1 h2 h3 h4 h5 h6 p a '
@@ -46,6 +55,8 @@ class PackageHTML(HTMLParser):
         self.source, self.roots = source, roots
         self.parts, self.images, self.local_links = [], {}, []
         self.theme, self.in_style = None, False
+        self.root_end = None
+        self.head_start = None
 
     def embed(self, value):
         if value.startswith('data:'):
@@ -75,6 +86,8 @@ class PackageHTML(HTMLParser):
         if len({key for key, _ in attrs}) != len(attrs):
             raise ValueError('duplicate HTML attributes')
         values = dict(attrs)
+        if tag == 'meta' and values == {'http-equiv': 'Content-Security-Policy', 'content': RENDERER_CSP}:
+            return
         if set(values) - GLOBAL_ATTRIBUTES - TAG_ATTRIBUTES.get(tag, set()):
             raise ValueError('unsupported report HTML attribute')
         if any(key.startswith('on') or key == 'http-equiv' for key in values):
@@ -87,6 +100,8 @@ class PackageHTML(HTMLParser):
             if not alignment and not (width and 0 < float(width[1]) <= 100):
                 raise ValueError('only table-cell alignment and bounded percentage column widths are supported')
         if tag == 'html':
+            if self.theme is not None or any(part.strip().lower() not in ('', '<!doctype html>') for part in self.parts):
+                raise ValueError('expected a single report root')
             self.theme = values.get('data-theme')
         if tag == 'style':
             self.in_style = True
@@ -109,6 +124,12 @@ class PackageHTML(HTMLParser):
                                if value is not None else '') for name, value in values.items()) + '>')
         else:
             self.parts.append(self.get_starttag_text())
+            if tag == 'html':
+                self.root_end = len(self.parts)
+            if tag == 'head' and self.head_start is None:
+                if self.root_end is None or any(p.strip() for p in self.parts[self.root_end:-1]):
+                    raise ValueError('report head must immediately follow the root')
+                self.head_start = len(self.parts)
 
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)
@@ -123,8 +144,8 @@ class PackageHTML(HTMLParser):
         self.parts.append('</' + tag + '>')
 
     def handle_data(self, data):
-        if self.in_style and re.search(r'@import|url\s*\(|\\|/\*', data, re.I):
-            raise ValueError('external CSS resources are unsupported')
+        if self.in_style and hashlib.sha256(data.encode()).hexdigest() not in STYLESHEETS:
+            raise ValueError('stylesheet must match a reviewed report theme')
         self.parts.append(data)
 
     def handle_entityref(self, name):
@@ -139,7 +160,7 @@ class PackageHTML(HTMLParser):
         self.parts.append('<!' + decl + '>')
 
     def handle_comment(self, data):
-        self.parts.append('<!--' + data + '-->')
+        pass
 
 
 def main():
@@ -162,6 +183,11 @@ def main():
         package.close()
         if package.theme not in ('light', 'dark', 'system'):
             raise ValueError('HTML theme metadata is required; verify or generate the selected export first')
+        policy = '<meta http-equiv="Content-Security-Policy" content="' + PORTABLE_CSP + '">'
+        if package.head_start is None:
+            package.parts.insert(package.root_end, '<head>' + policy + '</head>')
+        else:
+            package.parts.insert(package.head_start, policy)
         result = ''.join(package.parts).encode('utf-8')
         with args.output.open('xb') as handle:
             handle.write(result)
