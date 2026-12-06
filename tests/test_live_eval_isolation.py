@@ -222,10 +222,13 @@ class SkillPackageTests(unittest.TestCase):
 
 
 class GatewayTests(unittest.TestCase):
-    def request(self, address, path):
+    REQUEST = {'model': 'fixture-model', 'messages': [{'role': 'user', 'content': 'fixture'}]}
+
+    def request(self, address, path, payload=None, **headers):
         with contextlib.closing(http.client.HTTPConnection(*address, timeout=5)) as client:
-            client.request('POST', path, b'{}', {'Authorization': 'Bearer executor-value',
-                                                   'X-API-Key': 'executor-value'})
+            body = json.dumps(self.REQUEST if payload is None else payload).encode()
+            client.request('POST', path, body, {'Authorization': 'Bearer executor-value',
+                                                'X-API-Key': 'executor-value', **headers})
             reply = client.getresponse()
             return reply.status, reply.read()
 
@@ -245,9 +248,38 @@ class GatewayTests(unittest.TestCase):
             exchange.assert_called_once_with('github-value', {})
             upstream.assert_called_once_with(gateway.PROVIDER, timeout=120)
             method, path, body, headers = upstream.return_value.request.call_args.args
-            self.assertEqual((method, path, body), ('POST', '/v1/messages?beta=true', b'{}'))
+            self.assertEqual((method, path), ('POST', '/v1/messages?beta=true'))
+            self.assertEqual(json.loads(body), self.REQUEST)
             self.assertEqual(headers['Authorization'], 'Bearer provider-value')
             self.assertNotIn('X-API-Key', headers)
+
+    def test_provider_capabilities_are_rejected_before_credential_exchange(self):
+        rejected = [
+            ({**self.REQUEST, 'mcp_servers': []}, {}),
+            ({**self.REQUEST, 'tools': [{'type': 'server_fixture'}]}, {}),
+            ({**self.REQUEST, 'messages': [{'role': 'user', 'content': [
+                {'type': 'image', 'source': {'type': 'url'}}]}]}, {}),
+            (self.REQUEST, {'anthropic-beta': 'unapproved-fixture'}),
+        ]
+        with patch.object(gateway, 'exchange') as exchange, \
+                patch.object(gateway.http.client, 'HTTPSConnection') as upstream, \
+                gateway.serve(lambda: 'github-value', {}, ('127.0.0.1', 0)) as address:
+            for payload, headers in rejected:
+                with self.subTest(payload=payload, headers=headers):
+                    status, data = self.request(address, '/v1/messages?beta=true', payload, **headers)
+                    self.assertEqual(status, 400)
+                    self.assertNotIn(b'fixture', data)
+            exchange.assert_not_called()
+            upstream.assert_not_called()
+
+    def test_accepts_client_tool_results_and_inline_images(self):
+        payload = {**self.REQUEST, 'tools': [{'name': 'Read', 'input_schema': {'type': 'object'},
+                                              'defer_loading': True}],
+                   'messages': [{'role': 'user', 'content': [{'type': 'tool_result',
+                                'tool_use_id': 'fixture', 'content': [{'type': 'image',
+                                 'source': {'type': 'base64', 'data': 'AA=='}}]}]},
+                                {'role': 'system', 'content': [], 'output_config': {'effort': 'low'}}]}
+        gateway.validate_request(json.dumps(payload).encode(), ['advanced-tool-use-2025-11-20'])
 
     def test_exchange_failure_never_reaches_messages_upstream(self):
         with patch.object(gateway, 'exchange', side_effect=ValueError('private value')), \
