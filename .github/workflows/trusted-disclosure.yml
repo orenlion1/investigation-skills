@@ -51,6 +51,25 @@ jobs:
             git -C "$candidate" update-ref "refs/candidate/$CANDIDATE_BRANCH" "$CANDIDATE_SHA" 2>/dev/null
           fi
 
+      - name: Install checksum-pinned Gitleaks 8.30.1
+        run: |
+          set -euo pipefail
+          scanner_dir="$RUNNER_TEMP/gitleaks"
+          mkdir -p "$scanner_dir"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            --output "$scanner_dir/gitleaks.tar.gz"
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz' \
+            | (cd "$scanner_dir" && sha256sum --check --strict)
+          tar -xzf "$scanner_dir/gitleaks.tar.gz" -C "$scanner_dir" gitleaks
+          test "$("$scanner_dir/gitleaks" version)" = '8.30.1'
+          echo "$scanner_dir" >> "$GITHUB_PATH"
+
+      # The required Secret scan runs the candidate's own scanner, which a change can weaken.
+      # This runs main's scanner over the candidate's Git objects.
+      - name: Scan bare Git objects for secrets with the protected scanner
+        run: bash scripts/scan-secrets.sh "$RUNNER_TEMP/disclosure-candidate.git"
+
       - name: Scan bare Git objects with private fingerprints
         env:
           DISCLOSURE_PRIVATE_FINGERPRINTS: ${{ secrets.DISCLOSURE_PRIVATE_FINGERPRINTS }}

@@ -20,3 +20,6 @@ __pycache__/
 # Private key material.
 *.pem
 *.key
+
+# Editor settings stay local.
+/.vscode/

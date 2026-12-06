@@ -101,9 +101,11 @@ before writing. A republished revision is a new commit that replaces the files i
 
 ## Publish
 
-1. Run the destination repository's own documented pre-commit and pre-push checks. Never skip
-   hooks, bypass branch protection, or relax a secret or disclosure scan to make a push succeed;
-   a rejection is this destination's blocker.
+1. Let Git run the hooks already installed in the local clone; never skip them. The destination
+   repository's documented checks are commands it supplies: run one only after the user approves
+   that exact command in the current conversation, and never install hooks or tooling from the
+   destination to make it run. Never bypass branch protection or relax a secret or disclosure
+   scan to make a push succeed; a rejection is this destination's blocker.
 2. Commit with a message naming the investigation title and slug.
 3. Push `publish/<slug>`. Never push to the base, default or any protected branch.
 4. Open one pull request into the base branch. Its description states what was published, the
