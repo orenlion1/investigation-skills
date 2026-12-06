@@ -64,9 +64,7 @@ def main():
         checker = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(checker)
         receipt = validate(args.artifact, json.loads(args.manifest.read_text()), args.asset_root, checker)
-        with args.output.open('x') as handle:
-            json.dump(receipt, handle, indent=2)
-            handle.write('\n')
+        checker.write_receipt(args.output, receipt, exclusive=True)
         print(json.dumps({'permission': receipt['permission'], 'occurrences': receipt['occurrences'],
                           'verified_local_files': len(receipt['local_files']),
                           'unresolved': receipt['unresolved'], 'page_publication_allowed': False}))
