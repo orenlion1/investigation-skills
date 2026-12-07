@@ -395,7 +395,9 @@ or generated artifact is installed.
 adoption, read-only freshness/drift checks and explicit updates. It is a separate private
 tool repository; receiving repositories use their existing access to the selected source.
 Select released catalog versions, not main. Distribution release identity and checksums live
-in the downstream lock; imported skills retain their original upstream metadata.
+in the downstream lock. This repository is the upstream for every package it publishes,
+including `workflow-artifact-naming` and `open-edit-close-execute`, which began in
+`orenlion1/agent-tasks`.
 
 Profile Manager reads the receiving host's own template through `--template`,
 `profile-manager.json`, or its existing `templates/TASK.md`. Release It requires the receiving

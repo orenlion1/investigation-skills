@@ -2,23 +2,13 @@
 
 `VERSION` is the stable, unprefixed SemVer source of truth; `package.json` must agree.
 The package is private: releases publish this GitHub repository, not an npm package.
-Individual imported skill versions identify their upstream contracts and are not changed
-by a repository release. There is no generated plugin distribution or native host installer.
+There is no generated plugin distribution or native host installer.
 
-`policy/vendored-imports.json` records each imported skill's upstream repository,
-immutable commit, and declared contract version. The carried `vendored-imports` check
-runs in `scripts/check.sh` without network access or sibling checkouts. Every catalog
-skill with `metadata.version` must have exactly one pin; every pin must match a
-present skill and its declared version. Missing, unreadable or malformed pins fail
-closed. Imported skills use block `metadata` with one scalar `version`; ambiguous
-metadata is rejected. Native skills omit that metadata.
-
-When importing or refreshing a skill, inspect its upstream `SKILL.md` at the pinned
-commit and update the pin and local version together. Keep local adaptations; the pin
-asserts upstream contract identity, not byte equality. Both current imports are adapted
-from `orenlion1/agent-tasks` at `ceda802460c60a619d78960f4df23a63b12ebddd`,
-which declares `0.2.36` for both. The artifact-naming copy's earlier `0.2.32` label was
-stale; correcting it retains its local investigation workflow additions.
+Every catalog skill is native and omits `metadata.version`, except the carried
+`skills/skill-ownership`, which keeps the version of the release it was taken from.
+`workflow-artifact-naming` and `open-edit-close-execute` began as imports from
+`orenlion1/agent-tasks` 0.2.36 and are now maintained here: this repository is their
+upstream, and other repositories carry them from its `skill-sync-catalog.json` releases.
 
 ## Dependencies and licensing
 
