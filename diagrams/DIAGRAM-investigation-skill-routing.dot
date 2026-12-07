@@ -1,36 +1,92 @@
-// Independent skill routes; peer placement is not an execution-order edge.
+// Skill routing: the four lifecycle phases, each expanded into the skills that own it.
 // Coverage manifest, checked by the carried docs-contract check against the root routing table:
 // workflow-artifact-naming, open-edit-close-execute, profile-manager, token-usage,
 // investigation-reasoning, investigation-delivery, report-continuation, diagramming-style, report-authoring, source-investigation, publish-it, rovo-dev-mcp,
 // aws-mcp, aws-architecture-diagrams, gcx-cli, slack-mcp, rhyming-issue-search,
 // per-store-fan-out, parallel-grafana-investigation, release-it, skill-ownership.
 // skill-ownership governs this repository rather than an investigation step, so it has no node.
-// Activity labels carry the Open/Edit/Close/Execute mode they run in, matching
-// the lifecycle view. Dashed edges invoke or route; the solid edge delivers.
+// Phase titles carry the Open/Edit/Close/Execute mode they run in. Solid grey arrows are the
+// lifecycle handoffs; dashed blue arrows invoke; the solid blue arrow delivers. Skills listed
+// in one box are peers, not an execution order. Colours here are the light palette; the
+// renderer maps each one to its dark counterpart. Notes: DIAGRAM-investigation-workflow.md.
 digraph InvestigationSkillRouting {
-  graph [rankdir=TB, margin=0, pad=0.3, nodesep=0.85, ranksep=0.9,
-         fontname="Trebuchet MS", fontsize=15, splines=polyline];
-  node [shape=plaintext, fontname="Trebuchet MS", fontsize=15, margin="0.25,0.10"];
-  edge [fontname="Trebuchet MS", fontsize=12, arrowsize=0.7, penwidth=1.2];
+  rankdir=TB; newrank=true; compound=true; bgcolor="#ffffff"; pad=0.25;
+  graph [fontname="Trebuchet MS", fontsize=14, fontcolor="#1f2328", nodesep=0.35, ranksep=0.55];
+  node [shape=plain, fontname="Trebuchet MS", fontsize=12, fontcolor="#1f2328"];
+  edge [color="#57606a", arrowsize=0.8, penwidth=1.4, fontname="Trebuchet MS", fontsize=11,
+        fontcolor="#0b4f8a"];
 
-  initialize [label="Initialize\nOpen and Edit"];
-  investigate [label="Investigate\nClose and Execute"];
-  report [label="Report"];
-  publish [label="Publish"];
-  setup_skills [label="Skills\nWorkflow Artifact Naming\nOpen/Edit/Close/Execute\nProfile Manager"];
-  orchestration_skills [label="Orchestration skills\nInvestigation Reasoning\nInvestigation Delivery\nPer-Store Fan-Out\nParallel Grafana Investigation\nRhyming Issue Search"];
-  resource_skills [label="Resource skills\nRovo Dev MCP / Grafana CLI\nSlack MCP / AWS MCP\nSource Investigation"];
-  report_skills [label="Report skills\nReport Continuation\nWorkflow Artifact Naming\nToken Usage / Report Authoring\nDiagramming Style\nAWS Architecture Diagrams"];
-  publish_skills [label="Publish skills\nPublish It / Release It\nRovo Dev MCP"];
-  destination [label="Repository or content system\nNext lifecycle step picks it up"];
+  subgraph cluster_initialize {
+    label=<<B>1 · Initialize</B><BR/><FONT POINT-SIZE="11">Open and Edit</FONT>>;
+    labeljust=l; style="rounded,filled"; fillcolor="#f6f8fa"; color="#8c959f"; margin=12;
+    setup [label=<
+      <TABLE BORDER="1" COLOR="#0072b2" BGCOLOR="#e6f1fa" CELLBORDER="0" CELLSPACING="2" CELLPADDING="4" STYLE="ROUNDED" WIDTH="236">
+        <TR><TD ALIGN="LEFT">Open/Edit/Close/Execute</TD></TR>
+        <TR><TD ALIGN="LEFT">Workflow Artifact Naming</TD></TR>
+        <TR><TD ALIGN="LEFT">Profile Manager</TD></TR>
+      </TABLE>>];
+  }
 
-  { rank=same; initialize; investigate; report; publish; }
-  { rank=same; setup_skills; orchestration_skills; report_skills; publish_skills; destination; }
-  initialize -> investigate -> report -> publish [style=invis, weight=100];
-  initialize -> setup_skills [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD WIDTH="16"></TD><TD>invokes</TD></TR></TABLE>>, style=dashed];
-  investigate -> orchestration_skills [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD WIDTH="16"></TD><TD>routes</TD></TR></TABLE>>, style=dashed];
-  orchestration_skills -> resource_skills [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD WIDTH="16"></TD><TD>invokes</TD></TR></TABLE>>, style=dashed];
-  report -> report_skills [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD WIDTH="16"></TD><TD>invokes</TD></TR></TABLE>>, style=dashed];
-  publish -> publish_skills [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD WIDTH="16"></TD><TD>invokes</TD></TR></TABLE>>, style=dashed];
-  publish_skills -> destination [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD WIDTH="16"></TD><TD>delivers to</TD></TR></TABLE>>];
+  subgraph cluster_investigate {
+    label=<<B>2 · Investigate</B><BR/><FONT POINT-SIZE="11">Close and Execute</FONT>>;
+    labeljust=l; style="rounded,filled"; fillcolor="#f6f8fa"; color="#8c959f"; margin=12;
+    orchestration [label=<
+      <TABLE BORDER="1" COLOR="#0072b2" BGCOLOR="#e6f1fa" CELLBORDER="0" CELLSPACING="2" CELLPADDING="4" STYLE="ROUNDED" WIDTH="236">
+        <TR><TD ALIGN="LEFT"><FONT COLOR="#0b4f8a"><B>Orchestration</B></FONT></TD></TR>
+        <TR><TD ALIGN="LEFT">Investigation Reasoning</TD></TR>
+        <TR><TD ALIGN="LEFT">Investigation Delivery</TD></TR>
+        <TR><TD ALIGN="LEFT">Per-Store Fan-Out</TD></TR>
+        <TR><TD ALIGN="LEFT">Parallel Grafana Investigation</TD></TR>
+        <TR><TD ALIGN="LEFT">Rhyming Issue Search</TD></TR>
+      </TABLE>>];
+    resources [label=<
+      <TABLE BORDER="1" COLOR="#0072b2" BGCOLOR="#ffffff" CELLBORDER="0" CELLSPACING="2" CELLPADDING="4" STYLE="ROUNDED" WIDTH="236">
+        <TR><TD ALIGN="LEFT"><FONT COLOR="#0b4f8a"><B>Resources · read-only</B></FONT></TD></TR>
+        <TR><TD ALIGN="LEFT">Grafana CLI</TD></TR>
+        <TR><TD ALIGN="LEFT">AWS MCP</TD></TR>
+        <TR><TD ALIGN="LEFT">Slack MCP</TD></TR>
+        <TR><TD ALIGN="LEFT">Rovo Dev MCP</TD></TR>
+        <TR><TD ALIGN="LEFT">Source Investigation</TD></TR>
+      </TABLE>>];
+    orchestration -> resources [style=dashed, color="#0072b2",
+      label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD WIDTH="10"></TD><TD>invokes</TD></TR></TABLE>>];
+  }
+
+  subgraph cluster_report {
+    label=<<B>3 · Report</B>>;
+    labeljust=l; style="rounded,filled"; fillcolor="#f6f8fa"; color="#8c959f"; margin=12;
+    reporting [label=<
+      <TABLE BORDER="1" COLOR="#0072b2" BGCOLOR="#e6f1fa" CELLBORDER="0" CELLSPACING="2" CELLPADDING="4" STYLE="ROUNDED" WIDTH="236">
+        <TR><TD ALIGN="LEFT">Report Continuation</TD></TR>
+        <TR><TD ALIGN="LEFT">Report Authoring</TD></TR>
+        <TR><TD ALIGN="LEFT">Diagramming Style</TD></TR>
+        <TR><TD ALIGN="LEFT">AWS Architecture Diagrams</TD></TR>
+        <TR><TD ALIGN="LEFT">Token Usage</TD></TR>
+        <TR><TD ALIGN="LEFT">Workflow Artifact Naming</TD></TR>
+      </TABLE>>];
+  }
+
+  subgraph cluster_publish {
+    label=<<B>4 · Publish</B><BR/><FONT POINT-SIZE="11">only when asked</FONT>>;
+    labeljust=l; style="rounded,filled"; fillcolor="#f6f8fa"; color="#8c959f"; margin=12;
+    publishing [label=<
+      <TABLE BORDER="1" COLOR="#0072b2" BGCOLOR="#e6f1fa" CELLBORDER="0" CELLSPACING="2" CELLPADDING="4" STYLE="ROUNDED" WIDTH="236">
+        <TR><TD ALIGN="LEFT">Publish It</TD></TR>
+        <TR><TD ALIGN="LEFT">Release It</TD></TR>
+        <TR><TD ALIGN="LEFT">Rovo Dev MCP</TD></TR>
+      </TABLE>>];
+  }
+
+  destination [label=<
+    <TABLE BORDER="1" COLOR="#8c959f" BGCOLOR="#ffffff" CELLBORDER="0" CELLSPACING="2" CELLPADDING="5" STYLE="ROUNDED">
+      <TR><TD ALIGN="LEFT"><B>Confluence page or repository</B></TD></TR>
+      <TR><TD ALIGN="LEFT">where the next person picks it up</TD></TR>
+    </TABLE>>];
+
+  setup -> orchestration [ltail=cluster_initialize, lhead=cluster_investigate];
+  orchestration -> reporting [ltail=cluster_investigate, lhead=cluster_report];
+  reporting -> publishing [ltail=cluster_report, lhead=cluster_publish];
+  publishing -> destination [color="#0072b2", minlen=2,
+    label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD>delivers to</TD></TR><TR><TD HEIGHT="6"></TD></TR></TABLE>>];
+  { rank=same; setup; orchestration; reporting; publishing; destination; }
 }

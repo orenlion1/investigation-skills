@@ -1,48 +1,95 @@
-// Problem, solution and benefit at a glance; modeled on DIAGRAM-investigation-workflow.dot.
-// One canonical layout; the renderer supplies the light and dark palettes.
+// One incident investigated along two paths: by hand in a chat session (problem, amber) and
+// with a task file and Investigation Skills (solution, blue). Modeled on skill-sync's
+// DIAGRAM-one-update-two-paths.dot. Colours here are the light palette; the renderer maps each
+// one to its dark counterpart, so both renditions share one layout.
+// Paired steps share a fixed minimum HEIGHT so both lanes stay top-aligned; raise the pair
+// together if either box grows. Notes: DIAGRAM-investigation-overview.md.
 digraph InvestigationOverview {
-  rankdir=TB; newrank=true; compound=true;
-  graph [fontname="Trebuchet MS", fontsize=14, splines=true,
-         nodesep=0.55, ranksep=0.95];
-  node [fontname="Trebuchet MS", fontsize=12, style=filled, height=0.45];
-  edge [fontname="Trebuchet MS", fontsize=11];
+  rankdir=TB; newrank=true; bgcolor="#ffffff"; pad=0.25;
+  graph [fontname="Trebuchet MS", fontsize=15, fontcolor="#1f2328", nodesep=0.45, ranksep=0.42];
+  node [shape=plain, fontname="Trebuchet MS", fontsize=12.5, fontcolor="#1f2328"];
+  edge [color="#57606a", arrowsize=0.8, penwidth=1.4];
 
-  subgraph cluster_problem {
-    label="Problem: the evidence is scattered"; labeljust=l; style=filled;
-    grafana [shape=box, label="Grafana\nmetrics · logs · alerts"];
-    aws [shape=box, label="AWS\nresource state"];
-    code [shape=box, label="Code and tickets\ndeploys · pull requests"];
-    slack [shape=box, label="Slack\nfirst symptoms"];
-    { rank=same; grafana; aws; code; slack; }
-    grafana -> aws -> code -> slack [style=invis, weight=100];
+  incident [label=<
+    <TABLE BORDER="1" COLOR="#8c959f" BGCOLOR="#f6f8fa" CELLBORDER="0" CELLSPACING="4" CELLPADDING="6" STYLE="ROUNDED" WIDTH="560">
+      <TR><TD ALIGN="LEFT"><B>The example incident: checkout is slow</B></TD></TR>
+      <TR><TD ALIGN="LEFT">A latency alert fires at 14:05 UTC. The evidence is in four places,<BR ALIGN="LEFT"/>and none of them names the cause.<BR ALIGN="LEFT"/></TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#eaeef2"><FONT FACE="Menlo" POINT-SIZE="11.5">Grafana  checkout p99 latency above 2 s<BR ALIGN="LEFT"/>AWS      DynamoDB read throttling on the orders table<BR ALIGN="LEFT"/>Code     pull request #412, deployed shortly before<BR ALIGN="LEFT"/>Slack    &quot;anyone else seeing slow checkout?&quot;<BR ALIGN="LEFT"/></FONT></TD></TR>
+    </TABLE>>];
+
+  subgraph cluster_manual {
+    label=<<B>PROBLEM · By hand: one tab per store, one chat session</B>>;
+    labeljust=l; fontcolor="#8a4b00"; color="#b26f00"; style="rounded,filled"; fillcolor="#fff4dc";
+    penwidth=1.6; margin=12;
+
+    manual_gather [label=<
+      <TABLE BORDER="1" COLOR="#b26f00" BGCOLOR="#ffffff" CELLBORDER="0" CELLSPACING="4" CELLPADDING="5" STYLE="ROUNDED" WIDTH="404" HEIGHT="140">
+        <TR><TD ALIGN="LEFT"><B>1 · Open each store separately</B></TD></TR>
+        <TR><TD ALIGN="LEFT">Four consoles, four clocks. Grafana and Slack show<BR ALIGN="LEFT"/>local time; AWS shows UTC. The throttling metric<BR ALIGN="LEFT"/>sits on a dashboard nobody thinks to open.<BR ALIGN="LEFT"/></TD></TR>
+      </TABLE>>];
+
+    manual_relate [label=<
+      <TABLE BORDER="1" COLOR="#b26f00" BGCOLOR="#ffffff" CELLBORDER="0" CELLSPACING="4" CELLPADDING="5" STYLE="ROUNDED" WIDTH="404" HEIGHT="190">
+        <TR><TD ALIGN="LEFT"><B>2 · Relate the signals from memory</B></TD></TR>
+        <TR><TD ALIGN="LEFT">The deploy and the alert look close together,<BR ALIGN="LEFT"/>so that becomes the story:<BR ALIGN="LEFT"/></TD></TR>
+        <TR><TD ALIGN="LEFT" BGCOLOR="#eaeef2" WIDTH="392"><FONT FACE="Menlo" POINT-SIZE="11.5">&gt; the deploy was around then, I think<BR ALIGN="LEFT"/>&gt; rolled back, latency looks better<BR ALIGN="LEFT"/></FONT></TD></TR>
+        <TR><TD ALIGN="LEFT">Why the deploy hurt is never established.<BR ALIGN="LEFT"/></TD></TR>
+      </TABLE>>];
+
+    manual_report [label=<
+      <TABLE BORDER="1" COLOR="#b26f00" BGCOLOR="#ffffff" CELLBORDER="0" CELLSPACING="4" CELLPADDING="5" STYLE="ROUNDED" WIDTH="404" HEIGHT="160">
+        <TR><TD ALIGN="LEFT"><B>3 · The conclusion is pasted into Slack</B></TD></TR>
+        <TR><TD ALIGN="LEFT" BGCOLOR="#eaeef2" WIDTH="392"><FONT FACE="Menlo" POINT-SIZE="11.5">Probably PR #412. Rolled back.<BR ALIGN="LEFT"/></FONT></TD></TR>
+        <TR><TD ALIGN="LEFT">No link to a graph, a query or a line of code.<BR ALIGN="LEFT"/>What was checked and what was guessed read<BR ALIGN="LEFT"/>the same. The chat session expires.<BR ALIGN="LEFT"/></TD></TR>
+      </TABLE>>];
+
+    manual_result [label=<
+      <TABLE BORDER="2" COLOR="#b26f00" BGCOLOR="#ffffff" CELLBORDER="0" CELLSPACING="4" CELLPADDING="5" STYLE="ROUNDED" WIDTH="404" HEIGHT="96">
+        <TR><TD ALIGN="LEFT"><FONT COLOR="#8a4b00"><B>Result: problem</B></FONT></TD></TR>
+        <TR><TD ALIGN="LEFT">The conclusion survives; the reasoning does not.<BR ALIGN="LEFT"/>When PR #412 is fixed and redeployed, nobody can<BR ALIGN="LEFT"/>check the fix against what actually went wrong.<BR ALIGN="LEFT"/></TD></TR>
+      </TABLE>>];
+
+    manual_gather -> manual_relate -> manual_report -> manual_result [color="#b26f00"];
   }
 
-  subgraph cluster_solution {
-    label="How it works: one task, one timeline"; labeljust=l; labelloc=b; style=filled;
-    task [shape=oval, label="Describe the task"];
-    gather [shape=oval, label="Gather"];
-    relate [shape=oval, label="Relate on one timeline"];
-    narrow [shape=oval, label="Narrow to a cause"];
-    report [shape=oval, label="Report"];
-    { rank=same; task; gather; relate; narrow; report; }
-    task -> gather -> relate -> narrow -> report [weight=100];
+  subgraph cluster_skills {
+    label=<<B>SOLUTION · With Investigation Skills: one task, one timeline</B>>;
+    labeljust=l; fontcolor="#0b4f8a"; color="#0072b2"; style="rounded,filled"; fillcolor="#e6f1fa";
+    penwidth=1.6; margin=12;
+
+    skills_gather [label=<
+      <TABLE BORDER="1" COLOR="#0072b2" BGCOLOR="#ffffff" CELLBORDER="0" CELLSPACING="4" CELLPADDING="5" STYLE="ROUNDED" WIDTH="404" HEIGHT="140">
+        <TR><TD ALIGN="LEFT"><B>1 · Describe it once; each store is read in parallel</B></TD></TR>
+        <TR><TD ALIGN="LEFT" BGCOLOR="#eaeef2" WIDTH="392"><FONT FACE="Menlo" POINT-SIZE="11.5">docs/tasks/TASK-checkout-latency.md<BR ALIGN="LEFT"/>- Grafana context: prod<BR ALIGN="LEFT"/>- AWS account: team-readonly · us-east-1<BR ALIGN="LEFT"/>- Repo: checkout-service<BR ALIGN="LEFT"/>- Slack channel: #checkout-support<BR ALIGN="LEFT"/></FONT></TD></TR>
+      </TABLE>>];
+
+    skills_relate [label=<
+      <TABLE BORDER="1" COLOR="#0072b2" BGCOLOR="#ffffff" CELLBORDER="0" CELLSPACING="4" CELLPADDING="5" STYLE="ROUNDED" WIDTH="404" HEIGHT="190">
+        <TR><TD ALIGN="LEFT"><B>2 · Relate and narrow on one timeline (UTC)</B></TD></TR>
+        <TR><TD ALIGN="LEFT" BGCOLOR="#eaeef2" WIDTH="392"><FONT FACE="Menlo" POINT-SIZE="11.5">13:58  PR #412 deployed        [E3] code<BR ALIGN="LEFT"/>14:02  orders reads throttled  [E2] AWS<BR ALIGN="LEFT"/>14:05  p99 alert fires         [E1] Grafana<BR ALIGN="LEFT"/>14:07  first customer report   [E4] Slack<BR ALIGN="LEFT"/></FONT></TD></TR>
+        <TR><TD ALIGN="LEFT">The throttling, found from the alert's window,<BR ALIGN="LEFT"/>sends the next query to the code: #412 reads<BR ALIGN="LEFT"/>the orders table once per cart item.<BR ALIGN="LEFT"/></TD></TR>
+      </TABLE>>];
+
+    skills_report [label=<
+      <TABLE BORDER="1" COLOR="#0072b2" BGCOLOR="#ffffff" CELLBORDER="0" CELLSPACING="4" CELLPADDING="5" STYLE="ROUNDED" WIDTH="404" HEIGHT="160">
+        <TR><TD ALIGN="LEFT"><B>3 · Report: each claim labelled and cited</B></TD></TR>
+        <TR><TD ALIGN="LEFT" BGCOLOR="#eaeef2" WIDTH="392"><FONT FACE="Menlo" POINT-SIZE="11.5">Verified  throttling began 3 min<BR ALIGN="LEFT"/>          before the alert     [E1][E2]<BR ALIGN="LEFT"/>Inferred  per-item reads in #412<BR ALIGN="LEFT"/>          caused it            [E2][E3]<BR ALIGN="LEFT"/>Proposed  batch the reads; recheck [E2]<BR ALIGN="LEFT"/></FONT></TD></TR>
+        <TR><TD ALIGN="LEFT">Published only when you ask.<BR ALIGN="LEFT"/></TD></TR>
+      </TABLE>>];
+
+    skills_result [label=<
+      <TABLE BORDER="2" COLOR="#0072b2" BGCOLOR="#ffffff" CELLBORDER="0" CELLSPACING="4" CELLPADDING="5" STYLE="ROUNDED" WIDTH="404" HEIGHT="96">
+        <TR><TD ALIGN="LEFT"><FONT COLOR="#0b4f8a"><B>Result: solution</B></FONT></TD></TR>
+        <TR><TD ALIGN="LEFT">The cause and the fix point at pinned evidence.<BR ALIGN="LEFT"/>The redeploy is checked against [E2], and the<BR ALIGN="LEFT"/>report is a record the next person extends.<BR ALIGN="LEFT"/></TD></TR>
+      </TABLE>>];
+
+    skills_gather -> skills_relate -> skills_report -> skills_result [color="#0072b2"];
   }
 
-  subgraph cluster_benefit {
-    label="Benefit: a record the team builds on"; labeljust=l; labelloc=b; style=filled;
-    pinned [shape=box, label="Cause and fix\npinned to evidence"];
-    apart [shape=box, label="Verified and inferred\nkept apart"];
-    shared [shape=box, label="Published report\nthe next person extends"];
-    { rank=same; pinned; apart; shared; }
-    pinned -> apart -> shared [style=invis, weight=100];
-  }
-
-  grafana -> gather [style=dashed, headport=n, samehead=stores, label="  read"];
-  aws -> gather [style=dashed, headport=n, samehead=stores, label="  read"];
-  code -> gather [style=dashed, headport=n, samehead=stores, label="  read"];
-  slack -> gather [style=dashed, headport=n, samehead=stores, label="  read"];
-  gather -> pinned [style=invis];
-  relate -> apart [style=invis];
-  narrow -> shared [style=invis];
-  report -> shared [lhead=cluster_benefit, label="  produces"];
+  incident -> manual_gather [style=invis];
+  incident -> skills_gather [style=invis];
+  { rank=same; manual_gather; skills_gather; }
+  { rank=same; manual_relate; skills_relate; }
+  { rank=same; manual_report; skills_report; }
+  { rank=same; manual_result; skills_result; }
 }

@@ -1,0 +1,54 @@
+// One timeline: the Figure 1 incident drawn as one lane per store on a shared UTC axis.
+// Grey rules separate the lanes. Numbered dashed arrows are the narrowing: each finding sets the next query in another store,
+// walking back in time to the cause. Positions are pinned (neato), one minute = 0.55 in.
+// Colours here are the light palette; the renderer maps each one to its dark counterpart.
+// Notes: DIAGRAM-investigation-timeline.md.
+digraph InvestigationTimeline {
+  layout=neato; bgcolor="#ffffff"; pad=0.25; splines=line; outputorder=edgesfirst;
+  graph [fontname="Trebuchet MS", fontsize=13, fontcolor="#1f2328"];
+  node [fontname="Trebuchet MS", fontsize=12, fontcolor="#1f2328", shape=plain];
+  edge [arrowsize=0.8, penwidth=1.4, color="#57606a"];
+
+  // Lane names, left of the axis.
+  lane_slack   [pos="0.55,3.6!", label=<<B>Slack</B>>];
+  lane_grafana [pos="0.55,2.7!", label=<<B>Grafana</B>>];
+  lane_aws     [pos="0.55,1.8!", label=<<B>AWS</B>>];
+  lane_code    [pos="0.55,0.9!", label=<<B>Code</B>>];
+
+  // Lane boundaries and the time axis.
+  node [shape=point, width=0.01, style=invis];
+  b0 [pos="0.15,4.05!"]; b1 [pos="10.3,4.05!"];
+  b2 [pos="0.15,3.15!"]; b3 [pos="10.3,3.15!"];
+  b4 [pos="0.15,2.25!"]; b5 [pos="10.3,2.25!"];
+  b6 [pos="0.15,1.35!"]; b7 [pos="10.3,1.35!"];
+  x0 [pos="0.15,0.45!"]; x1 [pos="10.3,0.45!"];
+  edge [dir=none, color="#d0d7de", penwidth=1];
+  b0 -> b1; b2 -> b3; b4 -> b5; b6 -> b7;
+  x0 -> x1 [color="#8c959f"];
+
+  node [shape=plain, style="", fontsize=11, fontcolor="#57606a"];
+  t1355 [pos="1.6,0.25!", label="13:55"];
+  t1400 [pos="4.35,0.25!", label="14:00"];
+  t1405 [pos="7.1,0.25!", label="14:05"];
+  t1410 [pos="9.85,0.25!", label="14:10 UTC"];
+
+  // Events: one per store, each with its evidence ID.
+  node [shape=box, style="rounded,filled", fillcolor="#e6f1fa", color="#0072b2",
+        fontsize=12, fontcolor="#1f2328", margin="0.18,0.09", penwidth=1.2];
+  e4 [pos="8.2,3.6!",  label=<<B>14:07 · E4</B><BR/>first customer report>];
+  e1 [pos="7.1,2.7!",  label=<<B>14:05 · E1</B><BR/>p99 alert fires>];
+  e2 [pos="5.45,1.8!", label=<<B>14:02 · E2</B><BR/>orders reads throttled>];
+  e3 [pos="3.25,0.9!", label=<<B>13:58 · E3</B><BR/>PR #412 deployed>, penwidth=2.6, fillcolor="#ffffff"];
+
+  // Narrowing: each finding becomes the next query in another store.
+  edge [dir=forward, style=dashed, color="#0072b2", penwidth=1.6];
+  e4 -> e1;
+  e1 -> e2;
+  e2 -> e3;
+
+  node [shape=plain, style="", fontsize=11, fontcolor="#0b4f8a"];
+  n1 [pos="8.95,2.95!", label=<1 · when did it start?>];
+  n2 [pos="4.85,2.42!", label=<2 · what else changed then?>];
+  n3 [pos="3.2,1.55!", label=<3 · what changed the reads?>];
+  cause [pos="6.05,0.9!", label=<<B>cause: one read per cart item</B>>];
+}

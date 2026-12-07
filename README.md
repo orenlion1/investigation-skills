@@ -5,11 +5,13 @@ code, tickets and Slack, and writes a report your team can trust and build on.**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="diagrams/DIAGRAM-investigation-overview-dark.png">
-  <img alt="Problem: evidence is scattered across Grafana, AWS, code and tickets, and Slack. How it works: describe the task, gather by reading each store, relate signals on one timeline, narrow to a cause, and report. Benefit: a cause and fix pinned to evidence, verified and inferred findings kept apart, and a published report the next person extends." src="diagrams/DIAGRAM-investigation-overview-light.png">
+  <img alt="One checkout-latency incident followed along two paths. The example: a latency alert fires at 14:05 UTC; Grafana shows checkout p99 above 2 seconds, AWS shows DynamoDB read throttling on the orders table, the code shows pull request 412 deployed shortly before, and Slack has a customer asking whether checkout is slow. Problem path, by hand in one chat session: 1, each store is opened separately, in different timezones, and the throttling metric is never opened; 2, the signals are related from memory, so the deploy becomes the story and why it hurt is never established; 3, 'Probably PR 412. Rolled back.' is pasted into Slack with no link to evidence; result, the conclusion survives but the reasoning does not, so the later fix cannot be checked against what went wrong. Solution path, with Investigation Skills: 1, a task file names the Grafana context, AWS account and Region, repository and Slack channel, and each store is read in parallel; 2, the signals line up on one UTC timeline, 13:58 deploy E3, 14:02 throttling E2, 14:05 alert E1, 14:07 first customer report E4, and the throttling sends the next query to the code, which reads the orders table once per cart item; 3, the report labels each claim verified, inferred or proposed and cites evidence, and is published only when asked; result, the cause and fix point at pinned evidence, the redeploy is checked against E2, and the report is a record the next person extends." src="diagrams/DIAGRAM-investigation-overview-light.png">
 </picture>
 
-**Figure 1 — Problem, solution, benefit.** Dashed arrows are read-only queries to the stores
-your task names; solid arrows are the main handoffs.
+**Figure 1 — One incident, two ways to investigate it.** Each row shows the same moment on
+both paths. Amber, labelled PROBLEM: the stores are read by hand in one chat session. Blue,
+labelled SOLUTION: a task file drives the run. The service, times and evidence IDs (`[E1]`…)
+are illustrative.
 ([source](diagrams/DIAGRAM-investigation-overview.dot) ·
 [notes](diagrams/DIAGRAM-investigation-overview.md))
 
@@ -35,13 +37,16 @@ You write a short task file. Saving and closing it starts the run:
 5. **Publish** — only when you ask — to Confluence or a repository the team already reads.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="diagrams/DIAGRAM-investigation-workflow-dark.png">
-  <img alt="Open and edit an investigation task, save and close the task editor to start execution, investigate using aws-mcp, gcx-cli, slack-mcp, and rovo-dev-mcp as needed, produce Markdown and PDF reports, then Publish to the configured destinations." src="diagrams/DIAGRAM-investigation-workflow-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/DIAGRAM-investigation-timeline-dark.png">
+  <img alt="The Figure 1 incident as one lane per store on a shared UTC axis from 13:55 to 14:10. Slack: 14:07, E4, first customer report. Grafana: 14:05, E1, p99 alert fires. AWS: 14:02, E2, orders reads throttled. Code: 13:58, E3, PR 412 deployed, outlined as the cause, one read per cart item. Dashed arrows walk back in time across the lanes: 1, when did it start, from the Slack report to the alert; 2, what else changed then, from the alert to the throttling; 3, what changed the reads, from the throttling to the deploy." src="diagrams/DIAGRAM-investigation-timeline-light.png">
 </picture>
 
-**Figure 2 — Lifecycle.** Solid arrows are handoffs; dashed arrows are the integrations the
-investigation calls as the task requires, in no fixed order.
-([source](diagrams/DIAGRAM-investigation-workflow.dot))
+**Figure 2 — Relate and narrow.** One lane per store on one clock. Each numbered arrow is a
+finding that sets the next query in another store, walking back in time until one cause
+survives. The lifecycle around it — open, close to run, report, publish — is in
+[Figure 3](#skills) and its [lifecycle view](diagrams/DIAGRAM-investigation-workflow.dot).
+([source](diagrams/DIAGRAM-investigation-timeline.dot) ·
+[notes](diagrams/DIAGRAM-investigation-timeline.md))
 
 Three behaviors are on by default, each owned by a skill:
 
@@ -284,11 +289,12 @@ fails, the others still publish.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="diagrams/DIAGRAM-investigation-skill-routing-dark.png">
-  <img alt="Initialize in Open and Edit mode invokes the naming, editor, and profile skills; Investigate in Close and Execute mode routes to the orchestration skills, Investigation Reasoning, Investigation Delivery, Per-Store Fan-Out, Parallel Grafana Investigation, and Rhyming Issue Search, which invoke the resource skills including Source Investigation; Report invokes Report Continuation, naming, token usage, report authoring, diagramming, and AWS architecture diagram skills; Publish invokes Publish It, Release It, and Rovo Dev MCP, which deliver the artifact to a repository or content system where the next lifecycle step picks it up." src="diagrams/DIAGRAM-investigation-skill-routing-light.png">
+  <img alt="Four lifecycle phases, left to right, each listing the skills that own it. 1, Initialize, in Open and Edit mode: Open/Edit/Close/Execute, Workflow Artifact Naming and Profile Manager. 2, Investigate, in Close and Execute mode: the orchestration skills Investigation Reasoning, Investigation Delivery, Per-Store Fan-Out, Parallel Grafana Investigation and Rhyming Issue Search invoke the read-only resource skills Grafana CLI, AWS MCP, Slack MCP, Rovo Dev MCP and Source Investigation. 3, Report: Report Continuation, Report Authoring, Diagramming Style, AWS Architecture Diagrams, Token Usage and Workflow Artifact Naming. 4, Publish, only when asked: Publish It, Release It and Rovo Dev MCP, which deliver to a Confluence page or repository where the next person picks it up." src="diagrams/DIAGRAM-investigation-skill-routing-light.png">
 </picture>
 
-**Figure 3 — Skill routing.** The lifecycle of Figure 2 expanded into the skill
-that owns each step. Dashed arrows are invocation; the solid arrow is delivery.
+**Figure 3 — Skill routing.** Each lifecycle phase and the skills that own it. Grey arrows are
+the phase handoffs, the dashed arrow is invocation and the blue arrow is delivery. Skills in
+one box are peers, not an order.
 ([source](diagrams/DIAGRAM-investigation-skill-routing.dot) ·
 [notes](diagrams/DIAGRAM-investigation-workflow.md))
 
