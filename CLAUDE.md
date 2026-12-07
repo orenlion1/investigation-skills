@@ -29,7 +29,7 @@ holds.
 | Finding rhyming issues and related prior investigations across configured historical endpoints | [Rhyming Issue Search](skills/rhyming-issue-search/SKILL.md) |
 | Multi-store, multi-repository or multi-channel fan-out: inspection briefs, launch, manifest, disabling fan-out | [Per-Store Fan-Out](skills/per-store-fan-out/SKILL.md) |
 | Any Grafana query: parallel Assistant and direct gcx sub-agents using relevant bundled skills | [Parallel Grafana Investigation](skills/parallel-grafana-investigation/SKILL.md) |
-| Auditing this repository against the skill ownership principle, running or changing the ownership checks, economizing a skill, and syncing the carried copy and its pin | [Skill Ownership](skills/skill-ownership/SKILL.md) |
+| Auditing this repository against the skill ownership principle, running or changing the ownership checks, economizing a skill, and checking the carried copy against its Skill Sync lock | [Skill Ownership](skills/skill-ownership/SKILL.md) |
 | `run release-it`, repository releases | [Release It](skills/release-it/SKILL.md) with [VERSIONING.md](VERSIONING.md) |
 
 Repository-specific routing limits:
