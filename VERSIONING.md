@@ -56,7 +56,8 @@ bash scripts/check.sh
 
 The bumper validates all inputs before writing VERSION and package metadata. Review all
 changes, including MIT attribution and local-output exclusion. Commit only authorized files.
-Run `bash scripts/check-disclosure.sh --require-private-fingerprints` before pushing. Push
+Run `bash scripts/check-disclosure.sh` before pushing; it needs no local private fingerprint
+file, because the required CI check below holds them. Push
 the preparation branch, open a PR, and wait for `Tests`, `Skill Quality Gate`, `Secret scan`,
 and `Trusted institutional data`.
 Immediately reread protection, mergeability, review threads, checks, and head SHA.
@@ -64,8 +65,9 @@ Use `gh pr merge --squash --match-head-commit <reviewed-head>` without bypass fl
 
 ## Private disclosure coverage
 
-The required **Trusted institutional data** status always requires the private fingerprints
-from the protected `disclosure-scan` environment. Verify successful private coverage on the
+The required **Trusted institutional data** status always requires the private fingerprints,
+which CI reads from the `DISCLOSURE_PRIVATE_FINGERPRINTS` secret of the protected
+`disclosure-scan` environment; no local copy is needed to push, merge or release. Verify successful private coverage on the
 exact PR head before merge. Follow the maintainer-reviewed import procedure in `SECURITY.md` for fork contributions.
 A public-policy-only result cannot satisfy this required check.
 

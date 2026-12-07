@@ -7,31 +7,25 @@ not proof that arbitrary prose or encoded data contains no confidential informat
 
 ## Before the first push
 
-CI runs after GitHub receives content. Scan locally before uploading any commit, branch, or
-tag. After initializing the fresh repository, enable the checked-in pre-push hook:
+Scan locally before uploading any commit, branch, or tag. After initializing the fresh
+repository, enable the checked-in pre-push hook:
 
 ```sh
 bash scripts/install-disclosure-hook.sh origin/main
-bash scripts/check-disclosure.sh --require-private-fingerprints
+bash scripts/check-disclosure.sh
 ```
 
 Gitleaks **8.30.1**, Git, Bash, and Python 3.10+ must be available. The hook fails when a
-scanner or policy is missing, including the approved private fingerprint policy. It never
-installs tools during a push. Do not use `--no-verify` or relax a rule to publish a finding.
+scanner or the public policy is missing. It never installs tools during a push.
+Private institution fingerprints are not a local prerequisite: the hook adds them when a
+local copy exists, and otherwise scans with the public policy. The required **Trusted
+institutional data** check scans every pushed branch and tag with the fingerprints held in
+the protected `disclosure-scan` environment, so private coverage is enforced before merge
+and before release whether or not the pushing machine has them. Do not use `--no-verify` or relax a rule to publish a finding.
 The scanners read Git objects and the index, so
 stage intended files again after editing; unstaged and ignored local files are not audited.
 Before the initial commit, the institutional preflight can run with
 `python3 scripts/scan-institutional-data.py --staged`.
-
-## Agents without private fingerprints
-
-A cloud agent cannot hold the private fingerprints, so it cannot pass the local gate. It
-pushes to [publication-staging](https://github.com/orenlion1/publication-staging) instead, a
-private repository, and dispatches its **Promote** workflow. That workflow runs this
-repository's protected `main` scanner with the private fingerprints over the candidate's Git
-objects, and only on success pushes the same commit to a `claude/*` branch here. It never
-forces and never writes `main` or tags. Before pushing to staging, the agent runs every local
-scan that needs no private file. The pull request gates below still apply.
 
 ## GitHub gates
 
@@ -95,10 +89,11 @@ this secret. Fork PRs run the public checks. Before private scanning, a maintain
 proposed changes and imports the reviewed commit into a branch in this repository. Verify the
 private status on the exact head of that branch. Public scan output reports the overall result. To add a public allowlist entry or new binary approval,
 merge the reviewed policy change before proposing content that depends on it.
-The pre-push hook requires local private fingerprints. The local `scripts/check-disclosure.sh` reads them from
-`~/.config/disclosure/private-fingerprints.json` (or
-`DISCLOSURE_PRIVATE_FINGERPRINTS_FILE`). Invoking that script without the flag allows a
-standalone public-policy scan when the file is absent. Do not submit the original values to a
+Locally, the pre-push hook and `scripts/check-disclosure.sh` read optional fingerprints from
+`~/.config/disclosure/private-fingerprints.json` (or `DISCLOSURE_PRIVATE_FINGERPRINTS_FILE`)
+and scan with the public policy when the file is absent. Pass
+`--require-private-fingerprints` to `scripts/check-disclosure.sh` to insist on local private
+coverage. Do not submit the original values to a
 public issue, PR discussion, workflow variable, test fixture, or scan log.
 
 An approved abbreviation can use `"match": "token"` to match a complete ASCII

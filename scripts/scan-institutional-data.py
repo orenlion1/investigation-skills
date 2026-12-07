@@ -268,7 +268,7 @@ def main():
     args = parser.parse_args()
     try:
         if args.text_file:
-            policy = load_policy(args.policy, require_private=True)
+            policy = load_policy(args.policy, require_private=args.require_private_fingerprints)
             rejected = args.text_file.stat().st_size > MAX_BYTES or content_rules(args.text_file.read_text(), policy)
             print('Metadata blocked.' if rejected else 'Metadata scan passed.')
             return int(bool(rejected))
