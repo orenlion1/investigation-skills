@@ -3,10 +3,18 @@
 set -euo pipefail
 test "$#" = 1
 bundle=$(cd -- "$(dirname -- "$0")" && pwd -P)
-if [[ -z "${DISCLOSURE_PRIVATE_FINGERPRINTS:-}" ]]; then
-  DISCLOSURE_PRIVATE_FINGERPRINTS=$(cat -- "${DISCLOSURE_PRIVATE_FINGERPRINTS_FILE:-$HOME/.config/disclosure/private-fingerprints.json}")
+private_file=${DISCLOSURE_PRIVATE_FINGERPRINTS_FILE:-$HOME/.config/disclosure/private-fingerprints.json}
+if [[ -z "${DISCLOSURE_PRIVATE_FINGERPRINTS:-}" && -f "$private_file" ]]; then
+  DISCLOSURE_PRIVATE_FINGERPRINTS=$(cat -- "$private_file")
 fi
-export DISCLOSURE_PRIVATE_FINGERPRINTS
-python3 -I "$bundle/scan-institutional-data.py" --policy "$bundle/security/disclosure-policy.json" --text-file "$1"
+private_args=()
+if [[ -n "${DISCLOSURE_PRIVATE_FINGERPRINTS:-}" ]]; then
+  export DISCLOSURE_PRIVATE_FINGERPRINTS
+  private_args=(--require-private-fingerprints)
+else
+  unset DISCLOSURE_PRIVATE_FINGERPRINTS
+  echo 'Private fingerprints not configured locally; scanning with the public policy.' >&2
+fi
+python3 -I "$bundle/scan-institutional-data.py" --policy "$bundle/security/disclosure-policy.json" --text-file "$1" ${private_args[@]+"${private_args[@]}"}
 cd "$bundle"
 gitleaks stdin --config <(printf '[extend]\nuseDefault = true\n') --redact=100 --no-banner --ignore-gitleaks-allow < "$1" >/dev/null 2>&1

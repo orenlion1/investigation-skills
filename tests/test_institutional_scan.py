@@ -232,6 +232,19 @@ class InstitutionalScanTests(unittest.TestCase):
         self.assertIn('institution-fingerprint', result.stdout)
         self.assertNotIn('SYNTHETIC', result.stdout + result.stderr)
 
+    def test_text_file_scans_public_policy_unless_private_coverage_is_required(self):
+        canonical = 'syntheticinstitution'
+        private = json.dumps([{
+            'length': len(canonical), 'sha256': hashlib.sha256(canonical.encode()).hexdigest()}])
+        text = Path(self.repo) / 'proposal.txt'
+        text.write_text('SYNTHETIC-Institution internal details\n')
+        self.assertEqual(self.scan('--text-file', str(text)).returncode, 0)
+        self.assertEqual(self.scan('--text-file', str(text), private=private).returncode, 1)
+        self.assertEqual(self.scan('--text-file', str(text), '--require-private-fingerprints').returncode, 2)
+        host = '.'.join(('unreviewed-host', 'example-corp', 'com'))  # assembled, never committed
+        text.write_text('see %s://%s/x\n' % ('https', host))
+        self.assertEqual(self.scan('--text-file', str(text)).returncode, 1)
+
     def test_required_private_fingerprints_fail_closed(self):
         self.write('note.md', 'Public text.\n')
         self.git('add', '.')

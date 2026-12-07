@@ -348,8 +348,10 @@ The principle and its checks come from the upstream
 [skill-ownership](https://github.com/orenlion1/skill-ownership) repository.
 This repository carries a versioned copy in
 [skills/skill-ownership](skills/skill-ownership/SKILL.md) and records the release it
-took in [policy/skill-ownership-pin.json](policy/skill-ownership-pin.json); the checks
-fail when the two disagree.
+took in the Skill Sync lock [policy/skill-sync/skill-ownership.json](policy/skill-sync/skill-ownership.json);
+the checks fail when the two disagree. Update it with
+[Skill Sync](https://github.com/orenlion1/skill-sync)'s `update`; the carried skill's
+`references/carrying.md` lists the commands.
 
 ## Contributing
 
@@ -359,7 +361,7 @@ Run the checks CI runs, from the repository root:
 bash scripts/check.sh                    # tests and the carried ownership checks
 bash scripts/run-skill-quality-gate.sh   # also required after changing a skill or eval case
 bash scripts/render-workflow-diagram.sh  # regenerate diagrams after editing a .dot source
-bash scripts/check-disclosure.sh --require-private-fingerprints
+bash scripts/check-disclosure.sh         # public policy locally; CI runs the private scan
 ```
 
 The opt-in Live Behavioral Evals workflow accepts optional `case_ids` for one selected skill,

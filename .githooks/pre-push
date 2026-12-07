@@ -17,10 +17,18 @@ while read -r local_ref source destination previous; do
   git -C "$candidate" update-ref "refs/outgoing/$destination" "$source" 2>/dev/null
 done
 bash "$bundle/scan-secrets.sh" "$candidate"
+# Private fingerprints are optional here: the required Trusted institutional data check scans
+# every pushed branch and tag with them from the protected disclosure-scan environment.
 private_file=${DISCLOSURE_PRIVATE_FINGERPRINTS_FILE:-$HOME/.config/disclosure/private-fingerprints.json}
-if [[ -z "${DISCLOSURE_PRIVATE_FINGERPRINTS:-}" ]]; then
+if [[ -z "${DISCLOSURE_PRIVATE_FINGERPRINTS:-}" && -f "$private_file" ]]; then
   DISCLOSURE_PRIVATE_FINGERPRINTS=$(cat -- "$private_file")
 fi
-export DISCLOSURE_PRIVATE_FINGERPRINTS
+if [[ -n "${DISCLOSURE_PRIVATE_FINGERPRINTS:-}" ]]; then
+  export DISCLOSURE_PRIVATE_FINGERPRINTS
+  private_args=(--require-private-fingerprints)
+else
+  echo 'Private fingerprints not configured locally; scanning with the public policy. CI runs the private scan.' >&2
+  private_args=()
+fi
 python3 -I "$bundle/scan-institutional-data.py" --repository "$candidate" \
-  --policy "$bundle/security/disclosure-policy.json" --require-private-fingerprints
+  --policy "$bundle/security/disclosure-policy.json" ${private_args[@]+"${private_args[@]}"}
