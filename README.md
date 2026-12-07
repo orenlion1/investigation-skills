@@ -1,63 +1,81 @@
 # Investigation Skills
 
-A root cause is rarely visible in one place. The latency spike and the logs are
-in Grafana, the throttled resources are in AWS, the deploy that preceded them is
-in a pull request, and the first customer symptom is a Slack thread. Reading
-each store is easy; relating them is the work — and when that work happens in a
+**Describe a production problem once; your coding agent investigates it across Grafana, AWS,
+code, tickets and Slack, and writes a report your team can trust and build on.**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/DIAGRAM-investigation-overview-dark.png">
+  <img alt="Problem: evidence is scattered across Grafana, AWS, code and tickets, and Slack. How it works: describe the task, gather by reading each store, relate signals on one timeline, narrow to a cause, and report. Benefit: a cause and fix pinned to evidence, verified and inferred findings kept apart, and a published report the next person extends." src="diagrams/DIAGRAM-investigation-overview-light.png">
+</picture>
+
+**Figure 1 — Problem, solution, benefit.** Dashed arrows are read-only queries to the stores
+your task names; solid arrows are the main handoffs.
+([source](diagrams/DIAGRAM-investigation-overview.dot) ·
+[notes](diagrams/DIAGRAM-investigation-overview.md))
+
+## The problem
+
+A root cause is rarely visible in one place. The latency spike is in Grafana, the throttled
+resource is in AWS, the deploy that preceded it is in a pull request, and the first customer
+symptom is a Slack thread. Reading each store is easy; relating them is the work. Done in a
 chat session, the conclusion survives and the reasoning behind it does not.
 
-This repository keeps the reasoning. Describe the problem once in a task file;
-your coding agent queries the resources in scope, relates their signals on one
-timeline, narrows to a cause and a resolution, and writes a report in which
-every material claim is pinned to its evidence. Publishing that report turns one
-person's investigation into something the rest of the team can build on.
+## How it works
 
-**You talk to the agent; the agent runs the tools.** Anything shown as `text`
-below is a request you make to your coding agent while this repository is open —
-not a shell command. The agent follows the repository [policy](AGENTS.md) and
-the [skills](#skills) it routes to.
+You write a short task file. Saving and closing it starts the run:
+
+1. **Gather.** Each store the task names is queried through its own read-only skill, with
+   account, context, Region and time window resolved first rather than guessed.
+2. **Relate.** Signals line up on one explicit time window and timezone. Human reports count
+   as data: a Slack message timestamps the first user-visible symptom.
+3. **Narrow.** A finding in one store becomes the next query in another, until one cause
+   survives the evidence.
+4. **Report.** Verified findings, inferences and open questions stay apart, and every material
+   claim links to a pinned evidence index.
+5. **Publish** — only when you ask — to Confluence or a repository the team already reads.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="diagrams/DIAGRAM-investigation-workflow-dark.png">
   <img alt="Open and edit an investigation task, save and close the task editor to start execution, investigate using aws-mcp, gcx-cli, slack-mcp, and rovo-dev-mcp as needed, produce Markdown and PDF reports, then Publish to the configured destinations." src="diagrams/DIAGRAM-investigation-workflow-light.png">
 </picture>
 
-**Figure 1 — Lifecycle.** Solid arrows are handoffs; dashed arrows are the
-integrations the investigation calls as the task requires, in no fixed order.
+**Figure 2 — Lifecycle.** Solid arrows are handoffs; dashed arrows are the integrations the
+investigation calls as the task requires, in no fixed order.
 ([source](diagrams/DIAGRAM-investigation-workflow.dot))
+
+Three behaviors are on by default, each owned by a skill:
+
+| Behavior | What happens | Details |
+| --- | --- | --- |
+| Per-store fan-out | Several stores, repositories or channels: one read-only sub-agent inspects each in parallel; the main session alone relates, verifies and reports. | [Skill](skills/per-store-fan-out/SKILL.md) · [diagram](diagrams/DIAGRAM-per-store-fan-out.svg) · [notes](diagrams/DIAGRAM-per-store-fan-out.md) |
+| Parallel Grafana queries | Every Grafana query runs through Grafana Assistant and direct `gcx` at once; Assistant conclusions are leads until verified. | [Skill](skills/parallel-grafana-investigation/SKILL.md) · [diagram](diagrams/DIAGRAM-parallel-alert-investigation.svg) · [notes](diagrams/DIAGRAM-parallel-alert-investigation.md) |
+| Rhyming issue search | With rhyming endpoints configured, one read-only sub-agent per endpoint looks for similar past issues. | [Skill](skills/rhyming-issue-search/SKILL.md) · [diagram](diagrams/DIAGRAM-rhyming-issue-search.svg) · [notes](diagrams/DIAGRAM-rhyming-issue-search.md) |
+
+Sub-agents only read: they never mutate, acknowledge, message or publish. Long runs pause at a
+ten-minute soft checkpoint to surface findings and gaps before continuing.
 
 ## Why use it
 
-- **One entry point.** `open task` produces a structured draft; saving and
-  closing the editor runs it. No per-investigation prompt engineering.
-- **Correlation, not just collection.** Metrics, logs, traces, AWS resource
-  state, code, tickets, and conversation are aligned on one time window.
-- **The systems you already use.** AWS, Grafana, Slack, Bitbucket, GitHub, Jira,
-  and Confluence, through read-only skills — only the ones your task names.
-- **Access is part of the job.** Each skill owns its sign-in and diagnoses its
-  own failures, so an expired session does not stall the investigation.
-- **Evidence you can audit.** Reports keep inspected source, observed runtime
-  behavior, inference, and proposal apart, and link claims to a pinned evidence
-  index.
-- **Work that compounds.** A published report is the record a teammate extends,
-  instead of a transcript that expires with the session.
-- **Authorization stays with you.** A task describes work. It never grants
-  permission to commit, update a ticket, deploy, or publish; publishing happens
-  only when you ask.
-
-## Requirements
-
-- A coding agent that reads [AGENTS.md](AGENTS.md) or [CLAUDE.md](CLAUDE.md).
-- CodeGraph and Python 3.
-- Access to the systems your task names. Each integration's tooling and sign-in
-  are handled by its own skill when first needed.
-
-The agent installs missing required tools itself — see
-[Required Dependencies](AGENTS.md#required-dependencies). The workflow works
-best in an IDE with the agent in the integrated terminal: the task draft opens
-in an editor tab beside the session, and closing that tab starts execution.
+| Benefit | Because |
+| --- | --- |
+| **One entry point** | `open task` drafts the task; closing the editor runs it. No per-investigation prompt engineering. |
+| **Correlation, not collection** | Metrics, logs, traces, AWS state, code, tickets and conversation share one timeline. |
+| **Your existing systems** | AWS, Grafana, Slack, Bitbucket, GitHub, Jira and Confluence, through read-only skills — only those your task names. |
+| **No stalls on access** | Each skill owns its sign-in and diagnoses its own failures. |
+| **Evidence you can audit** | Inspected source, observed behavior, inference and proposal stay separate, linked to pinned evidence. |
+| **Work that compounds** | A published report is a record a teammate extends, not a transcript that expires. |
+| **You keep authorization** | A task describes work; it never grants permission to commit, update a ticket, deploy or publish. |
 
 ## Quick start
+
+**You talk to the agent; the agent runs the tools.** Text shown as `text` below is a request
+to your coding agent with this repository open, not a shell command.
+
+**You need** a coding agent that reads [AGENTS.md](AGENTS.md) or [CLAUDE.md](CLAUDE.md), and
+access to the systems your task names. The agent installs CodeGraph, Python 3 and each
+integration's tooling itself when first needed
+([Required Dependencies](AGENTS.md#required-dependencies)). An IDE with the agent in its
+terminal works best: the draft opens in a tab beside the session.
 
 1. **Open a draft.**
 
@@ -65,36 +83,41 @@ in an editor tab beside the session, and closing that tab starts execution.
    open task
    ```
 
-   The agent creates `docs/tasks/TASK.md` from the
-   [template](templates/TASK.md) and opens it in your editor. An existing draft
-   is preserved, not replaced.
+   The agent creates `docs/tasks/TASK.md` from the [template](templates/TASK.md) and opens it.
+   An existing draft is kept, not replaced.
 
-2. **Fill it in.** A task needs four things:
+2. **Fill in four things.**
 
    | Section | What to write |
    | --- | --- |
    | Title | A short name; the task and report files are named from it. |
-   | Problem | What is wrong — pasting the alert text or thread is fine. |
+   | Problem | What is wrong; pasting the alert text or thread is fine. |
    | Acceptance Tests | At least one observable outcome, such as *identify the root cause*. |
-   | Resources | At least one real resource: a repository, Slack channel, AWS profile and Region, Grafana context, or alert. Delete the lines that do not apply. |
+   | Resources | At least one real resource: a repository, Slack channel, AWS profile and Region, Grafana context or alert. Delete lines that do not apply. |
 
-3. **Save and close the editor tab.** That alone starts the investigation; no
-   separate `run` request is needed. Saving without closing does not start it.
+3. **Save and close the editor tab.** That starts the investigation. Saving without closing
+   does not.
 
-4. **Read the report.** The agent writes `docs/reports/REPORT-{slug}.md` and a
-   PDF, and renames the task to `docs/tasks/TASK-{slug}.md`.
+4. **Read the report.** The agent writes `docs/reports/REPORT-{slug}.md` and a PDF, and renames
+   the task to `docs/tasks/TASK-{slug}.md`.
 
-5. **Publish it** when you want the team to have it — see
-   [Publish the report](#publish-the-report).
+5. **Publish it** when the team should have it — see [Publish the report](#publish-the-report).
 
-To revisit an investigation, name its file:
+To revisit an investigation, name its file: `edit task docs/tasks/TASK-example.md`. To stop
+before execution, ask for **edit only** (or **initialization only** for a new draft).
 
-```text
-edit task docs/tasks/TASK-example-service-investigation.md
-```
+### Example: a flapping alert
 
-To stop before execution, ask for **edit only** (or **initialization only** for
-a new draft).
+*Illustrative, not a recorded finding.* **In:** the alert text as the problem; the Slack
+channel, Grafana context, AWS profile and Region, and owning repository as resources; *identify
+the root cause*, *propose a resolution* and *say what remains unverified* as acceptance tests.
+**Out:** one timeline of alert transitions, metric series, the deploy and the thread; the cause
+the evidence supports; a diagram of the path involved; a proposed fix; open questions; and the
+run's duration and token cost. A flapping alert is often a symptom — say, a duplicated
+collection path double-counting a series. Widening the threshold hides it; the report names it,
+and the next person who sees the alert flap starts there.
+
+## Configure
 
 ### Reuse resources with profiles
 
@@ -105,11 +128,9 @@ add profile prod-us
 load profile prod-us into the task
 ```
 
-The agent stores the values you give it in a local `.env` file that stays out
-of Git. Profiles hold identifiers only, never credentials. You can also
-compose profiles — for example an environment profile plus an application
-profile — into one named profile. Anything you write in the task yourself always
-wins over a profile value. Details:
+Profiles live in a local `.env` that stays out of Git and hold identifiers only, never
+credentials. Compose profiles (for example environment plus application) into one named
+profile. Anything you write in the task wins over a profile value. Details:
 [Profile Manager](skills/profile-manager/SKILL.md).
 
 ### Task settings
@@ -147,58 +168,6 @@ values.
 Tasks and profiles written with the earlier `Generate PDF: T` or `F` keep
 working; they are read as `enabled` and `disabled`.
 
-## What a run looks like
-
-A flapping alert is the ordinary case. Illustrative, not a recorded finding:
-
-**What goes in.** The alert text as the problem. The Slack channel the thread
-is in, the Grafana context that holds the alert, the AWS profile and Region the
-workload runs in, and the repository that owns the service as resources.
-*Identify the root cause*, *propose a resolution*, and *say what remains
-unverified* as acceptance tests.
-
-**What comes back.** A report with a timeline that puts the alert transitions,
-the metric series, the deploy, and the thread on one clock; the cause the
-evidence supports; a diagram of the path involved; a proposed fix; the questions
-still open; and the duration and token cost of the run.
-
-**Why it is worth keeping.** A flapping alert is often a symptom — a duplicated
-collection path double-counting a series, say — rather than a threshold that
-needs widening. Tuning the alert hides it; the report names it, and the next
-person who sees the alert flap starts from there.
-
-## How an investigation runs
-
-Whatever the resources in scope, the agent works through the same arc:
-
-1. **Gather.** Queries go to every store the task names, each through its own
-   read-only skill, with the account, context, Region, and time window resolved
-   first rather than guessed.
-2. **Relate.** Signals are aligned on one explicit time window and timezone, so
-   an alert transition, a log burst, a deploy, and a customer report become one
-   picture. Human reports count as data: a Slack message timestamps the first
-   user-visible symptom and says which excursions mattered.
-3. **Narrow.** A finding in one store becomes the next query in another, until
-   a cause survives the evidence. Source code proves what the code says, not
-   what production did.
-4. **Write up.** The report separates what the evidence verifies from what it
-   only suggests, and records the questions still open.
-5. **Publish.** The report becomes a page or repository entry the team can read,
-   cite, and extend.
-
-Three behaviors are on by default. Each is owned by a skill, which holds the
-full rules:
-
-| Behavior | What happens | Details |
-| --- | --- | --- |
-| Per-store fan-out | When a task names several stores, repositories, or Slack channels, one read-only sub-agent inspects each in parallel. The main session alone relates, verifies, and reports. | [Skill](skills/per-store-fan-out/SKILL.md) · [diagram](diagrams/DIAGRAM-per-store-fan-out.svg) · [notes](diagrams/DIAGRAM-per-store-fan-out.md) |
-| Parallel Grafana queries | Every Grafana query runs twice at once — Grafana Assistant and direct `gcx` — and the results are reconciled. Assistant conclusions are leads until verified. | [Skill](skills/parallel-grafana-investigation/SKILL.md) · [diagram](diagrams/DIAGRAM-parallel-alert-investigation.svg) · [notes](diagrams/DIAGRAM-parallel-alert-investigation.md) |
-| Rhyming issue search | When rhyming endpoints are configured, one read-only sub-agent per endpoint looks for similar past issues. | [Skill](skills/rhyming-issue-search/SKILL.md) · [diagram](diagrams/DIAGRAM-rhyming-issue-search.svg) · [notes](diagrams/DIAGRAM-rhyming-issue-search.md) |
-
-Sub-agents only read: they never mutate, acknowledge, message, or publish. Long
-runs pause at a ten-minute soft checkpoint to surface findings and gaps before
-continuing.
-
 ## What you get
 
 | Path | Purpose |
@@ -210,25 +179,21 @@ continuing.
 | `logs/` | Investigation logs and supporting evidence. |
 | `.env` | Your resource profiles. |
 
-All of it is local and ignored by Git: findings about live systems are never
-committed here. The published page or repository, not this checkout, is the shared copy. An
-existing draft or a filename collision is left for you to resolve rather than
-overwritten.
+All of it is local and ignored by Git, so findings about live systems are never committed
+here; the published page or repository is the shared copy. An existing draft or a filename
+collision is left for you to resolve, never overwritten.
 
 ## Publish the report
 
-A report can be published to one or more destinations, of two kinds:
+Publish to one or more destinations:
 
 | Destination | What you get |
 | --- | --- |
-| A Confluence page | The report as a child page, with its diagrams and evidence, and the original report and task attached as downloads. |
-| A GitHub or Bitbucket repository | The report, task, PDF, and assets on a branch, with a pull request for you to review and merge. |
+| A Confluence page | The report as a child page with its diagrams and evidence, plus the original report and task as downloads. |
+| A GitHub or Bitbucket repository | The report, task, PDF and assets on a branch, with a pull request for you to review and merge. |
 
 For an HTML-only Confluence report, use `publish it --report <HTML path> --parent <page URL>
-HTML only, light mode` (or dark/system mode). Only HTML report downloads are uploaded; the
-available parent TASK and cited evidence remain supporting attachments. The HTML download
-retains its selected appearance and embedded diagrams. The readable Confluence page follows
-the viewer's page theme, with native figure behavior verified separately. See
+HTML only, light mode` (or dark or system mode); see
 [HTML-only Confluence publication](skills/publish-it/references/confluence-html-only.md).
 
 ### Set the destinations once
@@ -322,7 +287,7 @@ fails, the others still publish.
   <img alt="Initialize in Open and Edit mode invokes the naming, editor, and profile skills; Investigate in Close and Execute mode routes to the orchestration skills, Investigation Reasoning, Investigation Delivery, Per-Store Fan-Out, Parallel Grafana Investigation, and Rhyming Issue Search, which invoke the resource skills including Source Investigation; Report invokes Report Continuation, naming, token usage, report authoring, diagramming, and AWS architecture diagram skills; Publish invokes Publish It, Release It, and Rovo Dev MCP, which deliver the artifact to a repository or content system where the next lifecycle step picks it up." src="diagrams/DIAGRAM-investigation-skill-routing-light.png">
 </picture>
 
-**Figure 2 — Skill routing.** The lifecycle of Figure 1 expanded into the skill
+**Figure 3 — Skill routing.** The lifecycle of Figure 2 expanded into the skill
 that owns each step. Dashed arrows are invocation; the solid arrow is delivery.
 ([source](diagrams/DIAGRAM-investigation-skill-routing.dot) ·
 [notes](diagrams/DIAGRAM-investigation-workflow.md))
@@ -353,6 +318,24 @@ the checks fail when the two disagree. Update it with
 [Skill Sync](https://github.com/orenlion1/skill-sync)'s `update`; the carried skill's
 `references/carrying.md` lists the commands.
 
+## Distributable skills
+
+Eleven skills are published as independent [Skill Sync](https://github.com/orenlion1/skill-sync)
+packages through the [catalog](skill-sync-catalog.json): `profile-manager`, `aws-mcp`,
+`aws-architecture-diagrams`, `gcx-cli`, `open-edit-close-execute`, `publish-it`, `release-it`,
+`rovo-dev-mcp`, `slack-mcp`, `token-usage` and `workflow-artifact-naming`. Each package is its
+complete skill folder; no investigation-specific skill, root policy, template, diagram, profile
+store or generated artifact travels with it. Adopt released catalog versions, not `main`; the
+receiving repository records release identity and checksums in its own lock.
+
+Packages read their host inputs from the receiving repository rather than inventing them:
+Profile Manager uses the host's template (`--template`, `profile-manager.json` or
+`templates/TASK.md`), and Release It requires the host's release contract and verified remote.
+Publish It bundles its reference validation; renderer dependencies apply only to the formats
+requested. This repository's templated investigation continuation stays in
+[Investigation Delivery's host integration](skills/investigation-delivery/references/host-integration.md);
+the independent editor and naming packages accept caller-selected continuations instead.
+
 ## Contributing
 
 Run the checks CI runs, from the repository root:
@@ -364,50 +347,16 @@ bash scripts/render-workflow-diagram.sh  # regenerate diagrams after editing a .
 bash scripts/check-disclosure.sh         # public policy locally; CI runs the private scan
 ```
 
-The opt-in Live Behavioral Evals workflow accepts optional `case_ids` for one selected skill,
-for example `gh workflow run live-behavioral-evals.yml --ref <branch> -f skill=profile-manager
--f case_ids=12`. Leave it blank for the full suite. Unknown or duplicate IDs fail before model
-calls. Selection preserves case content, records the selected IDs and source hashes, and keeps
-the catalog private from the executor; sandboxing and spend enforcement remain active.
-
-
-- [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) are byte-identical; change
-  policy in both.
-- Changes land through a protected squash pull request with the required
-  `Tests` check.
-- [SECURITY.md](SECURITY.md) covers what may be committed and the local
-  pre-push hook.
-- [VERSION](VERSION) holds the release version. Ask the agent to
-  `run release-it`; [VERSIONING.md](VERSIONING.md) holds the contract.
+- [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) are byte-identical; change policy in both.
+- Changes land through a protected squash pull request with the required `Tests` check.
+- [SECURITY.md](SECURITY.md) covers what may be committed and the local pre-push hook.
+- [VERSION](VERSION) holds the release version. Ask the agent to `run release-it`;
+  [VERSIONING.md](VERSIONING.md) holds the contract.
+- The opt-in Live Behavioral Evals workflow runs one skill or the whole catalog against a model,
+  optionally limited with `case_ids`, for example
+  `gh workflow run live-behavioral-evals.yml --ref <branch> -f skill=profile-manager -f case_ids=12`.
+  Unknown or duplicate IDs fail before any model call.
 
 ## License
 
 [MIT License](LICENSE). External tools retain their own licenses.
-
-## Distributable skills
-
-The [catalog](skill-sync-catalog.json) exposes these 11 independent packages:
-`profile-manager`, `aws-mcp`, `aws-architecture-diagrams`, `gcx-cli`,
-`open-edit-close-execute`, `publish-it`, `release-it`, `rovo-dev-mcp`, `slack-mcp`,
-`token-usage`, and `workflow-artifact-naming`. Their complete skill folders are the runtime
-boundaries; no investigation-specific skill, root policy, template, diagram, profile store
-or generated artifact is installed.
-
-[Skill Sync](https://github.com/orenlion1/skill-sync) owns publishing reproducible packages,
-adoption, read-only freshness/drift checks and explicit updates. It is a separate private
-tool repository; receiving repositories use their existing access to the selected source.
-Select released catalog versions, not main. Distribution release identity and checksums live
-in the downstream lock. This repository is the upstream for every package it publishes,
-including `workflow-artifact-naming` and `open-edit-close-execute`, which began in
-`orenlion1/agent-tasks`.
-
-Profile Manager reads the receiving host's own template through `--template`,
-`profile-manager.json`, or its existing `templates/TASK.md`. Release It requires the receiving
-host's own release contract and verified remote. No host input is invented by adoption.
-Publication reference validation is bundled with Publish It; renderer dependencies remain
-conditional on the supplied formats.
-
-This repository's templated investigation continuation and provider orchestration remain in
-[Investigation Delivery's host integration](skills/investigation-delivery/references/host-integration.md),
-loaded through root routing. Independent editor and naming packages receive caller-selected
-continuations instead. Existing investigation gates and authorization remain applicable here.

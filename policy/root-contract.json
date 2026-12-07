@@ -49,7 +49,7 @@
       "dot": "diagrams/DIAGRAM-investigation-skill-routing.dot"
     },
     "minimum": {
-      "diagram_sets": 5,
+      "diagram_sets": 6,
       "readme_diagram_references": 10
     }
   }
