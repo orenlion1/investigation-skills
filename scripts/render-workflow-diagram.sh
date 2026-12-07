@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Render each README workflow view with fixed palettes and an adaptive SVG.
+# Render each README diagram with fixed light and dark palettes and an adaptive SVG.
 set -euo pipefail
 
 repository_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -14,12 +14,52 @@ resolve_path() {
     | python3 -c 'import json, sys; print(json.load(sys.stdin)["absolute_path"])'
 }
 
-for diagram_title in 'Investigation Overview' 'Investigation Workflow' 'Investigation Skill Routing' 'Parallel Alert Investigation' 'Per-Store Fan-Out' 'Rhyming Issue Search'; do
+# README figures written in one light palette (amber problem, blue solution, as in skill-sync
+# and skill-ownership). Their dark rendition swaps each light colour for its counterpart, so both
+# renditions share one layout; an unmapped colour fails the render.
+palette_mapped_titles=('Investigation Overview' 'Investigation Timeline' 'Investigation Skill Routing')
+dark_palette='{
+  "#ffffff": "#0d1117", "#1f2328": "#e6edf3", "#57606a": "#9198a1",
+  "#8c959f": "#6e7681", "#f6f8fa": "#161b22", "#eaeef2": "#262c36", "#d0d7de": "#30363d",
+  "#b26f00": "#e69f00", "#8a4b00": "#f2b84b", "#fff4dc": "#2b2111",
+  "#0072b2": "#56b4e9", "#0b4f8a": "#8cc8f0", "#e6f1fa": "#0f2537"
+}'
+
+palette_mapped() {
+  local title
+  for title in "${palette_mapped_titles[@]}"; do
+    [[ "$title" == "$1" ]] && return 0
+  done
+  return 1
+}
+
+for diagram_title in 'Investigation Overview' 'Investigation Timeline' 'Investigation Workflow' 'Investigation Skill Routing' 'Parallel Alert Investigation' 'Per-Store Fan-Out' 'Rhyming Issue Search'; do
 source_path="$(resolve_path --extension dot)"
 [[ ! -L "$source_path" ]] || { printf 'Refusing symlink source: %s\n' "$source_path" >&2; exit 1; }
 test -f "$source_path" || { printf 'Missing canonical diagram: %s\n' "$source_path" >&2; exit 1; }
 
 for theme in light dark; do
+  if palette_mapped "$diagram_title"; then
+    themed_source=$(python3 -c '
+import json, re, sys
+source = open(sys.argv[1], encoding="utf-8").read()
+if sys.argv[2] == "dark":
+    palette = json.loads(sys.argv[3])
+    colour = re.compile(r"#[0-9A-Fa-f]{6}\b")
+    unknown = sorted({match.lower() for match in colour.findall(source)} - set(palette))
+    if unknown:
+        raise SystemExit("No dark colour for: " + ", ".join(unknown))
+    source = colour.sub(lambda match: palette[match.group(0).lower()], source)
+print(source, end="")
+' "$source_path" "$theme" "$dark_palette")
+    for format in svg png; do
+      output_path="$(resolve_path --extension "$format" --suffix "$theme")"
+      [[ ! -L "$output_path" ]] || { printf 'Refusing symlink output: %s\n' "$output_path" >&2; exit 1; }
+      dot -Gdpi=144 -T"$format" -o "$output_path" <<< "$themed_source"
+      printf 'Rendered %s\n' "${output_path#"$repository_root/"}"
+    done
+    continue
+  fi
   if [[ "$theme" == light ]]; then
     canvas='#ffffff'
     text_color='#0f172a'
@@ -34,7 +74,7 @@ for theme in light dark; do
     action='#67e8f9'
   fi
   theme_options=()
-  if [[ "$diagram_title" == 'Investigation Overview' || "$diagram_title" == 'Investigation Workflow' || "$diagram_title" == 'Parallel Alert Investigation' \
+  if [[ "$diagram_title" == 'Investigation Workflow' || "$diagram_title" == 'Parallel Alert Investigation' \
         || "$diagram_title" == 'Per-Store Fan-Out' || "$diagram_title" == 'Rhyming Issue Search' ]]; then
     if [[ "$theme" == light ]]; then
       theme_options=(-Gfillcolor='#fffde7' -Gcolor='#aaaa33' -Nfillcolor='#ECECFF'
