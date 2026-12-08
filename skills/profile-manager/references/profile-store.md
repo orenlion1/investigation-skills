@@ -83,8 +83,8 @@ only IRM operations, never silently falling back to `GRAFANA_CONTEXT` or current
 
 ## Commands
 
-All take `--repository-root`, optionally `--env` (default `.env`) and `--template` (default
-`templates/TASK.md`). Commands print one JSON object; `render` prints Markdown. Writing
+All take `--repository-root`, optionally `--env` (default `.env`; must name a file inside the
+repository root) and `--template` (default `templates/TASK.md`). Commands print one JSON object; `render` prints Markdown. Writing
 commands take `--dry-run`, which reports the same result without writing. Errors print one
 sanitized line to standard error and exit `2`.
 
