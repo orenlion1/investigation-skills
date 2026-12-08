@@ -44,7 +44,7 @@ end-to-end run is in [profile-composition-example.md](references/profile-composi
 ## Commands
 
 Every command is run as below; the later forms show only what follows `--repository-root .`.
-Select the host template with `--template` or `profile-manager.json` when it is not the repository default. Options, write
+For template selection, see [host setup](references/profile-store.md#receiving-repository-configuration). Options, write
 guards and scope are in the [command reference](references/profile-store.md#commands).
 
 ```sh

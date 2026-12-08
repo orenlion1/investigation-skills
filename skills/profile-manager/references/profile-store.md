@@ -415,6 +415,15 @@ A copied Profile Manager requires the host's own Resources template. Selection o
 explicit `--template`, then `profile-manager.json`, then `templates/TASK.md` under the
 explicit repository root. No upstream template is bundled or copied.
 
+`profile-manager.json` is optional, including after import. The catalog has no unconditional
+host-file path for this package because the host selects the template location. During setup,
+reuse the host's existing template and run `schema` to verify its Resources fields. With
+`templates/TASK.md`, no configuration file is needed. For another location, pass `--template`
+or, within authorized host setup, create the configuration below pointing to that actual file.
+Preserve an existing configuration; never replace it to make an import pass. If the host has no
+Resources template, report that missing input and obtain its intended fields before creating
+one. Do not copy the investigation template or invent resources, defaults or publication rules.
+
 ```json
 {"schema":"profile-manager-host/v1","template":"templates/INPUT.md"}
 ```
@@ -422,3 +431,6 @@ explicit repository root. No upstream template is bundled or copied.
 Relative template paths resolve against that receiving root; absolute selections remain
 explicit. Malformed, duplicate or unknown configuration keys fail before any store or task
 write, even with a command-line override. Adoption and updates never edit this config file.
+After setup, run `python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . schema`
+(with `--template` before `schema` when selected explicitly) and confirm the reported template
+and fields. This read-only check creates no profile store and activates no publication workflow.
