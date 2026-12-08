@@ -1280,11 +1280,24 @@ def host_template(root, explicit):
     return template
 
 
-def build_context(arguments):
-    root = repository_root(arguments.repository_root)
-    env_path = Path(arguments.env) if arguments.env else root / '.env'
+def store_path(root, value):
+    """Confine the store, which commands write and delete, to a file below the root."""
+    env_path = Path(value) if value else Path('.env')
     if not env_path.is_absolute():
         env_path = root / env_path
+    # Resolve the parent so `..` and directory symlinks cannot escape; the store itself
+    # stays unresolved so a symlinked store is still refused as a non-regular file.
+    if env_path.name in ('', '.', '..'):
+        raise ProfileError('profile store must be a file inside the repository root')
+    parent = env_path.parent.resolve()
+    if parent != root and root not in parent.parents:
+        raise ProfileError('profile store must be a file inside the repository root')
+    return parent / env_path.name
+
+
+def build_context(arguments):
+    root = repository_root(arguments.repository_root)
+    env_path = store_path(root, arguments.env)
     template = host_template(root, arguments.template)
     lines, managed, exists = load_store(env_path)
     return {'root': root, 'env_path': env_path, 'exists': exists, 'lines': lines,
