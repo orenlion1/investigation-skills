@@ -1,0 +1,186 @@
+{
+  "catalog": "workflow-skills",
+  "commit": "3d2b8f6835bd99c92f366855f7e6833534e70f9f",
+  "files": {
+    "skills/open-edit-close-execute/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/open-edit-close-execute/SKILL.md": {
+      "mode": 420,
+      "sha256": "039fc58fd49acd8c7fe3bdee6425c8c606271db1464c0aa23d3e0e47f83684d9"
+    },
+    "skills/open-edit-close-execute/agents/openai.yaml": {
+      "mode": 420,
+      "sha256": "5d440640caaaf5cb851782eb745cd5c1a51eec9259b924fa26792f206237f19f"
+    },
+    "skills/open-edit-close-execute/references/open-edit-close-execute.md": {
+      "mode": 420,
+      "sha256": "9a985757aa04aa4f60562a4004a95f16f9a91581b0fb4cd675e1bd598c697e93"
+    },
+    "skills/open-edit-close-execute/references/prerequisites.md": {
+      "mode": 420,
+      "sha256": "81c604c4c059d618a653645b6768fe48f12f0ad12fea9fe40ee4a836ddc1722b"
+    },
+    "skills/profile-manager/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/profile-manager/SKILL.md": {
+      "mode": 420,
+      "sha256": "0106891ef44b8fd8c22782a270908ebeb58efb0ddf15d9b6fdfd0fe5688f206f"
+    },
+    "skills/profile-manager/agents/openai.yaml": {
+      "mode": 420,
+      "sha256": "17fbd20b706e75db4f1da50d9754d0e14e0558ffef6d6947298e855c71939fa0"
+    },
+    "skills/profile-manager/references/profile-composition-example.md": {
+      "mode": 420,
+      "sha256": "becd2dcb1c7620ebb6c6c15839d14dc4dd1a04659add0c8ee9f4c318b4518464"
+    },
+    "skills/profile-manager/references/profile-store.md": {
+      "mode": 420,
+      "sha256": "02694e237ebeec381022ae5a0c760c1406c9f17e3b03f727eaebc5157b097123"
+    },
+    "skills/profile-manager/scripts/profile_env.py": {
+      "mode": 420,
+      "sha256": "c53df3d8801b325e1e64dfb0905fbd636a77b3d04fd9aeba03c1318a94dbd8f0"
+    },
+    "skills/publish-it/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/publish-it/SKILL.md": {
+      "mode": 420,
+      "sha256": "e2fb2ab62a4505e6177181785be357eb3b029362855bf308e3200b609991b573"
+    },
+    "skills/publish-it/references/confluence-html-only.md": {
+      "mode": 420,
+      "sha256": "969dbd9f5097365ca802cf384a6d60a83970b0a86ae9a0aed49edab44399ab0f"
+    },
+    "skills/publish-it/references/confluence-publication.md": {
+      "mode": 420,
+      "sha256": "f82c2ed508dd2704b9508340698fd62d43c58ee3e5de63f5783fb254604c8aa6"
+    },
+    "skills/publish-it/references/html-packaging.md": {
+      "mode": 420,
+      "sha256": "fb198706436a9f371ad88660aeb49a06ac83195c2972c2f56428f2f87049d37e"
+    },
+    "skills/publish-it/references/repository-publication.md": {
+      "mode": 420,
+      "sha256": "c2159a7527e1c23221ba437100a6683e0ddd80859c3795dd6b07c9f93f06970c"
+    },
+    "skills/publish-it/scripts/check_reference_links.py": {
+      "mode": 420,
+      "sha256": "8176f17d581c1befca439d8b2db497c8d3719bbf6d031191ee18c795419beccb"
+    },
+    "skills/publish-it/scripts/confluence_figures.py": {
+      "mode": 420,
+      "sha256": "58d73fce1b0e4b3852cf23cf07f584bdea53f1d3f36a85a3d61979103b767170"
+    },
+    "skills/publish-it/scripts/package_confluence_html.py": {
+      "mode": 420,
+      "sha256": "8aa744e612633050b40223b82c936e6e89dd65eaf457a7c3eaf7bcfa944cb4a1"
+    },
+    "skills/publish-it/scripts/requirements-markdown.txt": {
+      "mode": 420,
+      "sha256": "3942b602237b07832d4c4b26d268bd3cf5e2f3e4a2bf805995048bf673cec7c3"
+    },
+    "skills/publish-it/scripts/requirements.txt": {
+      "mode": 420,
+      "sha256": "3859193af23a07c1ef3a8ea67686c52cb6ba4bc40f0877c9d6e67ab99eddde47"
+    },
+    "skills/publish-it/scripts/validate_publication_source.py": {
+      "mode": 420,
+      "sha256": "68ca29ff518bd1bd1d2b9798a7f9fed98d9e09e4d3cd9daa1f4f38d1f834bbe7"
+    },
+    "skills/release-it/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/release-it/SKILL.md": {
+      "mode": 420,
+      "sha256": "29a43105260d8ce2348ae6d2419c221166912acb57064c4a809e0addebc36980"
+    },
+    "skills/release-it/references/delegated-tagging.md": {
+      "mode": 420,
+      "sha256": "6fa7c9eb396a699e8440c3d8e7ce3dcf2ac8d471598c10adf9d22e484b4f2634"
+    },
+    "skills/release-it/references/disclosure-checks.md": {
+      "mode": 420,
+      "sha256": "63dbe54b05068a9088836f5d1ed2a448bda18282b53fdc459dfcbb1566523eb7"
+    },
+    "skills/token-usage/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/token-usage/SKILL.md": {
+      "mode": 420,
+      "sha256": "4dc4afa375b746bb2655c5bf9b98af4bbf7074d7330e8b164d4b61535d837db8"
+    },
+    "skills/token-usage/references/accounting-evidence.md": {
+      "mode": 420,
+      "sha256": "d9b05e3726dc5f82542b1ed4e10bcacb7e1b03664cc4d4f1dfba6c6146875d84"
+    },
+    "skills/token-usage/references/context-telemetry.md": {
+      "mode": 420,
+      "sha256": "0e045ea38b27c72208f92dbcc1f940434924c8fc31f37464a2af65dfbc71c1c9"
+    },
+    "skills/token-usage/scripts/collect_token_usage.py": {
+      "mode": 420,
+      "sha256": "14bfcb32b0f150652e9bf8665a7e53fc7daea4228341fd273bc676710f61a654"
+    },
+    "skills/token-usage/scripts/context_usage.py": {
+      "mode": 420,
+      "sha256": "f96562e9520fb30e0f6d888c82d265701474d970f9bcc69533fda1a9df41f5ef"
+    },
+    "skills/token-usage/scripts/record_accounting_cutoff.py": {
+      "mode": 420,
+      "sha256": "c0a6f968e03ddb6230bd1b87d0a11390e7add1856b76bb27cb11c16b32f36404"
+    },
+    "skills/token-usage/scripts/render_token_usage.py": {
+      "mode": 420,
+      "sha256": "b0cceb93558ef62257461bebafdcea759db3be6db7ea489a31864b8906d1b86d"
+    },
+    "skills/workflow-artifact-naming/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/workflow-artifact-naming/SKILL.md": {
+      "mode": 420,
+      "sha256": "baa9af4bc94e8821342de96b3f3e7becd8f6a10e3e5c8c53c36646b51511ddbc"
+    },
+    "skills/workflow-artifact-naming/agents/openai.yaml": {
+      "mode": 420,
+      "sha256": "c4242ccccfb2eeaf2df4c8353da805b7c3961a2506b317690e52e368cca82299"
+    },
+    "skills/workflow-artifact-naming/references/workflow-artifact-naming.md": {
+      "mode": 420,
+      "sha256": "cdd48aab757e3a94baf099f351d26685fce4dc87bac2f4ddc292b041b5e6231d"
+    },
+    "skills/workflow-artifact-naming/scripts/resolve_artifact_names.py": {
+      "mode": 493,
+      "sha256": "1ac76ec8edd4f364fc9b23627760e52a78d4ef1ecdfbc0b9088638c79d4e887e"
+    }
+  },
+  "local_adaptations": [],
+  "packages": [
+    "open-edit-close-execute",
+    "profile-manager",
+    "publish-it",
+    "release-it",
+    "token-usage",
+    "workflow-artifact-naming"
+  ],
+  "roots": [
+    "open-edit-close-execute",
+    "profile-manager",
+    "publish-it",
+    "release-it",
+    "token-usage",
+    "workflow-artifact-naming"
+  ],
+  "schema": "skill-sync-lock/v1",
+  "upstream": "https://github.com/orenlion1/workflow-skills",
+  "version": "0.1.0"
+}

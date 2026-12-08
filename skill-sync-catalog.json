@@ -2,23 +2,13 @@
   "schema": "skill-sync-catalog/v1",
   "id": "investigation-skills",
   "roots": [
-    "profile-manager",
     "aws-mcp",
     "aws-architecture-diagrams",
     "gcx-cli",
-    "open-edit-close-execute",
-    "publish-it",
-    "release-it",
     "rovo-dev-mcp",
-    "slack-mcp",
-    "token-usage",
-    "workflow-artifact-naming"
+    "slack-mcp"
   ],
   "packages": {
-    "profile-manager": {
-      "dependencies": [],
-      "host_files": []
-    },
     "aws-mcp": {
       "dependencies": [],
       "host_files": []
@@ -31,33 +21,11 @@
       "dependencies": [],
       "host_files": []
     },
-    "open-edit-close-execute": {
-      "dependencies": [],
-      "host_files": []
-    },
-    "publish-it": {
-      "dependencies": [],
-      "host_files": []
-    },
-    "release-it": {
-      "dependencies": [],
-      "host_files": [
-        "VERSIONING.md"
-      ]
-    },
     "rovo-dev-mcp": {
       "dependencies": [],
       "host_files": []
     },
     "slack-mcp": {
-      "dependencies": [],
-      "host_files": []
-    },
-    "token-usage": {
-      "dependencies": [],
-      "host_files": []
-    },
-    "workflow-artifact-naming": {
       "dependencies": [],
       "host_files": []
     }

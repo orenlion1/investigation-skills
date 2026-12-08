@@ -1,0 +1,20 @@
+{
+  "schema": "workflow-skills-migration/v1",
+  "source": "https://github.com/orenlion1/workflow-skills",
+  "version": "0.1.0",
+  "commit": "3d2b8f6835bd99c92f366855f7e6833534e70f9f",
+  "packages": [
+    "open-edit-close-execute",
+    "profile-manager",
+    "publish-it",
+    "release-it",
+    "token-usage",
+    "workflow-artifact-naming"
+  ],
+  "previous_locks": [],
+  "previous_head": "265d58834d851f51cb2190a453a68d2ffdea2e5e",
+  "changed_runtime_files": [],
+  "host_workflows": null,
+  "local_adaptations": [],
+  "backup": "Original bytes remain recoverable in Git history."
+}
