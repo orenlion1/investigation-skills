@@ -4,11 +4,10 @@
 The package is private: releases publish this GitHub repository, not an npm package.
 There is no generated plugin distribution or native host installer.
 
-Every catalog skill is native and omits `metadata.version`, except the carried
-`skills/skill-ownership`, which keeps the version of the release it was taken from.
-`workflow-artifact-naming` and `open-edit-close-execute` began as imports from
-`orenlion1/agent-tasks` 0.2.36 and are now maintained here: this repository is their
-upstream, and other repositories carry them from its `skill-sync-catalog.json` releases.
+Every exported catalog skill is native. The six shared workflow skills are carried unchanged
+from `orenlion1/workflow-skills` and pinned in `policy/skill-sync/workflow-skills.json`;
+Skill Ownership retains its own independent lock and metadata version. This repository owns
+investigation composition, templates and integration configuration, not those shared workflows.
 
 ## Dependencies and licensing
 
@@ -127,7 +126,7 @@ Do not claim native plugin installation or host parity: this release ships sourc
 
 ## Carried-skill distribution
 
-`skill-sync-catalog.json` declares the 11 independently adoptable skill folders. A source
+`skill-sync-catalog.json` declares the five independently adoptable integration skill folders. A source
 release supplies the distribution version and immutable commit; it does not rewrite imported
 `metadata.version` or their upstream provenance pins. Skill Sync computes per-file checksums
 and executable modes from the release tree. Its exporter creates reproducible archives and
@@ -135,7 +134,7 @@ manifests on explicit invocation; generated packages stay outside tracked source
 Only listed skill runtime folders travel. Host policies, templates, integration adapters,
 private stores and generated investigation outputs never become package payloads.
 
-The private Skill Sync repository owns the updater and export implementation. This public
+The Skill Sync repository owns the updater and export implementation. This public
 repository's CI validates its catalog and independent runtime boundaries without requiring
 credentials to download that private tool. Before publication, use the released tool to
 validate/export the tagged catalog and verify adoption against isolated receiving repos.

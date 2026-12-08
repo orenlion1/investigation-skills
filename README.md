@@ -326,13 +326,16 @@ the checks fail when the two disagree. Update it with
 
 ## Distributable skills
 
-Eleven skills are published as independent [Skill Sync](https://github.com/orenlion1/skill-sync)
-packages through the [catalog](skill-sync-catalog.json): `profile-manager`, `aws-mcp`,
-`aws-architecture-diagrams`, `gcx-cli`, `open-edit-close-execute`, `publish-it`, `release-it`,
-`rovo-dev-mcp`, `slack-mcp`, `token-usage` and `workflow-artifact-naming`. Each package is its
-complete skill folder; no investigation-specific skill, root policy, template, diagram, profile
-store or generated artifact travels with it. Adopt released catalog versions, not `main`; the
-receiving repository records release identity and checksums in its own lock.
+Five integration skills are published through this repository's [Skill Sync catalog](skill-sync-catalog.json):
+`aws-mcp`, `aws-architecture-diagrams`, `gcx-cli`, `rovo-dev-mcp` and `slack-mcp`.
+
+The six workflow skills (`open-edit-close-execute`, `profile-manager`, `publish-it`,
+`release-it`, `workflow-artifact-naming` and `token-usage`) are maintained in the private
+[Workflow Skills](https://github.com/orenlion1/workflow-skills) repository. This repository
+carries their exact released folders under `skills/`, pinned in
+`policy/skill-sync/workflow-skills.json`, and does not re-export or edit them. Integration
+with investigation templates, formats and execution stays in this repository's host callers.
+Use authenticated Skill Sync updates; ordinary consumer checks verify locks offline.
 
 Packages read their host inputs from the receiving repository rather than inventing them:
 Profile Manager uses the host's template (`--template`, `profile-manager.json` or
@@ -366,3 +369,11 @@ bash scripts/check-disclosure.sh         # public policy locally; CI runs the pr
 ## License
 
 [MIT License](LICENSE). External tools retain their own licenses.
+
+## Shared workflow skill updates
+
+The shared workflow skills are carried unchanged from the private
+`orenlion1/workflow-skills` repository. `policy/skill-sync/workflow-skills.json` records
+the selected packages, released version, source commit and file checksums. Host workflows,
+templates and private settings stay outside those carried folders. Use Skill Sync to preview
+and apply released updates; ordinary CI verifies the local locks without private-source access.

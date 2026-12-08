@@ -9,14 +9,17 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SELECTED = set('profile-manager aws-mcp aws-architecture-diagrams gcx-cli open-edit-close-execute publish-it release-it rovo-dev-mcp slack-mcp token-usage workflow-artifact-naming'.split())
+SELECTED = set('aws-mcp aws-architecture-diagrams gcx-cli rovo-dev-mcp slack-mcp'.split())
 
 
 class DistributionTests(unittest.TestCase):
-    def test_profile_manager_optional_config_is_not_a_required_host_file(self):
+    def test_workflow_skills_are_carried_from_their_own_canonical_source(self):
+        lock = json.loads((ROOT / 'policy/skill-sync/workflow-skills.json').read_text())
+        self.assertEqual(lock['upstream'], 'https://github.com/orenlion1/workflow-skills')
+        self.assertEqual(set(lock['packages']), set('open-edit-close-execute profile-manager publish-it release-it workflow-artifact-naming token-usage'.split()))
+        self.assertEqual(lock['local_adaptations'], [])
         catalog = json.loads((ROOT / 'skill-sync-catalog.json').read_text())
-        self.assertNotIn('profile-manager.json',
-                         catalog['packages']['profile-manager']['host_files'])
+        self.assertFalse(set(lock['packages']) & set(catalog['packages']))
 
     def test_carried_profile_manager_resolves_host_templates_without_source_files(self):
         with tempfile.TemporaryDirectory() as temporary:
