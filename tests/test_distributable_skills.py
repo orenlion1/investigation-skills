@@ -13,6 +13,46 @@ SELECTED = set('profile-manager aws-mcp aws-architecture-diagrams gcx-cli open-e
 
 
 class DistributionTests(unittest.TestCase):
+    def test_profile_manager_optional_config_is_not_a_required_host_file(self):
+        catalog = json.loads((ROOT / 'skill-sync-catalog.json').read_text())
+        self.assertNotIn('profile-manager.json',
+                         catalog['packages']['profile-manager']['host_files'])
+
+    def test_carried_profile_manager_resolves_host_templates_without_source_files(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            shutil.copytree(ROOT / 'skills/profile-manager', root / 'skills/profile-manager',
+                            ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
+            default = root / 'templates/TASK.md'
+            default.parent.mkdir()
+            default.write_text('## Resources\n- Repo: `<repository>`\n')
+            alternate = root / 'templates/INPUT.md'
+            alternate.write_text('## Resources\n- Slack channel: `<channel>`\n')
+            config = root / 'profile-manager.json'
+            cli = [sys.executable, str(root / 'skills/profile-manager/scripts/profile_env.py'),
+                   '--repository-root', str(root)]
+
+            def schema(*options, code=0):
+                result = subprocess.run([*cli, *options, 'schema'], capture_output=True, text=True)
+                self.assertEqual(result.returncode, code, result.stderr)
+                return json.loads(result.stdout) if code == 0 else result.stderr
+
+            self.assertEqual(schema()['template'], 'templates/TASK.md')
+            self.assertFalse(config.exists())
+            self.assertEqual(schema('--template', 'templates/INPUT.md')['template'],
+                             'templates/INPUT.md')
+            config.write_text(json.dumps({'schema': 'profile-manager-host/v1',
+                                          'template': 'templates/INPUT.md'}))
+            self.assertEqual(schema()['template'], 'templates/INPUT.md')
+            self.assertEqual(schema('--template', 'templates/TASK.md')['template'],
+                             'templates/TASK.md')
+            config.write_text('{"schema":"unknown","template":"templates/INPUT.md"}')
+            self.assertIn('invalid profile-manager configuration', schema(code=2))
+            config.unlink()
+            default.unlink()
+            self.assertIn('TASK template does not exist', schema(code=2))
+            self.assertFalse((root / '.env').exists())
+
     def test_exact_catalog_roots_and_independent_runtime_links(self):
         catalog = json.loads((ROOT / 'skill-sync-catalog.json').read_text())
         self.assertEqual(catalog['schema'], 'skill-sync-catalog/v1')

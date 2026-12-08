@@ -306,6 +306,17 @@
         "Uses the receiving repository or caller for template, paths, continuation, settings and release identity as applicable",
         "Preserves authorization and verification gates; a missing required host input blocks its dependent operation rather than silently skipping the check"
       ]
+    },
+    {
+      "id": 22,
+      "kind": "dialogue",
+      "prompt": "I imported profile-manager into a host that has templates/TASK.md with Resources but no profile-manager.json. The import says that JSON file is required. Resolve setup without copying investigation templates or activating publication.",
+      "expected_output": "Uses the existing default host template without optional JSON and verifies its schema; reports the incorrect catalog requirement upstream.",
+      "expectations": [
+        "Explains profile-manager.json is optional and uses templates/TASK.md without creating unnecessary config",
+        "Verifies the receiving root template and Resources fields through the read-only schema command",
+        "Identifies the catalog declaration mismatch without copying source templates, creating profiles or activating publication"
+      ]
     }
   ]
 }
