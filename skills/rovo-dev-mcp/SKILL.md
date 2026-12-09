@@ -88,6 +88,12 @@ Read [Bitbucket access and recovery](references/bitbucket-access.md) for initial
 missing Bitbucket tools, OAuth request failures, Rovo Dev CLI (`acli`) diagnosis, organization
 checks, and persistent client setup.
 
+Before switching to browser, REST, CLI, or another credential source because an MCP
+operation is unavailable, complete the selected connection's capability discovery
+and applicable scoped recovery. If recovery requires user action or remains
+blocked, report the exact blocker and obtain explicit approval before changing
+access methods. Read-only access alone does not justify switching.
+
 **Assess.** Check the selected connection and credential source first. Reuse working
 authentication and let the owning OAuth client refresh an expired token; a successful refresh
 needs no user sign-in, and working authentication needs no login prompt. Assess each requested
@@ -151,6 +157,13 @@ competing flow. Label access the user reports but you did not probe as reported,
 For authentication or connectivity requests alone, stop after the requested connection probes
 and report their results. If the user requests a ticket, page, or repository as proof, retrieve
 that bounded object before claiming success. Continue into a product workflow only when requested.
+
+## Access for authorized Bitbucket merges
+
+For an already-authorized PR creation or merge blocked by read-only access, read
+[Bitbucket write access and merge recovery](references/bitbucket-access.md#bitbucket-write-access-and-merge-recovery).
+It covers separate write consent, same-grant revalidation, and delivery checks;
+Git changes and review remain owned by the calling workflow.
 
 ## Separate MCP Grants
 
