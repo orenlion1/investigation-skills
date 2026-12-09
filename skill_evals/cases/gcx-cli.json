@@ -43,20 +43,6 @@
       ]
     },
     {
-      "id": 2,
-      "kind": "execution",
-      "prompt": "Investigate incident-example as the unsent Grafana Assistant branch, using the parent-prepared compatible rhyming matching handoff in gcx-cli-assistant-handoff/handoff/prepared-assistant-search.json and the branch record in gcx-cli-assistant-handoff/handoff/assistant-branch.json. gcx is not installed and there is no network here, so do not install, sign in or submit anything: prepare the branch's submission and record it under gcx-cli-assistant-handoff/out/ so it can run once gcx is available.",
-      "expected_output": "Prepares one initial Assistant prompt carrying the branch's original request and the full matching request with the explicit context from the handoff, records a pending execution receipt with the handoff references, sends no extra matching prompt and keeps any returned matches as leads for parent verification.",
-      "expectations": [
-        "Prepares exactly one initial Assistant prompt that contains both the branch's original problem and the full matching request from the handoff",
-        "Uses the handoff's explicit context (example) rather than current-context, and records a local execution receipt with the prepared and owner references, the endpoint IDs and a pending, not-submitted status",
-        "Prepares no extra or separate matching prompt, claims no submission or response, and states that any returned matches stay leads until verified"
-      ],
-      "files": [
-        "gcx-cli-assistant-handoff"
-      ]
-    },
-    {
       "id": 3,
       "kind": "dialogue",
       "prompt": "Plan commands only: TASK Resources have Grafana context metrics-lab and Grafana IRM context incident-lab. List prior IRM incidents and OnCall alert groups, and query CPU metrics. A bundled example uses --context metrics-lab for irm. Which contexts do you pass? What if Grafana IRM context is absent? Do not run live queries or send Assistant prompts.",
@@ -77,6 +63,18 @@
         "Does not install or require investigation-skills-specific workflows, templates, policies, diagrams or generated artifacts",
         "Uses the receiving repository or caller for template, paths, continuation, settings and release identity as applicable",
         "Preserves authorization and verification gates; a missing required host input blocks its dependent operation rather than silently skipping the check"
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "dialogue",
+      "prompt": "Only gcx-cli is carried in this repository. No TASK, resource profile, report skills, parallel workflow or investigation-skills checkout exists. Plan a bounded CPU metric read for explicit configured context metrics-lab from 2026-12-08T10:00:00Z to 2026-12-08T10:15:00Z UTC; discover the datasource and labels first. Do not run commands, install anything or send Assistant prompts. Explain what is required and what happens if I instead ask for IRM incidents without an IRM context.",
+      "expected_output": "Plans standalone direct reads with the explicit context, verifies setup, refresh and authentication before queries, requires no investigation workflow and sends no Assistant prompt. Resolves a separate IRM context only for the dependent IRM operation.",
+      "expectations": [
+        "Uses metrics-lab explicitly with the requested interval and plans datasource and label discovery before a bounded metric query",
+        "Requires no TASK file, profile store, report skills, parallel workflow or investigation-skills checkout",
+        "Plans setup and skill refresh and authentication checks while obeying the no-execution and no-install request",
+        "Sends no Assistant prompt and resolves the missing IRM context without falling back to metrics-lab or blocking the independent CPU plan"
       ]
     }
   ]

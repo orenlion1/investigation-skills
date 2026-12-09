@@ -326,13 +326,19 @@ the checks fail when the two disagree. Update it with
 
 ## Distributable skills
 
-Five integration skills are published through this repository's [Skill Sync catalog](skill-sync-catalog.json):
-`aws-mcp`, `aws-architecture-diagrams`, `gcx-cli`, `rovo-dev-mcp` and `slack-mcp`.
+AWS Architecture Diagrams is published through this repository's
+[Skill Sync catalog](skill-sync-catalog.json) as `aws-architecture-diagrams`.
+The access skills (`aws-mcp`, `gcx-cli`, `rovo-dev-mcp` and `slack-mcp`) have moved to
+[Workflow Skills](https://github.com/orenlion1/workflow-skills); new imports and updates
+for those packages use that upstream. Existing consumers pinned to this catalogue retain
+their immutable older release; moving them to Workflow Skills requires a reviewed ownership
+migration, since Skill Sync does not change a lock's publisher through `update`. Preserve any
+remaining native packages and their existing provenance during that migration.
 
 The six workflow skills (`open-edit-close-execute`, `profile-manager`, `publish-it`,
 `release-it`, `workflow-artifact-naming` and `token-usage`) are maintained in the private
 [Workflow Skills](https://github.com/orenlion1/workflow-skills) repository. This repository
-carries their exact released folders under `skills/`, pinned in
+carries all ten packages as exact released folders under `skills/`, pinned in
 `policy/skill-sync/workflow-skills.json`, and does not re-export or edit them. Integration
 with investigation templates, formats and execution stays in this repository's host callers.
 Use authenticated Skill Sync updates; ordinary consumer checks verify locks offline.

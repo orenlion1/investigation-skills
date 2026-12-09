@@ -2,7 +2,6 @@
 name: gcx-cli
 description: "Install gcx and its official Claude or Codex skills, keep them refreshed, and authenticate a selected Grafana context, including browser sign-in. Use when handling gcx setup, Grafana connectivity, or expired sessions. Host workflows own query orchestration; this skill supplies command mechanics."
 ---
-<!-- source: self; self-authored: self; managed-by: https://github.com/orenlion1/dotfiles; sync-from: https://github.com/orenlion1/dotfiles; dotfiles-sync-date: 2026-08-30; dotfiles-sync-commit: 42a3e852aa9d6786e9e7f27e3fc77790fea09ffd -->
 
 # Grafana CLI Authentication and Investigation
 
@@ -17,18 +16,19 @@ Example agent requests:
 ```text
 Use $gcx-cli with context example to authenticate; open sign-in if needed and wait.
 Use $gcx-cli with context example to investigate memory alerts for <service>
-between <start> and <end> UTC through the parallel Grafana investigation.
+between <start> and <end> UTC through the host-selected query workflow.
 ```
 
 The context names are examples, not defaults. Resolve the actual configured context before
-authentication or live queries, as `aws-mcp` resolves the supplied AWS profile.
+authentication or live queries.
 
 ## When to Use
 
 Use for gcx installation, bundle preparation, authentication, connectivity and command mechanics.
 The host supplies query orchestration and timing. Setup-only requests stop after their checks;
 connecting does not authorize mutations. Follow an explicitly selected host query workflow
-when supplied; this skill never installs an investigation workflow as a prerequisite.
+when supplied. Without one, execute the authorized bounded direct reads using the refreshed
+gcx skills; no investigation workflow, task template, profile store or report package is required.
 
 ## Ensure gcx and its skills are ready
 
@@ -169,9 +169,8 @@ For an existing service-account token, Cloud access-policy token, or Basic-auth 
 renew the selected credential through its existing secure secret store or interactive client
 flow unless they requested an authentication-method change. The OAuth default does not silently
 migrate existing contexts. Do not copy credentials between contexts or pass token/password values
-in command arguments. On this workstation, Bitwarden-backed gcx contexts
-are refreshed by the dotfiles secret workflow; preserve that ownership and its runtime OAuth
-state. A Grafana stack token and a Cloud management token serve different APIs: a working stack
+in command arguments. When a context is managed by a host secret workflow, preserve that credential
+ownership and its runtime OAuth state. A Grafana stack token and a Cloud management token serve different APIs: a working stack
 query does not prove Cloud API access, and a missing Cloud token does not justify changing stack
 authentication. Request new permissions only for the actual operation that needs them.
 

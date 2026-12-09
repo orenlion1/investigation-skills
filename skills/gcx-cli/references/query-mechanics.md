@@ -1,13 +1,14 @@
 # gcx query mechanics
 
-Command mechanics for the direct reads that
-Parallel Grafana Investigation (when supplied by the host) owns. Every
+Command mechanics for standalone direct reads or a query workflow selected by the receiving host. Every
 command passes the resolved `--context`; refresh, context and authentication rules are in
 [SKILL.md](../SKILL.md).
 
 ## IRM context routing
 
-Select context by command family before authentication, discovery or execution:
+Select context by command family before authentication, discovery or execution. The caller may
+supply these contexts directly; TASK/profile fields below are supported host inputs, not
+required files or an installed schema:
 
 - Every `gcx irm ...` command, including incidents and OnCall alert groups, passes
   `--context` from the effective `Grafana IRM context` / `GRAFANA_IRM_CONTEXT` resource.
@@ -17,7 +18,7 @@ Select context by command family before authentication, discovery or execution:
 These settings are independent: never substitute the ordinary Grafana context, an endpoint
 context or current-context for a missing IRM context. Resolve missing IRM context with the user
 before dependent reads; other authorized work may continue. Explicit user instructions override
-TASK values, which override profile values. Verify/authenticate each selected context separately;
+TASK values, which override profile values when that host supplies them. Verify/authenticate each selected context separately;
 IRM setup probes such as `config check` and `login` target that same IRM context. Keep the
 context mapping in delegated briefs and execution receipts. Assistant prompts remain on their
 ordinary/endpoint context; IRM commands suggested by Assistant or bundled skills still use the
@@ -95,5 +96,6 @@ Correlate timestamps, resource identifiers, alerts, metrics, logs, and traces ac
 window and a relevant baseline. Test competing explanations. Return observed facts, the
 supported cause or ranked hypotheses, evidence, gaps, and the next discriminating check. State
 when root cause remains unconfirmed; an error string or correlation alone does not establish it.
-For saved investigations, follow repository Report Authoring, Workflow Artifact Naming, Token
-Usage, and required Markdown/PDF report contracts.
+Return the requested evidence and limitations to the caller. If the receiving host selects
+reporting, naming, accounting or output-format contracts, follow them; do not require or
+install report skills, templates, profile stores or particular report formats for gcx access.

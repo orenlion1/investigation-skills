@@ -4,10 +4,10 @@
 The package is private: releases publish this GitHub repository, not an npm package.
 There is no generated plugin distribution or native host installer.
 
-Every exported catalog skill is native. The six shared workflow skills are carried unchanged
+Every exported catalog skill is native. The six shared workflow skills and four access skills are carried unchanged
 from `orenlion1/workflow-skills` and pinned in `policy/skill-sync/workflow-skills.json`;
 Skill Ownership retains its own independent lock and metadata version. This repository owns
-investigation composition, templates and integration configuration, not those shared workflows.
+investigation composition, templates and integration configuration, not those shared packages.
 
 ## Dependencies and licensing
 
@@ -126,7 +126,8 @@ Do not claim native plugin installation or host parity: this release ships sourc
 
 ## Carried-skill distribution
 
-`skill-sync-catalog.json` declares the five independently adoptable integration skill folders. A source
+`skill-sync-catalog.json` declares the native AWS Architecture Diagrams package.
+The access skills are exported only by `orenlion1/workflow-skills`. A source
 release supplies the distribution version and immutable commit; it does not rewrite imported
 `metadata.version` or their upstream provenance pins. Skill Sync computes per-file checksums
 and executable modes from the release tree. Its exporter creates reproducible archives and

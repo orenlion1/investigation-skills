@@ -2,30 +2,10 @@
   "schema": "skill-sync-catalog/v1",
   "id": "investigation-skills",
   "roots": [
-    "aws-mcp",
-    "aws-architecture-diagrams",
-    "gcx-cli",
-    "rovo-dev-mcp",
-    "slack-mcp"
+    "aws-architecture-diagrams"
   ],
   "packages": {
-    "aws-mcp": {
-      "dependencies": [],
-      "host_files": []
-    },
     "aws-architecture-diagrams": {
-      "dependencies": [],
-      "host_files": []
-    },
-    "gcx-cli": {
-      "dependencies": [],
-      "host_files": []
-    },
-    "rovo-dev-mcp": {
-      "dependencies": [],
-      "host_files": []
-    },
-    "slack-mcp": {
       "dependencies": [],
       "host_files": []
     }
