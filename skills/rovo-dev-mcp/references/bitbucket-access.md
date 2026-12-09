@@ -158,9 +158,10 @@ codex mcp add atlassian-bitbucket \
 ```
 
 Rovo Dev uses the corresponding `command`, `args`, and `env` entry in `~/.rovodev/mcp.json`.
-Check existing names and preserve unrelated settings. In this dotfiles configuration, a separate
-runtime server survives hydration; `atlassian-native` is managed as HTTP, so do not repurpose that
-entry for stdio. Do not run whole-repository hydration merely to add a runtime server.
+Check existing names and preserve unrelated settings. When host configuration management owns
+an HTTP entry such as `atlassian-native`, preserve it and add a separate runtime server for
+stdio rather than repurposing the managed entry. Do not run whole-repository hydration merely
+to add a runtime server.
 
 Read back the configuration and test a fresh connection using those exact settings. Verify
 resources, discovery, and one requested repository read after reconnecting. Report if the host

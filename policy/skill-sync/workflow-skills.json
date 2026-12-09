@@ -1,7 +1,51 @@
 {
   "catalog": "workflow-skills",
-  "commit": "4f8e9c0263257cbad3a74872a3efd5713650e91b",
+  "commit": "8d633bb80823bce6d101d7a99e21ba3a3093da61",
   "files": {
+    "skills/aws-mcp/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/aws-mcp/SKILL.md": {
+      "mode": 420,
+      "sha256": "6edefb76af10f63eedbfa687bcd49e2c8c24e4a21727edb227e706a731667ca3"
+    },
+    "skills/aws-mcp/agents/openai.yaml": {
+      "mode": 420,
+      "sha256": "f8a5817c18ce8a7829eac85cd1715b8478ad8afc88eb3113188ca59c4b0a789b"
+    },
+    "skills/aws-mcp/references/investigation-evidence.md": {
+      "mode": 420,
+      "sha256": "0ee29f1353d5597eca0b09e563489adf95121e8a6f042b3b0b4c5cf8572fee88"
+    },
+    "skills/aws-mcp/references/mcp-connection-setup.md": {
+      "mode": 420,
+      "sha256": "8a03ad3fafc36b7f7bfcfe5a049641c8e048d6711e6c693b0102a5073b3e3c32"
+    },
+    "skills/aws-mcp/scripts/aws_mcp_explore.py": {
+      "mode": 420,
+      "sha256": "12ae66d1c763d5279563ee5de8704945d5aecde05b8f81edfd25a66fa51d7d07"
+    },
+    "skills/gcx-cli/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/gcx-cli/SKILL.md": {
+      "mode": 420,
+      "sha256": "691cc53671ed897af089e89bbda6c21ec8abf5d89a64c088884b2c3975ec198e"
+    },
+    "skills/gcx-cli/agents/openai.yaml": {
+      "mode": 420,
+      "sha256": "3bbd88dadf90246d5101b1e1b04e140880da8f44c57cd3e951823289e215b999"
+    },
+    "skills/gcx-cli/references/install-and-skills.md": {
+      "mode": 420,
+      "sha256": "2640e3d125a4ce3574bd61a24ec168d1039268c66880956177f9fb33aea19101"
+    },
+    "skills/gcx-cli/references/query-mechanics.md": {
+      "mode": 420,
+      "sha256": "7ca9c71f2eb8dfe37b6c0adcf31123b5b95e663268ac0b25df1271a265b55256"
+    },
     "skills/open-edit-close-execute/LICENSE": {
       "mode": 420,
       "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
@@ -110,6 +154,42 @@
       "mode": 420,
       "sha256": "63dbe54b05068a9088836f5d1ed2a448bda18282b53fdc459dfcbb1566523eb7"
     },
+    "skills/rovo-dev-mcp/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/rovo-dev-mcp/SKILL.md": {
+      "mode": 420,
+      "sha256": "a6180c2b21cc6b9164ece004ee0aeabf05e7c946a8837a8b2e110fc0834ec7b5"
+    },
+    "skills/rovo-dev-mcp/agents/openai.yaml": {
+      "mode": 420,
+      "sha256": "8f8994b7624fc8c5e2aebecb6d8438f47af2c25f37cf6a933836f84de267c473"
+    },
+    "skills/rovo-dev-mcp/references/bitbucket-access.md": {
+      "mode": 420,
+      "sha256": "d62d71c198b12eb99f42eb12ef3c16655c847a87a4fe8c7a77476a3977eeff4a"
+    },
+    "skills/rovo-dev-mcp/references/helper-and-handshake.md": {
+      "mode": 420,
+      "sha256": "61a8ccd2a2a143dd9c7d9555a6bf72010f42206fb36c65702e3d73438350c25d"
+    },
+    "skills/rovo-dev-mcp/scripts/rovo-bitbucket-mcp.mjs": {
+      "mode": 420,
+      "sha256": "ded2cbe0abf6562c06faeeb67c8921692f487398c41cd12a01bd8b0a58ed6a31"
+    },
+    "skills/slack-mcp/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/slack-mcp/SKILL.md": {
+      "mode": 420,
+      "sha256": "88b59cc9933c6cca5adeac926909ec326fde4c4191afeee0821af04d07834b91"
+    },
+    "skills/slack-mcp/agents/openai.yaml": {
+      "mode": 420,
+      "sha256": "9782bfde1756c164485d7dde836ef051187cef95cb402001f3f36802b1bc21c4"
+    },
     "skills/token-usage/LICENSE": {
       "mode": 420,
       "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
@@ -165,22 +245,30 @@
   },
   "local_adaptations": [],
   "packages": [
+    "aws-mcp",
+    "gcx-cli",
     "open-edit-close-execute",
     "profile-manager",
     "publish-it",
     "release-it",
+    "rovo-dev-mcp",
+    "slack-mcp",
     "token-usage",
     "workflow-artifact-naming"
   ],
   "roots": [
+    "aws-mcp",
+    "gcx-cli",
     "open-edit-close-execute",
     "profile-manager",
     "publish-it",
     "release-it",
+    "rovo-dev-mcp",
+    "slack-mcp",
     "token-usage",
     "workflow-artifact-naming"
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.1"
+  "version": "0.1.3"
 }

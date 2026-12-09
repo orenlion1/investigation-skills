@@ -9,14 +9,15 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SELECTED = set('aws-mcp aws-architecture-diagrams gcx-cli rovo-dev-mcp slack-mcp'.split())
+SELECTED = {'aws-architecture-diagrams'}
+ACCESS = {'aws-mcp', 'gcx-cli', 'rovo-dev-mcp', 'slack-mcp'}
 
 
 class DistributionTests(unittest.TestCase):
     def test_workflow_skills_are_carried_from_their_own_canonical_source(self):
         lock = json.loads((ROOT / 'policy/skill-sync/workflow-skills.json').read_text())
         self.assertEqual(lock['upstream'], 'https://github.com/orenlion1/workflow-skills')
-        self.assertEqual(set(lock['packages']), set('open-edit-close-execute profile-manager publish-it release-it workflow-artifact-naming token-usage'.split()))
+        self.assertEqual(set(lock['packages']), ACCESS | set('open-edit-close-execute profile-manager publish-it release-it workflow-artifact-naming token-usage'.split()))
         self.assertEqual(lock['local_adaptations'], [])
         catalog = json.loads((ROOT / 'skill-sync-catalog.json').read_text())
         self.assertFalse(set(lock['packages']) & set(catalog['packages']))
@@ -63,6 +64,7 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(set(catalog['packages']), SELECTED)
         for name, spec in catalog['packages'].items():
             self.assertEqual(spec['dependencies'], [], name)
+        for name in SELECTED | ACCESS:
             directory = ROOT / 'skills' / name
             self.assertEqual((directory / 'LICENSE').read_bytes(), (ROOT / 'LICENSE').read_bytes())
             for markdown in directory.rglob('*.md'):
@@ -87,6 +89,23 @@ class DistributionTests(unittest.TestCase):
         self.assertNotIn('HTML artifacts directly to Report Authoring', html)
         aws = (ROOT / 'skills/aws-mcp/references/investigation-evidence.md').read_text()
         self.assertIn('never require a profile store', aws)
+
+    def test_grafana_host_keeps_its_orchestration_and_matching_owners(self):
+        # The portable launcher can omit these owners; this receiving host must retain them.
+        host = ROOT / 'skills/investigation-delivery/references/host-integration.md'
+        workflow = ROOT / 'skills/parallel-grafana-investigation/SKILL.md'
+        for owner, target in (
+                (ROOT / 'AGENTS.md', 'skills/parallel-grafana-investigation/SKILL.md'),
+                (host, '../../parallel-grafana-investigation/SKILL.md'),
+                (host, '../../rhyming-issue-search/references/assistant-search.md'),
+                (workflow, '../gcx-cli/SKILL.md#resolve-the-context'),
+                (ROOT / 'skills/rhyming-issue-search/references/endpoint-probes.md',
+                 '../../gcx-cli/references/query-mechanics.md#irm-context-routing')):
+            links = re.findall(r'\]\(([^)\s]+)\)', owner.read_text())
+            self.assertIn(target, links, str(owner))
+            self.assertTrue((owner.parent / target.split('#')[0]).is_file(), target)
+        for name in ('Grafana context', 'Grafana IRM context', 'Grafana Assistant'):
+            self.assertIn('- ' + name + ':', (ROOT / 'templates/TASK.md').read_text())
 
     def test_publisher_validator_runs_without_authoring_skill(self):
         with tempfile.TemporaryDirectory() as temporary:

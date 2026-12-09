@@ -2,7 +2,6 @@
 name: rovo-dev-mcp
 description: 'Establish and validate access to Atlassian resources in Bitbucket, Jira and Confluence through Rovo MCP v2. Use when asked to authenticate, diagnose OAuth or MCP errors, configure separate product grants, or retrieve a repository, ticket or page to verify access, and for Bitbucket workspace, repository, file, branch, pull request, pipeline or deployment discovery. Treat "bb" as Bitbucket only once the hosting provider is established.'
 ---
-<!-- source: self; self-authored: self; managed-by: https://github.com/orenlion1/dotfiles; sync-from: https://github.com/orenlion1/dotfiles; dotfiles-sync-date: 2026-08-30; dotfiles-sync-commit: 42a3e852aa9d6786e9e7f27e3fc77790fea09ffd -->
 
 # Rovo Dev MCP
 
