@@ -178,3 +178,160 @@ Workspace linking requires the appropriate workspace and organization administra
 separate ownership change: Atlassian documents that admins cannot currently unlink or transfer
 the workspace afterward. Do not choose or link an inferred organization as an auth repair.
 [Workspace linkage](https://support.atlassian.com/bitbucket-cloud/kb/linking-your-bitbucket-cloud-workspace-to-an-atlassian-organization/)
+
+## Bitbucket write access and merge recovery
+
+Use this reference when an explicitly authorized push-and-merge workflow cannot
+create or merge a PR through the selected MCP connection. Connectivity alone does
+not authorize Git changes, PR writes, merge, approval, or branch deletion.
+
+### Diagnose the missing operation
+
+A successful repository read and `access: read-only` do not prove a provider-wide
+write limitation. In the observed failure, the selected stdio client explicitly
+requested only `read:bitbucket:agent-interface`. PR creation and merge were absent
+from both discovery and the full paginated catalog. A separate read/write grant
+exposed both operations and reported `access: read-write`.
+
+Inspect the selected client's transport, metadata path, requested scopes and
+credential expiry without displaying credential values or full configuration.
+Finish catalog pagination and rediscover the exact operation with narrower terms
+when needed. The helper's `list-tools` follows cursors; the documented
+`https://mcp.atlassian.com/v2/mcp?tools=all` endpoint exposes the flat catalog.
+
+Check the current [Atlassian tool and permission catalog](https://developer.atlassian.com/cloud/rovo-mcp/guides/supported-tools/).
+PR creation and merge require `write:bitbucket:agent-interface` and the
+`write_bitbucket` permission group, in addition to repository access. A missing
+write scope is different from a denied operation or an organization permission
+restriction. Do not invent an operation schema, broaden organization permissions,
+or repeatedly refresh the read-only grant to obtain writes.
+
+### Recover without replacing working grants
+
+When the selected grant is deliberately read-only, explain the missing scope and
+obtain approval for a separate Bitbucket write grant before changing credential
+sources. Preserve the existing read and Jira/Confluence caches and client settings.
+Use a separate user-owned cache such as `$HOME/.mcp-auth/rovo-bitbucket-write-v2`.
+Create its `client-metadata.json` only when absent; preserve conflicting metadata
+for resolution. The metadata for this workflow is:
+
+```json
+{
+  "scope": "read:me read:account offline_access read:bitbucket:agent-interface write:bitbucket:agent-interface"
+}
+```
+
+Run the [scoped OAuth flow and authorization-link handoff](bitbucket-access.md#establish-scoped-mcp-oauth)
+with this cache and metadata path. Its `MCP_REMOTE_CONFIG_DIR` must point to this
+same directory. Keep cache directories `0700` and credential files `0600`.
+Reuse a compatible installed OAuth client or the documented pin. Capture and
+filter client output before it reaches logs; emit only the provider-validated,
+client-issued authorization-start URL and sanitized status. Open that exact URL
+and immediately show it to the user while keeping the callback listener alive.
+Do not wait silently, print callback URLs/tokens, or infer completion from an
+opener's success or the client's exit status.
+
+After consent, use this same cache explicitly for all helper calls. The helper's
+default scope check requires the read scope, which is included in this combined
+grant; that check alone does not prove write access. Repeat resources, the full
+catalog, discovery and a bounded repository/branch read. Require observed
+read/write access and the discovered create/merge schemas before writes.
+A local grant does not repair or reload a different hosted connection. Use the
+helper against the verified cache during the current workflow; if persisting a
+client, use a distinct name and aligned cache/metadata paths, preserve existing
+entries, and report any host reload needed.
+
+If writes remain absent, report whether consent, scope, an organization permission,
+repository authorization or client reload is unresolved. A generic 403 does not
+identify which. Stop dependent writes and obtain approval before another access
+method. In the observed failed detour, browser attachment required a desktop app
+update and an HTTPS credential lookup timed out; neither repaired MCP access.
+Do not start those detours before diagnosis and applicable scoped recovery.
+
+### Persist and select `atlassian-bitbucket-write`
+
+The separate Codex client for authorized Bitbucket writes is
+`atlassian-bitbucket-write`. It uses the same official v2 endpoint as the read
+client, with its own cache and metadata:
+
+| Setting | Value |
+| --- | --- |
+| Read client to preserve | `atlassian-bitbucket` |
+| Write client | `atlassian-bitbucket-write` |
+| `MCP_REMOTE_CONFIG_DIR` | `$HOME/.mcp-auth/rovo-bitbucket-write-v2` |
+| Metadata file | `$HOME/.mcp-auth/rovo-bitbucket-write-v2/client-metadata.json` |
+| Product scopes | `read:bitbucket:agent-interface write:bitbucket:agent-interface` |
+
+For a future authorized PR or merge, inspect this client's safe configuration and
+try its resources/catalog/object probes before starting another consent flow.
+Reuse a working grant or automatic refresh; do not request consent again merely
+because a new merge was requested. Continue using `atlassian-bitbucket` for
+read-only tasks. The write client's existence does not authorize any mutation.
+
+After the separate grant passes revalidation, persist it only if this client name
+is absent. If present, verify its endpoint, metadata path and cache alignment;
+preserve a conflicting entry and resolve it rather than overwrite it.
+
+```bash
+ROVO_BITBUCKET_WRITE_OAUTH_CACHE="$HOME/.mcp-auth/rovo-bitbucket-write-v2"
+codex mcp add atlassian-bitbucket-write \
+  --env "MCP_REMOTE_CONFIG_DIR=$ROVO_BITBUCKET_WRITE_OAUTH_CACHE" -- \
+  npx --yes mcp-remote@0.15.1 https://mcp.atlassian.com/v2/mcp \
+  --transport http-only \
+  --static-oauth-client-metadata "@$ROVO_BITBUCKET_WRITE_OAUTH_CACHE/client-metadata.json" \
+  --silent
+```
+
+Read back only safe configuration fields and verify the original read client and
+unrelated servers are unchanged. Store no tokens in the client entry. Test a fresh
+connection using those exact settings. The current host may need to reload MCP
+connections before exposing `atlassian-bitbucket-write` tools; do not confuse the
+still-loaded read client with the new client. While reload is pending, the bundled
+helper can use the explicitly selected, verified write cache for resources,
+`list-tools`, `discover` and discovered `call-tool` operations:
+
+```bash
+node skills/rovo-dev-mcp/scripts/rovo-bitbucket-mcp.mjs resources \
+  --oauth-cache "$ROVO_BITBUCKET_WRITE_OAUTH_CACHE"
+node skills/rovo-dev-mcp/scripts/rovo-bitbucket-mcp.mjs list-tools \
+  --oauth-cache "$ROVO_BITBUCKET_WRITE_OAUTH_CACHE" \
+  --url 'https://mcp.atlassian.com/v2/mcp?tools=all'
+```
+
+Use the installed helper path if this skill is located elsewhere. This is the
+same explicitly approved MCP grant and endpoint, not a browser/REST credential
+fallback. Never send write operations through a client merely because its name
+contains `write`; prove its current capabilities and repository access first.
+
+### Create and merge through the verified grant
+
+Use the owning delivery workflow's reviewed branch and validation results. Read
+back the source branch and destination; check for an existing matching PR to avoid
+duplicates. Discover the live schemas and use the matching execution risk tier.
+For the observed catalog, `createBitbucketRepoPullRequest` used `executeWrite` and
+`mergeBitbucketRepoPullRequest` used `executeDestructive`. Keep `cloudId` at the top
+level, and workspace, repository and operation parameters in `inputs`.
+The bundled `call-tool` transport accepts structured JSON arguments; construct them
+with an argument array rather than shell interpolation, especially for PR prose.
+
+Read back the created PR and confirm its exact source and destination. Query
+`getBitbucketRepoPullRequestMergeability`, comments and tasks, and available
+pipeline and code-insights results for the reviewed commit. Use `blocking: true`
+to identify blockers: a pending nonblocking on-merge check is not a pre-merge gate.
+An UNKNOWN check is not a pass. Empty pipeline/report lists mean no results were
+reported; disclose that instead of claiming hosted CI passed. Keep local tests
+and behavioral dry-run plans distinct from hosted checks and model execution.
+
+Immediately before merging, recheck the remote source SHA, destination SHA and
+mergeability against the reviewed revisions. The discovered merge schema may lack
+an atomic expected-head parameter; do not invent one or claim the operation is
+atomic. Respect any caller requirement for an atomic guard. Otherwise revalidate
+immediately before the authorized merge and verify the result afterward. Preserve
+the source branch unless its deletion was authorized. If a merge errors or times
+out, read PR/branch state before retrying so a successful merge is not repeated.
+
+Read back the PR's MERGED state and destination commit through the same grant.
+Fetch the destination with Git and verify the merged commit's parent(s) and tree
+against the reviewed source and chosen strategy. Fast-forward the caller's checkout
+only when safe, preserving local edits and unrelated worktrees. Report the PR URL,
+merge commit, local/remote parity, and any missing verification separately.
