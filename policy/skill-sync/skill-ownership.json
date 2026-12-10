@@ -1,6 +1,6 @@
 {
   "catalog": "skill-ownership",
-  "commit": "13344ba5281312df2de3c4de0f0d698572e55a9e",
+  "commit": "10e20ab3497da2f533db4ccc62f24dfd7bd7e8ff",
   "files": {
     "skills/skill-ownership/LICENSE": {
       "mode": 420,
@@ -8,7 +8,7 @@
     },
     "skills/skill-ownership/SKILL.md": {
       "mode": 420,
-      "sha256": "367beee72b96f49c67a3a2e719705c570f76d6befe5b55b80b28aeba5e8f06a0"
+      "sha256": "9ff0e09e57fe8088415139e29e950e27d66bbbcd4e13db6aaa69a446af16db26"
     },
     "skills/skill-ownership/references/carrying.md": {
       "mode": 420,
@@ -108,5 +108,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/skill-ownership",
-  "version": "0.1.14"
+  "version": "0.1.18"
 }
