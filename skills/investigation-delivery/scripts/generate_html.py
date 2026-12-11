@@ -132,6 +132,7 @@ def render(content, title, theme="system"):
                 child.meta['safe_html'] = raw_html([child], 0, {}, {})
     parser.renderer.rules['html_inline'] = lambda ts, i, opts, env: ts[i].meta['safe_html']
     parser.renderer.rules['html_block'] = parser.renderer.rules['html_inline']
+    sections = []
     for index, token in enumerate(tokens):
         if token.type == 'heading_open':
             children = tokens[index + 1].children or []
@@ -144,7 +145,29 @@ def render(content, title, theme="system"):
                 identity = slug + '-' + str(suffix)
             anchors.add(identity)
             token.attrSet('id', identity)
-    body = parser.renderer.render(tokens, parser.options, {})
+            if token.level == 0 and token.tag in ('h2', 'h3') and label.strip():
+                sections.append((index, identity, label.strip()))
+    renderer = parser.renderer
+    if sections:
+        first_section = sections[0][0]
+        intro = [token for token in tokens[:first_section] if token.type == 'inline']
+        section_links = {'#' + identity for _, identity, _ in sections}
+        authored_menu = any(
+            label.content == '**In this report**'
+            and any(child.type == 'link_open' and child.attrGet('href') in section_links
+                    for child in links.children or [])
+            for label, links in zip(intro, intro[1:]))
+        if not authored_menu:
+            items = ' · '.join('<a href="#' + escape(identity, quote=True) + '">' +
+                               escape(label) + '</a>' for _, identity, label in sections)
+            menu = ('<div class="report-section-menu"><p><strong>In this report</strong></p>\n'
+                    '<p>' + items + '</p></div>\n')
+
+            def heading_open(ts, i, opts, env):
+                return (menu if i == first_section else '') + renderer.renderToken(ts, i, opts, env)
+
+            renderer.rules['heading_open'] = heading_open
+    body = renderer.render(tokens, parser.options, {})
     style = STYLE
     if theme == 'dark':
         style += DARK_STYLE

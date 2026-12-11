@@ -48,7 +48,8 @@ class ConfluenceHtmlPackageTests(unittest.TestCase):
     def generate(self, theme):
         content = ('# Report\n\n<picture><source media="(prefers-color-scheme: dark)" '
                    'srcset="assets/dark.png"><img src="assets/light.png" alt="CPU"></picture>\n\n'
-                   'Figure 1. Caption and [source](https://example.com/evidence).\n')
+                   'Figure 1. Caption and [source](https://example.com/evidence).\n\n'
+                   '## Findings\n\n### Recommendations\n')
         subprocess.run([sys.executable, str(GENERATOR), '--output', str(self.source),
                         '--title', 'Report', '--theme', theme], input=content,
                        text=True, capture_output=True, check=True)
@@ -94,6 +95,11 @@ class ConfluenceHtmlPackageTests(unittest.TestCase):
                     self.assertEqual(base64.b64decode(url.split(',', 1)[1]), PNG)
                 self.assertIn('Figure 1. Caption', self.output.read_text())
                 self.assertIn('href="https://example.com/evidence"', self.output.read_text())
+                packaged = self.output.read_text()
+                self.assertIn('<div class="report-section-menu">', packaged)
+                for section in ('findings', 'recommendations'):
+                    self.assertIn(f'href="#{section}"', packaged)
+                    self.assertIn(f'id="{section}"', packaged)
                 self.assertEqual(self.source.read_bytes(), original)
                 self.assertFalse(list(self.root.glob('*.md')))
                 self.assertFalse(list(self.root.glob('*.pdf')))
