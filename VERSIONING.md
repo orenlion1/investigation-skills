@@ -4,10 +4,10 @@
 The package is private: releases publish this GitHub repository, not an npm package.
 There is no generated plugin distribution or native host installer.
 
-Every exported catalog skill is native. The six shared workflow skills and four access skills are carried unchanged
-from `orenlion1/workflow-skills` and pinned in `policy/skill-sync/workflow-skills.json`;
-Skill Ownership retains its own independent lock and metadata version. This repository owns
-investigation composition, templates and integration configuration, not those shared packages.
+Every exported catalog skill is native. The seven shared workflow skills and four access
+skills are carried from `orenlion1/workflow-skills` and pinned in
+`policy/skill-sync/workflow-skills.json`. Skill Ownership retains its own lock and metadata
+version. This repository owns investigation composition, templates and integration configuration.
 
 ## Dependencies and licensing
 

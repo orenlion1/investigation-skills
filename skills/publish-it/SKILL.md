@@ -199,8 +199,8 @@ the full diagram/caption/evidence inventory, working anchors and native media, a
 download/hash checks. Use the browser for visual acceptance where needed. Record partial delivery
 and the exact remaining operation or unmet requirement if a capability is unavailable; retain the
 existing page identity for resumption instead of creating duplicates. Update an owned local task or publication record
-only within scope. After a task changes, update its attachment and reverify its hash, or explicitly
-identify the attached saved snapshot. Do not silently invalidate a verified download.
+only within scope. After a task changes, refresh its selected download or repository link and
+verify the new file hash, or explicitly identify the linked saved snapshot.
 
 Return, for each destination, the page URL or the pull request URL with its branch and commit,
 what was published and attached, verification results, and any gaps. In every plan or result,

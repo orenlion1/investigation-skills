@@ -16,7 +16,7 @@ holds.
 | Any repository investigation: host composition, timing/checkpoints, selected-output orchestration, and verified delivery | [Investigation Delivery](skills/investigation-delivery/SKILL.md) |
 | Choosing and revising evidence questions, competing explanations, and the next bounded check during investigation execution | [Investigation Reasoning](skills/investigation-reasoning/SKILL.md) |
 | Canonical investigation report identity, progressive updates, resumable context, and handoff readiness | [Report Continuation](skills/report-continuation/SKILL.md) |
-| `hydrate task`, prepare a saved TASK for another agent or session | [Hydrate Task](skills/hydrate-task/SKILL.md) |
+| `hydrate task`, prepare a saved TASK for another agent or session | [Hydrate Task](skills/hydrate-task/SKILL.md) with [Report Continuation's resumption contract](skills/report-continuation/references/resumable-context.md) for canonical report identity, the checkpoint and transfer readiness |
 | Token usage report and report metadata for any investigation report | [Token Usage](skills/token-usage/SKILL.md) |
 | Creating, styling, or verifying diagrams and graphs — themes, caveats, ER and SQL views, flapping-alert graph pair, format consistency | [Diagramming Style](skills/diagramming-style/SKILL.md) |
 | Investigation report layout (key findings, proposed remediation and headline graphs first), Evidence index, `Source:` snapshot, citation discipline, and data-pattern-graph coverage | [Report Authoring](skills/report-authoring/SKILL.md) |
