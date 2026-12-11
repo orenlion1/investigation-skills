@@ -35,6 +35,13 @@ preferences, and system mode under each, checking canvas colors, selected pictur
 
 ## Generator
 
+The renderer gives Markdown headings stable fragment IDs and creates an **In this report**
+menu before the first top-level level-two or level-three heading. The menu links to those
+headings in report order and uses the same IDs as direct section links. Repeated headings get
+unique suffixes, and explicit evidence anchors keep their original IDs. A report that already
+includes an **In this report** paragraph followed by heading links retains its authored menu.
+Verify that the menu links resolve in both the local export and any portable HTML package.
+
 Use Python 3.10+ with [pinned Markdown rendering dependencies](../scripts/requirements.txt),
 installed through `python -m pip install -r skills/investigation-delivery/scripts/requirements.txt` in a
 compatible user-scoped virtual environment. No PDF runtime is needed for HTML generation.

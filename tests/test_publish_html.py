@@ -74,6 +74,34 @@ class HtmlGeneratorTests(unittest.TestCase):
                          '<strong>Figure 1.</strong> Evidence remains adjacent.'):
             self.assertIn(expected, html)
 
+    def test_section_menu_uses_the_rendered_heading_ids(self):
+        result = self.generate(
+            '# Title\n\nPreamble.\n\n<a id="findings"></a>\n\n'
+            '## Findings\n\n### **Details** & examples\n\n'
+            '## Findings\n\n#### Appendix\n')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        html = self.output.read_text()
+        marker = '<div class="report-section-menu">'
+        menu_start = html.index(marker)
+        menu = html[menu_start:].split('</div>', 1)[0]
+        self.assertLess(html.index('Preamble.'), menu_start)
+        self.assertLess(menu_start + len(menu), html.index('<h2'))
+        self.assertIn(
+            '<a href="#findings-1">Findings</a> · '
+            '<a href="#details--examples">Details &amp; examples</a> · '
+            '<a href="#findings-2">Findings</a>', menu)
+        for name in ('findings', 'findings-1', 'details--examples', 'findings-2', 'appendix'):
+            self.assertEqual(html.count(f'id="{name}"'), 1)
+        self.assertNotIn('#appendix', menu)
+
+    def test_authored_section_menu_is_preserved_without_duplication(self):
+        result = self.generate('# Title\n\n**In this report**\n\n'
+                               '[Read findings](#findings)\n\n## Findings\n')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        html = self.output.read_text()
+        self.assertEqual(html.count('In this report'), 1)
+        self.assertIn('<a href="#findings">Read findings</a>', html)
+
     def test_raw_figure_urls_and_attributes_cannot_execute_code(self):
         for raw in ('<img src="javascript:alert(1)">',
                     '<source srcset="javascript:alert(1)">',
