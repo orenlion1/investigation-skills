@@ -340,10 +340,11 @@ remaining native packages and their existing provenance during that migration.
 The six workflow skills (`open-edit-close-execute`, `profile-manager`, `publish-it`,
 `release-it`, `workflow-artifact-naming` and `token-usage`) are maintained in the private
 [Workflow Skills](https://github.com/orenlion1/workflow-skills) repository. This repository
-carries all ten packages as exact released folders under `skills/`, pinned in
-`policy/skill-sync/workflow-skills.json`, and does not re-export or edit them. Integration
-with investigation templates, formats and execution stays in this repository's host callers.
-Use authenticated Skill Sync updates; ordinary consumer checks verify locks offline.
+carries all ten packages under `skills/` from the release pinned in
+`policy/skill-sync/workflow-skills.json`. The lock declares this repository's Publish It
+adaptation for linking verified repository exports from Confluence. Workflow Skills remains
+the package publisher. Integration with investigation templates and execution stays in this
+repository's host callers. Use authenticated Skill Sync updates. Consumer checks verify locks offline.
 
 Packages read their host inputs from the receiving repository rather than inventing them:
 Profile Manager uses the host's template (`--template`, `profile-manager.json` or
@@ -380,8 +381,8 @@ bash scripts/check-disclosure.sh         # public policy locally; CI runs the pr
 
 ## Shared workflow skill updates
 
-The shared workflow skills are carried unchanged from the private
-`orenlion1/workflow-skills` repository. `policy/skill-sync/workflow-skills.json` records
-the selected packages, released version, source commit and file checksums. Host workflows,
-templates and private settings stay outside those carried folders. Use Skill Sync to preview
-and apply released updates; ordinary CI verifies the local locks without private-source access.
+The shared workflow skills are carried from the private `orenlion1/workflow-skills` repository.
+`policy/skill-sync/workflow-skills.json` records the selected packages, released version,
+source commit, file checksums and declared local adaptations. Host workflows, templates and
+private settings stay outside the carried folders. Use Skill Sync to preview and apply released
+updates. CI verifies the local locks without private-source access.

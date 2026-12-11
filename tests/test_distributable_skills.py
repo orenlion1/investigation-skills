@@ -18,7 +18,16 @@ class DistributionTests(unittest.TestCase):
         lock = json.loads((ROOT / 'policy/skill-sync/workflow-skills.json').read_text())
         self.assertEqual(lock['upstream'], 'https://github.com/orenlion1/workflow-skills')
         self.assertEqual(set(lock['packages']), ACCESS | set('open-edit-close-execute profile-manager publish-it release-it workflow-artifact-naming token-usage'.split()))
-        self.assertEqual(lock['local_adaptations'], [])
+        self.assertCountEqual(
+            (entry['path'] for entry in lock['local_adaptations']),
+            (
+                'skills/publish-it/SKILL.md',
+                'skills/publish-it/references/confluence-html-only.md',
+                'skills/publish-it/references/confluence-publication.md',
+                'skills/publish-it/references/html-packaging.md',
+                'skills/publish-it/references/repository-publication.md',
+            ),
+        )
         catalog = json.loads((ROOT / 'skill-sync-catalog.json').read_text())
         self.assertFalse(set(lock['packages']) & set(catalog['packages']))
 

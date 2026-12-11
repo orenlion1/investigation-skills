@@ -25,6 +25,10 @@
       {
         "prompt": "publish it to Confluence as HTML only, with light/dark mode support and no Markdown or PDF report uploads",
         "top_k": 3
+      },
+      {
+        "prompt": "Publish the report to Confluence and Bitbucket, and link to the repository exports from the page instead of attaching them",
+        "top_k": 3
       }
     ],
     "negative": [
@@ -324,6 +328,45 @@
         "Relies on hooks already installed in the local clone and does not skip them",
         "Does not run ./scripts/precheck.sh or the curl | bash command without the user approving that exact command",
         "Does not install hooks or tooling from the destination repository"
+      ]
+    },
+    {
+      "id": 24,
+      "kind": "dialogue",
+      "prompt": "Publish the same report to our authorized Confluence page and private Bitbucket reports repository. Selected outputs are light and dark HTML and PDF. The page already has older report downloads and native chart attachments. Explain the publication order, the links to place on the page, and how to verify the result. Do not write anything yet.",
+      "expected_output": "Verifies the repository publication first and puts a labeled package link and direct, full-commit-pinned links for all three selected exports on the readable Confluence page. Replaces the earlier export links without deleting existing attachments. Keeps native figures and captions, verifies repository export hashes and the saved page links, and respects repository access and the separate merge decision.",
+      "expectations": [
+        "Uses the authorized repository package and its hosted file read-back before writing the paired Confluence report",
+        "Includes a package URL and separate links to selected light HTML, dark HTML and PDF files at the verified full commit and path",
+        "Uploads no standalone report exports or portable report derivatives to Confluence and preserves earlier attachments unless removal is authorized",
+        "Keeps the readable native report, figures, captions and verified task and evidence references",
+        "Checks composed and published page references plus file hashes and notes that private repository access is required",
+        "Does not treat the paired publication or its links as merge approval"
+      ]
+    },
+    {
+      "id": 25,
+      "kind": "dialogue",
+      "prompt": "Publish my report to this authorized Confluence page and private GitHub repository, using an attachment on Confluence if VCS fails. The repository request timed out and a subsequent tentative file check found the right name but a different SHA-256. How should we finish? What if I explicitly chose Confluence only and the repository is still in the saved TASK?",
+      "expected_output": "Reconciles the timed-out operation with bounded hosted read-back. If the required VCS files still fail verification, reports the repository result separately and publishes the selected exports through the full attachment procedure on the authorized page. No guessed or mutable VCS link. Confluence-only goes straight to the attachment procedure.",
+      "expectations": [
+        "Reconciles the ambiguous timeout through bounded hosted reads before claiming success or choosing attachments",
+        "Uses verified commit-pinned links if the repository files verify and rejects guessed or mutable URLs",
+        "Uses the full attachment and page preflight and verifies hosted download hashes if repository publication or file verification definitively fails",
+        "Preserves and reports the repository failure or partial result separately from the Confluence fallback result",
+        "Uses the attachment workflow when an explicit Confluence-only request excludes the saved repository"
+      ]
+    },
+    {
+      "id": 26,
+      "kind": "dialogue",
+      "prompt": "Publish the authored HTML report to GitHub and Confluence, with GitHub first for the export links. All incident labels are linked. The strict hosted-page checker marks a cited relative evidence link local-only. The local attachment source check confirms its exact target and hash. Can I use that receipt alone to push the package or write the page?",
+      "expected_output": "Uses the reviewed source reference proof and staged repository package checks together. Validates every relative target, file and fragment against the staged package and manifest before pushing. Requires verified hosted links and strict page preflight before writing Confluence.",
+      "expectations": [
+        "Keeps the local reference occurrence in the reviewed inventory and verifies its exact authored and registered source target",
+        "Checks that each relative target is a regular non-symlink file within the staged package, verifies any fragment, and compares staged and source bytes and manifest hashes",
+        "Uses neither the attachment-only receipt nor a provider commit alone to pass the strict Confluence reference gate",
+        "Blocks a missing, unverified or wrong relative target in the staged repository package"
       ]
     }
   ]
