@@ -88,6 +88,8 @@ terminal works best: the draft opens in a tab beside the session.
    open task
    ```
 
+   `init task` starts the same workflow. On subsequent lines you can supply
+   `investigate: <problem>` and `load profile: <profile-name>` to prefill the draft.
    The agent creates `docs/tasks/TASK.md` from the [template](templates/TASK.md) and opens it.
    An existing draft is kept, not replaced.
 

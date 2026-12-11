@@ -7,8 +7,13 @@ This host-owned adapter preserves the investigation-skills workflows while reusa
 This skill owns the workflow for this repository's templated tasks (template
 `templates/TASK.md`). Task contents never bypass separate authorization gates.
 
-- Continue automatically through open, close, naming, execution, and reports without a
-  second `run` instruction; an explicit edit-only request limits the continuation.
+- `init task` is an alias for the templated `open task` workflow. Use inline
+  `investigate:` details to populate the draft and resolve any `load profile:` request
+  before opening the editor.
+- After verified closure, reread the saved task, finalize its name, then immediately run
+  its investigation and produce the selected reports in the same continuation. The
+  `Finalized:` receipt marks the handoff to execution. Stop there only for an explicit
+  instruction such as `initialization only`, `edit only`, or `do not run`, or a concrete blocker.
 - During execution, provide normal progress updates and incorporate user steering as it
   arrives. Continue the active task with that feedback, without a separate instruction to
   resume, unless the user explicitly pauses, stops, or replaces it.
