@@ -1,73 +1,48 @@
 ---
 name: hydrate-task
-description: "Make an existing saved TASK resumable after a handoff or cleared conversation. Use when asked to hydrate task or save verified status, next steps, and evidence links in a TASK for another agent."
+description: "Make a saved TASK resumable after a handoff or cleared conversation. Use when asked to hydrate task or record verified progress, evidence, blockers, and next steps in a saved TASK for another agent."
 ---
 
 # Hydrate Task
 
 ## Overview
 
-Hydrate the existing TASK in place so the next agent can decide what to do from the saved files. Use
-[Report Continuation](../report-continuation/SKILL.md) and its
-[resumption contract](../report-continuation/references/resumable-context.md) for report identity,
-the report checkpoint, and transfer readiness. The TASK is the execution entry point. It links to
-the report for the underlying evidence and history.
+Update one existing TASK so another agent can continue from the saved requirements and evidence. Hydration authorizes the handoff edit to that TASK. Resolve separate authority before running work, launching an editor, changing linked artifacts, or publishing.
 
 ## When to Use
 
-- Hydrating a saved TASK before handing it to another agent or clearing the conversation.
-- Replacing a continuation entry that depends on context the recipient cannot access.
+- The user asks to hydrate a saved TASK or prepare it for another agent.
+- A handoff or cleared conversation would otherwise lose verified progress, decisions, or next steps.
 
-## Recover the saved context
+## Resolve the task
 
-1. Resolve the requested or verified active TASK using [Workflow Artifact Naming](../workflow-artifact-naming/SKILL.md).
-   Read its current requirements and resources, its linked canonical report, and the available
-   checkpoint, evidence, and verification receipts. Resolve disagreements by checking artifact
-   lineage and scope. Ask about a genuine identity conflict before editing.
-2. Use available investigation turns to recover explicit decisions and unfinished work. If the
-   chat is gone, use the saved sources and state which conclusions or decisions are still
-   unverified. Compare local and hosted revisions using the available receipts. Record when a
-   retrievable hosted copy predates the verified local changes. Preserve observation windows,
-   accounting cutoffs, and effective settings. Reconcile already approved requirement or
-   acceptance changes through Report Continuation, keeping original wording and recorded
-   outcomes. Route any requested resource or profile changes through
-   [Profile Manager](../profile-manager/SKILL.md).
+1. Use the exact path or version the user names. Otherwise use a uniquely verified active TASK from current context or the host's task resolver. If multiple tasks plausibly match or no saved task can be located, ask for its path. Leave task creation to the host workflow.
+2. Read the saved TASK and the relevant report, logs, evidence, and receipts it links. Use the host's artifact, report, and continuation rules when supplied. In a standalone installation, follow the saved links and establish that each artifact belongs to the same task. A similarly named file or an older hosted copy does not establish ownership or freshness.
+3. Use available conversation context to recover explicit decisions and unfinished work. Identify any decision or result that remains unverified from saved records. Preserve the task identity, requirements, original acceptance criteria, effective settings, required outputs, observation window, and any evidence or accounting cutoff. If a later change was explicitly approved, record its source and how it updates the prior requirement. Keep unrelated content and edits intact.
 
-## Write the continuation entry
+## Capture the handoff
 
-Update the TASK's existing resume section, or add one if it has none. Keep it short enough to
-use as a starting point:
+Update the existing resume section when one is present. Otherwise, add a single `Resume` section that records the applicable items:
 
-- Link to the current report and checkpoint, supporting evidence, and the exact artifacts the
-  next agent will read or update. Use package-relative links or source-derived hosted
-  references. Treat a temporary or inaccessible file as a transfer gap unless an approved
-  copy exists and has been verified.
-- Record the last verified status and its evidence boundary. Distinguish completed work,
-  pending work, and blocked work. Point to the report for history and detailed evidence.
-- Give the next feasible action, scoped inputs, prerequisites, and what evidence would allow
-  the next agent to update the status. Record which checks need revalidation and where to
-  save the result. Name missing dependencies and their effect, including work that remains
-  feasible without them. Keep credentials and session material out of the entry.
+- **Start here.** Name the exact task and its canonical report or other checkpoint, with a resolvable link or an explicit location and revision.
+- **Progress and decisions.** Describe what the evidence establishes, what remains provisional, and what remains open. Link each key conclusion or correction to the record that supports it. State the freshness and scope of publication or delivery receipts where they matter.
+- **Next action.** Give the next useful step, the input it needs, which checks must be run or repeated, the result that would advance the work, and where to save it. Record which work has current authority and which still requires a decision or permission. Prior approvals and saved destinations are context for a later session.
+- **Transfer gaps.** Identify missing, stale, temporary, or inaccessible inputs and state exactly which step each gap affects. Give the stable reference or access route when verified, and record any independent work that can still proceed. Leave credentials and secrets in their authorized stores.
 
-An instruction to hydrate the TASK authorizes its local edit. Route a requested report checkpoint update through
-Report Continuation. Follow the existing owner for any active editor barrier. Live
-investigation, report regeneration, and publication follow their own workflows when requested
-and authorized.
+Prefer links relative to the TASK for material in the same checkout. For material elsewhere, use a stable link or name the repository or storage location, path, and revision or cutoff. Confirm a reference that works here will be usable by the intended recipient, or disclose the access dependency.
 
 ## Common Rationalizations
 
-- “The hosted copy is sufficient.” Check that its verified revision contains the findings the next
-  step depends on. Record provenance gaps when the available snapshot is older.
+- **“The hosted copy has the same title.”** Check the task identity and revision against its current local records before relying on it.
+- **“The last agent had permission to publish.”** Record the historical receipt and retain the current publication gate.
+- **“The rest is obvious from the chat.”** Put the exact next action and the source of its inputs in the saved TASK.
 
 ## Red Flags
 
-- A verification dependency exists only in chat, a temporary directory, or an inaccessible account.
-- A resume section treats an inferred result or historical approval as current evidence or authority.
+- A summary replaces the original requirements or changes a selected output without a recorded user decision.
+- An incomplete check is labeled complete, or an older receipt is presented as proof of the current revision.
+- A handoff points to a temporary directory or inaccessible resource without describing its availability.
 
 ## Verification
 
-Reopen the saved TASK and follow its links and section anchors. Using only the saved task,
-report, and declared dependencies, determine the scope, last verified status, next action,
-and evidence needed to finish it. Check that the scope, settings, and historical evidence
-match the source. Report transfer readiness using the resumption contract and name any
-concrete gap the next agent will encounter.
+Reread the saved TASK and its links as if the conversation were gone. Verify that a new agent can identify the exact task and checkpoint, distinguish completed from pending work, check the supporting evidence, and take the next currently authorized step or identify what blocks it. Compare the revised TASK with its prior version to verify the original inputs and unrelated edits survived. Report the saved task path and any remaining dependency that makes the handoff partial.

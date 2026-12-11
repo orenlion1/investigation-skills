@@ -58,12 +58,12 @@ figures and cited assets resolve without edits:
 | Parent TASK | `TASK-<slug>.md` |
 | Diagrams, theme variants, editable sources, cited local evidence | The report-relative paths they already have, such as `assets/<slug>/…` |
 
-Commit original bytes. HTML-only input requires no Markdown/PDF companion. Where a relative link in the report would not resolve in this layout —
-typically the link to the parent TASK — add a `README.md` in the same directory that links the
-selected report formats and the TASK, rather than rewriting the original; disclose any derivative that
-was unavoidable. Commit only inventoried files: no task or log directories, credential caches,
-transcripts or unreferenced files. A task-only publication commits the TASK and a `README.md`
-stating its actual scope.
+Commit original bytes. HTML-only input requires no Markdown/PDF companion. If an authored
+relative link would break in the default layout, preserve the reviewed target at the path the
+report links to within the package. If that layout is infeasible, disclose and validate a
+permitted publication derivative or block the repository write. Commit only inventoried files:
+no task or log directories, credential caches, transcripts or unreferenced files. A task-only
+publication commits the TASK and a `README.md` stating its actual scope.
 
 For an investigation report, always include a package `README.md` with the investigation title,
 relative links to the selected report formats and parent TASK, and a concise **Root cause summary**.

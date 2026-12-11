@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "8d633bb80823bce6d101d7a99e21ba3a3093da61",
+  "commit": "985d6f552ec29302d732e215475afd4a3001039a",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -45,6 +45,14 @@
     "skills/gcx-cli/references/query-mechanics.md": {
       "mode": 420,
       "sha256": "7ca9c71f2eb8dfe37b6c0adcf31123b5b95e663268ac0b25df1271a265b55256"
+    },
+    "skills/hydrate-task/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/hydrate-task/SKILL.md": {
+      "mode": 420,
+      "sha256": "2d916cda8a950de577912548d1fc4c1c13e829c1d68a0be2b37d888ced16d133"
     },
     "skills/open-edit-close-execute/LICENSE": {
       "mode": 420,
@@ -96,23 +104,23 @@
     },
     "skills/publish-it/SKILL.md": {
       "mode": 420,
-      "sha256": "e2fb2ab62a4505e6177181785be357eb3b029362855bf308e3200b609991b573"
+      "sha256": "e64b200d80cabd8459fa1aa89e14bd6258dc33556cc4202d1df0719f852b9467"
     },
     "skills/publish-it/references/confluence-html-only.md": {
       "mode": 420,
-      "sha256": "969dbd9f5097365ca802cf384a6d60a83970b0a86ae9a0aed49edab44399ab0f"
+      "sha256": "1050a80214f68c270fbc902c5ef8ca43bfc6e2c35cb0983b5154bde6ebb6ddd3"
     },
     "skills/publish-it/references/confluence-publication.md": {
       "mode": 420,
-      "sha256": "f82c2ed508dd2704b9508340698fd62d43c58ee3e5de63f5783fb254604c8aa6"
+      "sha256": "42a69635a738f9191471f028159b617cd484f582308d9f5cb7c1868644eab5a2"
     },
     "skills/publish-it/references/html-packaging.md": {
       "mode": 420,
-      "sha256": "fb198706436a9f371ad88660aeb49a06ac83195c2972c2f56428f2f87049d37e"
+      "sha256": "95583e1bdd568aaeb78e1230472e198813a67e0081426437e47d3e1c8fe8fc19"
     },
     "skills/publish-it/references/repository-publication.md": {
       "mode": 420,
-      "sha256": "c2159a7527e1c23221ba437100a6683e0ddd80859c3795dd6b07c9f93f06970c"
+      "sha256": "7af9f2007aad2c0ec2f7cac2c14a70c3d860a692154d7fb20dbaceb29d083a8d"
     },
     "skills/publish-it/scripts/check_reference_links.py": {
       "mode": 420,
@@ -243,31 +251,11 @@
       "sha256": "1ac76ec8edd4f364fc9b23627760e52a78d4ef1ecdfbc0b9088638c79d4e887e"
     }
   },
-  "local_adaptations": [
-    {
-      "path": "skills/publish-it/SKILL.md",
-      "reason": "Sequence paired repository and Confluence report publication so Confluence can link to verified exports."
-    },
-    {
-      "path": "skills/publish-it/references/confluence-html-only.md",
-      "reason": "Apply HTML packaging and read-back checks to the linked repository and attachment delivery paths."
-    },
-    {
-      "path": "skills/publish-it/references/confluence-publication.md",
-      "reason": "Link paired report exports at verified repository commits while retaining readable native Confluence content."
-    },
-    {
-      "path": "skills/publish-it/references/html-packaging.md",
-      "reason": "Keep repository-hosted report bytes and reserve Confluence derivatives for attachment downloads."
-    },
-    {
-      "path": "skills/publish-it/references/repository-publication.md",
-      "reason": "Provide verified file-level links for the paired page and check reachability across repository updates."
-    }
-  ],
+  "local_adaptations": [],
   "packages": [
     "aws-mcp",
     "gcx-cli",
+    "hydrate-task",
     "open-edit-close-execute",
     "profile-manager",
     "publish-it",
@@ -280,6 +268,7 @@
   "roots": [
     "aws-mcp",
     "gcx-cli",
+    "hydrate-task",
     "open-edit-close-execute",
     "profile-manager",
     "publish-it",
@@ -291,5 +280,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.3"
+  "version": "0.1.5"
 }

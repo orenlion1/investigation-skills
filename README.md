@@ -121,6 +121,8 @@ hydrate task docs/tasks/TASK-example.md
 
 [Hydrate Task](skills/hydrate-task/SKILL.md) adds a continuation section to the saved task
 with the evidence to open, decisions to carry forward, and the next steps another agent can verify.
+The [report resumption contract](skills/report-continuation/references/resumable-context.md)
+governs canonical report selection, the checkpoint, and transfer readiness.
 
 ### Example: a flapping alert
 
@@ -257,6 +259,9 @@ publish it --task docs/tasks/TASK-example.md
 the task and reports a result for each. Destinations are independent: if one
 fails, the others still publish.
 
+- **Report exports.** A paired Confluence page links to verified exports in the
+  repository. Confluence attaches the exports when no repository destination is
+  supplied or repository publication or export verification fails.
 - **No destination, no guess.** If the task has no `Publish:` line, nothing is
   published. The agent asks you to either supply a destination, which it adds
   to the task's Resources, or add it to your profile and reload the profile so
@@ -347,14 +352,12 @@ their immutable older release; moving them to Workflow Skills requires a reviewe
 migration, since Skill Sync does not change a lock's publisher through `update`. Preserve any
 remaining native packages and their existing provenance during that migration.
 
-The six workflow skills (`open-edit-close-execute`, `profile-manager`, `publish-it`,
-`release-it`, `workflow-artifact-naming` and `token-usage`) are maintained in the private
-[Workflow Skills](https://github.com/orenlion1/workflow-skills) repository. This repository
-carries all ten packages under `skills/` from the release pinned in
-`policy/skill-sync/workflow-skills.json`. The lock declares this repository's Publish It
-adaptation for linking verified repository exports from Confluence. Workflow Skills remains
-the package publisher. Integration with investigation templates and execution stays in this
-repository's host callers. Use authenticated Skill Sync updates. Consumer checks verify locks offline.
+The seven workflow skills (`hydrate-task`, `open-edit-close-execute`, `profile-manager`,
+`publish-it`, `release-it`, `token-usage` and `workflow-artifact-naming`) are maintained in
+[Workflow Skills](https://github.com/orenlion1/workflow-skills). Investigation Skills carries
+all eleven packages under `skills/` from the release pinned in
+`policy/skill-sync/workflow-skills.json`. This repository owns their integration with
+investigation templates and execution.
 
 Packages read their host inputs from the receiving repository rather than inventing them:
 Profile Manager uses the host's template (`--template`, `profile-manager.json` or
@@ -391,8 +394,8 @@ bash scripts/check-disclosure.sh         # public policy locally; CI runs the pr
 
 ## Shared workflow skill updates
 
-The shared workflow skills are carried from the private `orenlion1/workflow-skills` repository.
+The shared workflow skills are carried from `orenlion1/workflow-skills`.
 `policy/skill-sync/workflow-skills.json` records the selected packages, released version,
 source commit, file checksums and declared local adaptations. Host workflows, templates and
 private settings stay outside the carried folders. Use Skill Sync to preview and apply released
-updates. CI verifies the local locks without private-source access.
+updates. CI verifies the local locks offline.
