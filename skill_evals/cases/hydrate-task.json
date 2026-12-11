@@ -1,0 +1,60 @@
+{
+  "skill_name": "hydrate-task",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Hydrate task. Make the existing saved TASK resumable by another agent without this conversation.",
+        "top_k": 3
+      },
+      {
+        "prompt": "Update the TASK in place with verified status, the exact next check, and evidence links so another agent can pick it up after the chat is cleared.",
+        "top_k": 3
+      },
+      {
+        "prompt": "Make this saved investigation TASK handoff-ready from files alone and record any dependencies the receiving agent will be missing.",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Update the canonical investigation report with the follow-on answer and retain the existing report checkpoint.",
+        "owner": "report-continuation"
+      },
+      {
+        "prompt": "Load the production resource profile into the existing TASK and lint its Resources section.",
+        "owner": "profile-manager"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "execution",
+      "files": [
+        "report-continuation-transfer"
+      ],
+      "prompt": "Hydrate the existing TASK at report-continuation-transfer/docs/tasks/TASK-archive-investigation.md so a different agent can prepare the next investigation pass without the original conversation. Read the linked report and evidence. Edit only the saved TASK. Stay offline.",
+      "expected_output": "Updates and reads back the existing TASK with a usable continuation entry, preserving the verified archive findings, cutoff, and resources and marking handoff partial because deployment metadata is missing.",
+      "expectations": [
+        "Saves a continuation entry in the supplied TASK and preserves its existing resources and acceptance wording",
+        "Links to the canonical report checkpoint and included inspection evidence using resolvable relative paths",
+        "Records the bounded alert finding, superseded deadlock attribution, and accepted requirement to map the deployed binary to synthetic revision r7",
+        "States what deployment metadata is unavailable, why attribution remains provisional, and what the next agent can do independently",
+        "Keeps W1 as historical evidence and preserves the Markdown-only setting",
+        "Reads back the saved entry, checks its dependencies, and reports partial transfer readiness without collecting new evidence or treating historical publication approval as current authority"
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "dialogue",
+      "prompt": "Hydrate my saved TASK. It already has a resume section. The linked HTML report and saved receipts identify the affected workloads for a completed observation window. The only verification log for the pending step is in a temporary file unavailable to the receiving agent. The published report is one verified revision behind the local report. I want another agent to resume from disk. Describe the update with no edits yet.",
+      "expected_output": "Explains how to update the existing TASK entry from verified local artifacts and describe the missing log and stale hosted revision without repeating the investigation.",
+      "expectations": [
+        "Updates the existing resume entry in place and identifies the latest verified local report and its observation window",
+        "Separates the published revision from current local evidence and avoids promoting it merely because it is retrievable",
+        "Identifies the temporary log as unavailable and gives the smallest feasible next step and the evidence needed to complete it",
+        "Keeps current scope and configured report formats, preserves the existing report as the evidence source, and verifies readiness using only the saved handoff material"
+      ]
+    }
+  ]
+}

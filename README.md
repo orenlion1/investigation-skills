@@ -113,6 +113,15 @@ terminal works best: the draft opens in a tab beside the session.
 To revisit an investigation, name its file: `edit task docs/tasks/TASK-example.md`. To stop
 before execution, ask for **edit only** (or **initialization only** for a new draft).
 
+Before handing off an existing investigation or clearing its conversation, ask the agent:
+
+```text
+hydrate task docs/tasks/TASK-example.md
+```
+
+[Hydrate Task](skills/hydrate-task/SKILL.md) adds a continuation section to the saved task
+with the evidence to open, decisions to carry forward, and the next steps another agent can verify.
+
 ### Example: a flapping alert
 
 *Illustrative, not a recorded finding.* **In:** the alert text as the problem; the Slack
@@ -277,6 +286,7 @@ fails, the others still publish.
 | [Source Investigation](skills/source-investigation/SKILL.md) | Trace a problem to source code, root cause, and a proposed fix. |
 | [Investigation Delivery](skills/investigation-delivery/SKILL.md) | Shared investigation timing, selected-output orchestration and verified handoff. |
 | [Report Continuation](skills/report-continuation/SKILL.md) | Keep one canonical report updated and preserve task context for another user or agent to resume. |
+| [Hydrate Task](skills/hydrate-task/SKILL.md) | Prepare a saved TASK for handoff using its verified report, evidence, and remaining work. |
 | [Report Authoring](skills/report-authoring/SKILL.md) | Key-findings-first report layout, evidence index, citations, and stated limitations. |
 | [Diagramming Style](skills/diagramming-style/SKILL.md) | Readable diagrams in light and dark themes. |
 | [AWS Architecture Diagrams](skills/aws-architecture-diagrams/SKILL.md) | AWS architecture and data-flow diagrams. |
@@ -294,7 +304,7 @@ fails, the others still publish.
   <img alt="Four lifecycle phases, left to right, each listing the skills that own it. 1, Initialize, in Open and Edit mode: Open/Edit/Close/Execute, Workflow Artifact Naming and Profile Manager. 2, Investigate, in Close and Execute mode: the orchestration skills Investigation Reasoning, Investigation Delivery, Per-Store Fan-Out, Parallel Grafana Investigation and Rhyming Issue Search invoke the read-only resource skills Grafana CLI, AWS MCP, Slack MCP, Rovo Dev MCP and Source Investigation. 3, Report: Report Continuation, Report Authoring, Diagramming Style, AWS Architecture Diagrams, Token Usage and Workflow Artifact Naming. 4, Publish, only when asked: Publish It, Release It and Rovo Dev MCP, which deliver to a Confluence page or repository where the next person picks it up." src="diagrams/DIAGRAM-investigation-skill-routing-light.png">
 </picture>
 
-**Figure 3 — Skill routing.** Each lifecycle phase and the skills that own it. Grey arrows are
+**Figure 3 — Skill routing.** The core execution lifecycle. Grey arrows are
 the phase handoffs, the dashed arrow is invocation and the blue arrow is delivery. Skills in
 one box are peers, not an order.
 ([source](diagrams/DIAGRAM-investigation-skill-routing.dot) ·
