@@ -1,13 +1,13 @@
 ---
 name: investigation-delivery
-description: "Render local HTML investigation reports from saved canonical findings, coordinate timing and selected outputs, and verify handoff. Use when generating report exports, applying shared delivery checkpoints, or resolving delivery prerequisites through Profile Manager."
+description: "Render local HTML investigation reports from saved canonical findings, coordinate timing and selected outputs, and verify handoff. Use when running `init task`, generating report exports, applying shared delivery checkpoints, or resolving delivery prerequisites through Profile Manager."
 ---
 
 # Investigation Delivery
 
 ## Overview
 
-For this repository's templated tasks and investigation coordination, first read the
+For templated tasks and investigation coordination, read the
 [host integration](references/host-integration.md); it supplies the caller continuation
 for the independent editor, providers and naming resolver.
 

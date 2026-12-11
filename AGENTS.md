@@ -10,7 +10,7 @@ holds.
 | Request or situation | Owning skill |
 | --- | --- |
 | Generating workflow artifacts or supporting outputs (TASK, REPORT, LOG, diagram assets), artifact naming and collision resolution | [Workflow Artifact Naming](skills/workflow-artifact-naming/SKILL.md) |
-| `open task`, `edit task`, templated investigation continuation, execution, and reports | [Investigation Delivery](skills/investigation-delivery/SKILL.md) |
+| `init task`, `open task`, `edit task`, templated investigation continuation, execution, and reports | [Investigation Delivery](skills/investigation-delivery/SKILL.md) |
 | Open an existing input and enforce its editor/check barrier | [Open/Edit/Close/Execute](skills/open-edit-close-execute/SKILL.md) |
 | `add profile`, `remove profile`, `lint profiles`, `lint task`, `.env` resource profiles, the Resources schema, loading a profile into a task | [Profile Manager](skills/profile-manager/SKILL.md) |
 | Any repository investigation: host composition, timing/checkpoints, selected-output orchestration, and verified delivery | [Investigation Delivery](skills/investigation-delivery/SKILL.md) |
