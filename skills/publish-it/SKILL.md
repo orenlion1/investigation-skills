@@ -1,6 +1,6 @@
 ---
 name: publish-it
-description: "Publish an existing task, report, or both to one or more destinations, Confluence pages and GitHub or Bitbucket repositories, with the original files as downloadable evidence plus selected report formats, diagrams and cited assets, then verify each result. Use when handling `publish it` or `publish-it` requests with a TASK path, a report path, or both. Does not run an investigation or publish a software release."
+description: "Publish an existing task, report, or both to Confluence, GitHub or Bitbucket, then verify each result. For paired Confluence and repository publication, link report exports to their verified repository revision from the readable page. Use when handling `publish it` or `publish-it` with a TASK or report path. Does not run an investigation or publish a software release."
 ---
 
 # Publish It
@@ -76,7 +76,7 @@ offering both ways forward:
 Give the same feedback for a repository destination that names no directory and whose
 repository documents no location for investigation reports: the destination is incomplete, and
 the requester either supplies the directory, which replaces that task bullet, or updates the
-profile and reloads it. Other complete destinations in the list still publish.
+profile and reloads it. Complete destinations without that dependency still publish.
 
 Classify each entry, deduplicating aliases of the same page or repository:
 
@@ -96,9 +96,12 @@ tickets, releases, merging or approving the pull request, pushing to a default o
 branch, other source-control changes, changes to production resources, or changes to other pages
 or repositories. Existing authorization needs no repeat prompt.
 
-Package and run reference preflight once; publish in destination order. Destinations are
-independent: a failed or blocked destination neither cancels nor rolls back the others, and no destination's success stands in for another's. Record every
-destination's outcome in the publication manifest and return one result per destination.
+Package and run reference preflight. For a report going to both Confluence and a repository,
+attempt and verify repository publication first. Follow the
+[repository export link procedure](references/confluence-publication.md#repository-export-links)
+to link verified exports or use the Confluence attachment fallback after a definitive repository
+failure. Reconcile pending or ambiguous repository operations before choosing the fallback.
+Independent destinations proceed in resolved order. Record and return each destination's outcome.
 
 ## Resolve and package
 
@@ -157,7 +160,10 @@ Before **any publication write** to any destination, including attachment prepar
 draft creation, branch pushes and pull requests,
 apply the bundled reference validator and the caller's reviewed reference manifest.
 Apply the attachment-only source check before uploads, then the strict hosted-reference check
-before the page body is written; require zero unresolved occurrences and reviewed targets. Link lists, inventories, hashes or conversion dry runs cannot substitute.
+before the page body is written. For a repository package with relative references, also apply
+the [repository package preflight](references/repository-publication.md#validate-the-package).
+Require zero unresolved occurrences under the applicable procedure. Link lists, inventories,
+hashes or conversion dry runs cannot substitute.
 Keep every occurrence in the inventory, linked or not: local evidence links and plain-text
 identifiers such as an incident ID stay in it, and an unlinked required occurrence blocks however
 many links and hashes pass. The attachment-only check, Publish It's
@@ -180,29 +186,13 @@ semantic-success checks, draft snapshots, media collections, timeout reconciliat
 published-version read-back) and [repository publication](references/repository-publication.md)
 for repositories.
 
-For a page, verify the destination and duplicates, compose the report as the page body, attach the
-original report and parent task as supporting evidence with clearly labeled download cards, and
-include inventoried diagrams/evidence and each selected report format.
-
-For HTML to Confluence, state each of these points in any plan or result:
-
-- Package the download in its selected theme with both picture variants embedded. The packager's
-  successful exit does not pass preflight: map each remaining local link, such as one to another
-  report file, to a verified hosted target or stop, and rerun the reference checks on the derivative.
-- Put figures in as native media from the owning page's collection with the caption adjacent;
-  never assume CSS, `picture` sources or data URIs survive conversion.
-- `HTML_THEME` governs the download only; the native page follows each viewer's Confluence
-  theme. Without native automatic switching, use Dark/Light graph tabs (Dark first) or two
-  labeled visible figures, and record automatic switching as incomplete. Build each pair with
-  the shared native figure composer (`scripts/confluence_figures.py`, `render_theme_pair`) from
-  both theme attachments verified in the owning page's media collection; never derive the only
-  native graph from the export's fallback `img` or its `media="all"`/`"not all"` sources.
-- Run the reference checks at three separate points: on the source HTML before any upload; on
-  each downloadable HTML derivative and the composed page body before writing that body to the
-  page (a body-less draft that only establishes the media collection is the one earlier page
-  write); and on the published page after publication. Compare each downloaded attachment's
-  exact SHA-256 with the package; report an unavailable preview and unsupported native automatic
-  switching as incomplete. Install no apps and change no site or user theme settings.
+Compose a readable page with native figures, captions and supporting evidence. Use a labeled
+repository package link and direct revision-pinned links when the repository exports verify.
+Upload the selected exports as labeled download cards when no repository counterpart is selected
+or repository publication or file verification definitively fails. Keep parent TASK and evidence provenance
+available under the [page procedure](references/confluence-publication.md). For HTML, apply the
+[download, theme and verification procedure](references/confluence-html-only.md) and report its
+outcomes for the selected delivery path.
 
 Completion requires the intended published page and hierarchy, all selected file downloads,
 the full diagram/caption/evidence inventory, working anchors and native media, and the requested
@@ -229,14 +219,16 @@ stay unchanged.
 ## Red Flags
 
 - Regenerated or re-dated historical evidence during publication.
-- Missing original TASK/report downloads on the published page.
+- Missing or unverified task/report downloads, or additional attachments for already verified repository exports.
 - An unresolved, guessed or defaulted destination or repository directory, or a saved `Publish:` bullet silently dropped.
-- A direct push to a default or protected branch, a force push, or a merged publication pull request.
+- A direct push to a default or protected branch, a force push, or a merge without separate authorization.
 - Atlassian authentication handled outside Rovo Dev MCP.
 
 ## Verification
 
 - Each published page was read back and matches the packaged artifacts.
-- Attachments download and cited media render, including diagram themes.
-- Each repository pull request was read back: the pushed commit holds the packaged files with matching hashes, and the pull request is open and unmerged.
+- Selected exports resolve and match the verified package. Attachments download and cited native media render, including diagram themes.
+- Each repository pull request was read back and its published files match the package. Verify
+  the open pull request when publication ends there, or the exact merged target revision if
+  the caller separately authorized the merge.
 - Every destination in the effective list has a recorded outcome, and each destination, its permissions, and its page or repository identity match the authorized request.

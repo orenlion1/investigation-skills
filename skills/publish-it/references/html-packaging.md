@@ -18,10 +18,12 @@ input, reuse stale same-name output, or overwrite collisions.
 
 ## Package and verify each destination
 
-Keep the verified relative asset layout in repository packages. For Confluence, follow the
-[HTML-only packaging and theme procedure](confluence-html-only.md), embedding raster figures
-in a disclosed portable download and verifying published attachment references. Preserve
-original HTML bytes separately. Never rewrite source links to guessed hosted destinations.
+Keep the verified relative asset layout and original HTML bytes in repository packages. For
+Confluence, follow the [HTML-only packaging and theme procedure](confluence-html-only.md).
+Embed raster figures in a disclosed portable derivative when the page uses attachment downloads.
+When the page uses [verified repository exports](confluence-publication.md#repository-export-links),
+keep their original bytes and relative asset layout. Resolve rewritten links against verified
+hosted targets.
 
 Run the bundled reference checker on the selected source and derivatives, plus the host's explicitly configured authoring checks. If any selected output is missing,
 stale or unverified, stop dependent publication writes. Add the HTML, assets and source/hash

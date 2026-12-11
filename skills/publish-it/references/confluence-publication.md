@@ -36,23 +36,58 @@ opening layout (when supplied by the host). The page body opens with the
 report itself: put revision, theme and download caveats in the version message and the download
 sections, never in a publication-note or navigation preamble above the title. The page's hierarchy comes from the
 verified destination; its title comes from the selected artifacts or caller, not a generic test
-placeholder. For task-only input, present the task's actual requirements and recorded status;
-the page identifies its actual scope and includes its task download. For an HTML-only report, inspect its readable content and references, attach the original HTML
-and its inventoried assets, and compose the page without requiring a Markdown/PDF companion.
-For a PDF-only report,
-inspect it with suitable tooling, attach the original and publish a faithful readable summary or
-conversion; disclose any conversion limitation. Do not claim a full rich page if only a file card
-was delivered.
+placeholder. For task-only input, present the task's actual requirements and recorded status with
+its task download. For an HTML-only report, compose the page from the HTML without requiring
+Markdown or PDF. For a PDF-only report, inspect the PDF with suitable tooling and publish a
+faithful readable summary or conversion. Disclose any conversion limitation. A report download
+alone does not satisfy the readable page requirement.
 
 Replace local-only links in the page with published references or native attachment nodes. Use
 short evidence headings such as `<h3>E1</h3>` and same-page links such as `<a href="#E1">E1</a>`;
 verify them after publication rather than relying on arbitrary HTML anchor IDs surviving conversion.
-Keep external source URLs and revision pins. Add **Report download** and **Parent task download**
-sections for the available original inputs, including PDF only when selected. Original
-source attachments retain their bytes and may retain local references for provenance; the rendered
-page must supply the usable published references. Compose native theme pairs through the HTML-only reference independently of the download theme.
-Attach editable diagram sources without replacing main figures with source-file cards. Keep all inventoried figures
-and their qualifications beside them, including when a different page layout is necessary.
+Keep external source URLs and revision pins. Add a **Parent task download** for the available
+parent TASK. Use the [repository export link procedure](#repository-export-links) to select
+verified repository links or **Report download** attachment cards. Original files retain
+their bytes and may retain local references for provenance. The rendered page must supply
+usable published references. Compose native theme pairs independently of the download theme.
+Keep all figures and their captions and qualifications together. Provide editable diagram
+sources without replacing main figures with source-file cards.
+
+## Repository export links
+
+When the effective destinations include Confluence and an authorized GitHub or Bitbucket
+repository for the same report, make the [repository publication](repository-publication.md#read-back)
+and its read-back the first dependency. An explicitly selected existing repository package can
+also serve as the source once the same commit, file and hash checks pass. Use the caller's
+selected repository for links. If several are selected without a preference, use the first
+verified repository in the resolved order. Respect repository visibility and state which audience
+needs repository access. Linking does not change access or authorize another destination or a merge.
+
+Add a labeled **Report exports in repository** section with the package URL and one direct
+provider file URL per selected format or theme. Pin each URL to the full verified commit and
+exact package path. Verify the intended repository, commit, path, format and SHA-256 from the
+hosted files. A repository home page, a mutable branch URL or a PR title alone cannot identify
+the downloaded revision. Use the committed sources and their relative asset layout. If a
+separately authorized merge changes the linked revision, verify the file hashes at the merged
+revision before linking it.
+
+Skip preparation and upload for all standalone report exports on that page, including HTML
+attachment derivatives. Replace earlier report attachment cards or download links in the page
+body with the pinned repository links. Preserve historical attachments unless their removal
+was separately authorized. Keep the native report, figures and captions. Supporting task and
+evidence links may point to verified files in the same package when accessible to the report
+audience. Use verified page attachments for those files only when attachment publication is
+authorized and the verified page audience may access the evidence.
+
+Register the exact hosted targets in the reviewed reference manifest and validate the composed
+page before writing it. If a repository operation is pending or returns an ambiguous outcome,
+reconcile with bounded hosted commit, PR and file reads before selecting a delivery path.
+When no repository counterpart is selected, or the selected repository definitively fails
+publication or required file verification, use the attachment procedure for the selected exports
+on the same authorized Confluence page. Apply full attachment and page preflight and verify the saved downloads.
+Report any repository failure or partial result separately. Never add a guessed or mutable
+repository export link in place of verified links. An explicit Confluence-only request excludes
+any saved repository destination.
 
 ## Reference gate before the first write
 
@@ -123,9 +158,10 @@ For a PDF/file card, use `media-group` with a `media` child. For an inline attac
 `data-media-collection`, and `data-alt`, as specified by the live guide. Local paths do not
 upload files, and attachment download URLs are not substitutes for native media embeds.
 
-Attach selected report formats and the available parent TASK through the same upload
-operation, preserving their filenames and bytes. The **Parent task download** section holds a
-native file card using the task's returned media ID and resolved owning-page collection.
+For Confluence attachment delivery, attach the selected report formats through the same upload
+operation, preserving their filenames and bytes. When attaching a parent TASK, its **Parent
+task download** section holds a native file card using the task's returned media ID and
+resolved owning-page collection.
 Preserve the task's requirements,
 resource identifiers and provenance; if publication requires redaction, disclose it and retain
 the original locally. Do not silently publish a truncated or rewritten task. A file card alone
@@ -155,17 +191,20 @@ After publishing, read the **published** page (`draft` omitted or false) in full
 
 - `status=current`, the intended title, hierarchy and published revision;
 - every expected diagram's media ID and its adjacent caption, qualifications and evidence;
-- every evidence heading/link, usable published attachment reference, requested PDF and
-  downloadable original report and available parent TASK;
-- attachment ownership, filename and size through bounded attachment metadata reads;
+- every evidence heading/link and the selected report and parent TASK downloads, including
+  the exact verified repository links when the page uses them;
+- ownership, filename and size of uploaded attachments through bounded metadata reads;
 - no local filesystem links, attachment placeholders or silently missing sections;
 - preserved historical evidence window and accounting cutoff for publication-only work.
 
 Repeat the shared occurrence gate on this saved published HTML and reconcile the exact page
 ID, published version and source hashes with the preflight. A changed Confluence title suffix is
 acceptable only when origin, space/page identity, query and evidence fragment are unchanged.
-Re-download each selected report attachment, including HTML derivatives, and compare hashes with the exact
-validated originals. Reject stale companions and mismatched native-media IDs or collections.
+Re-download uploaded report attachments, including HTML derivatives, and compare their hashes
+with the exact validated package. For repository exports, resolve the links in the saved page
+against the verified repository commit and read back the linked export bytes and hashes. Check
+that report exports are linked rather than embedded as attachment cards. Reject stale files and
+mismatched native-media IDs or collections.
 The media and caption checks remain separate from the helper's authored-link result.
 
 Use the browser for remaining visual acceptance: load every diagram, including lazy-loaded
@@ -176,8 +215,9 @@ does not prove an image loads. Record capability gaps rather than reporting comp
 ## Record and resume
 
 Keep a sanitized publication receipt with the resolved input paths and hashes, destination,
-content ID, published version, selected inventory, attachment IDs, media IDs/collections, verified
-file sizes and download hashes, browser results and gaps. Attachment IDs and media IDs serve
+content ID, published version, selected inventory, verified repository commits and linked paths
+when applicable, attachment IDs, media IDs/collections, file sizes and download hashes, browser
+results and gaps. Attachment IDs and media IDs serve
 different operations; retain both. Omit upload commands, OAuth material and signed URLs.
 
 On resumption, reread that exact page and attachment metadata; compare input hashes and actual

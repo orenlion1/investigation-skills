@@ -89,6 +89,12 @@ Resume an existing matching publication rather than duplicating it. A failed or 
 publication remains an explicit gap in the receipt; never label its link as published. Existing
 publication, visibility and merge authorization boundaries still apply.
 
+For paired publication, supply the verified package and export file URLs needed for
+[Confluence read-back](confluence-publication.md#repository-export-links). Update the README
+backlink after page read-back when necessary. Keep the originally linked export revision
+reachable and hash-verified, or reverify the links if a separately authorized merge changes
+that revision.
+
 
 ## Resume instead of duplicating
 
@@ -98,6 +104,23 @@ that branch and reuse its pull request. Never force-push, rewrite published hist
 second pull request for the same slug and base. Resolve a branch with unrelated content, or a
 same-named directory already on the base branch with a different artifact identity, with the user
 before writing. A republished revision is a new commit that replaces the files in place.
+
+## Validate the package
+
+Before branch pushes or pull request writes, run the [shared reference check](../SKILL.md#required-reference-preflight)
+on the frozen source and review every occurrence. The hosted-page checker flags relative file
+links as `local-only`. For a repository package, resolve those occurrences against the exact
+authored and registered source targets. Use the source validator where its local-file check
+applies and retain its results as source evidence. Its attachment-only receipt alone cannot
+authorize a repository write.
+
+In the staged package, verify that each relative target resolves inside the reviewed inventory
+as a regular non-symlink file, that any referenced fragment exists, and that its bytes match
+the verified source and package SHA-256 manifest. Check the full staged inventory and report
+hashes against the frozen inputs. Record which occurrences passed these package checks. Only
+these proven relative links may satisfy the repository-package preflight. Missing, ambiguous or
+wrong targets still block the dependent write. Validate composed and saved Confluence HTML
+against verified hosted targets under the strict page reference check.
 
 ## Publish
 
@@ -125,10 +148,11 @@ Verify from the provider, not from the local clone:
   file's hash matches the package manifest;
 - the README's content-site links navigate to the verified matching report pages, and its
   selected report/TASK links still resolve;
-- the report renders in the provider's Markdown view with its figures and adjacent captions,
-  and its relative links resolve on that branch;
-- the pull request is open, unmerged, targets the resolved base branch, and contains only the
-  publication's files.
+- the selected report file bytes match the package, its relative links resolve at the pinned
+  revision, and any supported provider preview shows the report's figures and adjacent captions;
+- the pull request targets the resolved base branch, contains only the publication's files and
+  remains open when publication ends at the pull request. If the caller separately authorized a
+  merge, also verify the merged pull request, exact base-branch revision and file bytes there.
 
 Record the repository, base branch, publication branch, commit, pull request URL, file hashes
 and check results in the publication manifest. A check the provider or an authentication gap

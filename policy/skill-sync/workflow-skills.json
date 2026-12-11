@@ -243,7 +243,28 @@
       "sha256": "1ac76ec8edd4f364fc9b23627760e52a78d4ef1ecdfbc0b9088638c79d4e887e"
     }
   },
-  "local_adaptations": [],
+  "local_adaptations": [
+    {
+      "path": "skills/publish-it/SKILL.md",
+      "reason": "Sequence paired repository and Confluence report publication so Confluence can link to verified exports."
+    },
+    {
+      "path": "skills/publish-it/references/confluence-html-only.md",
+      "reason": "Apply HTML packaging and read-back checks to the linked repository and attachment delivery paths."
+    },
+    {
+      "path": "skills/publish-it/references/confluence-publication.md",
+      "reason": "Link paired report exports at verified repository commits while retaining readable native Confluence content."
+    },
+    {
+      "path": "skills/publish-it/references/html-packaging.md",
+      "reason": "Keep repository-hosted report bytes and reserve Confluence derivatives for attachment downloads."
+    },
+    {
+      "path": "skills/publish-it/references/repository-publication.md",
+      "reason": "Provide verified file-level links for the paired page and check reachability across repository updates."
+    }
+  ],
   "packages": [
     "aws-mcp",
     "gcx-cli",

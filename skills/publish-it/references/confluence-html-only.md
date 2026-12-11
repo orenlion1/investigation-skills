@@ -1,10 +1,9 @@
 # HTML-only Confluence publication
 
 Use this mode for an authorized Confluence publication when the request selects “HTML only”,
-or the saved report settings select HTML and disable Markdown/PDF. This is report-format
-selection: the available original parent TASK and cited evidence remain supporting attachments
-under the shared provenance rules. An explicit instruction excluding those attachments narrows
-that inventory; record the omission instead of claiming the originals were attached.
+or the saved report settings select HTML and disable Markdown/PDF. The available parent TASK
+and cited evidence remain governed by the shared provenance rules. Honor an explicit instruction
+to omit them and record the resulting inventory.
 
 ## Selection and input
 
@@ -40,11 +39,12 @@ publish it --report docs/reports/REPORT-example.html --parent <Confluence parent
 
 ## Readable page and portable download
 
-Deliver both a readable native Confluence report and a labeled HTML download. Publishing a file
-card alone is partial delivery. The source HTML supplies the full findings, tables, evidence,
-figures/captions, limitations and accounting. Compose that content using the live Confluence
-format guide; replace local image references with native media IDs and owning-page collections,
-and local evidence/cross-report links with verified page or selected HTML-attachment targets.
+Deliver a readable native Confluence report with links to the selected HTML exports. Use
+[the repository export link procedure](confluence-publication.md#repository-export-links) to
+choose verified repository links or native attachment downloads. The source HTML
+supplies the full findings, tables, evidence, figures and captions, limitations and accounting.
+Compose it using the live Confluence format guide. Resolve native figures to media IDs in the
+owning page's collection and local links to verified page, attachment or repository targets.
 A disabled Markdown/PDF report cannot become an upload dependency through a relative link.
 
 The standalone document's `html`/`head` wrapper, CSS, media queries and data images belong to
@@ -55,7 +55,7 @@ Before composing native content, normalize linked labels to plain anchors outsid
 No site/space/user theme changes, new apps, arbitrary scripts or custom CSS installation are
 needed or authorized by this publication mode.
 
-For the HTML download, use the Python standard-library
+For an HTML attachment download, use the Python standard-library
 [attachment packager](../scripts/package_confluence_html.py) after resolving a new derivative
 path supplied by the caller under host naming policy. It accepts HTML directly and embeds local PNG/JPEG/GIF/WebP
 figures and picture sources, preserving the export's light/dark/system behavior and source bytes. Safe table column groups with bounded percentage widths are retained; active styles remain rejected:
@@ -69,6 +69,10 @@ before output creation; no remote image fetch is attempted. Render other image t
 the caller's selected image renderer before packaging. Keep the original HTML unchanged as provenance. Clearly label
 the embedded derivative, retain its input/output/figure hashes, and attach both original and
 portable HTML when they differ. Both are HTML report downloads, with distinct roles.
+
+For repository-linked HTML, use the verified committed HTML and its relative assets. Do not
+build a Confluence attachment derivative for that path. Preserve the selected theme and verify
+the repository's available file view and download independently of the native page.
 
 The packager reports remaining local links as explicit mapping work; its successful exit does
 not pass publication preflight. Resolve those links using inspected destination/media identities
@@ -106,12 +110,14 @@ HTML artifacts directly to the bundled reference checker, using its Markdown req
 not import or install PDF tooling. Check all material occurrences, including rewritten local
 references, rather than only unique URLs.
 
-Before publication, inspect the selected download locally under light and dark host preferences,
-with network access disabled for embedded figures. After publication, read the exact published
-page/version back, verify native figures and captions in both viewer themes, and download each
-HTML attachment to compare its SHA-256 and reopen it with embedded figures offline. Test required
-anchors and evidence destinations separately. An unavailable Confluence preview is a distinct
-capability result; never promise that Cloud executes arbitrary HTML attachments inline.
+Before publication, inspect the selected HTML under light and dark host preferences, with network
+access disabled for embedded figures. After publication, read the exact page version and check
+native figures and captions in both viewer themes. For attachment downloads, compare the exact
+SHA-256 and reopen with embedded figures offline. For repository links, resolve the saved links
+and compare the hosted file SHA-256 at the pinned commit. Test required anchors and evidence
+destinations separately. Preview availability is distinct from access to validated file bytes.
+In the plan and result, state the selected export delivery, native figure and theme behavior,
+reference checks, file read-back and any preview or automatic-switching gaps.
 Record page/media ownership, selected formats/theme, original versus derivative hashes,
 reference results, native theme behavior, download behavior and any gaps. Reuse the same page
 identity on resumption; the surrounding Confluence procedure owns upload and write/read-back.
