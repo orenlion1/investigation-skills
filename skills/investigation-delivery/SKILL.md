@@ -7,7 +7,7 @@ description: "Render local HTML investigation reports from saved canonical findi
 
 ## Overview
 
-For templated investigations, first read the
+For templated tasks and investigation coordination, read the
 [host integration](references/host-integration.md); it supplies the caller continuation
 for the independent editor, providers and naming resolver.
 
