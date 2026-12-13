@@ -38,13 +38,32 @@ class RankNotationsTests(unittest.TestCase):
 
     def test_c4_verdict_covers_no_tied_and_not_evaluated(self):
         cases = {'no': [('c4-container', 1), ('sequence', 2)],
-                 'tied': [('c4-container', 2), ('sequence', 2)],
-                 'yes': [('c4-container', 2), ('c4-component', 2)],
+                 'within margin': [('c4-container', 2), ('sequence', 2)],
+                 'yes': [('c4-container', 2), ('c4-component', 2), ('sequence', 1)],
                  'not evaluated': [('component-flow', 1), ('sequence', 2)]}
         for verdict, candidates in cases.items():
             with self.subTest(verdict=verdict):
                 self.data['candidates'] = [self.candidate(*entry) for entry in candidates]
                 self.assertEqual(self.rank.evaluate(self.data)['c4_ranks_highest'], verdict)
+
+    def test_a_lead_inside_the_margin_is_not_a_c4_win_in_either_direction(self):
+        for c4_audience, other_audience in ((3, 3), (3, 2)):
+            with self.subTest(c4_audience=c4_audience):
+                c4, other = self.candidate('c4-container', 2), self.candidate('sequence', 2)
+                c4['scores']['upkeep'] = 3            # weight 1: a one-point lead
+                c4['scores']['audience'] = c4_audience
+                other['scores']['audience'] = other_audience
+                self.data['candidates'] = [c4, other]
+                result = self.rank.evaluate(self.data)
+                lead = result['ranked'][0]['total'] - result['ranked'][1]['total']
+                expected = 'within margin' if lead < self.rank.MARGIN else 'yes'
+                self.assertEqual(result['c4_ranks_highest'], expected)
+        self.data['candidates'] = [self.candidate('sequence', 2), self.candidate('c4-context', 2)]
+        self.data['candidates'][0]['scores']['upkeep'] = 3
+        result = self.rank.evaluate(self.data)
+        self.assertEqual(result['leaders'], ['sequence'])
+        self.assertEqual(result['c4_ranks_highest'], 'within margin')
+        self.assertIn('not distinguished: sequence, c4-context', self.rank.markdown(result))
 
     def test_ties_share_a_rank_and_are_reported(self):
         self.data['candidates'] = [self.candidate('sequence', 2), self.candidate('c4-dynamic', 2),

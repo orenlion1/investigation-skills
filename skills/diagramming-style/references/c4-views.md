@@ -38,7 +38,9 @@ The model prescribes no notation, shapes, or colours. It does ask that a view ca
 understood without a narrative, which sets these requirements:
 
 - A title that states the view type and its scope, such as "Container diagram for the Order
-  Service". This is the one place a C4 title departs from the guide's short titles.
+  Service". Name the view actually drawn: a Dynamic view of components is titled "Dynamic
+diagram for sign-in", not "Component diagram". This is the one place a C4 title departs from
+the guide's short titles.
 - For every element: its name, its type, and a short description of what it does. Every
   container and component also states its technology.
 - Every relationship is a single-direction arrow with a label that states its intent, in more

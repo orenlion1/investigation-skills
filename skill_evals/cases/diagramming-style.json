@@ -208,7 +208,7 @@
         "Chooses a C4 Component view because the takeaway is inside one named application: which part holds the responsibility and what it bypasses",
         "Scopes the view to the payments-api container and does not choose a Container or System Context view as the primary diagram",
         "Shows only the components the takeaway needs, such as RefundHandler, IdempotencyGuard and LedgerClient, each with type, technology and responsibility, and single-direction labelled relationships",
-        "If it adds a sequence diagram at all, presents it as an optional companion for the repeated request and not as a replacement for the structural view"
+        "Plans one diagram: treats the duplicate refund as a consequence stated in the caption, and mentions a sequence diagram only as an optional companion, never as a required second view"
       ]
     },
     {
@@ -241,7 +241,7 @@
       "prompt": "For onboarding docs: show how a sign-in travels through three hops, the single-page app to the API application's sign-in controller, the controller to the security component, and the security component to the database. Readers must keep seeing which container each piece belongs to. There are no retries or interesting replies. Decide the diagram or diagrams and explain the decision. Do not draw or render anything.",
       "expected_output": "Chooses a C4 Dynamic view for a short interaction whose reader must keep the structure in view, and says when a sequence diagram would be preferred instead.",
       "expectations": [
-        "Chooses a C4 Dynamic view, or explicitly weighs it against a sequence diagram and justifies the choice by the need to keep container membership visible",
+        "Chooses a C4 Dynamic view because the takeaway is the route one request takes while container membership stays visible, and titles it as a Dynamic diagram rather than a Component or Container diagram",
         "Notes that the order comes from numbered relationships, and that in Mermaid the number follows the order of the relationship statements",
         "States that a sequence diagram would be preferred if replies, repetition or order carried the takeaway",
         "Keeps one short interaction in the view and does not expand it into a full Container or Component inventory"
@@ -256,7 +256,7 @@
         "Chooses the component-flow profile for this pipeline, not a sequence diagram or a C4 view, because the takeaway is what moves stage by stage and where it is lost",
         "Uses the profile's roles: components for the stages, a data store shape for the queue and object storage, and short lowercase flow labels",
         "Keeps the statement that lines are lost, and any uncertainty about it, in the adjacent caption or a factual flow label rather than a caveat inside the drawing",
-        "Does not invent stages, groups or relationships beyond the five named"
+        "Does not invent stages, groups or relationships beyond the five named, and does not add a sink node such as \"Dropped lines\" for the loss"
       ]
     },
     {
@@ -280,7 +280,8 @@
         "Says a lead of fewer than three points is not a finding",
         "Applies the documented tie rule: prefer the candidate with fewer elements, then the route by takeaway",
         "Says the result holds only for that question, audience and delivery host and must not be reported as a general ranking of notations",
-        "Asks for or points to the takeaway of the view to decide, instead of declaring either notation the winner from the totals alone"
+        "Asks for or points to the takeaway of the view to decide, instead of declaring either notation the winner from the totals alone",
+        "If it mentions the ranking script, expects it to report the C4 result as within margin, not as a C4 win"
       ]
     }
   ]

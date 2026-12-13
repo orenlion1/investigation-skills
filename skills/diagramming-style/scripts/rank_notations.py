@@ -22,6 +22,8 @@ CRITERIA = {
 }
 MAX_SCORE = 3
 C4_PREFIX = 'c4-'
+# A lead smaller than this is not a finding, so candidates this close to the top contend.
+MARGIN = 3
 
 
 def text(value, name):
@@ -87,18 +89,21 @@ def evaluate(data):
     for entry in ranked:
         entry['rank'] = 1 + sum(other['total'] > entry['total'] for other in ranked)
     leaders = [entry['notation'] for entry in ranked if entry['rank'] == 1]
-    c4_leads = [name for name in leaders if name.startswith(C4_PREFIX)]
+    contenders = [entry['notation'] for entry in ranked
+                  if ranked[0]['total'] - entry['total'] < MARGIN]
+    c4_contends = [name for name in contenders if name.startswith(C4_PREFIX)]
     if not any(name.startswith(C4_PREFIX) for name in seen):
         c4 = 'not evaluated'
-    elif c4_leads and len(leaders) == len(c4_leads):
+    elif len(c4_contends) == len(contenders):
         c4 = 'yes'
-    elif c4_leads:
-        c4 = 'tied'
+    elif c4_contends:
+        c4 = 'within margin'
     else:
         c4 = 'no'
     return {'question': question, 'audience': audience, 'weights': weights,
             'maximum': MAX_SCORE * sum(weights.values()), 'ranked': ranked,
-            'ineligible': ineligible, 'leaders': leaders, 'c4_ranks_highest': c4}
+            'ineligible': ineligible, 'leaders': leaders, 'contenders': contenders,
+            'margin': MARGIN, 'c4_ranks_highest': c4}
 
 
 def markdown(result):
@@ -115,6 +120,9 @@ def markdown(result):
         lines.append(f"Not ranked: {entry['notation']} ({entry['reason']})")
     lines.append('Highest: ' + ', '.join(result['leaders'])
                  + ('' if len(result['leaders']) == 1 else ' (tie)') + '.')
+    if len(result['contenders']) > 1:
+        lines.append(f"Within {result['margin']} points of the lead, so not distinguished: "
+                     + ', '.join(result['contenders']) + '.')
     lines.append(f"C4 ranks highest: {result['c4_ranks_highest']}.")
     return '\n'.join(lines) + '\n'
 
