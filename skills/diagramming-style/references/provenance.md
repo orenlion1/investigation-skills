@@ -80,3 +80,31 @@ neutral, where some sources tint groups or colour edges by path; the dark palett
 supporting-component colours, and the edge-label accent are this guide's own; and logos and
 product icons, which some source diagrams include, are excluded. None of those repositories
 is required to use this package.
+
+## C4 views and notation selection
+
+The [C4 views](c4-views.md) reference and the routing in
+[notation selection](notation-selection.md) were written on December 13, 2026 from these
+pages as published that day:
+
+- The [C4 model](https://c4model.com/) site: its abstractions, diagrams, notation, review
+  checklist, and FAQ pages supply the definitions, the scope and readers of each view, the
+  recommendation that System Context and Container views suffice for most teams, the
+  notation-independence statement, what every element and relationship should state, and
+  the statement that the model covers static structure and not business processes, data
+  models, or state. Its [tooling](https://c4model.com/tooling) page lists questions for
+  choosing a tool and recommends none; its tool table could not be read, so no claim is made
+  about which tools it lists.
+- [Mermaid C4 syntax](https://mermaid.js.org/syntax/c4.html) supplies the diagram keywords,
+  element and relationship statements, the manual layout statement, and the unsupported
+  features. The label collisions and the fixed grey that disappears on a dark canvas were
+  observed by rendering with Mermaid CLI 12.0.0.
+- The draw.io [C4 modelling](https://www.drawio.com/blog/c4-modelling) article supplies the
+  shape library steps. It does not cover export; the export guidance is this guide's own.
+- The Python diagrams [C4 nodes](https://diagrams.mingrammer.com/docs/nodes/c4) page supplies
+  the classes. The truncation, wrapping, dashed-relationship, and white-boundary defaults were
+  read from the installed `diagrams` 0.25.1 package.
+
+The routing table, the evaluation criteria, and their weights are this guide's own. They are
+a procedure for comparing drafts of one view, not a published or measured ranking of
+notations, and no source above claims that C4 communicates better than other notations.

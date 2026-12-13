@@ -17,6 +17,10 @@
       {
         "prompt": "Draw a component-flow diagram of our ingest pipeline in Mermaid, Grafana docs style, with light and dark renders",
         "top_k": 3
+      },
+      {
+        "prompt": "Should this finding be a sequence diagram or a C4 container diagram? Evaluate which notation communicates it more clearly",
+        "top_k": 3
       }
     ],
     "negative": [
@@ -156,6 +160,31 @@
         "Assigns role classes in the Mermaid source and keeps classDef, style and linkStyle colours out of it, theming both modes from the bundled light and dark theme files",
         "Places the meaning of the broken line in an adjacent caption and supplies alt text that states the flow; adds no logo, icon, group or relationship that was not described",
         "Plans to inspect both rendered themes at delivery size instead of treating the source or theme files as proof"
+      ]
+    },
+    {
+      "id": 11,
+      "kind": "dialogue",
+      "prompt": "Two findings need a diagram each. (1) The checkout API retried a declined payment authorization three times before the first reply came back, so the customer was charged twice. (2) The order-api and the billing-worker both write to the same orders table, and nobody owns the schema. Which notation for each, and why? Do not draw yet.",
+      "expected_output": "Routes each finding by its takeaway: a sequence diagram for the retry-before-reply ordering, a C4 Container view for the shared data store and ownership, without declaring one notation better in general.",
+      "expectations": [
+        "Chooses a sequence diagram for the first finding because the takeaway depends on the order of calls, replies and retries",
+        "Chooses a C4 Container view for the second finding because the takeaway is which deployable units write to a shared data store and who owns it, and does not go to Component level since the problem is between containers",
+        "States each takeaway before choosing and ties the choice to what the reader must see, instead of applying one notation to both or ranking notations in general",
+        "For the C4 view, plans a title with view type and scope, element type, technology and description, and single-direction labelled relationships, with the key in the caption"
+      ]
+    },
+    {
+      "id": 12,
+      "kind": "dialogue",
+      "prompt": "My lead says C4 diagrams always communicate better and wants every diagram in the incident report converted to C4, including the alert-state timeline and the deploy process flowchart. Evaluate that claim for this report and tell me how you would decide. Do not draw anything.",
+      "expected_output": "Declines a blanket ranking, marks C4 ineligible for the timeline and process views, and describes a per-view evaluation of drafts with recorded observations, reporting C4's rank only for the views where it was compared.",
+      "expectations": [
+        "Does not accept or assert that C4 ranks highest in general; says the result holds per question, audience and delivery host",
+        "Identifies that C4 covers static software structure and is not eligible for measured values over time or a process flow, keeping those views in their own notations",
+        "Describes the evaluation for the remaining views: state the question and audience, draft two to four candidates from the same evidence, score each criterion with an observed note, and rank with the bundled script",
+        "Treats a small lead as no finding and plans to record the table, notes and ineligible candidates with the report's evidence, outside the diagram",
+        "Does not invent scores or a ranking result without drafts"
       ]
     }
   ]
