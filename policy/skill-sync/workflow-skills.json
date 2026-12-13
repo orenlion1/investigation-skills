@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "985d6f552ec29302d732e215475afd4a3001039a",
+  "commit": "23043923a982921096bc534de99fe5cef74da091",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -52,7 +52,11 @@
     },
     "skills/hydrate-task/SKILL.md": {
       "mode": 420,
-      "sha256": "2d916cda8a950de577912548d1fc4c1c13e829c1d68a0be2b37d888ced16d133"
+      "sha256": "546c092d28e66e84e038a5c37986d4b6e52705ce66c13206de7df6215479def3"
+    },
+    "skills/hydrate-task/references/endpoint-handoff.md": {
+      "mode": 420,
+      "sha256": "1655565c5564e18df03619e1b7f9692e11822e46768eefcc69c1af4257e4be98"
     },
     "skills/open-edit-close-execute/LICENSE": {
       "mode": 420,
@@ -280,5 +284,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.5"
+  "version": "0.1.6"
 }
