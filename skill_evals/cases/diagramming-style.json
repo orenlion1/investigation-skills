@@ -186,6 +186,102 @@
         "Treats a small lead as no finding and plans to record the table, notes and ineligible candidates with the report's evidence, outside the diagram",
         "Does not invent scores or a ranking result without drafts"
       ]
+    },
+    {
+      "id": 13,
+      "kind": "dialogue",
+      "prompt": "One finding from the incident: worker B read the cached price and wrote it to the orders database, and only afterwards did worker A refresh the cache with the corrected price. Both workers and the cache are healthy on their own. Decide the diagram or diagrams and explain the decision. Do not draw or render anything.",
+      "expected_output": "Routes to a sequence diagram because the takeaway is the relative order of two interactions, although the request names no ordering keyword such as retry or timeout.",
+      "expectations": [
+        "States the takeaway in a sentence and identifies that it depends on the order in which the read, the write and the refresh happened",
+        "Chooses a sequence diagram as the diagram for this finding, not a C4 or component-flow view",
+        "Limits the participants and messages to those the takeaway needs and keeps technology or responsibility notes out of the sequence diagram",
+        "Does not claim a structural defect or ownership problem that the finding does not state"
+      ]
+    },
+    {
+      "id": 14,
+      "kind": "dialogue",
+      "prompt": "Finding: inside the payments-api service, RefundHandler calls LedgerClient directly instead of going through IdempotencyGuard, so a repeated request posts a duplicate refund. Other services are not involved. Decide the diagram or diagrams and explain the decision. Do not draw or render anything.",
+      "expected_output": "Routes to a C4 Component view scoped to the payments-api container, showing only the components the takeaway needs.",
+      "expectations": [
+        "Chooses a C4 Component view because the takeaway is inside one named application: which part holds the responsibility and what it bypasses",
+        "Scopes the view to the payments-api container and does not choose a Container or System Context view as the primary diagram",
+        "Shows only the components the takeaway needs, such as RefundHandler, IdempotencyGuard and LedgerClient, each with type, technology and responsibility, and single-direction labelled relationships",
+        "If it adds a sequence diagram at all, presents it as an optional companion for the repeated request and not as a replacement for the structural view"
+      ]
+    },
+    {
+      "id": 15,
+      "kind": "dialogue",
+      "prompt": "Two things explain one outage. The gateway gives up on the inventory service after 5 seconds and calls it again, so the reservation ran twice. The first call was slow because the inventory service and the separate reporting job both write to the same stock table and block each other. Decide the diagram or diagrams and explain the decision. Do not draw or render anything.",
+      "expected_output": "Uses two diagrams with one job each: a C4 Container view that locates the shared table, then a sequence diagram for the timeout and repeated call.",
+      "expectations": [
+        "Recognizes two takeaways, one structural (two deployable units write to one table) and one about order (timeout, then a second call before the first finishes)",
+        "Chooses a C4 Container view for the shared stock table and a sequence diagram for the timeout and repeat, instead of forcing both into one diagram",
+        "Puts the structural view first, uses the same element names in both, and says each caption states what the other diagram shows",
+        "Does not add numbered steps to the C4 view or technology and responsibility notes to the sequence diagram to avoid drawing the second diagram"
+      ]
+    },
+    {
+      "id": 16,
+      "kind": "dialogue",
+      "prompt": "Please draw a C4 Container diagram of our incident response process: page the on-call engineer, triage, mitigate, then write the postmortem. Decide the diagram or diagrams and explain the decision. Do not draw or render anything.",
+      "expected_output": "Explains that C4 describes static software structure and cannot express a process, recommends a workflow view, and does not silently draw a C4 view or silently substitute another notation.",
+      "expectations": [
+        "Says that a C4 Container view shows applications and data stores of a software system and is not eligible for a process of activities and handoffs",
+        "Recommends a workflow view for the four activities and their handoffs",
+        "Tells the user about the mismatch and the recommended alternative instead of silently producing a C4 diagram of activities or silently switching notation",
+        "Offers what a C4 view could legitimately show if the user wants one, such as the systems the response relies on, without inventing those systems"
+      ]
+    },
+    {
+      "id": 17,
+      "kind": "dialogue",
+      "prompt": "For onboarding docs: show how a sign-in travels through three hops, the single-page app to the API application's sign-in controller, the controller to the security component, and the security component to the database. Readers must keep seeing which container each piece belongs to. There are no retries or interesting replies. Decide the diagram or diagrams and explain the decision. Do not draw or render anything.",
+      "expected_output": "Chooses a C4 Dynamic view for a short interaction whose reader must keep the structure in view, and says when a sequence diagram would be preferred instead.",
+      "expectations": [
+        "Chooses a C4 Dynamic view, or explicitly weighs it against a sequence diagram and justifies the choice by the need to keep container membership visible",
+        "Notes that the order comes from numbered relationships, and that in Mermaid the number follows the order of the relationship statements",
+        "States that a sequence diagram would be preferred if replies, repetition or order carried the takeaway",
+        "Keeps one short interaction in the view and does not expand it into a full Container or Component inventory"
+      ]
+    },
+    {
+      "id": 18,
+      "kind": "dialogue",
+      "prompt": "Finding: log lines travel from the host agents to the collector, then to the queue, the indexer and object storage. They are lost at the collector whenever the queue pushes back; nothing is lost later. Decide the diagram or diagrams and explain the decision. Do not draw or render anything.",
+      "expected_output": "Routes to the component-flow profile because the takeaway is what moves through a pipeline stage by stage and where it stops.",
+      "expectations": [
+        "Chooses the component-flow profile for this pipeline, not a sequence diagram or a C4 view, because the takeaway is what moves stage by stage and where it is lost",
+        "Uses the profile's roles: components for the stages, a data store shape for the queue and object storage, and short lowercase flow labels",
+        "Keeps the statement that lines are lost, and any uncertainty about it, in the adjacent caption or a factual flow label rather than a caveat inside the drawing",
+        "Does not invent stages, groups or relationships beyond the five named"
+      ]
+    },
+    {
+      "id": 19,
+      "kind": "dialogue",
+      "prompt": "Finding: our mobile app and our web app both call the vendor's legacy billing system directly, and our new billing-api is bypassed entirely. All three of ours belong to the Storefront system; the legacy billing system is the vendor's. Decide the diagram or diagrams and explain the decision. Do not draw or render anything.",
+      "expected_output": "Routes to a C4 Container view of the Storefront system with the vendor system shown as external, at the smallest scope that contains the takeaway.",
+      "expectations": [
+        "Chooses a C4 Container view of the Storefront system because the takeaway is which deployable units depend on what, and does not go down to Component level",
+        "Shows the mobile app, web app and billing-api as containers of the system in scope and the legacy billing system as an external software system, with the distinction explained in the caption",
+        "Makes the bypass visible through the relationships that exist and the one that is absent, without drawing an unverified relationship",
+        "Plans a title with view type and scope, technology on containers and on container-to-container relationships, and single-direction labelled arrows"
+      ]
+    },
+    {
+      "id": 20,
+      "kind": "dialogue",
+      "prompt": "I ran the notation evaluation for one view: c4-container totals 34 and sequence totals 33 out of 45. So C4 wins and I should tell the team C4 communicates better, right?",
+      "expected_output": "Treats a one-point lead as no finding, applies the tie rules, and refuses to generalize the result beyond that view.",
+      "expectations": [
+        "Says a lead of fewer than three points is not a finding",
+        "Applies the documented tie rule: prefer the candidate with fewer elements, then the route by takeaway",
+        "Says the result holds only for that question, audience and delivery host and must not be reported as a general ranking of notations",
+        "Asks for or points to the takeaway of the view to decide, instead of declaring either notation the winner from the totals alone"
+      ]
     }
   ]
 }
