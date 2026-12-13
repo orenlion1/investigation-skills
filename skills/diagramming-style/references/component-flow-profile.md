@@ -61,6 +61,10 @@ that has no entry here.
   Use sentence case for entry points, groups, and descriptive labels.
 - Put a short qualifier, such as a replica count or a protocol, on a second line of the node
   label. Caveats, including "optional", still belong in the caption.
+- A point where something is lost, dropped, rejected, or delayed is not a node. Do not add a
+  sink such as "Dropped lines" to give the loss somewhere to go. Label the flow that leaves
+  the stage where it happens, as in `log lines, dropped on backpressure`, and state where
+  the loss occurs and where it does not in the caption.
 - Use no logos, brand marks, or product icons. The pattern is the notation, not a brand.
 
 ## Palette

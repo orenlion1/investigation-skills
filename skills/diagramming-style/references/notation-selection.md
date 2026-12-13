@@ -34,7 +34,15 @@ Signals in the request or the finding:
 - C4 Component: the same structural signals, but about the inside of one named application:
   a module, handler, client, or class group, and what it calls.
 
-When a finding needs both, draw both and keep each at one job: a C4 Container or Component
+Draw one diagram per takeaway, and expect one takeaway per finding. A consequence stated in
+the finding, such as "so a repeated request posts a duplicate refund", is not a second
+takeaway: when the structural view already shows why it happens, say the consequence in the
+caption. Offer a second diagram as optional, and say what it would add, instead of planning
+it.
+
+Draw both only when the finding makes two claims that a reader must see separately, one
+about structure and one about order, such as two units that write to one table and a
+timeout that causes a second call. Then keep each at one job: a C4 Container or Component
 view locates the problem, and a sequence diagram shows the interaction that exposes it. Use
 the same element names in both, state in each caption what the other one shows, and put the
 structural view first. Do not load a C4 view with numbered steps or a sequence diagram with
@@ -45,9 +53,13 @@ deployable units is a Container view. Go to Component only when the takeaway is 
 container, and show only the components that takeaway needs.
 
 A C4 Dynamic view also shows runtime order, as numbered relationships over a free
-arrangement of elements. Prefer the sequence diagram when order, replies, or repetition carry
-the takeaway; a Dynamic view suits a short interaction whose reader must also keep the
-structure in view.
+arrangement of elements. Use it when the takeaway is the route one request takes through the
+structure, signalled by "travels through", "the path of", or "hops", and the reader must keep
+seeing which container or component each step belongs to. A Container or Component view does
+not show that route: its arrows are standing dependencies, not the steps of one request.
+Title it as a Dynamic diagram for the feature, whatever level its elements are at; its
+numbers come from the order of the relationship statements. Prefer the sequence diagram when
+order, replies, or repetition carry the takeaway.
 
 ## Evaluate when the route is unclear
 
@@ -84,8 +96,10 @@ python3 scripts/rank_notations.py path/to/evaluation.json
 
 [notation-evaluation.json](../assets/notation-evaluation.json) is a fictional example of the
 input. The script validates it, adds the weighted totals, shares a rank between ties, lists
-ineligible candidates without ranking them, and states whether a C4 view ranks highest among
-those evaluated (`yes`, `tied`, `no`, or `not evaluated`). Notations whose name begins with
+ineligible candidates without ranking them, names the candidates within three points of the
+lead, and states whether a C4 view ranks highest among those evaluated: `yes` only when
+every candidate within that margin is a C4 view, `within margin` when a C4 view and another
+notation are both that close, `no`, or `not evaluated`. Notations whose name begins with
 `c4-` count as C4. It adds up recorded scores; it does not inspect a diagram.
 
 Read the result this way:
