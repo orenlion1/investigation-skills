@@ -5,6 +5,7 @@ is portable: copy it into another project and use the examples in any working di
 requires no particular repository, naming tool, template, external image, or hosted service.
 
 Topic references, loaded only when the task needs them: [workflow views](workflow-views.md),
+[component-flow profile](component-flow-profile.md) (architecture and data-flow views),
 [report graph profile](graph-profile.md) (ER and SQL dependency views),
 [Grafana data and interactive graphs](grafana-graphs.md),
 [flapping-alert graphs](flapping-alert-graphs.md), and
@@ -17,7 +18,9 @@ Topic references, loaded only when the task needs them: [workflow views](workflo
   backgrounds behind edge labels merely to highlight text. When the user explicitly asks
   to match a supplied workflow reference, use the scoped
   [lifecycle with integration branches](workflow-views.md#lifecycle-with-integration-branches)
-  pattern.
+  pattern. Architecture, component, pipeline, deployment, and data-flow diagrams default to
+  the [component-flow profile](component-flow-profile.md), whose shapes and fills each state
+  a role and are therefore structure, not decoration.
 - Keep minimal structural outlines when they carry meaning, such as an ER table boundary.
   Use the canvas color or transparency inside them in both modes; white backplates are not
   acceptable in dark mode. Explain meaningful shapes in a legend;
@@ -304,7 +307,8 @@ render_dark -Tpdf -o diagram-dark.pdf diagram.dot
 ```
 
 Run the Mermaid and Graphviz examples in separate directories: their output names intentionally
-match. For an ER table, use a minimal table outline and row separators where useful, without a
+match. A component-flow diagram carries role colours that these palette flags and theme files
+would replace; theme it as its [profile](component-flow-profile.md) describes. For an ER table, use a minimal table outline and row separators where useful, without a
 shaded heading or cell fill. Avoid blanket shape-removal rules that would erase meaningful ER
 structure. For a true grouping, prefer a plain heading and spacing; make any necessary boundary
 minimal and explain its meaning.

@@ -1,0 +1,8 @@
+%% Fictional teaching example. Roles are classes; the palette lives in the theme files.
+flowchart LR
+    writes(["Writes"]):::entry --> distributor["distributor"]:::component
+    subgraph write ["Write path"]
+        distributor -->|samples| ingester["ingester"]:::component
+    end
+    ingester -->|blocks| storage[("Object storage")]:::store
+    compactor["compactor"]:::support -.->|compacts| storage
