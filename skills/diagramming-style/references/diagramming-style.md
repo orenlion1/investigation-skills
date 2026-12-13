@@ -5,6 +5,8 @@ is portable: copy it into another project and use the examples in any working di
 requires no particular repository, naming tool, template, external image, or hosted service.
 
 Topic references, loaded only when the task needs them: [workflow views](workflow-views.md),
+[notation selection](notation-selection.md) (which notation a takeaway needs, sequence diagrams),
+[C4 views](c4-views.md),
 [component-flow profile](component-flow-profile.md) (architecture and data-flow views),
 [report graph profile](graph-profile.md) (ER and SQL dependency views),
 [Grafana data and interactive graphs](grafana-graphs.md),

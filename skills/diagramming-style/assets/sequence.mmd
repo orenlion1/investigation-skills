@@ -1,0 +1,14 @@
+%% Fictional teaching example. Colours come from the theme files.
+sequenceDiagram
+    autonumber
+    actor customer as Customer
+    participant orders as Order Service
+    participant payments as Payment Provider
+    participant email as E-mail System
+    customer->>orders: Place order
+    orders->>payments: Request authorization
+    payments-->>orders: Authorization declined
+    orders->>payments: Retry authorization
+    payments-->>orders: Authorization approved
+    orders-)email: Send order notification
+    orders-->>customer: Order accepted

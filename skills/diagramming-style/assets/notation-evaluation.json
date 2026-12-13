@@ -1,0 +1,49 @@
+{
+  "question": "Which systems and people does the Order Service depend on, and what does it exchange with each?",
+  "audience": "Engineers and non-technical stakeholders reading an incident report",
+  "candidates": [
+    {
+      "notation": "c4-context",
+      "scores": {"answers_question": 3, "audience": 3, "standalone": 3, "economy": 2, "flow_order": 1, "delivery": 2, "upkeep": 3},
+      "notes": {
+        "answers_question": "Draft shows the one system in scope, one person, and two external systems, each with a labelled relationship.",
+        "audience": "Every element states its type and what it does in a sentence; no notation to learn.",
+        "standalone": "Read without the report text, the draft still names scope, purpose, and protocols.",
+        "economy": "4 elements and 4 relationships, but each element carries three lines of text.",
+        "flow_order": "Relationships show direction, not the order of a request.",
+        "delivery": "Rendered in both themes from one source; four labels needed hand-placed offsets.",
+        "upkeep": "Text source, regenerated with one command per theme."
+      }
+    },
+    {
+      "notation": "component-flow",
+      "scores": {"answers_question": 2, "audience": 2, "standalone": 1, "economy": 3, "flow_order": 2, "delivery": 3, "upkeep": 3},
+      "notes": {
+        "answers_question": "Draft shows the same four nodes and flows, with no place for what each system does.",
+        "audience": "Role shapes need the caption to tell an external system from a component.",
+        "standalone": "Names and short flow labels only; purpose and scope depend on the caption.",
+        "economy": "4 nodes and 4 edges with one-line labels.",
+        "flow_order": "Left-to-right layout shows the main direction of travel.",
+        "delivery": "Rendered in both themes from one source and passed the overlap check.",
+        "upkeep": "Text source, regenerated with one command per theme."
+      }
+    },
+    {
+      "notation": "sequence",
+      "scores": {"answers_question": 1, "audience": 2, "standalone": 2, "economy": 2, "flow_order": 3, "delivery": 2, "upkeep": 3},
+      "notes": {
+        "answers_question": "Draft shows one order request in time order, not the set of dependencies.",
+        "audience": "Lifelines read naturally to engineers; other readers asked what the bars mean.",
+        "standalone": "Messages are labelled, but participants carry no description.",
+        "economy": "4 participants and 4 messages.",
+        "flow_order": "Time order is the notation's native axis.",
+        "delivery": "Rendered in both themes; theme colours verified on the host for light only.",
+        "upkeep": "Text source, regenerated with one command per theme."
+      }
+    },
+    {
+      "notation": "er",
+      "ineligible": "The question is about systems and their relationships, not a data model."
+    }
+  ]
+}

@@ -7,7 +7,8 @@ This profile follows the pattern of the architecture diagrams in Grafana's produ
 documentation: rounded components, cylinder data stores, labelled path groups, and short flow
 labels. It is the default for architecture, component, pipeline, deployment, and data-flow
 diagrams: any view whose nodes are running systems and whose edges are what flows between
-them. [Reference provenance](provenance.md#component-flow-profile) lists the diagrams the
+them, unless [notation selection](notation-selection.md) routes the view to a C4 or sequence
+diagram. [Reference provenance](provenance.md#component-flow-profile) lists the diagrams the
 pattern was derived from and where this profile departs from them.
 
 Other diagram kinds keep their own conventions: ER and SQL dependency views use the

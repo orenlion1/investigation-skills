@@ -1,0 +1,5 @@
+{
+  "theme": "base",
+  "themeVariables": {"darkMode": true, "background": "#0f172a", "textColor": "#f1f5f9", "fontFamily": "\"Trebuchet MS\", Arial, Helvetica, sans-serif"},
+  "themeCSS": "line[stroke=\"#444444\"], path[stroke=\"#444444\"], rect[stroke=\"#444444\"] { stroke: #94a3b8 !important; } text[fill=\"#444444\"] { fill: #f1f5f9 !important; } marker path { fill: #94a3b8 !important; stroke: #94a3b8 !important; }"
+}

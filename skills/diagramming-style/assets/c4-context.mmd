@@ -1,0 +1,16 @@
+%% Fictional teaching example. Offsets place labels by hand; colours come from the theme files.
+C4Context
+    title System context diagram for the Order Service
+    Person(customer, "Customer", "Places and tracks orders.")
+    System(orders, "Order Service", "Accepts orders and reports their status.")
+    System_Ext(email, "E-mail System", "Delivers order notifications.")
+    System_Ext(payments, "Payment Provider", "Authorizes and captures payments.")
+    Rel(customer, orders, "Places orders using", "HTTPS")
+    Rel(orders, payments, "Requests payment authorization from", "JSON/HTTPS")
+    Rel(orders, email, "Sends notifications using", "SMTP")
+    Rel(email, customer, "Delivers notifications to")
+    UpdateRelStyle(customer, orders, $offsetX="-35", $offsetY="-40")
+    UpdateRelStyle(orders, payments, $offsetX="10")
+    UpdateRelStyle(orders, email, $offsetX="-5", $offsetY="35")
+    UpdateRelStyle(email, customer, $offsetX="-150", $offsetY="20")
+    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
