@@ -1,0 +1,36 @@
+// Fictional teaching example. Scope and line-style captions belong beside the render.
+// Written in the light palette of references/component-flow-profile.md;
+// scripts/theme_component_flow.py derives the dark rendition from this one source.
+digraph ComponentFlow {
+  graph [rankdir=LR, bgcolor="#ffffff", pad=0.3, nodesep=0.6, ranksep=0.9,
+         fontname="Trebuchet MS", fontsize=14, fontcolor="#1f2937"];
+  node [shape=box, style="rounded,filled", fillcolor="#ffffff", color="#f05a28",
+        penwidth=2, margin="0.25,0.12", fontname="Trebuchet MS", fontsize=14,
+        fontcolor="#1f2937"];
+  edge [color="#475569", fontcolor="#0e7490", fontname="Trebuchet MS", fontsize=12,
+        arrowsize=0.7, penwidth=1.2];
+
+  // Entry point: outlined, unfilled.
+  writes [label="Writes", style="rounded"];
+
+  // Group: a labelled path with a neutral rounded outline and no fill.
+  subgraph cluster_write {
+    label="Write path"; labeljust=l; style=rounded; color="#475569"; penwidth=1.5;
+    margin=16;
+    distributor [label="distributor"];
+    ingester [label="ingester"];
+    distributor -> ingester [label="samples"];
+  }
+
+  // Data store: filled cylinder with light text; the light outline draws its top rim.
+  storage [label="Object storage", shape=cylinder, style=filled,
+           fillcolor="#5c5c70", color="#fafafa", penwidth=1, fontcolor="#fafafa"];
+
+  // Supporting component: neutral fill and outline.
+  compactor [label="compactor", fillcolor="#e5e7eb", color="#6b7280"];
+
+  writes -> distributor;
+  ingester -> storage [label="blocks"];
+  // Broken line: background flow outside the request path.
+  compactor -> storage [label="compacts", style=dashed];
+}

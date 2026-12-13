@@ -1,0 +1,21 @@
+{
+  "theme": "base",
+  "look": "classic",
+  "htmlLabels": false,
+  "flowchart": {"htmlLabels": false, "curve": "linear", "nodeSpacing": 40, "rankSpacing": 70},
+  "themeVariables": {
+    "darkMode": true,
+    "background": "#0f172a",
+    "fontFamily": "\"Trebuchet MS\", Arial, Helvetica, sans-serif",
+    "fontSize": "16px",
+    "primaryColor": "#0f172a",
+    "primaryTextColor": "#f1f5f9",
+    "primaryBorderColor": "#ff8833",
+    "textColor": "#f1f5f9",
+    "lineColor": "#94a3b8",
+    "edgeLabelBackground": "transparent",
+    "clusterBkg": "transparent",
+    "clusterBorder": "#94a3b8"
+  },
+  "themeCSS": ".edgeLabel rect, .labelBkg { background: transparent !important; fill: none !important; } .edgeLabel, .edgeLabel p { background-color: transparent !important; } .edgeLabel text { fill: #67e8f9 !important; transform: translateY(-14px); } .node rect, .node path, .cluster rect { rx: 8px; ry: 8px; filter: none !important; } .node rect, .node path { stroke-width: 2px !important; } .cluster rect { fill: none !important; stroke: #94a3b8 !important; stroke-width: 1.5px !important; } .cluster-label text { fill: #f1f5f9 !important; } .node.store path { fill: #64748b !important; stroke: #64748b !important; } .node.store text { fill: #fafafa !important; } .node.support rect { fill: #1e293b !important; stroke: #94a3b8 !important; } .node.ingest rect { fill: #fb9d5a !important; stroke: #fb9d5a !important; } .node.query rect { fill: #fbc55a !important; stroke: #fbc55a !important; } .node.ingest text, .node.query text { fill: #111827 !important; }"
+}

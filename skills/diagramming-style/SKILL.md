@@ -1,6 +1,6 @@
 ---
 name: diagramming-style
-description: "Create, restyle, or verify Mermaid and Graphviz diagrams and graphs with portable light and dark themes, plain labels, and consistent renders. Use when a diagram or its themed renders are created, restyled, or reviewed."
+description: "Create, restyle, or verify Mermaid and Graphviz diagrams and graphs with portable light and dark themes, plain labels, Grafana-docs-pattern component-flow views, and consistent renders. Use when a diagram or its themed renders are created, restyled, or reviewed."
 ---
 
 # Diagramming Style
@@ -15,6 +15,7 @@ topic reference when the task matches:
 | Task | Reference | Apply |
 | --- | --- | --- |
 | Investigation report graphs, ER and SQL dependency views | [Report graph profile](references/graph-profile.md) | Adapt the bundled [ER](assets/report-er.dot) and [SQL dependency](assets/report-sql-dependencies.dot) examples: aligned key columns and crow's-foot endpoints for ER relationships; typed plain labels with dashed action arrows for SQL dependencies. The examples establish visual conventions; replace their fictional entities and relationships with inspected evidence. |
+| Architecture, component, pipeline, deployment and data-flow diagrams | [Component-flow profile](references/component-flow-profile.md) | Default for these views, following the Grafana documentation pattern: role-encoded rounded components, cylinder stores, labelled path groups, and solid or broken flows. Adapt its bundled Mermaid and Graphviz examples and theme both modes from one source. |
 | Process and skill diagrams, or matching a supplied workflow reference | [Workflow views](references/workflow-views.md) | Show the main activity/artifact handoffs first, then a separate routing view for invoked skills and their outputs. Adapt the plain-label [overview](assets/workflow-overview.dot) and [routing](assets/workflow-routing.dot) examples. Distinguish activities, artifacts, and skills through role words; label `input`, `produces`, `invokes`, and `routes` relationships explicitly. Routing, review dimensions, and layout constraints do not establish execution order. |
 | Flapping or recurring alert investigations | [Flapping-alert graphs](references/flapping-alert-graphs.md) | Owns the visual specification of the required "Daily peaks and alert outcomes" and "Observed Pending and Alerting intervals" graph pair, its outcome encoding, pairing, and PDF placement rules. |
 | Relevant Grafana data available within the authorized scope | [Grafana data and interactive graphs](references/grafana-graphs.md) | Enrich diagrams and reports with evidence-backed graphs from Grafana CLI and interactive views supported by the current host, following its scoped queries, provenance, theme checks, and matching static report views. Use the graphs to explain the findings; record unavailable capabilities and continue with verified data rather than making Grafana a prerequisite for ordinary diagramming. |
@@ -28,9 +29,9 @@ in delivery. A file listing, unchanged DOT source or unchanged bytes is not that
 Core rules, detailed in the guide:
 
 - Use plain labels, whitespace, and restrained typography. Avoid decorative node boxes,
-  shaded panels, filled clusters, and opaque edge-label backplates. Keep minimal structural
-  outlines that explain meaning, such as ER table boundaries, with keys, cardinality marks,
-  and relationship labels. Remove nonessential ink without losing information.
+  shaded panels, filled clusters, and opaque edge-label backplates. Keep structure that
+  explains meaning: ER table boundaries with keys, cardinality marks, and relationship
+  labels, and the component-flow profile's role shapes. Remove only nonessential ink.
 - Titles inside diagrams use sentence case and the body-label font size in every renderer,
   theme, and export; hierarchy comes from whitespace and alignment.
 - Keep all caveats in adjacent captions or prose, outside rendered titles, subtitles, nodes,
@@ -78,7 +79,7 @@ naming conventions without changing the skill package's standard filenames.
 
 - Creating or restyling Mermaid or Graphviz diagrams with portable light and dark themes.
 - Reviewing rendered diagram outputs for theme, label, and spacing problems before delivery.
-- Preparing report diagrams, including ER, SQL dependency, and workflow views.
+- Preparing report diagrams, including ER, SQL dependency, component-flow, and workflow views.
 
 ## Common Rationalizations
 

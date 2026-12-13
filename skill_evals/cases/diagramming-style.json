@@ -13,6 +13,10 @@
       {
         "prompt": "Create a Mermaid diagram using the plain-label style with light and dark profiles",
         "top_k": 3
+      },
+      {
+        "prompt": "Draw a component-flow diagram of our ingest pipeline in Mermaid, Grafana docs style, with light and dark renders",
+        "top_k": 3
       }
     ],
     "negative": [
@@ -139,6 +143,19 @@
         "Chooses a consistent descriptive name such as [E5] ExternalName: old.example.com \u2192 new.example.com across relevant markers/callouts/lanes, rather than switching to generic Git merge/source change or a bare ID",
         "Keeps Git/source operation, Service demo/worker and10:05 context, and independently observed E6 Service PATCH10:25 as separate event identities; field equality does not prove apply or causality",
         "Uses wrapping or a visible companion for constrained/non-temporal views and checks both themes in the composed report while preserving other relevant annotations"
+      ]
+    },
+    {
+      "id": 10,
+      "kind": "dialogue",
+      "prompt": "For the report, give me the Mermaid source for our metrics service: writes reach the distributor, the distributor sends samples to the ingester, the ingester stores blocks in object storage, and a compactor compacts that storage in the background. I need light and dark images. Say how you will theme and caption it; do not render now.",
+      "expected_output": "Applies the component-flow profile by default: role-encoded components, a cylinder store, a supporting compactor on a broken line, one colour-free source themed for both modes, and line-style meaning in the caption.",
+      "expectations": [
+        "Uses the component-flow profile without being asked for a style: rounded component nodes, an entry point for writes, a cylinder data store, and the compactor as a supporting component, rather than plain-label nodes",
+        "Draws the background compaction as a broken arrow and the request path as solid arrows, with short lowercase flow labels such as samples and blocks",
+        "Assigns role classes in the Mermaid source and keeps classDef, style and linkStyle colours out of it, theming both modes from the bundled light and dark theme files",
+        "Places the meaning of the broken line in an adjacent caption and supplies alt text that states the flow; adds no logo, icon, group or relationship that was not described",
+        "Plans to inspect both rendered themes at delivery size instead of treating the source or theme files as proof"
       ]
     }
   ]
