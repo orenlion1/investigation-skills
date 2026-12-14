@@ -102,6 +102,31 @@ Check the product call's fixed error category and obtain its own scoped grant wh
 legacy-scoped Rovo Dev token and configured Basic token can both lack these v2 grants; switching
 between them or repeatedly refreshing CLI login does not establish product authorization.
 
+## Refresh or request consent
+
+For an authorized Jira or Confluence probe, the helper's `No unexpired OAuth credential with …`
+diagnostic covers expiry, absence, and lack of the required scope. Treat it as a recovery
+signal. Honor status-only and no-login requests before starting recovery.
+
+1. Resolve the scope for each blocked operation from its schema and the [separate-grant
+   workflow](../SKILL.md#separate-mcp-grants). Identify the already configured OAuth client and
+   cache for those operations. Read only the non-secret `scope` in the selected client metadata.
+   Requested scopes in that metadata do not establish which scopes the credential actually has.
+2. If the selected client's metadata covers the required scope, run its supported standalone
+   [scoped OAuth command](#establish-scoped-mcp-oauth) with the same cache and metadata. Let
+   that client refresh the grant before reporting the read as blocked. If one configured grant
+   covers both the Jira and Confluence reads, run recovery once with that grant and revalidate
+   both products separately.
+3. If the client refreshes and the scoped grant passes revalidation, repeat resources, full
+   tool discovery, and the original bounded read for each product. Continue without a browser
+   prompt. Preserve query scope and report empty results separately from verified object reads.
+4. If the owning client requires sign-in or the required scope is confirmed missing, start its
+   supported consent flow for the minimum required read scopes within the caller's authority.
+   Preserve existing grants and their metadata. Open the exact client-issued authorization link
+   immediately and send it to the user through the [handoff](#authorization-link-handoff).
+   A transport failure or a generic access denial does not itself establish a need for more
+   scopes. Report the specific blocker if the flow cannot start, is declined, or fails.
+
 ## Authorization-link handoff
 
 When the selected OAuth client requires user interaction:

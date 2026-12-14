@@ -92,7 +92,7 @@ class DistributionTests(unittest.TestCase):
         self.assertIn('bundled reference checker', html)
         self.assertNotIn('HTML artifacts directly to Report Authoring', html)
         aws = (ROOT / 'skills/aws-mcp/references/investigation-evidence.md').read_text()
-        self.assertIn('never require a profile store', aws)
+        self.assertIn("Without one, use the caller's explicit resource configuration.", aws)
 
     def test_grafana_host_keeps_its_orchestration_and_matching_owners(self):
         # The portable launcher can omit these owners; this receiving host must retain them.

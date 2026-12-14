@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "23043923a982921096bc534de99fe5cef74da091",
+  "commit": "f06b0c67555592f70d9fdfad4546a399bb549cdc",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -8,15 +8,15 @@
     },
     "skills/aws-mcp/SKILL.md": {
       "mode": 420,
-      "sha256": "6edefb76af10f63eedbfa687bcd49e2c8c24e4a21727edb227e706a731667ca3"
+      "sha256": "cb7045a9540d50d9786ce42a00b9104be699766da3a2fbab8c5f8f96c273d273"
     },
     "skills/aws-mcp/agents/openai.yaml": {
       "mode": 420,
-      "sha256": "f8a5817c18ce8a7829eac85cd1715b8478ad8afc88eb3113188ca59c4b0a789b"
+      "sha256": "a1cd23cfe415c1d803f665ad93a23a65ff8273d5924f092ca9ce954b20204f64"
     },
     "skills/aws-mcp/references/investigation-evidence.md": {
       "mode": 420,
-      "sha256": "0ee29f1353d5597eca0b09e563489adf95121e8a6f042b3b0b4c5cf8572fee88"
+      "sha256": "851679e54ce3844f49e11cf3041ddc45340222984c8cbc7ea38f4ee637d5073e"
     },
     "skills/aws-mcp/references/mcp-connection-setup.md": {
       "mode": 420,
@@ -172,7 +172,7 @@
     },
     "skills/rovo-dev-mcp/SKILL.md": {
       "mode": 420,
-      "sha256": "a6180c2b21cc6b9164ece004ee0aeabf05e7c946a8837a8b2e110fc0834ec7b5"
+      "sha256": "230578576fc8fe4ff80ac9670cae3fa5acb127936706a2f227a4183152494008"
     },
     "skills/rovo-dev-mcp/agents/openai.yaml": {
       "mode": 420,
@@ -180,7 +180,7 @@
     },
     "skills/rovo-dev-mcp/references/bitbucket-access.md": {
       "mode": 420,
-      "sha256": "d62d71c198b12eb99f42eb12ef3c16655c847a87a4fe8c7a77476a3977eeff4a"
+      "sha256": "075d5da71924360d6e74946e23b3de077229e4b28d6e042cd54fc19cf18dae70"
     },
     "skills/rovo-dev-mcp/references/helper-and-handshake.md": {
       "mode": 420,
@@ -284,5 +284,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.6"
+  "version": "0.1.7"
 }
