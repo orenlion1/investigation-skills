@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "f06b0c67555592f70d9fdfad4546a399bb549cdc",
+  "commit": "55ce83067f084b1da8305175468df3939e2919ad",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -25,6 +25,22 @@
     "skills/aws-mcp/scripts/aws_mcp_explore.py": {
       "mode": 420,
       "sha256": "12ae66d1c763d5279563ee5de8704945d5aecde05b8f81edfd25a66fa51d7d07"
+    },
+    "skills/doc-storage/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/doc-storage/SKILL.md": {
+      "mode": 420,
+      "sha256": "d5ef2038ca6d7268eeaf6cb0cd32d2b10967135e5d201f12ac0c649370917778"
+    },
+    "skills/doc-storage/references/storage.md": {
+      "mode": 420,
+      "sha256": "2d9f2f73ea5f0442c7aa912ca7ec10d7e0eb4b5800fbe92ee74b3c86593a341b"
+    },
+    "skills/doc-storage/scripts/doc_storage.py": {
+      "mode": 420,
+      "sha256": "18344f564bd1b32f18f2d81944177abb9611f4f613ca912f389066fa2dbc7833"
     },
     "skills/gcx-cli/LICENSE": {
       "mode": 420,
@@ -258,6 +274,7 @@
   "local_adaptations": [],
   "packages": [
     "aws-mcp",
+    "doc-storage",
     "gcx-cli",
     "hydrate-task",
     "open-edit-close-execute",
@@ -271,6 +288,7 @@
   ],
   "roots": [
     "aws-mcp",
+    "doc-storage",
     "gcx-cli",
     "hydrate-task",
     "open-edit-close-execute",
@@ -284,5 +302,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.7"
+  "version": "0.1.8"
 }

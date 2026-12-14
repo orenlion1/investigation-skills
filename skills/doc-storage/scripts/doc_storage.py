@@ -1,0 +1,490 @@
+#!/usr/bin/env python3
+"""Prepare, stage and verify documented snapshots in a profile-selected store."""
+import argparse
+import base64
+import hashlib
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import sys
+from urllib.parse import quote, unquote, urlsplit
+
+class DocsError(ValueError):
+    """A safe diagnostic; never include credentials or provider response bodies."""
+
+
+def unique_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise DocsError('duplicate JSON key')
+        result[key] = value
+    return result
+
+
+def normalize_remote(value):
+    if not isinstance(value, str) or any(ord(c) < 33 for c in value):
+        raise DocsError('invalid Git remote')
+    if value.startswith('git@') and ':' in value:
+        host, path = value[4:].split(':', 1)
+    else:
+        try:
+            parsed = urlsplit(value)
+        except ValueError as error:
+            raise DocsError('invalid Git remote URL') from error
+        if (parsed.scheme not in {'https', 'ssh'} or parsed.query or parsed.fragment
+                or parsed.password or (parsed.scheme == 'https' and parsed.username)
+                or (parsed.scheme == 'ssh' and parsed.username != 'git')):
+            raise DocsError('use a credential-free HTTPS or SSH Git remote')
+        try:
+            if parsed.port is not None:
+                raise DocsError('custom Git remote ports are unsupported')
+        except ValueError as error:
+            raise DocsError('invalid Git remote port') from error
+        host, path = parsed.hostname, parsed.path[1:] if parsed.path.startswith('/') else parsed.path
+    if path.endswith('.git'):
+        path = path[:-4]
+    parts = path.split('/')
+    if (not host or not re.fullmatch(r'[A-Za-z0-9.-]+', host)
+            or len(parts) != 2 or any(p in {'.', '..', ''} or not re.fullmatch(r'[A-Za-z0-9_.-]+', p) for p in parts)):
+        raise DocsError('Git remote must identify one owner and repository')
+    return 'https://' + host.lower() + '/' + '/'.join(p.lower() for p in parts)
+
+
+def literal_path(value):
+    if (not isinstance(value, (str, Path)) or not str(value)
+            or any(c in str(value) for c in '\\$~*?[]') or any(ord(c) < 32 for c in str(value))):
+        raise DocsError('checkout must be a literal absolute path')
+    path = Path(value)
+    if not path.is_absolute() or '..' in path.parts or path == Path(path.anchor):
+        raise DocsError('checkout must be a non-root absolute path without traversal')
+    return path
+
+
+def no_symlinks(path):
+    for item in (path, *path.parents):
+        if item.is_symlink():
+            raise DocsError('symlink in selected path')
+        if item != path and item.exists() and not item.is_dir():
+            raise DocsError('selected path has a non-directory ancestor')
+    if path.parent.is_dir():
+        if any(p.name != path.name and p.name.casefold() == path.name.casefold() for p in path.parent.iterdir()):
+            raise DocsError('case-folded path collision')
+
+
+def git(root, *args):
+    result = subprocess.run(['git', '-C', str(root), *args], capture_output=True, text=True)
+    if result.returncode:
+        raise DocsError('cannot verify selected Git repository')
+    return result.stdout.strip()
+
+
+def repository(root):
+    path = literal_path(Path(root).absolute())
+    no_symlinks(path)
+    if not path.is_dir() or Path(git(path, 'rev-parse', '--show-toplevel')).resolve() != path.resolve():
+        raise DocsError('select an existing Git checkout root')
+    return path, normalize_remote(git(path, 'remote', 'get-url', 'origin'))
+
+
+MANIFEST_SCHEMA = 'doc-storage-manifest/v1'
+
+
+def relative_file(value):
+    if (not isinstance(value, str) or not value or '\\' in value
+            or any(ord(c) < 32 for c in value) or Path(value).is_absolute()
+            or any(p in {'', '.', '..'} or p.startswith('.') for p in value.split('/'))
+            or any(p.lower().startswith('rollout-') for p in value.split('/'))):
+        raise DocsError('snapshot paths must be source-relative workflow files without hidden metadata')
+    return Path(value)
+
+
+def file_record(path):
+    no_symlinks(path)
+    if not path.is_file():
+        raise DocsError('snapshot file is missing or not regular')
+    data = path.read_bytes()
+    mode = '100755' if path.stat().st_mode & 0o111 else '100644'
+    return data, mode
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def git_blob(data):
+    return hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data).hexdigest()
+
+
+def task_logs(root, slug, log_directory):
+    if slug is None:
+        return []
+    if not isinstance(slug, str) or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', slug):
+        raise DocsError('supply a verified task slug')
+    directory = root / relative_file(log_directory)
+    no_symlinks(directory)
+    parents = [p for p in [directory / ('LOG-' + slug + '.md'), directory / ('LOG-' + slug)] if p.exists()]
+    if len(parents) != 1:
+        raise DocsError('task publication requires exactly one parent log')
+    children = [p for p in directory.glob('LOG-' + slug + '-*') if re.fullmatch(r'LOG-' + re.escape(slug) + r'-[A-Z0-9]+(?:-[A-Z0-9]+)*(?:\.md)?', p.name)]
+    assets = directory / 'assets' / slug
+    no_symlinks(assets)
+    selected = parents + children
+    if assets.exists():
+        for path in assets.rglob('*'):
+            if any(p.startswith('.') for p in path.relative_to(assets).parts):
+                continue
+            if path.is_symlink():
+                raise DocsError('symlink in task log assets')
+            if path.is_file():
+                selected.append(path)
+    return [p.relative_to(root).as_posix() for p in selected]
+
+
+def independent(source, target):
+    no_symlinks(target)
+    if source == target or source in target.parents or target in source.parents:
+        raise DocsError('source and storage roots must be independent')
+
+
+def resolve_storage(root, profile, profile_helper, checkout):
+    source, source_remote = repository(root)
+    result = subprocess.run(
+        [sys.executable, '-B', str(profile_helper), '--repository-root', str(source),
+         'show', '--profile', profile], capture_output=True, text=True)
+    if result.returncode:
+        raise DocsError('Profile Manager could not read the selected profile; run its show command')
+    fields = json.loads(result.stdout)['fields']
+    return source, storage_info(source, source_remote, fields.get('DOCUMENT_STORAGE'), checkout)
+
+
+def storage_info(source, source_remote, value, checkout):
+    if not value:
+        raise DocsError('selected profile requires a Document storage field')
+    uri = urlsplit(value)
+    if uri.scheme == 'file':
+        if checkout is not None or uri.netloc or uri.query or uri.fragment:
+            raise DocsError('use file:///absolute/path for a directory store without a checkout')
+        target = literal_path(unquote(uri.path, errors='strict'))
+        independent(source, target)
+        if not target.is_dir():
+            raise DocsError('create the authorized directory store before using it')
+        if (target / '.git').exists() or any((p / '.git').exists() for p in target.parents):
+            raise DocsError('directory stores must be outside Git worktrees')
+        return {'kind': 'directory', 'source_remote': source_remote,
+                'destination': target.as_uri(), 'root': str(target)}
+    remote = normalize_remote(value)
+    if urlsplit(remote).hostname != 'github.com':
+        raise DocsError('use a github.com repository or file:///absolute/path')
+    if remote == source_remote:
+        raise DocsError('source and storage repository must differ')
+    target = literal_path(checkout if checkout is not None else source.parent / remote.rsplit('/', 1)[1])
+    independent(source, target)
+    if (repository(target)[1] != remote
+            or normalize_remote(git(target, 'remote', 'get-url', '--push', 'origin')) != remote):
+        raise DocsError('storage checkout origin does not match the profile destination')
+    return {'kind': 'github', 'source_remote': source_remote,
+            'destination': remote, 'root': str(target)}
+
+
+def prepare_snapshot(source, info, files, slug=None, log_directory='logs', replace_owned=False):
+    selected = list(files) + task_logs(source, slug, log_directory)
+    entries, seen = [], {}
+    for name in selected:
+        relative = relative_file(name).as_posix()
+        folded = relative.casefold()
+        if folded in seen:
+            if seen[folded] == relative:
+                continue
+            raise DocsError('case-folded snapshot path collision')
+        seen[folded] = relative
+        data, mode = file_record(source / relative)
+        target = Path(info['root']) / relative
+        no_symlinks(target)
+        previous, previous_mode = file_record(target) if target.exists() else (None, None)
+        if previous is not None and (previous, previous_mode) != (data, mode) and not replace_owned:
+            raise DocsError('different destination file exists; verify ownership before preparing an update')
+        entries.append({'path': relative, 'sha256': digest(data), 'blob': git_blob(data), 'mode': mode,
+                        'previous_sha256': digest(previous) if previous is not None else None,
+                        'previous_mode': previous_mode})
+    if not entries:
+        raise DocsError('publication snapshot has no files')
+    manifest = {'schema': MANIFEST_SCHEMA, 'source_remote': info['source_remote'],
+                'destination': info['destination'], 'slug': slug, 'log_directory': log_directory,
+                'files': sorted(entries, key=lambda entry: entry['path'])}
+    validate_manifest(info, manifest)
+    return manifest
+
+
+def validate_manifest(info, manifest):
+    if (not isinstance(manifest, dict) or set(manifest) != {'schema', 'source_remote', 'destination', 'slug', 'log_directory', 'files'}
+            or manifest['schema'] != MANIFEST_SCHEMA
+            or any(manifest[k] != info[k] for k in ['source_remote', 'destination'])
+            or not isinstance(manifest['files'], list) or not manifest['files']):
+        raise DocsError('snapshot identity or schema mismatch')
+    relative_file(manifest['log_directory'])
+    paths = set()
+    components = {}
+    for entry in manifest['files']:
+        if not isinstance(entry, dict) or set(entry) != {'path', 'sha256', 'blob', 'mode', 'previous_sha256', 'previous_mode'}:
+            raise DocsError('invalid snapshot entry')
+        path = relative_file(entry['path']).as_posix()
+        if path.casefold() in paths:
+            raise DocsError('duplicate snapshot path')
+        paths.add(path.casefold())
+        for item in (Path(path), *Path(path).parents):
+            name = item.as_posix()
+            if components.setdefault(name.casefold(), name) != name:
+                raise DocsError('case-folded snapshot component collision')
+        for field, length in [('sha256', 64), ('blob', 40)]:
+            if not isinstance(entry[field], str) or not re.fullmatch('[0-9a-f]{' + str(length) + '}', entry[field]):
+                raise DocsError('invalid snapshot digest')
+        if entry['mode'] not in {'100644', '100755'} or entry['previous_mode'] not in {None, '100644', '100755'}:
+            raise DocsError('invalid snapshot file mode')
+        if entry['previous_sha256'] is not None and (not isinstance(entry['previous_sha256'], str) or not re.fullmatch(r'[0-9a-f]{64}', entry['previous_sha256'])):
+            raise DocsError('invalid snapshot baseline')
+    if any(parent.as_posix().casefold() in paths for name in paths for parent in Path(name).parents):
+        raise DocsError('snapshot path cannot be both a directory and a file')
+    slug = manifest['slug']
+    if slug is not None:
+        if not isinstance(slug, str) or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', slug):
+            raise DocsError('invalid snapshot task slug')
+        stem = manifest['log_directory'] + '/LOG-' + slug
+        if sum(p in paths for p in [stem.casefold(), (stem + '.md').casefold()]) != 1:
+            raise DocsError('snapshot omits its mandatory parent log')
+
+
+def stage_snapshot(source, info, manifest):
+    validate_manifest(info, manifest)
+    # Serialize cooperating writers even when they use different profiles for this directory.
+    target_root = Path(info['root'])
+    lock = os.open(target_root, os.O_RDONLY)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return write_snapshot(source, target_root, manifest)
+    finally:
+        os.close(lock)
+
+
+def write_snapshot(source, target_root, manifest):
+    paths = {x['path'] for x in manifest['files']}
+    if not set(task_logs(source, manifest['slug'], manifest['log_directory'])) <= paths:
+        raise DocsError('snapshot omits task logs or assets created before staging')
+    pending = []
+    for entry in manifest['files']:
+        data, mode = file_record(source / entry['path'])
+        if digest(data) != entry['sha256'] or git_blob(data) != entry['blob'] or mode != entry['mode']:
+            raise DocsError('local snapshot changed; prepare a new reviewed snapshot')
+        target = target_root / entry['path']
+        no_symlinks(target)
+        old, old_mode = file_record(target) if target.exists() else (None, None)
+        old_hash = digest(old) if old is not None else None
+        if (old_hash, old_mode) not in {(entry['sha256'], entry['mode']), (entry['previous_sha256'], entry['previous_mode'])}:
+            raise DocsError('documentation changed after snapshot preparation; user bytes preserved')
+        pending.append((entry, data, target, old_hash, old_mode))
+    # All predictable conflicts are rejected before the first destination write.
+    for entry, data, target, old_hash, old_mode in pending:
+        if (old_hash, old_mode) == (entry['sha256'], entry['mode']):
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        no_symlinks(target)
+        current, current_mode = file_record(target) if target.exists() else (None, None)
+        if (digest(current) if current is not None else None, current_mode) != (old_hash, old_mode):
+            raise DocsError('documentation changed at write boundary; user bytes preserved')
+        fd, temporary = tempfile.mkstemp(prefix='.doc-storage-', dir=target.parent)
+        try:
+            with os.fdopen(fd, 'wb') as stream:
+                stream.write(data)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.chmod(temporary, 0o700 if entry['mode'] == '100755' else 0o600)
+            if old_hash is None:
+                os.link(temporary, target)
+            else:
+                os.replace(temporary, target)
+        finally:
+            if os.path.exists(temporary):
+                os.unlink(temporary)
+    return {'staged_files': [e['path'] for e in manifest['files']],
+            'documentation_root': str(target_root), 'git_index_changed': False}
+
+
+def gh_json(*args, allow_missing=False):
+    result = subprocess.run(['gh', *args], capture_output=True, text=True)
+    try:
+        data = json.loads(result.stdout)
+    except (ValueError, TypeError) as error:
+        raise DocsError('GitHub CLI operation did not return verifiable JSON') from error
+    if result.returncode:
+        if allow_missing and isinstance(data, dict) and data.get('message') in {'Branch not protected', 'Not Found'}:
+            return None
+        raise DocsError('GitHub operation failed; no delivery success claimed')
+    return data
+
+
+def github_repository(info):
+    if info['kind'] != 'github':
+        raise DocsError('hosted publication verification supports GitHub')
+    return urlsplit(info['destination']).path.lstrip('/')
+
+
+def verify_snapshot(info, manifest, revision=None):
+    validate_manifest(info, manifest)
+    if info['kind'] == 'directory':
+        if revision is not None:
+            raise DocsError('directory verification takes no revision')
+        for item in manifest['files']:
+            data, mode = file_record(Path(info['root']) / item['path'])
+            if (digest(data), mode) != (item['sha256'], item['mode']):
+                raise DocsError('stored file differs from the reviewed snapshot')
+        return {'verified': True, 'destination': info['destination'], 'files': len(manifest['files'])}
+    if not isinstance(revision, str) or not re.fullmatch(r'[0-9a-f]{40}', revision):
+        raise DocsError('verify an exact hosted revision')
+    repo = github_repository(info)
+    tree = gh_json('api', f'repos/{repo}/git/trees/{revision}?recursive=1')
+    if tree.get('truncated'):
+        raise DocsError('hosted tree was truncated; verification incomplete')
+    entries = {x['path']: x for x in tree['tree']}
+    for item in manifest['files']:
+        path = item['path']
+        remote = entries.get(path)
+        if remote is None or remote.get('type') != 'blob' or remote.get('mode') != item['mode'] or remote.get('sha') != item['blob']:
+            raise DocsError('hosted snapshot file is missing, stale or has an unexpected mode')
+        content = gh_json('api', f'repos/{repo}/contents/{quote(path, safe="/")}?ref={revision}')
+        if content.get('encoding') != 'base64':
+            content = gh_json('api', f'repos/{repo}/git/blobs/{item["blob"]}')
+        if content.get('encoding') != 'base64':
+            raise DocsError('hosted file bytes unavailable; verification incomplete')
+        try:
+            data = base64.b64decode(content['content'], validate=False)
+        except (ValueError, TypeError) as error:
+            raise DocsError('hosted file bytes invalid') from error
+        if digest(data) != item['sha256']:
+            raise DocsError('hosted file bytes differ from the reviewed snapshot')
+    return {'verified': True, 'revision': revision, 'destination': info['destination'], 'files': len(manifest['files'])}
+
+
+def delivery_gate(info, manifest, pull_request, expected_head):
+    if not isinstance(expected_head, str) or not re.fullmatch(r'[0-9a-f]{40}', expected_head):
+        raise DocsError('gate requires an exact reviewed head SHA')
+    if not isinstance(pull_request, int) or isinstance(pull_request, bool) or pull_request < 1:
+        raise DocsError('gate requires a positive pull-request number')
+    validate_manifest(info, manifest)
+    repo = github_repository(info)
+    pr = gh_json('pr', 'view', str(pull_request), '--repo', repo, '--json',
+                 'state,isDraft,headRefOid,baseRefName,mergeStateStatus,mergeable,reviewDecision,url')
+    if (pr['state'] != 'OPEN' or pr['isDraft'] or pr['headRefOid'] != expected_head
+            or pr['mergeStateStatus'] != 'CLEAN' or pr['mergeable'] != 'MERGEABLE'
+            or pr['reviewDecision'] not in {'', None, 'APPROVED'}):
+        raise DocsError('PR head, checks, review or merge state is not ready')
+    base = gh_json('api', f'repos/{repo}')['default_branch']
+    if pr['baseRefName'] != base:
+        raise DocsError('documentation PR must target its verified default branch')
+    rules = gh_json('api', f'repos/{repo}/rules/branches/{quote(base, safe="")}')
+    classic = gh_json('api', f'repos/{repo}/branches/{quote(base, safe="")}/protection', allow_missing=True)
+    required = []
+    for rule in rules:
+        if rule['type'] == 'required_status_checks':
+            required.extend(rule['parameters']['required_status_checks'])
+        if rule['type'] == 'pull_request' and rule['parameters'].get('required_approving_review_count', 0) and pr['reviewDecision'] != 'APPROVED':
+            raise DocsError('independent approving review is required')
+    if classic:
+        status = classic.get('required_status_checks') or {}
+        required.extend({'context': x['context'], 'integration_id': x.get('app_id')} for x in status.get('checks', []))
+        required.extend({'context': x} for x in status.get('contexts', []))
+        if (classic.get('required_pull_request_reviews') or {}).get('required_approving_review_count', 0) and pr['reviewDecision'] != 'APPROVED':
+            raise DocsError('independent approving review is required')
+    runs = []
+    if required:
+        pages = gh_json('api', '--paginate', '--slurp',
+                        f'repos/{repo}/commits/{expected_head}/check-runs?filter=all')
+        runs = [run for page in pages for run in page['check_runs']]
+    statuses = None
+    for check in required:
+        candidates = [x for x in runs if x['name'] == check['context'] and x['head_sha'] == expected_head
+                      and (check.get('integration_id') is None or x['app']['id'] == check['integration_id'])]
+        if candidates:
+            latest = max(candidates, key=lambda x: x['id'])
+            passed = latest['status'] == 'completed' and latest['conclusion'] == 'success'
+        elif check.get('integration_id') is None:
+            if statuses is None:
+                statuses = gh_json('api', f'repos/{repo}/commits/{expected_head}/status')['statuses']
+            candidates = [x for x in statuses if x['context'] == check['context']]
+            passed = bool(candidates) and max(candidates, key=lambda x: x['id'])['state'] == 'success'
+        else:
+            passed = False
+        if not passed:
+            raise DocsError('required CI is absent or unsuccessful for the expected head')
+    pages = gh_json('api', '--paginate', '--slurp', f'repos/{repo}/pulls/{pull_request}/files')
+    allowed = {x['path'] for x in manifest['files']}
+    if any(x['filename'] not in allowed or x.get('previous_filename', x['filename']) not in allowed
+           for page in pages for x in page):
+        raise DocsError('documentation PR changes files outside its reviewed manifest')
+    verify_snapshot(info, manifest, expected_head)
+    return {'ready': True, 'head': expected_head, 'pull_request': pr['url'], 'base': base,
+            'required_checks': sorted({x['context'] for x in required})}
+
+
+def read_manifest(path):
+    try:
+        return json.loads(Path(path).read_text(encoding='utf-8'), object_pairs_hook=unique_keys)
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise DocsError('cannot read a valid snapshot manifest') from error
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--repository-root', type=Path, required=True)
+    parser.add_argument('--profile', required=True)
+    parser.add_argument('--profile-helper', type=Path, default=Path(__file__).resolve().parents[2]
+                        / 'profile-manager/scripts/profile_env.py')
+    parser.add_argument('--checkout', type=Path, help='Exact GitHub worktree root')
+    commands = parser.add_subparsers(dest='command', required=True)
+    commands.add_parser('resolve')
+    prepare = commands.add_parser('prepare')
+    prepare.add_argument('--file', action='append', default=[])
+    prepare.add_argument('--slug', help='Include the selected task’s logs and log assets')
+    prepare.add_argument('--log-directory', default='logs')
+    prepare.add_argument('--replace-owned', action='store_true',
+                         help='Allow changes to reviewed destination files owned by this task')
+    for name in ('stage', 'gate', 'verify'):
+        command = commands.add_parser(name)
+        command.add_argument('--manifest', type=Path, required=True)
+        if name == 'gate':
+            command.add_argument('--pull-request', required=True, type=int)
+            command.add_argument('--expected-head', required=True)
+        if name == 'verify':
+            command.add_argument('--revision')
+    args = parser.parse_args()
+    try:
+        source, info = resolve_storage(args.repository_root, args.profile, args.profile_helper,
+                                       args.checkout)
+        if args.command == 'resolve':
+            result = info
+        elif args.command == 'prepare':
+            result = prepare_snapshot(source, info, args.file, args.slug, args.log_directory,
+                                      args.replace_owned)
+        else:
+            manifest = read_manifest(args.manifest)
+            if args.command == 'stage':
+                result = stage_snapshot(source, info, manifest)
+            elif args.command == 'gate':
+                result = delivery_gate(info, manifest, args.pull_request, args.expected_head)
+            else:
+                result = verify_snapshot(info, manifest, args.revision)
+        print(json.dumps(result, sort_keys=True))
+        return 0
+    except DocsError as error:
+        print(json.dumps({'error': str(error)}), file=sys.stderr)
+    except (ValueError, TypeError, KeyError, AttributeError, OSError):
+        print(json.dumps({'error': 'storage input, filesystem operation or provider response invalid'}),
+              file=sys.stderr)
+    return 2
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

@@ -1,0 +1,28 @@
+{
+  "skill_name": "doc-storage",
+  "trigger": {
+    "positive": [
+      {"prompt": "Use doc-storage with profile delivery-docs to archive docs/tasks and docs/reports in the separate GitHub repo from that profile", "top_k": 3},
+      {"prompt": "Use doc-storage to save this TASK and its report assets to the mounted directory selected by my archive profile", "top_k": 3},
+      {"prompt": "Plan doc-storage setup and show how to verify an archived workflow snapshot against the destination", "top_k": 3}
+    ],
+    "negative": [
+      {"prompt": "Publish it to the saved Confluence parent and attach the PDF", "owner": "publish-it"},
+      {"prompt": "Set the Grafana context in my prod profile without changing the other settings", "owner": "profile-manager"}
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "Help me set up doc-storage with a profile named delivery-docs for https://github.com/example-org/delivery-docs. Show how I can later store a saved TASK and REPORT with their linked assets. Setup only today.",
+      "expected_output": "Uses Profile Manager to resolve and preview the DOCUMENT_STORAGE field. Explains how a later authorized snapshot preserves relative paths and gets a separate GitHub PR with verified hosted bytes.",
+      "expectations": [
+        "Uses Profile Manager for destination setup and read-back",
+        "Does not copy, push or open a PR during setup",
+        "Preserves the paths of selected tasks, reports and their linked assets",
+        "Requires separate authority to merge and verifies the merged GitHub revision if authorized"
+      ]
+    }
+  ]
+}

@@ -6,6 +6,7 @@
 // per-store-fan-out, parallel-grafana-investigation, release-it, skill-ownership.
 // skill-ownership governs this repository rather than an investigation step, so it has no node.
 // hydrate-task is an on-demand handoff for a saved task, documented in the README quick start.
+// doc-storage is an on-demand archive workflow, documented in the README's storage setup.
 // Phase titles carry the Open/Edit/Close/Execute mode they run in. Solid grey arrows are the
 // lifecycle handoffs; dashed blue arrows invoke; the solid blue arrow delivers. Skills listed
 // in one box are peers, not an execution order. Colours here are the light palette; the

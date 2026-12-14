@@ -18,7 +18,7 @@ class DistributionTests(unittest.TestCase):
         lock = json.loads((ROOT / 'policy/skill-sync/workflow-skills.json').read_text())
         self.assertEqual(lock['upstream'], 'https://github.com/orenlion1/workflow-skills')
         workflow = {
-            'hydrate-task', 'open-edit-close-execute', 'profile-manager', 'publish-it',
+            'doc-storage', 'hydrate-task', 'open-edit-close-execute', 'profile-manager', 'publish-it',
             'release-it', 'token-usage', 'workflow-artifact-naming',
         }
         self.assertEqual(set(lock['packages']), ACCESS | workflow)
