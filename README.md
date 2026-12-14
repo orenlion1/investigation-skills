@@ -298,11 +298,15 @@ Then ask for a transfer using your saved artifact paths:
 
 ```text
 Use doc-storage with profile delivery-docs to store docs/tasks/TASK-checkout.md
-and docs/reports/REPORT-checkout.md with the report's linked assets.
+and docs/reports/REPORT-checkout.md with the report's linked assets
+under the dated task name 2026-12-14-checkout.
 ```
 
-Doc Storage opens a PR in `delivery-docs` with the same `docs/tasks/` and
-`docs/reports/` paths. A separate merge instruction authorizes merging that PR.
+Doc Storage opens a PR in `delivery-docs` under
+`investigation-skills/2026-12-14-checkout/`. The selected `docs/tasks/`,
+`docs/reports/`, logs, and assets retain their paths inside that folder. Other
+source repositories use their own names. Reuse the dated task name for updates.
+A separate merge instruction authorizes merging that PR.
 
 For Bitbucket Cloud, set `DOCUMENT_STORAGE` to the repository URL or a branch URL such as
 `https://bitbucket.org/example-org/observability-config/src/master/`. If Ignition cloned the

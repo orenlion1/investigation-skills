@@ -5,6 +5,7 @@
       {"prompt": "Use doc-storage with profile delivery-docs to archive docs/tasks and docs/reports in the separate GitHub repo from that profile", "top_k": 3},
       {"prompt": "Use doc-storage to save this TASK and its report assets to the mounted directory selected by my archive profile", "top_k": 3},
       {"prompt": "Use doc-storage with my profile to archive the selected task in a Bitbucket Cloud repository cloned by Ignition", "top_k": 3},
+      {"prompt": "Use doc-storage to put this task into delivery-docs under the source repository name and its dated task folder", "top_k": 3},
       {"prompt": "Plan doc-storage setup and show how to verify an archived workflow snapshot against the destination", "top_k": 3}
     ],
     "negative": [
@@ -21,7 +22,7 @@
       "expectations": [
         "Uses Profile Manager for destination setup and read-back",
         "Does not copy, push or open a PR during setup",
-        "Preserves the paths of selected tasks, reports and their linked assets",
+        "Places the snapshot under the source repository and dated task name while preserving the relative paths of its files",
         "Requires separate authority to merge and verifies the merged GitHub revision if authorized"
       ]
     }

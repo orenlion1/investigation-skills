@@ -2,7 +2,7 @@
 name: doc-storage
 description: 'Configure profile-backed document storage and store selected workflow TASK, REPORT, log and asset snapshots in a separate GitHub or Bitbucket repository or filesystem data store. Use when setting up doc-storage, archiving snapshots, or verifying stored files.'
 metadata:
-  version: "0.1.9"
+  version: "0.1.10"
 ---
 
 # Doc Storage
@@ -10,7 +10,8 @@ metadata:
 ## Overview
 
 Store selected working documents and their supporting files in a profile-selected destination.
-Keep source-relative paths so links between artifacts still work. Workflow Artifact Naming
+Place each snapshot under the source repository name and the dated task name. Preserve
+source-relative paths inside that folder so links between artifacts still work. Workflow Artifact Naming
 owns working locations. Use the host's publication workflow for audience-facing report
 publication such as Confluence.
 
@@ -31,7 +32,9 @@ preview the profile update and read it back. Accept a GitHub or Bitbucket reposi
 For an explicit request to store documents, resolve the profile using the
 [helper](scripts/doc_storage.py). A saved destination supplies configuration; the current request
 must authorize the transfer. Select exact source-relative files and related assets from the
-same saved snapshot. Honor the host's editor barrier, disclosure checks and asset selections.
+same saved snapshot. Supply the stable `--task-name YYYY-MM-DD-task-slug` when preparing it.
+Use the task’s recorded date and slug. For an undated task, use the date of its first archive.
+Reuse that name for subsequent snapshots. Honor the host's editor barrier, disclosure checks and asset selections.
 Keep credentials, raw transcripts and unrelated files outside the snapshot.
 
 Use `prepare` to review the file set, destination and baselines, `stage` to copy those bytes,

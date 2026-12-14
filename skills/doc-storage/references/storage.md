@@ -50,7 +50,7 @@ of saving a profile. GitHub CLI is only needed for hosted repository checks and 
 ```bash
 storage=(python3 -B skills/doc-storage/scripts/doc_storage.py --repository-root . --profile delivery-docs)
 "${storage[@]}" resolve
-"${storage[@]}" prepare --file docs/tasks/TASK-example.md \
+"${storage[@]}" prepare --task-name 2026-12-14-example --file docs/tasks/TASK-example.md \
   --file docs/reports/REPORT-example.md \
   --file docs/reports/assets/example.svg > "$snapshot"
 "${storage[@]}" stage --manifest "$snapshot"
@@ -60,9 +60,30 @@ Set `snapshot` to a private temporary file before the example and add the verifi
 `storage` when needed. Only pass `--slug` for a task whose parent log is part of the authorized
 snapshot. With that flag the helper also selects matching per-ticket logs and task log assets
 from `--log-directory` (default `logs`). All paths are source-relative, including the log directory.
-The resulting layout starts at the destination root, for example `docs/tasks` and
-`docs/reports` with their corresponding assets. Verify source ownership if several sources share
-one store.
+The manifest records an archive prefix of `<source-repository>/<YYYY-MM-DD-task-slug>`.
+The source name comes from the Git origin, or the only configured remote when there is no
+origin. For a local-only repository or a checkout with several remotes and no origin, use
+the name of the primary checkout. The destination provider does not determine the source name.
+
+Use the task's original date and slug when available. For an undated task, use a stable date
+and name chosen for its first archive. A later revision uses the same `--task-name` so it
+updates the same folder. Review ownership if two sources share a repository name.
+
+For a source called `source-repo` and the example above, the selected files go under:
+
+```text
+delivery-docs/
+  source-repo/
+    2026-12-14-example/
+      docs/
+      logs/
+      README.md
+```
+
+A log directory or README is included when the selected snapshot contains it. Relative links
+between selected files stay valid. A manifest prepared before dated folders were introduced
+can still verify previously delivered bytes. Prepare a new dated manifest to stage or merge
+a new snapshot.
 
 ## Deliver and verify
 
