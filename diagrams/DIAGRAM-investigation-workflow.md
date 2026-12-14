@@ -16,8 +16,10 @@ boxed integrations, shaded groups, and matching theme palettes. Solid arrows
 show activity handoffs, including Report → Publish. Publication requires
 separate authorization. The investigation activity artifacts are `TASK.md`, the saved task,
 findings and evidence, and Markdown/PDF reports, respectively. Dashed arrows
-from Investigate show invocation of `aws-mcp`, `gcx-cli`, `slack-mcp`, and
-`rovo-dev-mcp` as needed for the task, without ordering the integrations. Saving
+from Investigate show invocation of the AWS, Grafana, Slack, and Atlassian integrations as needed.
+The AWS path combines direct AWS MCP reads with the default Ops Agent prompt. An explicit opt-out
+skips the prompt. The [AWS Ops Agent workflow](../skills/investigation-delivery/references/aws-ops-agent.md)
+defines how the AWS branch or inline execution sends it. Saving
 and closing the editor starts the execution continuation after supplied checks
 succeed and the saved task is reread. New tasks receive their title-derived
 `TASK-{slug}.md` name; existing tasks keep their established names. At least one

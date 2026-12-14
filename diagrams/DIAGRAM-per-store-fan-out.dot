@@ -22,7 +22,7 @@ digraph PerStoreFanOut {
   subgraph cluster_parallel {
     label="Parallel read-only store agents"; labeljust=l; labelloc=b; style=filled;
     gcx [shape=box, label="Grafana agent\ngcx queries"];
-    aws [shape=box, label="AWS agent\nAWS MCP queries"];
+    aws [shape=box, label="AWS agent\nAWS MCP queries\nAWS Ops Agent prompt"];
     rovo [shape=box, label="Atlassian agent\nRovo Dev MCP queries"];
     slack [shape=box, label="Slack agent\nSlack MCP reads"];
     { rank=same; gcx; aws; rovo; slack; }
@@ -46,5 +46,5 @@ digraph PerStoreFanOut {
   aws -> relate [label="  candidate evidence", headport=n];
   rovo -> relate [label="  candidate evidence", headport=n];
   slack -> relate [label="  candidate evidence", headport=ne];
-  relate -> launch [label="  next query per finding", style=dashed, constraint=false];
+  relate -> launch [label="  next query per finding", style=dashed, constraint=false, headport=e];
 }
