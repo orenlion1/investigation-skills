@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="DIAGRAM-investigation-overview-dark.png">
-  <img src="DIAGRAM-investigation-overview-light.png" alt="One checkout-latency incident followed along two paths: by hand in one chat session, where stores are read separately, related from memory and the conclusion is pasted into Slack without evidence; and with Investigation Skills, where a task file drives parallel reads, the signals line up on one UTC timeline that narrows to pull request 412's per-item reads, and the report labels each claim verified, inferred or proposed with evidence IDs.">
+  <img src="DIAGRAM-investigation-overview-light.png" alt="One checkout-latency incident followed along two paths: by hand in one chat session, where stores are read separately, related from memory and the conclusion is pasted into Slack without evidence; and with Investigation Skills, where a task file drives parallel reads and the AWS branch prompts AWS Ops Agent, the signals line up on one UTC timeline that narrows to pull request 412's per-item reads, and the report labels each claim verified, inferred or proposed with evidence IDs.">
 </picture>
 
 The README's opening figure states the problem and the solution through one worked example,

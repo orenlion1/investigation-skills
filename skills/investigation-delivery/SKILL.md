@@ -9,7 +9,7 @@ description: "Render local HTML investigation reports from saved canonical findi
 
 Read [host integration](references/host-integration.md) for task continuations and provider routing.
 
-For requested incident prompts, follow the [AWS Ops Agent workflow](references/aws-ops-agent.md).
+Follow the [AWS Ops Agent workflow](references/aws-ops-agent.md) in AWS investigations.
 
 Own the shared investigation timing and delivery workflow, independently of task editing.
 Read the [delivery contract](references/delivery-contract.md) before setup or handoff.

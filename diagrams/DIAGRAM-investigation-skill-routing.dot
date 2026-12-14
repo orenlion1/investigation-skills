@@ -46,6 +46,7 @@ digraph InvestigationSkillRouting {
         <TR><TD ALIGN="LEFT"><FONT COLOR="#0b4f8a"><B>Resources · read-only</B></FONT></TD></TR>
         <TR><TD ALIGN="LEFT">Grafana CLI</TD></TR>
         <TR><TD ALIGN="LEFT">AWS MCP</TD></TR>
+        <TR><TD ALIGN="LEFT">AWS Ops Agent prompt</TD></TR>
         <TR><TD ALIGN="LEFT">Slack MCP</TD></TR>
         <TR><TD ALIGN="LEFT">Rovo Dev MCP</TD></TR>
         <TR><TD ALIGN="LEFT">Source Investigation</TD></TR>

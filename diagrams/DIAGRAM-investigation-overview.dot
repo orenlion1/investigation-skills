@@ -61,6 +61,7 @@ digraph InvestigationOverview {
       <TABLE BORDER="1" COLOR="#0072b2" BGCOLOR="#ffffff" CELLBORDER="0" CELLSPACING="4" CELLPADDING="5" STYLE="ROUNDED" WIDTH="404" HEIGHT="140">
         <TR><TD ALIGN="LEFT"><B>1 · Describe it once; each store is read in parallel</B></TD></TR>
         <TR><TD ALIGN="LEFT" BGCOLOR="#eaeef2" WIDTH="392"><FONT FACE="Menlo" POINT-SIZE="11.5">docs/tasks/TASK-checkout-latency.md<BR ALIGN="LEFT"/>- Grafana context: prod<BR ALIGN="LEFT"/>- AWS account: team-readonly · us-east-1<BR ALIGN="LEFT"/>- Repo: checkout-service<BR ALIGN="LEFT"/>- Slack channel: #checkout-support<BR ALIGN="LEFT"/></FONT></TD></TR>
+        <TR><TD ALIGN="LEFT">AWS MCP reads run alongside the Ops Agent prompt.</TD></TR>
       </TABLE>>];
 
     skills_relate [label=<

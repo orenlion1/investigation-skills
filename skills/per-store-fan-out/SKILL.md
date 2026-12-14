@@ -60,7 +60,7 @@ never create duplicate ordinary store agents.
 | Store | Integration skill | Covers |
 | --- | --- | --- |
 | Grafana | gcx-cli | Datasources, dashboards, alerts, metrics, logs, traces |
-| AWS | aws-mcp | Regional resource reads and [requested Ops Agent prompts](../investigation-delivery/references/aws-ops-agent.md) |
+| AWS | aws-mcp | Regional reads and [Ops Agent investigation prompts](../investigation-delivery/references/aws-ops-agent.md) |
 | Atlassian | rovo-dev-mcp | Bitbucket, Jira and Confluence; repository code ownership follows the repository workflow below |
 | Slack | slack-mcp | Named channels and threads |
 

@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="DIAGRAM-per-store-fan-out-dark.png">
-  <img src="DIAGRAM-per-store-fan-out-light.png" alt="The task's Resources name the stores in scope; the parent resolves shared inputs, invokes rhyming issue search for configured historical endpoints, and launches one read-only agent per store in parallel; their candidate evidence is related on the shared timeline, material claims are verified, and findings, gaps, and limitations are reported. Findings route back as the next query.">
+  <img src="DIAGRAM-per-store-fan-out-light.png" alt="The task's Resources name the stores in scope; the parent resolves shared inputs, invokes rhyming issue search for configured historical endpoints, and launches one read-only agent per store in parallel. The AWS agent runs AWS MCP queries and sends the AWS Ops Agent prompt; their candidate evidence is related on the shared timeline, material claims are verified, and findings, gaps, and limitations are reported. Findings route back as the next query.">
 </picture>
 
 After resolving shared inputs, the parent invokes
@@ -24,6 +24,9 @@ agent. Ovals identify activities; boxes identify the invoked historical-search s
 Fan-out is the default for tasks whose Resources name more than one store and
 may be disabled by the user. Only named stores get an agent; the orchestrating
 session alone relates, verifies, and reports, treating agent output as leads.
+The AWS branch sends the default Ops Agent prompt alongside direct reads for AWS investigations.
+The orchestrator sends it inline when fan-out is inactive. An explicit opt-out skips the prompt.
+See the [AWS Ops Agent workflow](../skills/investigation-delivery/references/aws-ops-agent.md).
 Every Grafana query request nests the parallel Grafana workflow inside the Grafana
 branch, including non-alert telemetry and inventory reads. This illustrates the
 documented workflow, not an executed investigation; sub-agents never mutate,

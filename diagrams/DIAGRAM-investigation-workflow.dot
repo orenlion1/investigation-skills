@@ -20,7 +20,7 @@ digraph InvestigationWorkflow {
 
   subgraph cluster_integrations {
     label="Investigation integrations"; labeljust=l; labelloc=b; style=filled;
-    aws_mcp [shape=box, label="aws-mcp"];
+    aws_mcp [shape=box, label="AWS MCP reads\nAWS Ops Agent prompt"];
     gcx_cli [shape=box, label="gcx-cli"];
     slack_mcp [shape=box, label="slack-mcp"];
     rovo_dev_mcp [shape=box, label="rovo-dev-mcp"];
