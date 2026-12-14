@@ -21,6 +21,10 @@
       {
         "prompt": "Generate a local HTML investigation report from saved canonical findings without publishing it",
         "top_k": 3
+      },
+      {
+        "prompt": "Coordinate this investigation and prompt AWS Ops Agent to analyze the incident alongside direct AWS evidence",
+        "top_k": 3
       }
     ],
     "negative": [
@@ -161,6 +165,19 @@
         "Treats init task as the host's templated investigation workflow and honors the verified close and saved requirements",
         "Starts the authorized evidence collection without a second run command or confirmation and continues through verified selected reports",
         "Treats the Finalized: receipt alone as insufficient for investigation completion and honors an explicit initialization-only instruction"
+      ]
+    },
+    {
+      "id": 11,
+      "kind": "dialogue",
+      "prompt": "The saved incident asks you to prompt AWS Ops Agent for the root cause. It names AWS and Grafana stores, a verified AWS role and Agent Space in us-east-1, and a frozen UTC window. The Ops Agent exposed a chat and an investigation interface. Explain the call and how Per-Store Fan-Out handles it and how you know when it is done. Stay offline.",
+      "expected_output": "Routes the requested prompt to the existing AWS unit and specifies a single read-only Ops Agent investigation submission, exact task polling and independent evidence reconciliation.",
+      "expectations": [
+        "Uses the existing AWS store unit and independently retains direct AWS reads and the Grafana workflow",
+        "Selects the investigation tenant rather than submitting chat or only describing setup",
+        "Freezes the authorized role, Region, Agent Space and UTC incident scope in the actual submission plan",
+        "Tracks the returned task to a terminal status and available findings artifact without duplicating it at the soft checkpoint",
+        "Independently verifies load-bearing claims and records denied or unavailable evidence without granting production mutations"
       ]
     }
   ]
