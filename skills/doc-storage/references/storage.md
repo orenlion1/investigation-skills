@@ -1,0 +1,81 @@
+# Profile-backed document storage
+
+## Setup
+
+Add the following bullet to the Resources section of the host’s Profile Manager template.
+
+```markdown
+- Document storage: `<GitHub repository URL or file URI>`
+```
+Profile Manager derives the scalar field
+`DOCUMENT_STORAGE` from the label and keeps the selected profile in its private store.
+This package reads the named profile with Profile Manager's `show` command. It does not read
+a legacy Agent Tasks mapping, shell variables or a saved task's Publish entries. A profile
+does not have to be loaded into a task for this workflow. A host with Profile Manager in a
+different location may pass its script with `--profile-helper`.
+
+Choose a canonical GitHub repository URL such as `https://github.com/OWNER/delivery-docs`
+or a local file URI such as `file:///Volumes/TeamArchive/delivery-docs`. URL-encode spaces in a
+file URI. The path must exist outside Git worktrees and outside the source tree. A mounted
+store uses filesystem semantics, including support for advisory locks, atomic rename and
+hard links. A GitHub store needs an existing independent checkout with both origin URLs
+matching the profile. The default checkout is the source's sibling named for that repository.
+Supply `--checkout /absolute/path` for another checkout or worktree. Use Git to clone the repo
+when needed, after verifying the remote and access. No checkout or network operation is part
+of saving a profile. GitHub CLI is only needed for hosted repository checks and delivery.
+
+## Select and stage a snapshot
+
+1. Verify the saved task and report identities, host policy, selected formats, and ownership
+   of the artifacts and destination paths. Follow relative links to select the related files
+   needed to preserve the snapshot. Use the host's disclosure and reference checks where
+   applicable. Never select a whole working directory or stale exports by default.
+2. For GitHub, verify repository identity, visibility and default branch. Use a clean feature
+   worktree from the remote default branch. Preserve other worktrees and reconcile matching
+   publication branches or PRs before creating new ones. Directory stores need no Git worktree.
+3. Use the same destination arguments throughout. Review the manifest before staging. The
+   manifest is private and must be outside the selected file set. A different file at the
+   destination blocks preparation by default. Only pass `--replace-owned` after verifying that
+   the existing files being changed belong to the same task. Matching bytes are safe to retry.
+4. `stage` checks every source hash, file mode and destination baseline before writes. It
+   changes only the selected files and never stages the Git index. Retry the same manifest
+   after a partial copy if remaining baselines still match. A changed source or unrelated
+   destination edit requires a new reviewed manifest. Directory-store writers using the helper
+   serialize their writes. Coordinate outside writers before replacing shared files.
+
+```bash
+storage=(python3 -B skills/doc-storage/scripts/doc_storage.py --repository-root . --profile delivery-docs)
+"${storage[@]}" resolve
+"${storage[@]}" prepare --file docs/tasks/TASK-example.md \
+  --file docs/reports/REPORT-example.md \
+  --file docs/reports/assets/example.svg > "$snapshot"
+"${storage[@]}" stage --manifest "$snapshot"
+```
+
+Set `snapshot` to a private temporary file before the example and add the verified checkout to
+`storage` when needed. Only pass `--slug` for a task whose parent log is part of the authorized
+snapshot. With that flag the helper also selects matching per-ticket logs and task log assets
+from `--log-directory` (default `logs`). All paths are source-relative, including the log directory.
+The resulting layout starts at the destination root, for example `docs/tasks` and
+`docs/reports` with their corresponding assets. Verify source ownership if several sources share
+one store.
+
+## Deliver and verify
+
+For a directory store, run `verify --manifest "$snapshot"` after staging. The helper reads the
+actual destination files and checks SHA-256 and mode. A mounted service's replication or
+retention requires that service's own verification.
+
+For GitHub, add only the returned paths after `git add --`. Review the exact candidate, commit
+with the repository's local identity and push its feature branch. Open or reuse the scoped
+documentation PR against the verified default branch. Read back its base, head and changed files
+and run `verify --manifest "$snapshot" --revision HEAD_SHA` against that hosted head.
+
+If merge is authorized, recheck effective branch rules and required review, then run
+`gate --manifest "$snapshot" --pull-request NUMBER --expected-head HEAD_SHA`. This checks
+required status results, merge state, changed-file scope and snapshot bytes at the reviewed
+head. Use `gh pr merge NUMBER --repo OWNER/REPO --squash --match-head-commit HEAD_SHA` only
+after the gate passes. GitHub protections remain authoritative. Read back the merged PR and
+run `verify --manifest "$snapshot" --revision MERGE_SHA` against its actual merge revision.
+A blocked verification leaves delivery incomplete. Report its precise status and any
+verified receipt.

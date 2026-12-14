@@ -22,6 +22,7 @@ holds.
 | Investigation report layout (key findings, proposed remediation and headline graphs first), Evidence index, `Source:` snapshot, citation discipline, and data-pattern-graph coverage | [Report Authoring](skills/report-authoring/SKILL.md) |
 | Tracing an investigated problem to source code: cross-repository tracing, root cause, fix proposal, deployed-revision verification | [Source Investigation](skills/source-investigation/SKILL.md) |
 | `publish it`, `publish-it`, authorized task/report publication to one or more Confluence pages and GitHub or Bitbucket repositories | [Publish It](skills/publish-it/SKILL.md) |
+| Store selected task, report, log and asset snapshots in a profile-selected repository or directory | [Doc Storage](skills/doc-storage/SKILL.md) |
 | Atlassian authentication, connectivity, resource probes, and Bitbucket/Jira/Confluence discovery | [Rovo Dev MCP](skills/rovo-dev-mcp/SKILL.md) |
 | AWS MCP authentication, connectivity, and read-only AWS troubleshooting | [AWS MCP](skills/aws-mcp/SKILL.md) |
 | AWS architecture, topology, and data-flow diagrams | [AWS Architecture Diagrams](skills/aws-architecture-diagrams/SKILL.md) |

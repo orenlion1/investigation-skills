@@ -617,9 +617,13 @@ class ProfileStoreTests(unittest.TestCase):
         fields = {field['field']: field for field in schema['fields']}
         self.assertEqual(schema['template'], 'templates/TASK.md')
         self.assertEqual(set(fields), {'REPO', 'ARTIFACT_REPO', 'SLACK_CHANNEL', 'AWS_ACCOUNT', 'AWS_REGION',
-                                       'GRAFANA_CONTEXT', 'GRAFANA_IRM_CONTEXT', 'ALERT', 'ALERT_UID', 'PUBLISH', 'RHYMING_ENDPOINTS', 'RHYMING_HISTORICAL_WINDOW_DAYS', 'GENERATE_HTML', 'GENERATE_MARKDOWN', 'GENERATE_PDF', 'GRAFANA_ASSISTANT', 'FAN_OUT', 'HTML_THEME'})
+                                       'GRAFANA_CONTEXT', 'GRAFANA_IRM_CONTEXT', 'ALERT', 'ALERT_UID', 'PUBLISH',
+                                       'DOCUMENT_STORAGE', 'RHYMING_ENDPOINTS', 'RHYMING_HISTORICAL_WINDOW_DAYS',
+                                       'GENERATE_HTML', 'GENERATE_MARKDOWN', 'GENERATE_PDF',
+                                       'GRAFANA_ASSISTANT', 'FAN_OUT', 'HTML_THEME'})
         self.assertEqual(fields['REPO']['label'], 'Repo (Bitbucket/Github)')
         self.assertEqual(fields['ARTIFACT_REPO']['label'], 'Artifact repo')
+        self.assertEqual(fields['DOCUMENT_STORAGE']['label'], 'Document storage')
         self.assertEqual(fields['ALERT_UID']['requires'], 'ALERT')
         self.assertIsNone(fields['ALERT']['requires'])
 
@@ -849,7 +853,7 @@ class ProfileStoreTests(unittest.TestCase):
                   if line.startswith('- ') and not line.startswith('- [')]
         self.assertEqual(labels, [
             'Repo (Bitbucket/Github)', 'Artifact repo', 'Slack channel', 'AWS account', 'AWS region',
-            'Grafana context', 'Grafana IRM context', 'Alert', 'Publish',
+            'Grafana context', 'Grafana IRM context', 'Alert', 'Publish', 'Document storage',
             'Rhyming endpoints', 'Rhyming historical window days', 'Grafana Assistant',
             'Generate Markdown', 'Generate HTML', 'HTML theme', 'Generate PDF', 'Fan-out'])
 

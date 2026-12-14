@@ -277,6 +277,38 @@ fails, the others still publish.
   was recorded. Republish a revised report rather than editing a page or
   branch away from its evidence.
 
+## Store working documents in a separate repository
+
+Use [Doc Storage](skills/doc-storage/SKILL.md) to keep selected task and report snapshots
+in a repository such as `delivery-docs`. Create or choose a repository you can write to,
+then clone it beside this checkout. Substitute your GitHub organization in this example.
+
+```bash
+git clone https://github.com/OWNER/delivery-docs.git ../delivery-docs
+profile=(python3 -B skills/profile-manager/scripts/profile_env.py --repository-root .)
+"${profile[@]}" schema
+"${profile[@]}" set --profile delivery-docs \
+  --field 'DOCUMENT_STORAGE=https://github.com/OWNER/delivery-docs' --dry-run
+"${profile[@]}" set --profile delivery-docs \
+  --field 'DOCUMENT_STORAGE=https://github.com/OWNER/delivery-docs'
+"${profile[@]}" show --profile delivery-docs
+```
+
+Then ask for a transfer using your saved artifact paths:
+
+```text
+Use doc-storage with profile delivery-docs to store docs/tasks/TASK-checkout.md
+and docs/reports/REPORT-checkout.md with the report's linked assets.
+```
+
+Doc Storage opens a PR in `delivery-docs` with the same `docs/tasks/` and
+`docs/reports/` paths. A separate merge instruction authorizes merging that PR.
+For a directory store, save a profile with
+`DOCUMENT_STORAGE=file:///Volumes/TeamArchive/delivery-docs` and use it with the
+same request. The directory must already exist. See the
+[storage procedure](skills/doc-storage/references/storage.md) for verification and updates.
+The profile selects a destination, and each transfer starts when you ask for it.
+
 ## Skills
 
 | Skill | Responsibility |
@@ -297,6 +329,7 @@ fails, the others still publish.
 | [AWS Architecture Diagrams](skills/aws-architecture-diagrams/SKILL.md) | AWS architecture and data-flow diagrams. |
 | [Token Usage](skills/token-usage/SKILL.md) | Report duration and token totals. |
 | [Publish It](skills/publish-it/SKILL.md) | Publish tasks and reports to Confluence pages and GitHub or Bitbucket repositories. |
+| [Doc Storage](skills/doc-storage/SKILL.md) | Store selected working-document snapshots in a profile-selected GitHub repository or directory. |
 | [AWS MCP](skills/aws-mcp/SKILL.md) | AWS sign-in and read-only queries. |
 | [Grafana CLI](skills/gcx-cli/SKILL.md) | `gcx` setup, sign-in, and read-only queries. |
 | [Slack MCP](skills/slack-mcp/SKILL.md) | Slack access and diagnosis. |
