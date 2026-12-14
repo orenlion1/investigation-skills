@@ -68,7 +68,8 @@
       "0426a5afbd14aa76a443fd1e90ba822ad95f02994b0a5a33d7422564af652716",
       "77bbcdf450115b714db48d8b6d7d411ccf155674e0826089ae6e166457ae6f8d",
       "e90eb57becc24e6696f20e4aacd3fdd6a4ef120a79e277e454de41744169ab25",
-      "ae67603d11974d7dc30b336317a5c19541d01218b2061fc61b0bae12c4c7f5ff"
+      "ae67603d11974d7dc30b336317a5c19541d01218b2061fc61b0bae12c4c7f5ff",
+      "3208caeb21aedf7fe68513b81d4d458985a37017355380f84e6bdb6c352db9e2"
     ],
     "diagrams/DIAGRAM-investigation-skill-routing-light.png": [
       "4f1d162214ef09e038eebe5d1ab6aed5a6625d19af36c65ce6c93f6b1c5f5831",
@@ -83,17 +84,20 @@
       "069ce84e64c9a33f3ac7d16f3d5a5a48601af3ebafa572a4a830d3fa4f226bc6",
       "2d0ee2d82407441a2e275361a29b0e1126dc10606a99a424b9972be218c53a14",
       "d3913e3e725753b07f6f518d9234bcc182e3fa3874cf736365c2d507e4b2ee56",
-      "6c9509bfc66e0054a71fa2338bb2324b2caf222621ac4bd1d771f759f8fdd98c"
+      "6c9509bfc66e0054a71fa2338bb2324b2caf222621ac4bd1d771f759f8fdd98c",
+      "29cd5179b9c6e90027a5204fed9ef5df67f05f67627b3814064e8e52ca0208be"
     ],
     "diagrams/DIAGRAM-investigation-workflow-dark.png": [
       "6da3e55a306e7f15f8fc24b5e9461967670eac1147987ce8124f7e3af764ee76",
       "b88275a72c735444e867dd3542e671e13bf1cef0a00919533677e80f0b58cf76",
-      "811d089aaf2da62a8146b5234190dec1fb9b6e9044f7b01b90be5fde1be9185e"
+      "811d089aaf2da62a8146b5234190dec1fb9b6e9044f7b01b90be5fde1be9185e",
+      "051b98ebcb404868cd18ea05e89f781fdff9a8cb146118e6af3af24aca32dd0c"
     ],
     "diagrams/DIAGRAM-investigation-workflow-light.png": [
       "b6cd02928bd70ba8ee5a9de3b5455fe3c798f99db1d1aaa137e764d36e75b068",
       "11302bd4fcd9777b6875f71dc353cf43e6ae08e6de2de4c5f665e3b75db5c4d2",
-      "24a30bcd591b85b7b028d29d4ecc8f9ee88d87255af7602de7fb367457567f3e"
+      "24a30bcd591b85b7b028d29d4ecc8f9ee88d87255af7602de7fb367457567f3e",
+      "5ad2f36a3e35b29843979ebf753c1a9fe9c013ebe74a856ec2cd7d609afea44a"
     ],
     "diagrams/DIAGRAM-parallel-alert-investigation-light.png": [
       "fd47de2304d9faa718c95bd86a622cee8eb592ad5754b6deb3a5ec137504914d",
@@ -113,13 +117,15 @@
       "65bcead7a034f0ef129b2bcbe761f8f41281f552da9092358661ba20b6f8cf8f",
       "b8d76737beebc67abf521a00effa6165be5c166e318e3e57bb6aa7ada4a2b7cb",
       "238efb280dfc8ed6b4e58bcb52e924776d1bc0c019038d2cc41b288557ada29c",
-      "17e04ee3c807c4526e2fffee01294d42dfd392d02d9bd9a7d55432b61fcd59be"
+      "17e04ee3c807c4526e2fffee01294d42dfd392d02d9bd9a7d55432b61fcd59be",
+      "bc96fc8422b64221020e1b5066c9693f392a175ab6005b583d2d10e091eaf0de"
     ],
     "diagrams/DIAGRAM-per-store-fan-out-light.png": [
       "a149f6838e44f1ef32f538ac3abb39425816720e3d27d412919cbfa2788d087c",
       "9c4da19c995062cbc54eca98551dd6548ccfa254e32f9e6ff4b69f8c31772591",
       "c1042e4e9427d412091e79b2736953463a5b0562f933f9f5a6494a3019d779ae",
-      "b8ffe2baec3e7d4ae1adc01946106cc08e13213cac8f06163f00df4afab6b09f"
+      "b8ffe2baec3e7d4ae1adc01946106cc08e13213cac8f06163f00df4afab6b09f",
+      "c999ee6980e1109967dc6b86a4c8aeed1d3175388ca8349032cb39b7b21a2db5"
     ],
     "diagrams/DIAGRAM-rhyming-incident-search-light.png": [
       "7ff1bd968e531030a17e8ee22cdadf3dd58cd6a92e073d18a523042f3c71e0b6",
@@ -137,11 +143,13 @@
     ],
     "diagrams/DIAGRAM-investigation-overview-light.png": [
       "7cd0dd748de8de4fa2a0faa48fa01071da3fd6d965e77d2eba1663dc6ec74664",
-      "3262bc1d59b72c103da4eee3a7f14c21eb93e888e4dd5a21734f2541de10826f"
+      "3262bc1d59b72c103da4eee3a7f14c21eb93e888e4dd5a21734f2541de10826f",
+      "6c3672cba434940e1d8c6b974921180d559333fa15a66909cb880c1b63a22e7f"
     ],
     "diagrams/DIAGRAM-investigation-overview-dark.png": [
       "bfb4060e1b6c3bfc177c7af4d8d798b0b4ae31ea261e2671aa4efda67916edc5",
-      "1764425a9566af8070f6a97c4a6ca789d77c99fbc6309c9808e7cb6c6e4a052c"
+      "1764425a9566af8070f6a97c4a6ca789d77c99fbc6309c9808e7cb6c6e4a052c",
+      "53d03d7138c44af2c0eb3873e5e7e9ee2bb265fc2dcbcff41688013502045d02"
     ],
     "diagrams/DIAGRAM-investigation-timeline-light.png": [
       "3ba228223580b784a89ceedcc8f5722b001ce0b49541fa3adea15d85abbf14a5"
