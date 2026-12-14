@@ -167,7 +167,7 @@ rules are in [profile composition](references/profile-store.md#profile-compositi
   user states, never one you chose from a source.
 - Sources and unrelated `.env` bytes stay unchanged, the store stays ignored and `0600`, and
   every profile is read back after the write.
-- Compose does not export shell variables, load a TASK, authenticate, or run an investigation.
+- Live links use [`set --inherit`](references/profile-store.md#environment-inheritance).
 
 ## User configuration takes precedence
 

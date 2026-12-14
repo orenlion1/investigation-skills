@@ -62,6 +62,40 @@ class ProfileStoreTests(unittest.TestCase):
         self.ok('ignore')
         self.ok('init')
 
+    def test_repository_profile_resolves_live_environment_fields(self):
+        self.ignore_and_init()
+        self.ok('set', '--profile', 'ops', '--field', 'REPO=environment-repo',
+                '--field', 'GRAFANA_CONTEXT=metrics-lab', '--field', 'GENERATE_PDF=enabled')
+        link = 'ops:GRAFANA_CONTEXT,GENERATE_PDF'
+        before = self.store.read_bytes()
+        arguments = ('set', '--profile', 'app', '--field', 'REPO=app-repo', '--inherit', link)
+        preview = self.ok(*arguments, '--dry-run')
+        self.assertNotIn('GRAFANA_CONTEXT', preview['fields'])
+        self.assertNotIn('GENERATE_PDF', preview['fields'])
+        self.assertEqual(self.store.read_bytes(), before)
+        self.ok(*arguments)
+        shown = self.ok('show', '--profile', 'app')
+        self.assertEqual(shown['inherits'], link)
+        self.assertEqual(shown['fields']['REPO'], 'app-repo')
+        self.assertEqual(shown['effective_generate_pdf'], 'enabled')
+        self.assertNotIn('lint_notice', shown)
+        self.ok('set', '--profile', 'ops', '--field', 'GRAFANA_CONTEXT=metrics-new')
+        self.assertIn('metrics-new', self.ok('render', '--profile', 'app'))
+        task = self.root / 'TASK.md'
+        task.write_text('## Resources\n- Generate PDF: `disabled`\n', encoding='utf-8')
+        fields = self.ok('load', '--profile', 'app', '--task', str(task))['fields']
+        self.assertEqual(fields['GRAFANA_CONTEXT'], 'metrics-new')
+        self.assertEqual(fields['GENERATE_PDF'], 'disabled')
+        self.assertIn('app-repo', task.read_text(encoding='utf-8'))
+        self.ok('set', '--profile', 'app', '--field', 'GENERATE_PDF=disabled')
+        self.assertEqual(self.ok('show', '--profile', 'app')['effective_generate_pdf'], 'disabled')
+        before = self.store.read_bytes()
+        self.assertIn('lacks GRAFANA_CONTEXT', self.fails('set', '--profile', 'ops',
+                                                         '--field', 'GRAFANA_CONTEXT='))
+        self.assertIn('not in the store', self.fails('remove', '--profile', 'ops'))
+        self.assertIn('non-REPO', self.fails('set', '--profile', 'app', '--inherit', 'ops:REPO'))
+        self.assertEqual(self.store.read_bytes(), before)
+
     def test_grafana_irm_context_roundtrip_and_task_precedence(self):
         schema = {entry['field']: entry for entry in self.ok('schema')['fields']}
         self.assertEqual(schema['GRAFANA_IRM_CONTEXT']['label'], 'Grafana IRM context')

@@ -28,6 +28,7 @@ MAX_RESOURCE_LIST_ITEMS = 16
 LIST_FIELDS = {'REPO': 'repository-or-array', 'SLACK_CHANNEL': 'channel-or-array',
                'PUBLISH': 'destination-or-array'}
 HISTORICAL_WINDOW = 'RHYMING_HISTORICAL_WINDOW_DAYS'
+INHERIT = '0INHERIT'
 DEFAULT_HISTORICAL_WINDOW_DAYS = '7'
 GENERATE_MARKDOWN = 'GENERATE_MARKDOWN'
 GENERATE_HTML = 'GENERATE_HTML'
@@ -614,6 +615,16 @@ def render_section(schema, values):
     return bullets
 
 
+def inheritance(specification, schema):
+    """Parse a store-only link to a named environment and its selected fields."""
+    source, separator, selection = specification.partition(':')
+    fields = selection.split(',')
+    if (not separator or not NAME.fullmatch(source) or len(set(fields)) != len(fields)
+            or any(field not in schema['fields'] or field == 'REPO' for field in fields)):
+        raise ProfileError('expected inheritance as PROFILE:FIELD[,FIELD] using non-REPO schema keys')
+    return source, fields
+
+
 def resolve_profile(store_values, schema, name):
     values = store_values.get(name)
     if values is None:
@@ -621,8 +632,34 @@ def resolve_profile(store_values, schema, name):
     # Legacy toggle values resolve to their canonical value without rewriting the store.
     known = {field: check_field(field, value) for field, value in values.items()
              if field in schema['fields']}
-    unknown = sorted(field for field in values if field not in schema['fields'])
+    if INHERIT in values:
+        source, fields = inheritance(values[INHERIT], schema)
+        environment = store_values.get(source)
+        if environment is None:
+            raise ProfileError('environment profile is not in the store: ' + source)
+        if INHERIT in environment:
+            raise ProfileError('environment profile must be standalone: ' + source)
+        for field in fields:
+            if field not in environment:
+                raise ProfileError('environment profile ' + source + ' lacks ' + field)
+            if field not in known:
+                known[field] = check_field(field, environment[field])
+    unknown = sorted(field for field in values if field != INHERIT and field not in schema['fields'])
     return known, unknown
+
+
+def verify_profile_change(store, schema, name, values):
+    prospective = dict(store)
+    if values:
+        prospective[name] = values
+        known, _ = resolve_profile(prospective, schema, name)
+        render_section(schema, known)
+    else:
+        prospective.pop(name, None)
+    for dependent, fields in prospective.items():
+        if dependent != name and fields.get(INHERIT, '').partition(':')[0] == name:
+            known, _ = resolve_profile(prospective, schema, dependent)
+            render_section(schema, known)
 
 
 def command_schema(arguments, context):
@@ -640,9 +677,11 @@ def command_list(arguments, context):
 
 
 def command_show(arguments, context):
-    known, unknown = resolve_profile(profiles(context['managed']), context['schema'],
-                                     arguments.profile)
+    store = profiles(context['managed'])
+    known, unknown = resolve_profile(store, context['schema'], arguments.profile)
+    link = store[arguments.profile].get(INHERIT)
     return {'profile': arguments.profile, 'store': context['env_relative'], 'fields': known,
+            **({'inherits': link} if link else {}),
             'unknown_fields': unknown,
             'missing_fields': sorted(set(context['schema']['fields']) - set(known)),
             'effective_generate_markdown': known.get(GENERATE_MARKDOWN, DEFAULT_GENERATE_MARKDOWN)
@@ -669,25 +708,33 @@ def command_set(arguments, context):
             cleared.append(field)
         else:
             updates[field] = check_field(field, value)
-    if not updates and not cleared:
+    if not updates and not cleared and arguments.inherit is None:
         raise ProfileError('supply at least one FIELD=value')
-    existing = profiles(context['managed']).get(name, {})
+    store = profiles(context['managed'])
+    existing = store.get(name, {})
     values = {} if arguments.replace else dict(existing)
     values.update(updates)
     for field in cleared:
         values.pop(field, None)
+    if arguments.inherit:
+        values[INHERIT] = arguments.inherit
+    elif arguments.inherit == '':
+        values.pop(INHERIT, None)
+    inherited = inheritance(values[INHERIT], schema)[1] if INHERIT in values else []
     if (values and HISTORICAL_WINDOW in schema['fields'] and HISTORICAL_WINDOW not in cleared
+            and HISTORICAL_WINDOW not in inherited
             and (not existing or 'RHYMING_ENDPOINTS' in values)):
         values.setdefault(HISTORICAL_WINDOW, DEFAULT_HISTORICAL_WINDOW_DAYS)
     for field, default in SETTING_DEFAULTS.items():
-        if values and field in schema['fields'] and field not in cleared:
+        if values and field in schema['fields'] and field not in cleared and field not in inherited:
             values.setdefault(field, default)
     for field in list(values):
+        if field == INHERIT:
+            continue
         if field not in schema['fields']:
             raise ProfileError('store holds unknown field ' + field + ' for profile ' + name)
         values[field] = check_field(field, values[field])
-    if values:
-        render_section(schema, values)
+    verify_profile_change(store, schema, name, values)
     relative = require_ignored(context['root'], context['env_path'])
     lines = render_store(context['lines'], context['managed'], name, values)
     result = {'profile': name, 'store': relative, 'fields': values,
@@ -706,8 +753,10 @@ def command_set(arguments, context):
 
 def command_remove(arguments, context):
     name = profile_name(arguments.profile)
-    if name not in profiles(context['managed']):
+    store = profiles(context['managed'])
+    if name not in store:
         raise ProfileError('profile is not in the store: ' + name)
+    verify_profile_change(store, context['schema'], name, {})
     relative = require_untracked(context['root'], context['env_path'])
     lines = render_store(context['lines'], context['managed'], name, {})
     remaining = sorted(profiles(parse_store('\n'.join(lines))[1]))
@@ -758,7 +807,7 @@ def command_compose(arguments, context):
                                (HISTORICAL_WINDOW, DEFAULT_HISTORICAL_WINDOW_DAYS)):
             if field in context['schema']['fields']:
                 values.setdefault(field, default)
-    render_section(context['schema'], values)
+    verify_profile_change(store, context['schema'], target, values)
     relative = require_ignored(context['root'], context['env_path'])
     # Preserve original newline bytes outside the destination profile as well as values.
     regular_file(context['env_path'], 'profile store', MAX_ENV_BYTES)
@@ -1048,13 +1097,17 @@ def lint_store(lines, managed, schema, only=None):
             continue
         where = {'profile': name}
         try:
-            field = resolve_field(raw_field, schema)
+            field = INHERIT if raw_field == INHERIT else resolve_field(raw_field, schema)
         except ProfileError:
             findings.append(finding('unknown-field', 'store', index + 1, False, **where))
             continue
         where['field'] = field
         try:
-            canonical = check_field(field, value)
+            if field == INHERIT:
+                inheritance(value, schema)
+                canonical = value
+            else:
+                canonical = check_field(field, value)
         except ProfileError:
             findings.append(finding('invalid-value', 'store', index + 1, False, **where))
             continue
@@ -1233,6 +1286,9 @@ def build_parser():
             sub.add_argument('--into', required=True, help='named destination profile in .env')
         if command in {'set', 'compose', 'load'}:
             sub.add_argument('--field', action='append', default=[], metavar='FIELD=value')
+        if command == 'set':
+            sub.add_argument('--inherit', metavar='PROFILE:FIELD[,FIELD]',
+                             help='inherit selected environment fields; empty clears the link')
         if command in {'set', 'load', 'compose'}:
             sub.add_argument('--replace', action='store_true',
                              help='discard values this command would otherwise preserve')
