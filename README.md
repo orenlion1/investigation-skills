@@ -303,6 +303,12 @@ and docs/reports/REPORT-checkout.md with the report's linked assets.
 
 Doc Storage opens a PR in `delivery-docs` with the same `docs/tasks/` and
 `docs/reports/` paths. A separate merge instruction authorizes merging that PR.
+
+For Bitbucket Cloud, set `DOCUMENT_STORAGE` to the repository URL or a branch URL such as
+`https://bitbucket.org/example-org/observability-config/src/master/`. If Ignition cloned the
+destination elsewhere, pass its absolute path with `--checkout`. Doc Storage verifies the
+origin and reads back the selected branch over Git.
+
 For a directory store, save a profile with
 `DOCUMENT_STORAGE=file:///Volumes/TeamArchive/delivery-docs` and use it with the
 same request. The directory must already exist. See the
@@ -329,7 +335,7 @@ The profile selects a destination, and each transfer starts when you ask for it.
 | [AWS Architecture Diagrams](skills/aws-architecture-diagrams/SKILL.md) | AWS architecture and data-flow diagrams. |
 | [Token Usage](skills/token-usage/SKILL.md) | Report duration and token totals. |
 | [Publish It](skills/publish-it/SKILL.md) | Publish tasks and reports to Confluence pages and GitHub or Bitbucket repositories. |
-| [Doc Storage](skills/doc-storage/SKILL.md) | Store selected working-document snapshots in a profile-selected GitHub repository or directory. |
+| [Doc Storage](skills/doc-storage/SKILL.md) | Store selected working-document snapshots in a profile-selected GitHub or Bitbucket repository or directory. |
 | [AWS MCP](skills/aws-mcp/SKILL.md) | AWS sign-in and read-only queries. |
 | [Grafana CLI](skills/gcx-cli/SKILL.md) | `gcx` setup, sign-in, and read-only queries. |
 | [Slack MCP](skills/slack-mcp/SKILL.md) | Slack access and diagnosis. |

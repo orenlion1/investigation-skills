@@ -1,8 +1,8 @@
 ---
 name: doc-storage
-description: 'Configure profile-backed document storage and store selected workflow TASK, REPORT, log and asset snapshots in a separate GitHub repository or filesystem data store. Use when setting up doc-storage, archiving snapshots, or verifying stored files.'
+description: 'Configure profile-backed document storage and store selected workflow TASK, REPORT, log and asset snapshots in a separate GitHub or Bitbucket repository or filesystem data store. Use when setting up doc-storage, archiving snapshots, or verifying stored files.'
 metadata:
-  version: "0.1.8"
+  version: "0.1.9"
 ---
 
 # Doc Storage
@@ -22,7 +22,7 @@ Use for a storage setup, a requested archive transfer, or verification of a stor
 
 For setup, use Profile Manager to set `DOCUMENT_STORAGE` in the named profile. The receiving
 repository exposes `Document storage` in its Profile Manager template. Read the schema first,
-preview the profile update and read it back. Accept a GitHub repository URL or a
+preview the profile update and read it back. Accept a GitHub or Bitbucket repository URL or a
 `file:///absolute/path` URI for an existing filesystem store. Use the
 [storage procedure](references/storage.md) for host integration and examples.
 
@@ -35,9 +35,10 @@ same saved snapshot. Honor the host's editor barrier, disclosure checks and asse
 Keep credentials, raw transcripts and unrelated files outside the snapshot.
 
 Use `prepare` to review the file set, destination and baselines, `stage` to copy those bytes,
-and `verify` to read them back. For GitHub, use a separate branch and pull request. When merge is
-authorized, run `gate` on the reviewed head, use the expected-head merge guard and verify the
-actual merged revision. Report the destination, file count, revision when applicable and any
+and `verify` to read them back. For a Git repository, use a separate branch and pull request.
+Follow the provider-specific read-back and merge procedure in the storage reference. The
+`gate` command checks GitHub. Bitbucket pull requests use the host's approved Bitbucket workflow
+and protected merge controls. Report the destination, file count, revision when applicable and any
 incomplete steps. Local working files stay available throughout.
 
 ## Common Rationalizations
