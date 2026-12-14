@@ -361,7 +361,7 @@ or kinds are errors. `schema` exposes type, kinds, limits, required and conditio
 | grafana-assistant-search | Explicit historical resource scope or search phrase for an Assistant matching request | context: configured gcx context |
 | confluence | HTTPS Atlassian Cloud page URL under /wiki/ | None |
 | slack | Channel ID beginning C or G, or explicit #channel name | None |
-| repository | HTTPS GitHub or Bitbucket owner/repository URL | provider: github or bitbucket, matching the host |
+| repository | HTTPS GitHub or Bitbucket owner/repository URL. Bitbucket also accepts a directory URL of the form `/owner/repository/src/ref/directory/`. | provider: github or bitbucket, matching the host |
 
 ```json
 [{"id":"history","kind":"grafana-investigations","target":"service-a","context":"ops"},{"id":"code","kind":"repository","target":"https://github.com/example/service-a","provider":"github"}]
@@ -376,6 +376,9 @@ or kinds are errors. `schema` exposes type, kinds, limits, required and conditio
 - URLs reject userinfo, ports, IP literals, queries, fragments, encoded controls and path
   traversal. Only the two repository hosts and Atlassian Cloud wiki URLs are supported; other
   hosts need an explicit schema extension, never a silent provider change.
+- For a scoped Bitbucket target, the ref is one URL path segment and the directory may be
+  nested. Store the complete URL as the target. The historical-search workflow limits reads
+  to that directory at the configured ref.
 - `endpoints` additionally requires ignored, untracked storage, rejects unknown fields, and
   returns `{ "profile": "NAME", "endpoints": [...], "historical_window_days": 7 }`. No
   authentication, query or delegation occurs there.

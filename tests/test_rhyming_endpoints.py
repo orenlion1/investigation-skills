@@ -27,6 +27,9 @@ class RhymingEndpointTests(unittest.TestCase):
             {'id': 'wiki', 'kind': 'confluence', 'target': 'https://example.atlassian.net/wiki/spaces/OPS/pages/123'},
             {'id': 'chat', 'kind': 'slack', 'target': 'C0123456789'},
             {'id': 'code', 'kind': 'repository', 'target': 'https://github.com/example/service-a', 'provider': 'github'},
+            {'id': 'scoped-docs', 'kind': 'repository', 'provider': 'bitbucket',
+             'target': ('https://bitbucket.org/example-org/observability-config/src/master/'
+                        'investigations/service-a/')},
         ]
 
     def cli(self, *args, ok=True):
@@ -104,7 +107,7 @@ class RhymingEndpointTests(unittest.TestCase):
                    self.endpoints + [self.endpoints[0]],
                    [dict(self.endpoints[0], kind='unknown')],
                    [{'id': 'x', 'kind': 'grafana-investigations', 'target': 'service-a'}],
-                   [dict(self.endpoints[-1], provider='bitbucket')],
+                   [dict(self.endpoints[-1], provider='github')],
                    [dict(self.endpoints[0], context='')],
                    [dict(self.endpoints[0], extra='unrecognized')],
                    self.endpoints * 4]
@@ -187,6 +190,19 @@ class RhymingEndpointTests(unittest.TestCase):
                                   'RHYMING_HISTORICAL_WINDOW_DAYS=' + value, ok=False)
                 self.assertIn('positive integer days', result.stderr)
                 self.assertEqual(before, self.store.read_bytes())
+
+    def test_scoped_bitbucket_target_requires_an_explicit_directory(self):
+        endpoint = self.endpoints[-1]
+        origin = endpoint['target'].split('/src/', 1)[0]
+        for suffix in ('/src/main', '/src/main/', '/src/main/../other',
+                       '/src/main/%2e%2e/other', '/src/main/team%2fother',
+                       '/src/main//other', '/browse/main/team', '/src/main/team?ref=other'):
+            with self.subTest(suffix=suffix):
+                before = self.store.read_bytes()
+                self.set_endpoints([dict(endpoint, target=origin + suffix)], ok=False)
+                self.assertEqual(before, self.store.read_bytes())
+        github_target = 'https://github.com/example/docs/src/main/team/'
+        self.set_endpoints([dict(endpoint, provider='github', target=github_target)], ok=False)
         self.cli('set', '--profile', 'ops', '--field', 'RHYMING_HISTORICAL_WINDOW_DAYS=7', ok=False)
         self.store.write_text("PROFILE__OPS__REPO='service-a'\nPROFILE__OPS__RHYMING_HISTORICAL_WINDOW_DAYS='bad'\n")
         for command in ['show', 'render', 'endpoints']:
