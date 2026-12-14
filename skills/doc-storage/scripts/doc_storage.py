@@ -2,6 +2,7 @@
 """Prepare, stage and verify documented snapshots in a profile-selected store."""
 import argparse
 import base64
+from datetime import date
 import hashlib
 import fcntl
 import json
@@ -117,10 +118,39 @@ def repository(root):
     no_symlinks(path)
     if not path.is_dir() or Path(git(path, 'rev-parse', '--show-toplevel')).resolve() != path.resolve():
         raise DocsError('select an existing Git checkout root')
-    return path, normalize_remote(git(path, 'remote', 'get-url', 'origin'))
+    return path
 
 
-MANIFEST_SCHEMA = 'doc-storage-manifest/v1'
+def source_repository(root):
+    source = repository(root)
+    remotes = git(source, 'remote').splitlines()
+    remote = 'origin' if 'origin' in remotes else remotes[0] if len(remotes) == 1 else None
+    if remote is None:
+        common = Path(git(source, 'rev-parse', '--path-format=absolute', '--git-common-dir'))
+        checkout = common.parent if common.name == '.git' else common
+        return source, checkout.as_uri(), checkout.name
+    value = git(source, 'remote', 'get-url', remote)
+    try:
+        identity = normalize_remote(value)
+    except DocsError:
+        # Keep arbitrary Git transports out of manifest text. Their fetch URLs can carry
+        # credentials or local paths. The digest still binds the reviewed source identity.
+        parsed = urlsplit(value)
+        if parsed.scheme == 'file' and not parsed.netloc:
+            path = unquote(parsed.path, errors='strict')
+            value = Path(path).resolve().as_uri()
+        elif ':' not in value:
+            path = str((source / value).resolve())
+            value = Path(path).as_uri()
+        else:
+            path = parsed.path if '://' in value else value.split(':', 1)[1]
+        name = unquote(path.rstrip('/').rsplit('/', 1)[-1], errors='strict').removesuffix('.git')
+        return source, 'sha256:' + digest(value.encode('utf-8')), name
+    return source, identity, identity.rsplit('/', 1)[-1]
+
+
+LEGACY_MANIFEST_SCHEMA = 'doc-storage-manifest/v1'
+MANIFEST_SCHEMA = 'doc-storage-manifest/v2'
 
 
 def relative_file(value):
@@ -181,14 +211,15 @@ def independent(source, target):
 
 
 def resolve_storage(root, profile, profile_helper, checkout):
-    source, source_remote = repository(root)
+    source, source_remote, name = source_repository(root)
     result = subprocess.run(
         [sys.executable, '-B', str(profile_helper), '--repository-root', str(source),
          'show', '--profile', profile], capture_output=True, text=True)
     if result.returncode:
         raise DocsError('Profile Manager could not read the selected profile; run its show command')
     fields = json.loads(result.stdout)['fields']
-    return source, storage_info(source, source_remote, fields.get('DOCUMENT_STORAGE'), checkout)
+    info = storage_info(source, source_remote, fields.get('DOCUMENT_STORAGE'), checkout)
+    return source, dict(info, source_name=name)
 
 
 def storage_info(source, source_remote, value, checkout):
@@ -230,7 +261,30 @@ def checkout_remote(target, remote):
     return fetch[0]
 
 
-def prepare_snapshot(source, info, files, slug=None, log_directory='logs', replace_owned=False):
+def archive_prefix(info, task_name):
+    if not isinstance(task_name, str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*', task_name):
+        raise DocsError('task name must be YYYY-MM-DD followed by a lowercase task slug')
+    try:
+        date.fromisoformat(task_name[:10])
+    except ValueError as error:
+        raise DocsError('task name must contain a valid calendar date') from error
+    name = info['source_name']
+    if not name or name.startswith('.') or any(c in '/\\' or ord(c) < 32 for c in name):
+        raise DocsError('source repository name must be one visible directory component')
+    return Path(name) / task_name
+
+
+def archive_root(root, prefix):
+    for path in (root / prefix.parent, root / prefix):
+        no_symlinks(path)
+        if path.exists() and not path.is_dir():
+            raise DocsError('archive namespace is not a directory')
+    return root / prefix
+
+
+def prepare_snapshot(source, info, files, task_name, slug=None, log_directory='logs', replace_owned=False):
+    prefix = archive_prefix(info, task_name)
+    target_root = archive_root(Path(info['root']), prefix)
     selected = list(files) + task_logs(source, slug, log_directory)
     entries, seen = [], {}
     for name in selected:
@@ -242,7 +296,7 @@ def prepare_snapshot(source, info, files, slug=None, log_directory='logs', repla
             raise DocsError('case-folded snapshot path collision')
         seen[folded] = relative
         data, mode = file_record(source / relative)
-        target = Path(info['root']) / relative
+        target = target_root / relative
         no_symlinks(target)
         previous, previous_mode = file_record(target) if target.exists() else (None, None)
         if previous is not None and (previous, previous_mode) != (data, mode) and not replace_owned:
@@ -253,7 +307,8 @@ def prepare_snapshot(source, info, files, slug=None, log_directory='logs', repla
     if not entries:
         raise DocsError('publication snapshot has no files')
     manifest = {'schema': MANIFEST_SCHEMA, 'source_remote': info['source_remote'],
-                'destination': info['destination'], 'slug': slug, 'log_directory': log_directory,
+                'destination': info['destination'], 'archive_prefix': prefix.as_posix(),
+                'slug': slug, 'log_directory': log_directory,
                 'files': sorted(entries, key=lambda entry: entry['path'])}
     if 'base_branch' in info:
         manifest['base_branch'] = info['base_branch']
@@ -261,15 +316,30 @@ def prepare_snapshot(source, info, files, slug=None, log_directory='logs', repla
     return manifest
 
 
-def validate_manifest(info, manifest):
+def validate_manifest(info, manifest, *, historical=False):
     identity = {'source_remote', 'destination'}
     if 'base_branch' in info:
         identity.add('base_branch')
-    if (not isinstance(manifest, dict) or set(manifest) != identity | {'schema', 'slug', 'log_directory', 'files'}
-            or manifest['schema'] != MANIFEST_SCHEMA
+    schema = manifest.get('schema') if isinstance(manifest, dict) else None
+    required = identity | {'schema', 'slug', 'log_directory', 'files'}
+    if schema == MANIFEST_SCHEMA:
+        required.add('archive_prefix')
+    elif schema == LEGACY_MANIFEST_SCHEMA and historical:
+        pass
+    else:
+        raise DocsError('prepare a new manifest with a dated task name before writing or merging')
+    if (set(manifest) != required
             or any(manifest[k] != info[k] for k in identity)
             or not isinstance(manifest['files'], list) or not manifest['files']):
         raise DocsError('snapshot identity or schema mismatch')
+    prefix = Path()
+    if schema == MANIFEST_SCHEMA:
+        selected = manifest['archive_prefix']
+        if not isinstance(selected, str):
+            raise DocsError('snapshot archive prefix is invalid')
+        prefix = archive_prefix(info, selected.rsplit('/', 1)[-1])
+        if selected != prefix.as_posix():
+            raise DocsError('snapshot archive does not match the source repository and task name')
     relative_file(manifest['log_directory'])
     paths = set()
     components = {}
@@ -300,30 +370,32 @@ def validate_manifest(info, manifest):
         stem = manifest['log_directory'] + '/LOG-' + slug
         if sum(p in paths for p in [stem.casefold(), (stem + '.md').casefold()]) != 1:
             raise DocsError('snapshot omits its mandatory parent log')
+    return prefix
 
 
 def stage_snapshot(source, info, manifest):
-    validate_manifest(info, manifest)
+    prefix = validate_manifest(info, manifest)
     # Serialize cooperating writers even when they use different profiles for this directory.
     target_root = Path(info['root'])
     lock = os.open(target_root, os.O_RDONLY)
     try:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        return write_snapshot(source, target_root, manifest)
+        return write_snapshot(source, target_root, manifest, prefix)
     finally:
         os.close(lock)
 
 
-def write_snapshot(source, target_root, manifest):
+def write_snapshot(source, target_root, manifest, prefix):
     paths = {x['path'] for x in manifest['files']}
     if not set(task_logs(source, manifest['slug'], manifest['log_directory'])) <= paths:
         raise DocsError('snapshot omits task logs or assets created before staging')
     pending = []
+    destination = archive_root(target_root, prefix)
     for entry in manifest['files']:
         data, mode = file_record(source / entry['path'])
         if digest(data) != entry['sha256'] or git_blob(data) != entry['blob'] or mode != entry['mode']:
             raise DocsError('local snapshot changed; prepare a new reviewed snapshot')
-        target = target_root / entry['path']
+        target = destination / entry['path']
         no_symlinks(target)
         old, old_mode = file_record(target) if target.exists() else (None, None)
         old_hash = digest(old) if old is not None else None
@@ -353,7 +425,8 @@ def write_snapshot(source, target_root, manifest):
         finally:
             if os.path.exists(temporary):
                 os.unlink(temporary)
-    return {'staged_files': [e['path'] for e in manifest['files']],
+    return {'staged_files': [(prefix / e['path']).as_posix() for e in manifest['files']],
+            'archive_prefix': prefix.as_posix(),
             'documentation_root': str(target_root), 'git_index_changed': False}
 
 
@@ -376,7 +449,7 @@ def github_repository(info):
     return urlsplit(info['destination']).path.lstrip('/')
 
 
-def verify_git_snapshot(remote, files, revision, branch=None, base_branch=None):
+def verify_git_snapshot(remote, files, revision, branch=None, base_branch=None, prefix=Path()):
     with tempfile.TemporaryDirectory(prefix='doc-storage-verify-') as directory:
         git(directory, 'init', '--bare', '--template=')
         if branch is not None or base_branch is not None:
@@ -402,7 +475,7 @@ def verify_git_snapshot(remote, files, revision, branch=None, base_branch=None):
             except DocsError as error:
                 raise DocsError('revision is not reachable from the selected Bitbucket base branch') from error
         for item in files:
-            path = item['path']
+            path = (prefix / item['path']).as_posix()
             entry = git(directory, 'ls-tree', '-z', revision, '--', ':(literal)' + path, binary=True)
             expected = f"{item['mode']} blob {item['blob']}\t{path}\0".encode('utf-8')
             if entry != expected:
@@ -414,32 +487,35 @@ def verify_git_snapshot(remote, files, revision, branch=None, base_branch=None):
 
 
 def verify_snapshot(info, manifest, revision=None, branch=None):
-    validate_manifest(info, manifest)
+    prefix = validate_manifest(info, manifest, historical=True)
     if branch is not None and info['kind'] != 'bitbucket':
         raise DocsError('the verification branch option applies to Bitbucket')
     if info['kind'] == 'directory':
         if revision is not None:
             raise DocsError('directory verification takes no revision')
+        destination = archive_root(Path(info['root']), prefix)
         for item in manifest['files']:
-            data, mode = file_record(Path(info['root']) / item['path'])
+            data, mode = file_record(destination / item['path'])
             if (digest(data), mode) != (item['sha256'], item['mode']):
                 raise DocsError('stored file differs from the reviewed snapshot')
-        return {'verified': True, 'destination': info['destination'], 'files': len(manifest['files'])}
+        return {'verified': True, 'destination': info['destination'], 'archive_prefix': prefix.as_posix(),
+                'files': len(manifest['files'])}
     if not isinstance(revision, str) or not re.fullmatch(r'[0-9a-f]{40}', revision):
         raise DocsError('verify an exact hosted revision')
     if info['kind'] == 'bitbucket':
         remote = checkout_remote(info['root'], info['destination'])
         verified_branch = verify_git_snapshot(remote, manifest['files'], revision, branch,
-                                              info.get('base_branch'))
+                                              info.get('base_branch'), prefix)
         return {'verified': True, 'revision': revision, 'destination': info['destination'],
-                'branch': verified_branch, 'files': len(manifest['files'])}
+                'branch': verified_branch, 'archive_prefix': prefix.as_posix(),
+                'files': len(manifest['files'])}
     repo = github_repository(info)
     tree = gh_json('api', f'repos/{repo}/git/trees/{revision}?recursive=1')
     if tree.get('truncated'):
         raise DocsError('hosted tree was truncated; verification incomplete')
     entries = {x['path']: x for x in tree['tree']}
     for item in manifest['files']:
-        path = item['path']
+        path = (prefix / item['path']).as_posix()
         remote = entries.get(path)
         if remote is None or remote.get('type') != 'blob' or remote.get('mode') != item['mode'] or remote.get('sha') != item['blob']:
             raise DocsError('hosted snapshot file is missing, stale or has an unexpected mode')
@@ -454,7 +530,8 @@ def verify_snapshot(info, manifest, revision=None, branch=None):
             raise DocsError('hosted file bytes invalid') from error
         if digest(data) != item['sha256']:
             raise DocsError('hosted file bytes differ from the reviewed snapshot')
-    return {'verified': True, 'revision': revision, 'destination': info['destination'], 'files': len(manifest['files'])}
+    return {'verified': True, 'revision': revision, 'destination': info['destination'],
+            'archive_prefix': prefix.as_posix(), 'files': len(manifest['files'])}
 
 
 def delivery_gate(info, manifest, pull_request, expected_head):
@@ -462,7 +539,7 @@ def delivery_gate(info, manifest, pull_request, expected_head):
         raise DocsError('gate requires an exact reviewed head SHA')
     if not isinstance(pull_request, int) or isinstance(pull_request, bool) or pull_request < 1:
         raise DocsError('gate requires a positive pull-request number')
-    validate_manifest(info, manifest)
+    prefix = validate_manifest(info, manifest)
     repo = github_repository(info)
     pr = gh_json('pr', 'view', str(pull_request), '--repo', repo, '--json',
                  'state,isDraft,headRefOid,baseRefName,mergeStateStatus,mergeable,reviewDecision,url')
@@ -509,7 +586,7 @@ def delivery_gate(info, manifest, pull_request, expected_head):
         if not passed:
             raise DocsError('required CI is absent or unsuccessful for the expected head')
     pages = gh_json('api', '--paginate', '--slurp', f'repos/{repo}/pulls/{pull_request}/files')
-    allowed = {x['path'] for x in manifest['files']}
+    allowed = {(prefix / x['path']).as_posix() for x in manifest['files']}
     if any(x['filename'] not in allowed or x.get('previous_filename', x['filename']) not in allowed
            for page in pages for x in page):
         raise DocsError('documentation PR changes files outside its reviewed manifest')
@@ -535,6 +612,7 @@ def main():
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('resolve')
     prepare = commands.add_parser('prepare')
+    prepare.add_argument('--task-name', required=True, help='Stable archive name in YYYY-MM-DD-task-slug form')
     prepare.add_argument('--file', action='append', default=[])
     prepare.add_argument('--slug', help='Include the selected task’s logs and log assets')
     prepare.add_argument('--log-directory', default='logs')
@@ -556,7 +634,7 @@ def main():
         if args.command == 'resolve':
             result = info
         elif args.command == 'prepare':
-            result = prepare_snapshot(source, info, args.file, args.slug, args.log_directory,
+            result = prepare_snapshot(source, info, args.file, args.task_name, args.slug, args.log_directory,
                                       args.replace_owned)
         else:
             manifest = read_manifest(args.manifest)
