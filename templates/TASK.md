@@ -16,6 +16,7 @@ Each setting is optional. Specify at least one actual resource; omit or leave bl
 the settings that do not apply. Placeholders and examples do not count as resources.
 
 - Repo (Bitbucket/Github): `<enter repo name>` (example: `example-service`)
+- Artifact repo: `<enter artifact repository URL>`
 - Slack channel: `<enter channel name or channel ID>` (examples: `#example-support` or `C0123456789`)
 - AWS account: `<enter AWS profile>` (example: `team-readonly`)
 - AWS region: `<enter AWS Region>`
