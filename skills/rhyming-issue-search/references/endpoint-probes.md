@@ -32,6 +32,14 @@ resource values; never build executable shell text from a profile or returned so
 | slack | Through slack-mcp, resolve the configured channel and perform channel/time-scoped search and bounded thread reads; retain message permalinks and timestamps. No channel enumeration or posting. |
 | repository | Confirm GitHub/Bitbucket provider and exact configured repository. Use its permitted source-access method, required CodeGraph where applicable, and pinned revision/line references for relevant incidents, runbooks or changes. No clones/auth/provider changes outside caller scope. |
 
+For a Bitbucket target ending in `/src/ref/directory/`, resolve the supplied ref to an
+exact commit through Rovo Dev MCP. Carry the directory and commit into the child brief.
+List the directory and read candidate files through `getBitbucketRepoFileContent`, supplying
+the commit as `referenceOrSha` and the directory or a descendant as `path` on every call.
+Verify returned paths are inside that directory before using them as evidence. If the ref,
+directory or scoped read cannot be verified, record the endpoint as unavailable. Keep all
+metadata and content searches within that directory, including when it has no matches.
+
 Illustrative commands with caller-resolved shell variables (not defaults):
 
 ```sh

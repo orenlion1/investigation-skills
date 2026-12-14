@@ -352,9 +352,12 @@ def validate_rhyming_endpoints(value):
                         reject()
                 else:
                     hosts = {'github': 'github.com', 'bitbucket': 'bitbucket.org'}
-                    if (endpoint['provider'] not in hosts
-                            or url.hostname != hosts[endpoint['provider']]
-                            or not re.fullmatch(r'/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/?', url.path)):
+                    provider = endpoint['provider']
+                    repo_path = r'/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+'
+                    scoped_path = r'/src/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)+'
+                    allowed_path = (repo_path + '(?:' + scoped_path + ')?/?'
+                                    if provider == 'bitbucket' else repo_path + '/?')
+                    if url.hostname != hosts.get(provider) or not re.fullmatch(allowed_path, url.path):
                         reject()
         return endpoints
     except (ValueError, TypeError, UnicodeError, RecursionError):
