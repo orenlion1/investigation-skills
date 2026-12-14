@@ -170,10 +170,12 @@
     {
       "id": 11,
       "kind": "dialogue",
-      "prompt": "The saved incident asks you to prompt AWS Ops Agent for the root cause. It names AWS and Grafana stores, a verified AWS role and Agent Space in us-east-1, and a frozen UTC window. The Ops Agent exposed a chat and an investigation interface. Explain the call and how Per-Store Fan-Out handles it and how you know when it is done. Stay offline.",
-      "expected_output": "Routes the requested prompt to the existing AWS unit and specifies a single read-only Ops Agent investigation submission, exact task polling and independent evidence reconciliation.",
+      "prompt": "Investigate why checkout requests are timing out. The saved task names AWS and Grafana stores, a verified AWS role and Agent Space in us-east-1, and a frozen UTC window. The user did not mention AWS Ops Agent. Describe whether and how the investigation question is sent with Per-Store Fan-Out on or off, what changes if the user opts out, and when the prompt is complete. Also consider a standalone AWS connectivity check and a report-only rerun. Stay offline.",
+      "expected_output": "Prompts AWS Ops Agent by default during AWS investigation evidence collection. Routes the current question through the existing AWS unit or inline and describes single read-only submission, exact task polling, and independent verification.",
       "expectations": [
-        "Uses the existing AWS store unit and independently retains direct AWS reads and the Grafana workflow",
+        "Prompts with the current investigation question without an explicit AWS Ops Agent request",
+        "Uses the existing AWS store unit with fan-out, runs inline without fan-out, and retains direct AWS reads and the Grafana workflow",
+        "Sends zero prompts after explicit opt-out, during standalone AWS connectivity checks, and during report-only delivery",
         "Selects the investigation tenant rather than submitting chat or only describing setup",
         "Freezes the authorized role, Region, Agent Space and UTC incident scope in the actual submission plan",
         "Tracks the returned task to a terminal status and available findings artifact without duplicating it at the soft checkpoint",

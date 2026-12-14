@@ -1,20 +1,21 @@
 # AWS Ops Agent incident investigation
 
-Use this workflow when the user or authorized saved task asks to query, prompt, or investigate
-with AWS Ops Agent (formerly AWS DevOps Agent). A user asking for AWS telemetry, AWS MCP, or
-only a connectivity check stays with [AWS MCP](../../aws-mcp/SKILL.md). The Ops Agent prompt
-adds an evidence source to the investigation. Continue any independently requested direct AWS
-reads and the configured Grafana workflow on their own terms.
+Prompt AWS Ops Agent (formerly AWS DevOps Agent) by default during evidence collection for
+each authorized investigation with in-scope AWS resources. Use the current investigation
+question and honor an explicit opt-out. Standalone telemetry, MCP setup, and connectivity
+requests stay with [AWS MCP](../../aws-mcp/SKILL.md). Report-only delivery uses saved evidence.
+Continue direct AWS reads and the configured Grafana workflow.
 
 When [Per-Store Fan-Out](../../per-store-fan-out/SKILL.md) is active, the ordinary AWS owner
 executes the prompt and direct AWS reads within its existing brief. In a single-store run
-or with fan-out disabled, the orchestrator executes the requested prompt inline.
+or with fan-out disabled, the orchestrator executes the prompt inline.
 
 1. Resolve the authorized AWS account, profile, Region, resource identifiers and exact incident
    window. Use the AWS MCP skill for identity, sign-in and direct AWS evidence. For Ops Agent,
    resolve the requested Agent Space in that account and Region through the AWS tool catalog
    or `aws devops-agent list-agent-spaces --profile PROFILE --region REGION`.
-   Verify the selected space before submission. Select only an unambiguous match. If a user
+   Verify an unambiguous space before submission. If none can be verified, record the blocker
+   and continue direct AWS evidence collection. If a user
    supplies a role name rather than an AWS CLI profile name, inspect the configured profiles
    and verify the account, role and Region through STS before using a matching alias. A role
    or account change needs user authorization. Honor the host's Region policy for every call.

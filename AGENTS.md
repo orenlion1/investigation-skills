@@ -25,7 +25,7 @@ holds.
 | Store selected task, report, log and asset snapshots in a profile-selected repository or directory | [Doc Storage](skills/doc-storage/SKILL.md) |
 | Atlassian authentication, connectivity, resource probes, and Bitbucket/Jira/Confluence discovery | [Rovo Dev MCP](skills/rovo-dev-mcp/SKILL.md) |
 | AWS MCP authentication, connectivity, and read-only AWS troubleshooting | [AWS MCP](skills/aws-mcp/SKILL.md) |
-| A request to prompt AWS Ops Agent for an incident investigation | [Investigation Delivery's AWS Ops Agent workflow](skills/investigation-delivery/references/aws-ops-agent.md) |
+| AWS Ops Agent prompts during investigation evidence collection | [Investigation Delivery's AWS Ops Agent workflow](skills/investigation-delivery/references/aws-ops-agent.md) |
 | AWS architecture, topology, and data-flow diagrams | [AWS Architecture Diagrams](skills/aws-architecture-diagrams/SKILL.md) |
 | gcx setup, Grafana authentication and connectivity, and read-only Grafana investigations | [Grafana CLI](skills/gcx-cli/SKILL.md) |
 | Slack MCP configuration, connectivity, and OAuth diagnosis | [Slack MCP](skills/slack-mcp/SKILL.md) |
