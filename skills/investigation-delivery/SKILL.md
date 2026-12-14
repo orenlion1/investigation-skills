@@ -1,22 +1,20 @@
 ---
 name: investigation-delivery
-description: "Render local HTML investigation reports from saved canonical findings, coordinate timing and selected outputs, and verify handoff. Use when running `init task`, generating report exports, applying shared delivery checkpoints, or resolving delivery prerequisites through Profile Manager."
+description: "Render local HTML investigation reports from saved canonical findings, coordinate timing and selected outputs, and verify handoff. Use when running `init task`, prompting AWS Ops Agent for an incident, generating report exports, applying shared delivery checkpoints, or resolving delivery prerequisites through Profile Manager."
 ---
 
 # Investigation Delivery
 
 ## Overview
 
-For templated tasks and investigation coordination, read the
-[host integration](references/host-integration.md); it supplies the caller continuation
-for the independent editor, providers and naming resolver.
+Read [host integration](references/host-integration.md) for task continuations and provider routing.
+
+For requested incident prompts, follow the [AWS Ops Agent workflow](references/aws-ops-agent.md).
 
 Own the shared investigation timing and delivery workflow, independently of task editing.
-Read the [delivery contract](references/delivery-contract.md) before setup or final handoff.
-It contains the timing helper interface, checkpoint, source identity, output orchestration,
-and verification rules. Use [HTML generation](references/html-generation.md) for the local renderer
-and export checks. Provider access and mutation/publication authorization stay with
-those workflows and the caller.
+Read the [delivery contract](references/delivery-contract.md) before setup or handoff.
+Use [HTML generation](references/html-generation.md) for rendering and export checks.
+Provider access and publication stay with their owners.
 
 [Profile Manager](../profile-manager/SKILL.md) owns effective format settings and their
 validation; read its contract and use its helper rather than restating defaults or precedence.

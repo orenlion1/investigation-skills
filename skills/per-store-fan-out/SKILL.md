@@ -60,14 +60,13 @@ never create duplicate ordinary store agents.
 | Store | Integration skill | Covers |
 | --- | --- | --- |
 | Grafana | gcx-cli | Datasources, dashboards, alerts, metrics, logs, traces |
-| AWS | aws-mcp | Resource state, CloudWatch, quotas, within the task's Regions |
+| AWS | aws-mcp | Regional resource reads and [requested Ops Agent prompts](../investigation-delivery/references/aws-ops-agent.md) |
 | Atlassian | rovo-dev-mcp | Bitbucket, Jira and Confluence; repository code ownership follows the repository workflow below |
 | Slack | slack-mcp | Named channels and threads |
 
 - Two or more resolved stores trigger store fan-out.
-- Multiple configured repositories independently trigger repository fan-out, even when all are on
-  one provider; multiple effective Slack channels independently trigger channel fan-out, even in
-  one workspace. Both apply even when no other store is named.
+- Multiple repositories or Slack channels trigger their own fan-out, including within one provider
+  or workspace.
 - A single repository keeps its inline source-inspection path; other named stores still follow
   store fan-out. A repository plus its Jira ticket never creates two ordinary Atlassian units or
   manifest rows.

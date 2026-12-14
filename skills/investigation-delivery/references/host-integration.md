@@ -124,6 +124,8 @@ its soft checkpoint. Before renderer setup, resolve settings through Profile Man
 continuation, source tracing, fan-out and token accounting retain their existing owners.
 Every Grafana query in this repository still routes to
 [Parallel Grafana Investigation](../../parallel-grafana-investigation/SKILL.md).
+A requested AWS Ops Agent incident analysis follows the [AWS Ops Agent workflow](aws-ops-agent.md)
+with the existing AWS owner when Per-Store Fan-Out is active, or inline otherwise.
 A disabled Assistant submits zero prompts. Historical matching uses
 [Rhyming Issue Search](../../rhyming-issue-search/SKILL.md) and its prepared handoff.
 Profile operations never initiate those workflows.
