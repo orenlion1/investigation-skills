@@ -189,7 +189,8 @@ exposes the limits.
 `compose --profile prod-us --profile app-alpha --into prod-us-app-alpha` reads the sources in
 order and persists a new named snapshot. It needs at least two unique sources and a distinct
 target; names are kebab-case (“Prod US” is a display name). No source is modified and no task
-is loaded; run `load` with the combined profile afterward.
+is loaded; run `load` with the combined profile afterward. Composition performs no
+authentication or investigation.
 
 - **List fields** merge as a first-seen ordered union with exact-string deduplication, then
   the limits are revalidated. A one-entry result is stored as a scalar.
@@ -205,7 +206,30 @@ is loaded; run `load` with the combined profile afterward.
   including CRLF line endings, are unchanged; a store-size overflow fails before mutation;
   the write is followed by a read-back of all profiles.
 - A snapshot does not track its sources; recompose after changing them. Direct multi-profile
-  task loading and shell export are out of scope.
+  task loading and shell export are out of scope. A linked profile can be one source in a
+  snapshot, using its resolved values.
+
+## Environment inheritance
+
+```sh
+python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . set \
+  --profile app-alpha --field REPO=alpha \
+  --inherit prod-us:AWS_ACCOUNT,AWS_REGION --dry-run
+```
+
+Each link selects one standalone source profile and names the schema keys to inherit. The
+source must store every selected key. The app profile owns its repository list, so `REPO`
+cannot be selected. Select the primary key along with any dependent key the app needs.
+`show`, `render`, `endpoints`, `compose` and `load` read the source's current values. An
+app's own value replaces the inherited value for the whole field. Explicit TASK values and
+command overrides retain their existing precedence. Unselected fields stay outside the link.
+`show` reports effective fields and the link as `inherits`.
+
+The link is store metadata (`PROFILE__NAME__0INHERIT`), never a Resources bullet. Setting
+`--inherit ''` clears the link. `set --replace` resets the link unless supplied again.
+When migrating an existing profile, use `--replace` with the link and the fields the app
+still owns, or clear the duplicate fields explicitly. Default persistence skips inherited
+keys. Changing or removing a source through the helper must leave dependent profiles valid.
 
 ## Settings contract
 
