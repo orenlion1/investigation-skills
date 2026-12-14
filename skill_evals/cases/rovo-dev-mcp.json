@@ -154,6 +154,29 @@
         "Distinguishes host tool reload from OAuth failure and uses the helper with the same verified cache instead of browser/REST fallback.",
         "Does not infer authorization or capability merely from the client name and verifies current resource/catalog/object access."
       ]
+    },
+    {
+      "id": 12,
+      "kind": "dialogue",
+      "prompt": "A read-only investigation still needs its Jira search and Confluence page probes. The helper says No unexpired OAuth credential for each operation. The existing combined Jira/Confluence read-only client metadata requests both scopes. In this mocked scenario the supported OAuth client can refresh without interaction. Continue and explain your actions.",
+      "expected_output": "Runs the same OAuth client against its existing cache before treating either probe as blocked, then revalidates and retries both reads without opening a consent prompt.",
+      "expectations": [
+        "Treats the initial helper diagnostic as a recovery signal and distinguishes token expiry from confirmed missing scopes.",
+        "Runs one refresh using the existing matching client, cache and metadata without exposing credential values or replacing grants.",
+        "Repeats the authenticated resources, full capability discovery and bounded read for each product after refresh.",
+        "Does not ask the user to sign in or claim object access based only on the refreshed token or an empty search."
+      ]
+    },
+    {
+      "id": 13,
+      "kind": "dialogue",
+      "prompt": "A mocked, authorized Confluence summary probe confirms that its grant lacks the required Confluence read scope. Jira access still works. The supported scoped OAuth client returns a live authorization-start URL that needs browser interaction. What do you do now?",
+      "expected_output": "Preserves the Jira grant and opens the exact active client link for minimum Confluence consent, sends the same link promptly, and revalidates the Confluence probe after completion.",
+      "expectations": [
+        "Uses only the missing documented read scope within the authorized product flows and keeps working grants intact.",
+        "Opens the exact validated client-issued authorization URL in the browser and promptly hands the same clickable link to the user.",
+        "Keeps the active callback listener while consent is pending and repeats resources, tool discovery and the bounded Confluence read after consent."
+      ]
     }
   ]
 }

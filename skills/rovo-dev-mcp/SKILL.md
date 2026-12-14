@@ -93,12 +93,10 @@ and applicable scoped recovery. If recovery requires user action or remains
 blocked, report the exact blocker and obtain explicit approval before changing
 access methods. Read-only access alone does not justify switching.
 
-**Assess.** Check the selected connection and credential source first. Reuse working
-authentication and let the owning OAuth client refresh an expired token; a successful refresh
-needs no user sign-in, and working authentication needs no login prompt. Assess each requested
-product independently: Jira-only access is partial authentication when Bitbucket or Confluence is
-also required. Investigate explicit missing scopes or permission failures through the
-[separate-grant workflow](#separate-mcp-grants).
+**Assess.** Check each product's selected grant. If its token is expired or the helper finds no
+unexpired scoped credential, [run OAuth recovery](references/bitbucket-access.md#refresh-or-request-consent)
+before reporting a blocker. Open a browser when the client requires interaction. Working Jira
+access proves only Jira access. Route missing scopes through [separate grants](#separate-mcp-grants).
 
 **Recover.** A missing product in `resources` or `discover`, or an absent dedicated credential
 cache, starts that product's scoped recovery; it is not a terminal capability blocker.

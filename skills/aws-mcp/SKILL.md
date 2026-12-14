@@ -142,12 +142,11 @@ account. Session suffixes may differ; an unexpected account or role blocks queri
 Then perform one bounded metadata read of the requested resource through MCP.
 Catalog visibility or STS success alone does not prove resource access.
 
-If the host cannot expose or reload the required MCP connection, report exactly
-what is missing and the supported reload/setup step. Do not substitute CLI/SDK
-resource queries and describe them as MCP results. CLI calls here are for local
-authentication and identity verification; diagnostic resource queries use AWS MCP.
+Record missing MCP capability and its recovery step. For authorized investigations,
+use the [AWS CLI fallback](references/investigation-evidence.md#read-only-aws-cli-fallback)
+when eligible. MCP connectivity checks require MCP evidence.
 
-## Investigate root cause through AWS MCP
+## Run scoped AWS investigations
 
 For investigation plans and findings, follow [resource validation and evidence handoff](references/investigation-evidence.md).
 Return raw evidence, provenance, limitations and any caller-requested report or diagram handoff.
@@ -190,7 +189,7 @@ to the caller; do not install an investigation workflow.
 
 ## Verification
 
-Report the selected profile, verified account/principal, MCP connection, Regions,
+Report the selected profile, verified account/principal, MCP or CLI access, Regions,
 resource IDs, observation time/window, queries, result limits, and access failures.
 Report login success, CLI identity, MCP identity, object access, and behavioral
 evidence as separate outcomes, including a pending sign-in or required host reload.
