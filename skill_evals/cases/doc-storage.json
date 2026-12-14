@@ -4,6 +4,7 @@
     "positive": [
       {"prompt": "Use doc-storage with profile delivery-docs to archive docs/tasks and docs/reports in the separate GitHub repo from that profile", "top_k": 3},
       {"prompt": "Use doc-storage to save this TASK and its report assets to the mounted directory selected by my archive profile", "top_k": 3},
+      {"prompt": "Use doc-storage with my profile to archive the selected task in a Bitbucket Cloud repository cloned by Ignition", "top_k": 3},
       {"prompt": "Plan doc-storage setup and show how to verify an archived workflow snapshot against the destination", "top_k": 3}
     ],
     "negative": [

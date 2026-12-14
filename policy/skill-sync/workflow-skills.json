@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "55ce83067f084b1da8305175468df3939e2919ad",
+  "commit": "303c0b2278183fabff2291b714559565b4a25e08",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -32,15 +32,15 @@
     },
     "skills/doc-storage/SKILL.md": {
       "mode": 420,
-      "sha256": "d5ef2038ca6d7268eeaf6cb0cd32d2b10967135e5d201f12ac0c649370917778"
+      "sha256": "7e05a3ca25451e5ff5263394db8b30f2faef4612350a7beea6e8b9700b4611a3"
     },
     "skills/doc-storage/references/storage.md": {
       "mode": 420,
-      "sha256": "2d9f2f73ea5f0442c7aa912ca7ec10d7e0eb4b5800fbe92ee74b3c86593a341b"
+      "sha256": "e26a9eadbdf1629fc961fc38f1e32da52a50c967091d79c059fab30e307cfac1"
     },
     "skills/doc-storage/scripts/doc_storage.py": {
       "mode": 420,
-      "sha256": "18344f564bd1b32f18f2d81944177abb9611f4f613ca912f389066fa2dbc7833"
+      "sha256": "6ef68c3c155fbbbd659cc45bb3ec10df8b539fbdaa603b766c39a637c18dc6c4"
     },
     "skills/gcx-cli/LICENSE": {
       "mode": 420,
@@ -302,5 +302,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.8"
+  "version": "0.1.9"
 }

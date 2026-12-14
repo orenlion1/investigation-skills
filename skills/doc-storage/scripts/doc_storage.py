@@ -31,6 +31,7 @@ def normalize_remote(value):
         raise DocsError('invalid Git remote')
     if value.startswith('git@') and ':' in value:
         host, path = value[4:].split(':', 1)
+        ssh = True
     else:
         try:
             parsed = urlsplit(value)
@@ -46,6 +47,10 @@ def normalize_remote(value):
         except ValueError as error:
             raise DocsError('invalid Git remote port') from error
         host, path = parsed.hostname, parsed.path[1:] if parsed.path.startswith('/') else parsed.path
+        ssh = parsed.scheme == 'ssh'
+    if ssh and host and host.lower() == 'ssh.bitbucket.org':
+        host = 'bitbucket.org'
+    path = path.removesuffix('/')
     if path.endswith('.git'):
         path = path[:-4]
     parts = path.split('/')
@@ -53,6 +58,30 @@ def normalize_remote(value):
             or len(parts) != 2 or any(p in {'.', '..', ''} or not re.fullmatch(r'[A-Za-z0-9_.-]+', p) for p in parts)):
         raise DocsError('Git remote must identify one owner and repository')
     return 'https://' + host.lower() + '/' + '/'.join(p.lower() for p in parts)
+
+
+def branch_ref(branch):
+    if not branch:
+        raise DocsError('supply a valid branch name')
+    ref = 'refs/heads/' + branch
+    result = subprocess.run(['git', 'check-ref-format', ref], capture_output=True)
+    if result.returncode or not branch.isprintable():
+        raise DocsError('supply a valid branch name')
+    return ref
+
+
+def repository_destination(value, uri):
+    parts = uri.path.split('/', 4)
+    if uri.scheme == 'https' and uri.netloc.lower() == 'bitbucket.org' and len(parts) == 5 and parts[3] == 'src':
+        branch = parts[4].removesuffix('/')
+        if '/' in branch:
+            raise DocsError('use a Bitbucket branch URL without a directory; encode slashes in branch names')
+        branch = unquote(branch, errors='strict')
+        branch_ref(branch)
+        if uri.query or uri.fragment:
+            raise DocsError('use a Bitbucket repository or branch URL without a query or fragment')
+        return normalize_remote(uri._replace(path='/'.join(parts[:3])).geturl()), branch
+    return normalize_remote(value), None
 
 
 def literal_path(value):
@@ -76,11 +105,11 @@ def no_symlinks(path):
             raise DocsError('case-folded path collision')
 
 
-def git(root, *args):
-    result = subprocess.run(['git', '-C', str(root), *args], capture_output=True, text=True)
+def git(root, *args, binary=False):
+    result = subprocess.run(['git', '-C', str(root), *args], capture_output=True, text=not binary)
     if result.returncode:
         raise DocsError('cannot verify selected Git repository')
-    return result.stdout.strip()
+    return result.stdout if binary else result.stdout.strip()
 
 
 def repository(root):
@@ -177,18 +206,28 @@ def storage_info(source, source_remote, value, checkout):
             raise DocsError('directory stores must be outside Git worktrees')
         return {'kind': 'directory', 'source_remote': source_remote,
                 'destination': target.as_uri(), 'root': str(target)}
-    remote = normalize_remote(value)
-    if urlsplit(remote).hostname != 'github.com':
-        raise DocsError('use a github.com repository or file:///absolute/path')
+    remote, base_branch = repository_destination(value, uri)
+    provider = {'github.com': 'github', 'bitbucket.org': 'bitbucket'}.get(urlsplit(remote).hostname)
+    if provider is None:
+        raise DocsError('use a GitHub or Bitbucket Cloud repository, or file:///absolute/path')
     if remote == source_remote:
         raise DocsError('source and storage repository must differ')
     target = literal_path(checkout if checkout is not None else source.parent / remote.rsplit('/', 1)[1])
     independent(source, target)
-    if (repository(target)[1] != remote
-            or normalize_remote(git(target, 'remote', 'get-url', '--push', 'origin')) != remote):
+    checkout_remote(target, remote)
+    info = {'kind': provider, 'source_remote': source_remote, 'destination': remote, 'root': str(target)}
+    if base_branch is not None:
+        info['base_branch'] = base_branch
+    return info
+
+
+def checkout_remote(target, remote):
+    repository(target)
+    fetch = git(target, 'remote', 'get-url', '--all', 'origin').splitlines()
+    push = git(target, 'remote', 'get-url', '--push', '--all', 'origin').splitlines()
+    if not fetch or not push or any(normalize_remote(url) != remote for url in fetch + push):
         raise DocsError('storage checkout origin does not match the profile destination')
-    return {'kind': 'github', 'source_remote': source_remote,
-            'destination': remote, 'root': str(target)}
+    return fetch[0]
 
 
 def prepare_snapshot(source, info, files, slug=None, log_directory='logs', replace_owned=False):
@@ -216,14 +255,19 @@ def prepare_snapshot(source, info, files, slug=None, log_directory='logs', repla
     manifest = {'schema': MANIFEST_SCHEMA, 'source_remote': info['source_remote'],
                 'destination': info['destination'], 'slug': slug, 'log_directory': log_directory,
                 'files': sorted(entries, key=lambda entry: entry['path'])}
+    if 'base_branch' in info:
+        manifest['base_branch'] = info['base_branch']
     validate_manifest(info, manifest)
     return manifest
 
 
 def validate_manifest(info, manifest):
-    if (not isinstance(manifest, dict) or set(manifest) != {'schema', 'source_remote', 'destination', 'slug', 'log_directory', 'files'}
+    identity = {'source_remote', 'destination'}
+    if 'base_branch' in info:
+        identity.add('base_branch')
+    if (not isinstance(manifest, dict) or set(manifest) != identity | {'schema', 'slug', 'log_directory', 'files'}
             or manifest['schema'] != MANIFEST_SCHEMA
-            or any(manifest[k] != info[k] for k in ['source_remote', 'destination'])
+            or any(manifest[k] != info[k] for k in identity)
             or not isinstance(manifest['files'], list) or not manifest['files']):
         raise DocsError('snapshot identity or schema mismatch')
     relative_file(manifest['log_directory'])
@@ -328,12 +372,51 @@ def gh_json(*args, allow_missing=False):
 
 def github_repository(info):
     if info['kind'] != 'github':
-        raise DocsError('hosted publication verification supports GitHub')
+        raise DocsError('gate is GitHub-only; review Bitbucket pull requests in the host workflow')
     return urlsplit(info['destination']).path.lstrip('/')
 
 
-def verify_snapshot(info, manifest, revision=None):
+def verify_git_snapshot(remote, files, revision, branch=None, base_branch=None):
+    with tempfile.TemporaryDirectory(prefix='doc-storage-verify-') as directory:
+        git(directory, 'init', '--bare', '--template=')
+        if branch is not None or base_branch is not None:
+            ref = branch_ref(branch if branch is not None else base_branch)
+        else:
+            refs = git(directory, 'ls-remote', '--symref', '--', remote, 'HEAD')
+            head, separator, _ = refs.partition('\tHEAD')
+            if not separator or not head.startswith('ref: refs/heads/'):
+                raise DocsError('Bitbucket did not advertise a default branch')
+            ref = branch_ref(head.removeprefix('ref: refs/heads/'))
+        # Fetch from the selected origin into a fresh object database. Local refs and objects
+        # cannot satisfy this check. PR head checks only need the branch tip.
+        depth = ['--depth=1'] if branch is not None else []
+        git(directory, 'fetch', '--no-tags', '--no-recurse-submodules', *depth,
+            '--', remote, ref + ':refs/doc-storage/verified')
+        fetched = 'refs/doc-storage/verified'
+        if branch is not None:
+            if git(directory, 'rev-parse', fetched) != revision:
+                raise DocsError('Bitbucket branch head differs from the reviewed revision')
+        else:
+            try:
+                git(directory, 'merge-base', '--is-ancestor', revision, fetched)
+            except DocsError as error:
+                raise DocsError('revision is not reachable from the selected Bitbucket base branch') from error
+        for item in files:
+            path = item['path']
+            entry = git(directory, 'ls-tree', '-z', revision, '--', ':(literal)' + path, binary=True)
+            expected = f"{item['mode']} blob {item['blob']}\t{path}\0".encode('utf-8')
+            if entry != expected:
+                raise DocsError('hosted snapshot file is missing, stale or has an unexpected mode')
+            data = git(directory, 'cat-file', 'blob', item['blob'], binary=True)
+            if digest(data) != item['sha256']:
+                raise DocsError('hosted file bytes differ from the reviewed snapshot')
+    return ref.removeprefix('refs/heads/')
+
+
+def verify_snapshot(info, manifest, revision=None, branch=None):
     validate_manifest(info, manifest)
+    if branch is not None and info['kind'] != 'bitbucket':
+        raise DocsError('the verification branch option applies to Bitbucket')
     if info['kind'] == 'directory':
         if revision is not None:
             raise DocsError('directory verification takes no revision')
@@ -344,6 +427,12 @@ def verify_snapshot(info, manifest, revision=None):
         return {'verified': True, 'destination': info['destination'], 'files': len(manifest['files'])}
     if not isinstance(revision, str) or not re.fullmatch(r'[0-9a-f]{40}', revision):
         raise DocsError('verify an exact hosted revision')
+    if info['kind'] == 'bitbucket':
+        remote = checkout_remote(info['root'], info['destination'])
+        verified_branch = verify_git_snapshot(remote, manifest['files'], revision, branch,
+                                              info.get('base_branch'))
+        return {'verified': True, 'revision': revision, 'destination': info['destination'],
+                'branch': verified_branch, 'files': len(manifest['files'])}
     repo = github_repository(info)
     tree = gh_json('api', f'repos/{repo}/git/trees/{revision}?recursive=1')
     if tree.get('truncated'):
@@ -442,7 +531,7 @@ def main():
     parser.add_argument('--profile', required=True)
     parser.add_argument('--profile-helper', type=Path, default=Path(__file__).resolve().parents[2]
                         / 'profile-manager/scripts/profile_env.py')
-    parser.add_argument('--checkout', type=Path, help='Exact GitHub worktree root')
+    parser.add_argument('--checkout', type=Path, help='Exact storage worktree root')
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('resolve')
     prepare = commands.add_parser('prepare')
@@ -452,13 +541,14 @@ def main():
     prepare.add_argument('--replace-owned', action='store_true',
                          help='Allow changes to reviewed destination files owned by this task')
     for name in ('stage', 'gate', 'verify'):
-        command = commands.add_parser(name)
+        command = commands.add_parser(name, help='GitHub pull request merge checks' if name == 'gate' else None)
         command.add_argument('--manifest', type=Path, required=True)
         if name == 'gate':
             command.add_argument('--pull-request', required=True, type=int)
             command.add_argument('--expected-head', required=True)
         if name == 'verify':
             command.add_argument('--revision')
+            command.add_argument('--branch', help='Bitbucket pull request source branch')
     args = parser.parse_args()
     try:
         source, info = resolve_storage(args.repository_root, args.profile, args.profile_helper,
@@ -475,7 +565,7 @@ def main():
             elif args.command == 'gate':
                 result = delivery_gate(info, manifest, args.pull_request, args.expected_head)
             else:
-                result = verify_snapshot(info, manifest, args.revision)
+                result = verify_snapshot(info, manifest, args.revision, args.branch)
         print(json.dumps(result, sort_keys=True))
         return 0
     except DocsError as error:
