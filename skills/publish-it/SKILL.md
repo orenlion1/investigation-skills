@@ -1,26 +1,21 @@
 ---
 name: publish-it
-description: "Publish an existing task, report, or both to Confluence, GitHub or Bitbucket, then verify each result. For paired Confluence and repository publication, link report exports to their verified repository revision from the readable page. Use when handling `publish it` or `publish-it` with a TASK or report path. Does not run an investigation or publish a software release."
+description: "Publish an existing task, report, or both to Grafana Pages, Confluence, GitHub or Bitbucket, then verify each result. For paired Confluence and repository publication, link report exports to their verified repository revision from the readable page. Use when handling `publish it` or `publish-it` with a TASK or report path. Does not run an investigation or publish a software release."
 ---
 
 # Publish It
 
 ## Overview
 
-Package existing investigation artifacts once and publish them to every destination the caller
-selected: Confluence pages, repositories in GitHub or Bitbucket, or both. This skill owns
-destination resolution, artifact selection, page composition, uploads, media references,
-repository branches and pull requests, publication and read-back. Use
-Rovo Dev MCP (when supplied by the host) for Atlassian authentication, scoped grants, tool
-discovery and transport, and approved GitHub tooling with existing access for GitHub; keep
-publishing decisions here.
+Resolve destinations, package existing artifacts, and publish and verify each selected Grafana
+Page, Confluence page, or GitHub or Bitbucket repository pull request. Use host-supplied Rovo
+Dev MCP for Atlassian authentication, scoped grants, tool discovery and transport. Use approved
+GitHub tooling with existing access for GitHub.
 
 ## When to Use
 
 - `publish it` or `publish-it` requests with a saved TASK path, report path, or both.
-- Authorized publication of an existing investigation task or report to a Confluence page.
-- Authorized publication of the same artifacts to a GitHub or Bitbucket repository.
-- Publishing one investigation to several destinations named in its task or the request.
+- Authorized publication to one or more destinations named in the task or request.
 - Packaging selected report formats, diagrams and cited assets for publication.
 
 ## Arguments
@@ -33,6 +28,7 @@ command; accept equivalent natural-language arguments:
 publish it --task docs/tasks/TASK-example.md
 publish it --report docs/reports/REPORT-example.md --parent <Confluence parent URL> --repo <repository URL>
 publish it --task <TASK path> --report <report path> --page <existing Confluence page URL>
+publish it --report <report path> --grafana <Grafana Pages URL>
 ```
 
 | Argument | Identity (do not confuse them) |
@@ -40,14 +36,15 @@ publish it --task <TASK path> --report <report path> --page <existing Confluence
 | `task` | The parent TASK document |
 | `report` | The report document |
 | `parent` (may repeat) | Confluence page that will contain a new child report page |
-| `page` | Existing report page to update |
+| `page` | Existing Confluence report page to update |
+| `grafana` (may repeat) | Grafana Pages catalog, folder, or existing published page URL |
 | `repo` (may repeat) | Repository that receives the artifacts through a pull request |
 
 ## Destinations
 
 Resolve the effective destination list before any write:
 
-1. Destinations in the current request (`--parent`, `--page`, `--repo`, or their
+1. Destinations in the current request (`--parent`, `--page`, `--repo`, `--grafana`, or their
    natural-language equivalents) replace the saved list for this publication.
 2. Otherwise use every `Publish:` bullet in the verified saved task's Resources, in order. A
    profile loaded through Profile Manager (when supplied by the host) renders one bullet per
@@ -55,10 +52,9 @@ Resolve the effective destination list before any write:
 3. A request may narrow the saved list ("Confluence only", "skip the repository").
 
 When any destination comes from the saved task rather than the current request, list the
-effective destinations before the first write, each with its kind, site and space or provider
-and repository, and the visibility you can read, and get the user's confirmation of that list in
-the current conversation. Local packaging and preflight may run first; no destination is written
-until confirmed. A list the user already confirmed earlier in this conversation needs no repeat.
+effective destinations with their kinds, sites, identities and visibility. Confirm the list
+in the current conversation before the first write. Local packaging and preflight may run first.
+Reuse confirmation already given in this conversation.
 
 There is no default destination. Do not reuse a previous investigation's site, parent or
 repository, or invent a location. When neither the request nor the saved task's Resources names
@@ -78,20 +74,20 @@ repository documents no location for investigation reports: the destination is i
 the requester either supplies the directory, which replaces that task bullet, or updates the
 profile and reloads it. Complete destinations without that dependency still publish.
 
-Classify each entry, deduplicating aliases of the same page or repository:
+Classify each entry, deduplicating aliases of the same destination:
 
 | Entry | Destination kind | Procedure |
 | --- | --- | --- |
+| Grafana Pages catalog, folder, or published page URL on a verified Grafana Cloud stack | Grafana Page with organization-wide viewing | [Grafana Pages publication](references/grafana-pages-publication.md) |
 | Confluence page URL, page ID, or page title | Page: a new child of that parent, or an update when `page` selects an existing report page | [Confluence publication](references/confluence-publication.md) |
 | GitHub or Bitbucket repository URL, optionally with a branch and directory, or a short name with verified provider context | Repository: a publication branch and pull request | [Repository publication](references/repository-publication.md) |
 
-Resolve an entry that fits neither kind, or both, with the user before dependent writes; never
-guess a provider, site or repository from a bare name.
+Resolve unclassified or ambiguous entries with the user before dependent writes. Never guess
+a provider, site or repository from a bare name.
 
 An explicit publish request, together with that confirmation for saved destinations, authorizes
-each destination in the effective list: for a page, that
-page and its supporting uploads; for a repository, one publication branch, its commits and one
-pull request in that repository. It does not authorize investigation execution, messages,
+the page and its uploads within the verified audience and placement, or one publication branch,
+its commits and one pull request in each repository. It does not authorize investigation execution, messages,
 tickets, releases, merging or approving the pull request, pushing to a default or protected
 branch, other source-control changes, changes to production resources, or changes to other pages
 or repositories. Existing authorization needs no repeat prompt.
@@ -159,8 +155,8 @@ unresolved authored occurrences; destination navigation remains a separate check
 Before **any publication write** to any destination, including attachment preparation/uploads,
 draft creation, branch pushes and pull requests,
 apply the bundled reference validator and the caller's reviewed reference manifest.
-Apply the attachment-only source check before uploads, then the strict hosted-reference check
-before the page body is written. For a repository package with relative references, also apply
+For Confluence, apply the attachment-only source check before uploads, then the strict
+hosted-reference check before writing the page. For a repository package with relative references, apply
 the [repository package preflight](references/repository-publication.md#validate-the-package).
 Require zero unresolved occurrences under the applicable procedure. Link lists, inventories,
 hashes or conversion dry runs cannot substitute.
@@ -173,28 +169,24 @@ approved roots and its hash is read back; its receipt permits only those uploads
 Stop publication on a missing, wrong-target, broken-fragment, ambiguous, unavailable or unverified
 required reference. Preserve the diagnostics; never invent a destination to pass the gate.
 
-After publication, repeat the occurrence check against saved published HTML from the same page
-identity/version, verify native media with adjacent captions and selected report downloads,
+For Confluence, repeat the occurrence check after publication against saved published HTML from
+the same page identity/version, verify native media with adjacent captions and selected report downloads,
 and compare download hashes. Retain the preflight and saved-page receipts with explicit browser,
 anchor-landing and preview results. A browser capability or authentication gap stays incomplete.
 
 ## Publish and verify
 
-Read the procedure for each destination kind in the effective list before external writes:
-[Confluence publication](references/confluence-publication.md) for pages (live tool schemas,
-semantic-success checks, draft snapshots, media collections, timeout reconciliation,
-published-version read-back) and [repository publication](references/repository-publication.md)
-for repositories.
+Follow each selected destination procedure above before external writes.
 
-Compose a readable page with native figures, captions and supporting evidence. Use a labeled
-repository package link and direct revision-pinned links when the repository exports verify.
+For Confluence, compose a readable page with native figures, captions and supporting evidence.
+Use a labeled repository package link and direct revision-pinned links for verified exports.
 Upload the selected exports as labeled download cards when no repository counterpart is selected
 or repository publication or file verification definitively fails. Keep parent TASK and evidence provenance
 available under the [page procedure](references/confluence-publication.md). For HTML, apply the
 [download, theme and verification procedure](references/confluence-html-only.md) and report its
 outcomes for the selected delivery path.
 
-Completion requires the intended published page and hierarchy, all selected file downloads,
+Confluence completion requires the intended published page and hierarchy, all selected file downloads,
 the full diagram/caption/evidence inventory, working anchors and native media, and the requested
 download/hash checks. Use the browser for visual acceptance where needed. Record partial delivery
 and the exact remaining operation or unmet requirement if a capability is unavailable; retain the
@@ -203,7 +195,8 @@ only within scope. After a task changes, refresh its selected download or reposi
 verify the new file hash, or explicitly identify the linked saved snapshot.
 
 Return, for each destination, the page URL or the pull request URL with its branch and commit,
-what was published and attached, verification results, and any gaps. In every plan or result,
+what was published and attached, verification results, and any gaps. For Grafana Pages, include
+the verified audience, listing, expiry if present, and published version. In every plan or result,
 state that the investigation is not rerun and its evidence window and token-accounting cutoff
 stay unchanged.
 
@@ -214,7 +207,7 @@ stay unchanged.
 - "One destination succeeded, so it is published." Every destination in the effective list gets its own outcome; report the ones that failed or were skipped.
 - "No destination is configured, so pick a sensible one." There is no default: tell the requester, then append the supplied destination to the task's Resources or have the profile updated and reloaded.
 - "Push straight to main; it is only documentation." A repository destination receives a publication branch and a pull request; merging stays separately authorized.
-- "Skip the original files; the page summarizes them." The original report and available parent TASK ship as downloadable supporting evidence.
+- "Skip the original files; the page summarizes them." For Confluence, the original report and available parent TASK ship as downloadable supporting evidence.
 
 ## Red Flags
 
@@ -227,6 +220,7 @@ stay unchanged.
 ## Verification
 
 - Each published page was read back and matches the packaged artifacts.
+- A Grafana Page has verified organization-wide view access and renders the verified report revision.
 - Selected exports resolve and match the verified package. Attachments download and cited native media render, including diagram themes.
 - Each repository pull request was read back and its published files match the package. Verify
   the open pull request when publication ends there, or the exact merged target revision if
