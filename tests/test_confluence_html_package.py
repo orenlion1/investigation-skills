@@ -61,6 +61,18 @@ class ConfluenceHtmlPackageTests(unittest.TestCase):
             self.assertEqual(self.run_package().returncode, 0)
         finally:
             os.umask(previous)
+
+    def test_timeline_chart_survives_portable_packaging(self):
+        self.generate('light', before='<a id="cpu"></a>\n\n',
+                      after='## Timeline\n\nTime | Event | Chart\n---|---|---\n'
+                      '12:00 | CPU increased | [CPU detail](#cpu)\n'
+                      '12:10 | CPU recovered | ![CPU recovery](assets/light.png)\n')
+        result = self.run_package()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        html = self.output.read_text()
+        self.assertIn('<a href="#cpu">CPU detail</a>', html)
+        self.assertIn('<tr id="timeline-event-1">', html)
+        self.assertIn('<summary>Show chart</summary><img src="data:image/png;base64,', html)
         for path in (self.source, self.output):
             self.assertEqual(path.stat().st_mode & 0o777, 0o600)
 

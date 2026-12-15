@@ -18,11 +18,14 @@ from urllib.parse import unquote, urlsplit
 
 RENDERER_CSP = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
 PORTABLE_CSP = RENDERER_CSP.replace("img-src 'self' data:", "img-src data:")
-# SHA-256 of the three reviewed renderer stylesheets.
+# SHA-256 of the reviewed light, dark and system stylesheets, with and without timelines.
 STYLESHEETS = {
     'c60b6abc40df06f3021d5c2d1359ffb5fee09d07d74d66bd410c57ebae0c41bd',
     'd935a7465105ddcb0fa065516503149abc2671c9b586811acf23023126fafd14',
     '4ed32002510d9a12f511f94a52b4089a328176b9a49e5cd2b713edc448ec299e',
+    '134d4a2557dc8f53cedae8c8ac73f00a1bfc71ebec3a6a157d5e342ea717d15e',
+    '189459410f28cd1706a5c70f83c0278ab0611013e66acb2d5ae116f62e22dff5',
+    '1d7f4a5d0bf0196983735da21fe08acd736395d5452d9c83fba600d759cdcb08',
 }
 
 MAX_SOURCE_BYTES = 32 * 1024 * 1024
@@ -32,7 +35,7 @@ MAX_IMAGE_BYTES = 20 * 1024 * 1024
 # Deliberately limited to semantic report markup and embedded raster pictures.
 REPORT_TAGS = set(('html head meta title style body main h1 h2 h3 h4 h5 h6 p a '
                    'strong em s del code pre blockquote ul ol li table thead tbody '
-                   'tr th td colgroup col div picture source img br hr').split())
+                   'tr th td colgroup col div picture source img details summary br hr').split())
 GLOBAL_ATTRIBUTES = {'id', 'class', 'title', 'lang'}
 TAG_ATTRIBUTES = {
     'html': {'data-theme'}, 'meta': {'charset', 'name', 'content'},
