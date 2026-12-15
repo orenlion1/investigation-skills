@@ -1,0 +1,97 @@
+# Grafana Pages publication
+
+Publish a saved TASK or report as a readable Grafana Page. The published page must grant view
+access to authenticated members of the destination Grafana organization. Page URLs identify the
+same saved artifacts and evidence cutoff as the other Publish It destinations.
+
+## Resolve the stack, page and audience
+
+- Accept an explicit HTTPS Grafana Pages URL on the destination stack, or the same URL in a saved
+  `Publish:` entry. The catalog has path `/a/grafana-assistant-app/pages`. A catalog URL with a
+  `folder` query parameter names that exact folder UID. A published page URL has a page ID or slug
+  after `/pages/` and selects an update. Match IDs and slugs to hosted records. Resolve malformed,
+  ambiguous or unsupported URLs before writing, including Assistant workspaces and draft URLs.
+- Use `gcx config list-contexts` to match the URL's origin to a configured Grafana Cloud context.
+  Use that explicit context throughout, with an authenticated user login for publishing. Read
+  `gcx agent skills get grafana-pages -o text` and the installed command help to verify the release
+  workflow. Use the host's Grafana CLI setup procedure if supplied.
+- Read the folder or existing page in the Pages catalog and inspect current effective sharing.
+  The publisher's access alone does not establish the audience. For an update, resolve the stable
+  page ID, existing title, folder or unlisted state, and current revision before pulling.
+- A new page in a catalog without a specified folder is unlisted with organization link sharing.
+  For a specified folder, verify that its inherited view permission covers the organization
+  before publishing there. If inheritance is restrictive or unverifiable, request an authorized
+  organization-readable folder or permission to use an unlisted page with organization link access.
+  Leave the folder ACL and the other pages in it untouched.
+- For an existing page, preserve the organization-readable folder or unlisted sharing. Where
+  sharing is restricted, resolve authorization for the organization-wide audience before writing.
+  Grafana can remove a page from its folder when switching to organization link sharing. Confirm
+  that placement change if needed under the caller's authorization. Public exposure and editor
+  grants are outside the organization-view requirement.
+
+## Compose and validate the frozen report
+
+Apply the [required reference preflight](../SKILL.md#required-reference-preflight) before any
+hosted draft creation or update. Resolve the selected assets and originals from the reviewed
+package. Use verified links for selected downloads and cited evidence that live elsewhere.
+When a required asset or destination link cannot be mapped, preserve its diagnostic and stop the
+dependent publication.
+
+Create a Grafana Pages draft using the SDK template, or pull the verified existing page into a
+private working directory. Compose the saved document as a React/TypeScript page with the
+supported SDK provider and readiness signal. Preserve headings, anchored timeline, figures and
+captions, caveats, findings, and task and evidence references. Bundle the verified chart images
+and choose the matching supplied variant for each supported theme. Apply the theme to the full
+page background and ensure the report remains readable on narrow and wide viewports. Keep saved
+evidence in the page and its assets. Republishing an investigation snapshot does not introduce
+live queries.
+
+Validate the composed report's rendered HTML and asset mappings against the reviewed inventory
+before pushing the draft. Check every required occurrence, link and anchor, and compare bundled
+asset hashes to their reviewed source. Keep large media in supported project assets or split it
+into validated modules when required by the stack. Verify that all required modules build and
+the full report renders before treating a draft push as successful.
+
+## Publish the verified build
+
+Push using `gcx pages drafts push` in the verified context. Read back the resulting build identity
+and wait for the build to finish. Capture and inspect `gcx pages drafts snapshot` for the verified
+build using the selected themes and representative viewport widths. Check the page background,
+timeline, figures, captions and evidence sections. A timeout, incomplete upload or failed build
+requires reconciliation and a successful read-back before publication.
+
+Use the exact verified draft and explicit context for the relevant publish command:
+
+```sh
+# New page. Authenticated organization members open it by link.
+gcx pages drafts publish --context "$context" --dir "$project" --unlisted --link-sharing --category report
+
+# New page in the authorized folder, after verifying its inherited organization access.
+gcx pages drafts publish --context "$context" --dir "$project" --folder "$folder_uid" --category report
+
+# Update the same Page pulled earlier, after reconciling its current published revision.
+gcx pages drafts publish --context "$context" --dir "$project"
+```
+
+Folder and unlisted options are alternative placements. For a selected existing page that needs
+an authorized sharing change, use **Page actions → Share → General access → Anyone in this
+organization with the link**. Apply the change to that page, with no expiry unless specified, and
+verify the saved setting. Use the supported sharing dialog when the CLI update preserves existing
+permissions.
+
+## Verify the hosted result
+
+Read the exact page and its revision back from the published catalog and open its stable URL.
+Check the rendered content, charts and captions, navigation and required references on the
+published revision. Verify access in the saved Share dialog or confirmed folder permissions.
+For link sharing, verify the organization-only scope and any expiry. Where a separate authorized
+viewer session is available, use it to check view access without relying on publisher privileges.
+A catalog entry marked unlisted alone is insufficient evidence for organization access.
+
+Record the URL, page ID, published version or revision, folder or unlisted placement, verified
+audience, expiry if present, and content checks. Reconcile ambiguous create or publish results
+using hosted identity and release history before retrying. If the required audience, revision or
+render cannot be verified, report the result as incomplete and retain the existing page identity.
+
+See [Build Grafana Pages](https://grafana.com/docs/grafana-cloud/ai-tools/gcx/resources/build-grafana-pages/)
+and [Grafana Pages sharing](https://grafana.com/docs/grafana-cloud/platform/grafana-assistant/platform/pages/).
