@@ -94,6 +94,110 @@ class HtmlGeneratorTests(unittest.TestCase):
             self.assertEqual(html.count(f'id="{name}"'), 1)
         self.assertNotIn('#appendix', menu)
 
+    def test_telemetry_first_keeps_generated_navigation_after_key_findings(self):
+        result = self.generate(
+            '# Title\n\n## Key findings\n\n**Bottom line.** Latency rose.\n\n'
+            '### 1. Latency peaked\n\n![Latency](assets/latency.png)\n\n'
+            'Figure 1. Observed latency.\n\n### Timeline\n\n'
+            'Time (UTC) | Event\n---|---\n12:00 | Peak\n\n'
+            '### Proposed remediation\n\n### What the evidence shows\n\n'
+            '### Before validation\n\n## Supporting detail\n')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        html = self.output.read_text()
+        markers = ('Bottom line.', 'src="assets/latency.png"', 'Figure 1.',
+                   'id="timeline"', 'id="timeline-event-1"', 'id="proposed-remediation"',
+                   'id="what-the-evidence-shows"', 'id="before-validation"',
+                   'class="report-section-menu"', 'id="supporting-detail"')
+        positions = [html.index(marker) for marker in markers]
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn('href="#timeline"', html)
+
+    def test_compact_menu_retains_diagnostic_sections_and_distinct_timelines(self):
+        result = self.generate(
+            '## Key findings\n\n![Signal](signal.png)\n\n'
+            '### Timeline\n\nTime (UTC) | Event\n---|---\n12:00 | Alert\n\n'
+            '### Proposed remediation\n\n## Analysis\n\n'
+            '### Causal flow\n\n![Timeout path](flow.png)\n\n'
+            'Figure 2. Proxy timeout [E1](#E1).\n\n'
+            '### Alternatives checked\n\nCandidate | Verdict | Evidence\n---|---|---\n'
+            'Bad release | Unresolved | Missing build ID [E1](#E1)\n\n'
+            '### Evidence gaps\n\n- Build ID needed to match the revision.\n\n'
+            '### Remediation timeline\n\nTime (UTC) | Event\n---|---\n'
+            '12:00 | **Requested.** Restart [E1](#E1)\n\n'
+            '### Details\n\n## Evidence index\n\n<a id="E1"></a>')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        html = self.output.read_text()
+        menu = html.split('class="report-section-menu">')[1].split('</div>')[0]
+        for slug in ('timeline', 'causal-flow', 'alternatives-checked', 'evidence-gaps',
+                     'remediation-timeline'):
+            self.assertIn(f'href="#{slug}"', menu)
+            self.assertEqual(html.count(f'id="{slug}"'), 1)
+        self.assertNotIn('href="#details"', menu)
+        for slug in ('timeline', 'remediation-timeline'):
+            self.assertIn(f'<tr id="{slug}-event-1">', html)
+            self.assertIn(f'<a href="#{slug}-event-1">12:00</a>', html)
+        self.assertEqual(html.count('<table class="report-timeline">'), 2)
+        self.assertIn('<td>Unresolved</td>', html)
+        self.assertIn('Figure 2. Proxy timeout <a href="#E1">E1</a>', html)
+
+    def test_remediation_only_starts_supporting_detail_without_an_incident_timeline(self):
+        result = self.generate(
+            '## Key findings\n\n![Signal](signal.png)\n\n'
+            '## Remediation timeline\n\nTime (UTC) | Event\n---|---\n'
+            '12:03 | Rollback requested\n\n## Evidence index\n')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        html = self.output.read_text()
+        self.assertLess(html.index('class="report-section-menu"'),
+                        html.index('id="remediation-timeline"'))
+        self.assertIn('id="remediation-timeline-event-1"', html)
+        self.assertNotIn('id="timeline"', html)
+        self.assertNotIn('Alternatives checked', html)
+
+    def test_timeline_keeps_order_precision_citations_and_section_links(self):
+        result = self.generate(
+            '# Title\n\n<a id="timeline"></a>\n\n## Key findings\n\n'
+            + ''.join(f'### Detail {n}\n\n' for n in range(8))
+            + '## Timeline\n\n12 December 2026\n\n'
+            '| Time (UTC) | Event |\n|---|---|\n'
+            '| 04:51:05.391 | **Disconnect** [E1](#E1) |\n'
+            '| 04:51:30 | CPU & backlog |\n\n## Evidence index\n\n<a id="E1"></a>')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        html = self.output.read_text()
+        menu = html.split('</div>', 1)[0]
+        self.assertIn('href="#timeline-1"', menu)
+        self.assertNotIn('href="#detail-0"', menu)
+        self.assertIn('id="detail-0"', html)
+        self.assertIn('<table class="report-timeline">', html)
+        self.assertIn('<tr id="timeline-1-event-1">', html)
+        self.assertIn('<a href="#timeline-1-event-1">04:51:05.391</a>', html)
+        self.assertLess(html.index('04:51:05.391'), html.index('04:51:30'))
+        self.assertIn('<strong>Disconnect</strong> <a href="#E1">E1</a>', html)
+        self.assertIn('CPU &amp; backlog', html)
+
+    def test_timeline_avoids_duplicate_ids_nested_links_and_empty_tables(self):
+        result = self.generate(
+            '## Timeline\n\nTime | Event\n---|---\n\n'
+            '## Incident timeline\n\nTime | Event\n---|---\n'
+            '12:00 | Onset\n[12:05](#source) | Alert\n\n'
+            '### Incident timeline event 1\n\n<a id="source"></a>')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        html = self.output.read_text()
+        self.assertEqual(html.count('<table class="report-timeline">'), 1)
+        self.assertIn('<td><a href="#incident-timeline-event-1-1">12:00</a></td>', html)
+        self.assertIn('<td><a href="#source">12:05</a></td>', html)
+
+    def test_only_the_first_matching_timeline_table_gets_event_styling(self):
+        table = '| Time | Observation |\n|---|---|\n| 12:00 | One |\n\n'
+        result = self.generate(
+            '## Incident timeline\n\nTimes are UTC.\n\n' + table + table
+            + '### Detail\n\n' + table + '## Timeline\n\n'
+            + table.replace('Time', 'Region') + '## Timeline\n\n### Other\n\n' + table)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        html = self.output.read_text()
+        self.assertEqual(html.count('<table class="report-timeline">'), 1)
+        self.assertEqual(html.count('<table>'), 4)
+        self.assertLess(html.index('<table class="report-timeline">'), html.index('<table>'))
+
     def test_authored_section_menu_is_preserved_without_duplication(self):
         result = self.generate('# Title\n\n**In this report**\n\n'
                                '[Read findings](#findings)\n\n## Findings\n')

@@ -45,11 +45,11 @@ class ConfluenceHtmlPackageTests(unittest.TestCase):
                                '--output', str(self.output), '--asset-root', str(self.assets)],
                               capture_output=True, text=True)
 
-    def generate(self, theme):
-        content = ('# Report\n\n<picture><source media="(prefers-color-scheme: dark)" '
+    def generate(self, theme, before='', after='## Findings\n\n### Recommendations\n'):
+        content = ('# Report\n\n' + before + '<picture><source media="(prefers-color-scheme: dark)" '
                    'srcset="assets/dark.png"><img src="assets/light.png" alt="CPU"></picture>\n\n'
                    'Figure 1. Caption and [source](https://example.com/evidence).\n\n'
-                   '## Findings\n\n### Recommendations\n')
+                   + after)
         subprocess.run([sys.executable, str(GENERATOR), '--output', str(self.source),
                         '--title', 'Report', '--theme', theme], input=content,
                        text=True, capture_output=True, check=True)
@@ -103,6 +103,41 @@ class ConfluenceHtmlPackageTests(unittest.TestCase):
                 self.assertEqual(self.source.read_bytes(), original)
                 self.assertFalse(list(self.root.glob('*.md')))
                 self.assertFalse(list(self.root.glob('*.pdf')))
+                self.source.unlink()
+                self.output.unlink()
+
+    def test_timeline_rows_and_links_survive_packaging_in_every_theme(self):
+        for theme in ('light', 'dark', 'system'):
+            with self.subTest(theme=theme):
+                self.generate(theme, before='## Key findings\n\n**Bottom line.** CPU rose.\n\n',
+                              after='### Timeline\n\nTime (UTC) | Event\n---|---\n'
+                                    '12:00 | [Alert](#findings)\n\n### Proposed remediation\n\n'
+                                    '## Findings\n\n### Causal flow\n\n'
+                                    '<picture><source media="(prefers-color-scheme: dark)" '
+                                    'srcset="assets/dark.png"><img src="assets/light.png" '
+                                    'alt="Request path"></picture>\n\nFigure 2. [Path](#findings)\n\n'
+                                    '### Alternatives checked\n\nCandidate | Verdict | Evidence\n'
+                                    '---|---|---\nDeploy | Unresolved | [Build](#findings)\n\n'
+                                    '### Evidence gaps\n\n- Missing revision.\n\n'
+                                    '### Remediation timeline\n\nTime (UTC) | Event\n---|---\n'
+                                    '12:05 | **Applied.** Restart [audit](#findings)\n')
+                result = self.run_package()
+                self.assertEqual(result.returncode, 0, result.stderr)
+                packaged = self.output.read_text()
+                self.assertLess(packaged.index('<picture>'), packaged.index('id="timeline"'))
+                self.assertLess(packaged.index('id="proposed-remediation"'),
+                                packaged.index('class="report-section-menu"'))
+                self.assertIn('<table class="report-timeline">', packaged)
+                self.assertIn('href="#timeline"', packaged)
+                self.assertIn('id="timeline-event-1"', packaged)
+                self.assertIn('href="#timeline-event-1"', packaged)
+                self.assertIn('<a href="#findings">Alert</a>', packaged)
+                self.assertEqual(packaged.count('<picture>'), 2)
+                self.assertIn('alt="Request path"', packaged)
+                self.assertIn('<td>Unresolved</td>', packaged)
+                self.assertIn('Missing revision.', packaged)
+                self.assertIn('href="#remediation-timeline-event-1"', packaged)
+                self.assertIn('id="remediation-timeline-event-1"', packaged)
                 self.source.unlink()
                 self.output.unlink()
 

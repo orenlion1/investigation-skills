@@ -6,44 +6,123 @@ supporting detail a reader can reach by link.
 
 ## Opening section
 
-ALWAYS use this order. The report opens with its title: no publication note, revision note or
-navigation preamble goes above it, in the report or on a published page.
+Use **Telemetry first** by default. Keep the title first and reserve navigation and process
+history for the supporting detail. Use the same reading order in every selected format.
 
 1. **Title, metadata line and current-status line.** [Token Usage](../../token-usage/SKILL.md)
    owns the metadata line.
 2. **`## Key findings`, starting with a `**Bottom line.**` paragraph.** State what happened,
    what the evidence shows, what is still unproven, and the state of remediation, with
    evidence identifiers.
-3. **`### Proposed remediation` table** with the columns `Remediation`, `What it addresses`
+3. **Headline telemetry.** Lead with the measured symptom. Use a numbered `###` finding
+   heading, the figure and its complete caption. When comparable data exists, summarize
+   baseline, incident and recovery values in one short line with units, windows and
+   citations. Label missing intervals. Keep paired graphs together.
+4. **[Timeline](#timeline)** when chronology matters. Pair it with the first graph, beside
+   it where supported or directly below the caption in a stacked layout. Follow with
+   remaining numbered headline figures, including measured mechanisms and profile evidence.
+5. **`### Proposed remediation` table** with the columns `Remediation`, `What it addresses`
    and `Status`. Give one row per proposal, stopgaps first and labeled as stopgaps. `Status`
    says whether the item is observed, proposed, implemented or validated, and what gates it.
    Follow the table with one line stating what has and has not been changed. When the
    investigation proposes no remediation, say so in that line instead of omitting the heading.
-4. **`### What the evidence shows` table** with the columns `Question`, `What the evidence
+6. **`### What the evidence shows` table** with the columns `Question`, `What the evidence
    shows` and `Status`. `Status` uses the evidence labels from the skill entrypoint (verified,
    observed, supported, candidate, unverified) and names the limit that applies.
-5. **Headline graphs.** One numbered `###` subsection per key point. The heading states the
-   finding. Give one takeaway paragraph, then the figure and its complete caption.
-6. **Validation gate.** A `### Before <the fix> is treated as the fix` list of the checks
+7. **Validation gate.** A `### Before <the fix> is treated as the fix` list of the checks
    that would confirm or refute the leading candidate, in dependency order.
-7. **One closing paragraph** linking each supporting section.
+8. **One closing paragraph** linking each supporting section. Include a direct link to
+   [Timeline](#timeline) when present.
+
+For a source-only investigation without telemetry, lead with the strongest supported finding
+and its relevant flow or evidence. Omit unsupported figures and events. If expected data is
+unavailable, state the gap and keep the remaining checks and proposals.
+
+Keep the status line to the present state. Aim for two sentences in the bottom line and
+one decision per table row. Move full queries, reproduction steps and collector history
+to linked detail. Keep the result, scope, uncertainty, verification gate and citations visible.
+
+## Timeline
+
+When the evidence establishes a sequence of material incident events, include one `### Timeline`
+in Key findings. Use a dated UTC event table as in the skeleton. Keep the date
+beside the table for a single day and include dates in the time column across midnight.
+Preserve precision and intervals. For an existing `## Incident timeline`, retain its anchor.
+
+- Select the turning points, typically five to eight. Put one observed event per row,
+  ordered by time, with a short bold label, one consequence or measurement if known,
+  and linked evidence. Show symptoms, alert transitions and measured recovery here.
+  Link a material intervention to its [remediation timeline](#remediation-timeline)
+  entry or section. Keep the action history there, with no duplicate narrative.
+  Link dense sequences to a focused chart or appendix. Keep other environments, prior
+  incidents and the investigator's activity in their own detail sections.
+- State sampling gaps and ambiguous order beside the affected events. Keep explanations
+  and competing hypotheses in mechanism and uncertainty. Stop a causal chain where
+  evidence runs out. Never infer a trigger from the first log or recovery from closure.
+- Match events to [Diagramming Style's event overlays](../../diagramming-style/references/event-overlays.md).
+  Keep the corresponding graphs and link to them from the timeline. An event list shows
+  order only. It cannot establish elapsed spacing, metric shape or causation.
 
 ## Supporting detail
 
-Keep this order after the opening: the finding statement in full; mechanism and uncertainty;
-each data-pattern section with its remaining graphs and tables; source analysis; next checks
-and remediation detail; scope and timing; coverage and limitations; the continuation record,
-resume checkpoint and dependency inventory, whose contents
-[Report Continuation](../../report-continuation/SKILL.md) owns; the Evidence index; appendices;
-delivery and accounting; token usage details.
+Lead with the full finding, then the following four sections where applicable. Link to
+them from the relevant opening finding or proposal. Skip empty sections. Keep graphs and
+source analysis beside the claims they support. Use the same sections in every selected
+format and keep citations in the text even when a diagram includes evidence labels.
+
+Follow with remaining pattern evidence, source analysis, next checks, remediation detail,
+scope, timing and coverage. Retain the [Report Continuation](../../report-continuation/SKILL.md)
+record, resume checkpoint and dependency inventory, then the Evidence index, appendices,
+delivery and accounting, and token usage details.
+
+### Causal flow
+
+When a multi-step mechanism or branch explains a finding, show the supported path from
+input through the failing operation to the observed consequence. Name the component and
+operation at the failure point. Include downstream branches only where observed. For a
+code-review finding, distinguish the inspected revision from the deployed path. If only
+the source path is known, label its scope in the caption and keep runtime impact open.
+
+Use [Diagramming Style](../../diagramming-style/SKILL.md) for notation, themes and visual
+checks. Keep each arrow traceable to evidence in the caption or adjacent text. Stop at
+the last established link. Put candidate triggers in Alternatives checked, never draw
+causal arrows from timing alone. Where only a symptom is known, describe the missing
+link under Evidence gaps. Retain measured graphs independently.
+
+### Alternatives checked
+
+Summarize each material alternative evaluated by
+[Investigation Reasoning](../../investigation-reasoning/SKILL.md) in one row. Name the
+prediction, the verdict (**Supported**, **Contradicted** or **Unresolved**) and the
+decisive observation or blocked check with its scope and linked evidence. Include
+counterevidence. Missing coverage leaves a candidate unresolved. Keep the detailed
+test and provenance in the linked analysis. Link open questions to Evidence gaps.
+
+### Evidence gaps
+
+List only unknowns that affect a decision. For each, name what is missing, the conclusion
+it blocks and the smallest observation that would resolve it. Cite the attempted check
+or identify unavailable provenance. Keep the limitation next to the affected claim too.
+Leave collection history and routine access failures in coverage unless they change a
+verdict. A proposed check does not authorize additional access.
+
+### Remediation timeline
+
+When there are dated response actions, use a separate UTC table with the same precision
+and citation rules as the [incident timeline](#timeline). Label each action by its
+evidenced stage, such as **Requested**, **Applied**, **Rolled back** or **Validated**.
+Separate requests, deployment, execution and verification. Link to the measured outcome
+and the validation gate. An alert closing or a recovery after a restart cannot establish
+a durable fix. Keep undated proposals in Proposed remediation and investigator activity
+in the continuation record. Retain intervention markers on relevant graphs.
 
 ## Rules
 
 - **Nothing new in the opening.** Every sentence and table row restates a finding or proposal
   recorded in the detail, with the same evidence identifiers and the same qualification. A
   candidate stays a candidate; a correlation stays a correlation.
-- **Choose the headline graphs by what they prove.** Put the graph for the cause and the
-  graph for the reported symptom in the opening. A pattern whose graph stays in the detail
+- **Choose the headline graphs by what they prove.** Show the reported symptom first.
+  Distinguish a measured mechanism from an unconfirmed trigger. A pattern whose graph stays in the detail
   gets a row in the evidence table that links to its figure.
 - **A moved graph leaves a cross-reference.** The detail section that owned the graph links
   to its figure in the opening. A flapping-alert pair moves as one unit with its caption;
@@ -62,10 +141,9 @@ delivery and accounting; token usage details.
 - **Hold the opening to the first 20%.** Measure where the opening ends in each selected
   format (line position against total lines for Markdown, rendered page height for HTML, page
   count for PDF) and record the figures in the validation receipt. The Markdown ratio is a
-  source-length proxy, not rendered-layout acceptance. When required graphs make 20% unreachable,
-  keep the bottom line, both
-  tables and the first graph inside it and record the overage. Do not drop a required graph
-  or caption to meet the number.
+  source-length proxy, not rendered-layout acceptance. When required visuals make 20% unreachable,
+  keep the bottom line, first graph and both decision tables inside the first fifth and
+  record the overage. Preserve required graphs, captions, Timeline and validation checks.
 - **Restructuring moves text verbatim.** Limit wording changes to figure numbers,
   cross-references and the record of the restructure. Save the prior files before replacing
   them, and regenerate every selected format from the reordered source.
@@ -83,6 +161,25 @@ Current status: <one line>
 
 **Bottom line.** <what happened; what the evidence shows; what is unproven; remediation state> [E1](…)
 
+### 1. <Measured symptom>
+
+<optional baseline, incident and recovery comparison with units and times> [E4](…)
+
+<a id="figure-1"></a>
+
+<figure or required pair and complete caption>
+
+### Timeline
+
+<UTC date> · [<measured signal>](#figure-1)
+
+| Time (UTC) | Event |
+|---|---|
+| <timestamp> | **<change observed>.** <measurement> [E4](…) |
+| <timestamp> | **<alert fired>.** <observed state> [E5](…) |
+
+<remaining numbered headline findings with their figures and captions>
+
 ### Proposed remediation
 
 | Remediation | What it addresses | Status |
@@ -98,27 +195,54 @@ Nothing has been changed in production. Detail: [proposed remediation](#…).
 |---|---|---|
 | What caused it? | <measured fact> [E4](…) | Verified for <scope>; not <limit> |
 
-### 1. <Finding stated as a sentence>
-
-<one takeaway paragraph> [E4](…)
-
-<a id="figure-1"></a>
-
-<figure and complete caption>
-
 ### Before <the fix> is treated as the fix
 
 1. **<check>:** <evidence that would confirm or refute>
 
-Everything below is supporting detail: [<section>](#…), …
+See the [Timeline](#timeline), [causal flow](#causal-flow), [alternatives](#alternatives-checked),
+[gaps](#evidence-gaps) and [response actions](#remediation-timeline).
+
+## Supporting detail
+
+<full finding with linked evidence and headline figure references>
+
+### Causal flow
+
+<numbered themed figure with descriptive alt text>
+
+**Figure <n>.** <mechanism, evidence for the links and scope limit> [E6](…)
+
+### Alternatives checked
+
+| Candidate | Verdict | Evidence |
+|---|---|---|
+| <prediction> | Unresolved | <bounded check and missing observation> [E7](…) |
+
+### Evidence gaps
+
+- **<unknown>.** <decision blocked> [E7](…). <smallest next check>.
+
+### Remediation timeline
+
+<UTC date> · [Measured outcome](#figure-1)
+
+| Time (UTC) | Event |
+|---|---|
+| <timestamp> | **Applied.** <observed action and target> [E8](…) |
 ```
 
 ## Checklist
 
 - [ ] The report opens with its title; no preamble sits above it in any format or publication.
-- [ ] Bottom line, remediation table, evidence table, headline graphs and validation gate
-      appear in that order.
+- [ ] Where telemetry exists, the symptom graph and applicable Timeline follow the bottom
+      line, ahead of other headline figures, remediation, evidence status and validation.
 - [ ] Every opening claim and table row matches the detail in wording strength and citation.
+- [ ] Each causal arrow is supported within the stated scope. All graph themes and captions
+      pass Diagramming Style checks.
+- [ ] Each material alternative has a verdict and evidence. Decision-changing gaps identify
+      the blocked conclusion and the next check.
+- [ ] Incident and remediation timelines match cited timestamps and chart markers, retain
+      gaps and distinguish applied actions, measured outcomes and validated fixes.
 - [ ] Each moved graph has a cross-reference in its detail section; figures are numbered in
       order of appearance.
 - [ ] Raw row listings sit in an appendix, each with a summary and link where it is cited.

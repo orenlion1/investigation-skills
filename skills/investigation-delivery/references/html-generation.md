@@ -35,12 +35,34 @@ preferences, and system mode under each, checking canvas colors, selected pictur
 
 ## Generator
 
-The renderer gives Markdown headings stable fragment IDs and creates an **In this report**
-menu before the first top-level level-two or level-three heading. The menu links to those
-headings in report order and uses the same IDs as direct section links. Repeated headings get
+Author [Telemetry first](../../report-authoring/references/report-layout.md#opening-section)
+in the shared source. HTML stacks the graph, caption and Timeline in authored order, including
+in portable packages. The renderer preserves section order and never guesses a signal or
+moves existing evidence.
+
+The renderer gives Markdown headings stable fragment IDs. When the first section is
+`## Key findings` with an image before any table, it inserts the **In this report** menu
+after the opening and any adjoining incident Timeline. A level-two Remediation timeline
+starts supporting detail. Otherwise it inserts the menu before the
+first top-level level-two or level-three heading. The menu links to those headings in
+report order and uses the same IDs as direct section links. Repeated headings get
 unique suffixes, and explicit evidence anchors keep their original IDs. A report that already
 includes an **In this report** paragraph followed by heading links retains its authored menu.
 Verify that the menu links resolve in both the local export and any portable HTML package.
+
+For [Report Authoring's Timeline](../../report-authoring/references/report-layout.md#timeline),
+the first top-level table under `## Timeline`, `## Incident timeline` or
+`## Remediation timeline` (also level three)
+gets row IDs if populated and its two headers are `Time (UTC)` or `Time`, then `Event` or
+`Observation`. Plain timestamps link to their rows in this export. Formatted content and
+authored links stay intact. Row IDs follow event order, so use evidence IDs for citations.
+With a recognized timeline and more than eight menu entries, the generated menu keeps
+level-two sections, recognized timelines, `Causal flow`, `Alternatives checked` and
+`Evidence gaps`. All heading fragments remain addressable. Each timeline has separate
+row IDs, even for matching times. Check both sets of links, timestamp wrapping, causal
+figure captions, verdict cells and gap lists at narrow and full widths. Use ordinary
+themed figures, Markdown tables and lists for the supporting sections. The renderer
+does not derive causes, verdicts or actions from text.
 
 Use Python 3.10+ with [pinned Markdown rendering dependencies](../scripts/requirements.txt),
 installed through `python -m pip install -r skills/investigation-delivery/scripts/requirements.txt` in a
