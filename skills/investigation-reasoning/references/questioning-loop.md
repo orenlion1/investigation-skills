@@ -5,6 +5,28 @@ investigation. Turn observations and user challenges into testable explanations 
 discriminating checks. A hot function or a plausible explanation opens another question;
 it does not finish the investigation.
 
+## Follow each mechanism to its cause
+
+For each supported link, ask what changed its cost, frequency or ability to make
+progress. Follow the next distinguishing check now through its owner. For example,
+after finding a full cache, identify which code allocates entries, how often, and why
+they accumulate. A shared condition can explain susceptibility while a separate event
+selects one instance. Track both questions independently. Use Investigation Delivery's
+[historical evidence rule](../../investigation-delivery/references/delivery-contract.md#historical-evidence-during-diagnosis)
+when the relevant transition is outside the incident interval.
+
+Continue until the evidence identifies an actionable mechanism with a proposed
+correction and validation, or a specific obstacle prevents further discrimination.
+For each open link record the attempted check, its limit and the missing observation.
+Recovery after a restart alone cannot close the chain.
+
+For every material agent hypothesis, including one based on faulty assumptions,
+record its source, testable prediction and strongest alternative. Independently test
+the prediction against direct evidence. If the suggested proxy is invalid, try a
+different measure of the same mechanism. Retain the check and result with a verdict
+(supported, contradicted or unresolved) in the continuing report. If a check cannot
+run, record the concrete blocker. Agreement between agents supplies no independent test.
+
 ## Turn each answer into the next test
 
 The useful questioning pattern is: establish what happened, locate the work, challenge the

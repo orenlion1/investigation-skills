@@ -189,13 +189,11 @@ channel-owned fields and row rules in the [channel brief](references/channel-bri
    integration skill, and store-specific questions differ.
 4. **Launch all briefs in one batch** before awaiting any result, through the shared contract's
    mechanics, and record the launch in the fan-out manifest it defines.
-5. **Iterate within bounds.** Route a follow-up by continuing that store's existing
-   sub-agent, never by spawning a fresh one, even when a fresh agent is requested. A finding in one store becomes the next
-   query in another. Stop after three follow-up rounds without convergence, or whenever
-   an iteration would widen the authorized scope, window, or Regions — both return to the
-   user instead. AWS work stays in the Region or Regions the task's Resources name. When
-   none is named, stop and ask. Refuse any other Region, even when asked in chat: the
-   Resources line has to change first.
+5. **Iterate within bounds.** Continue the existing store agent, even if asked for a
+   fresh one. The parent assigns exact [historical comparisons](../investigation-delivery/references/delivery-contract.md#historical-evidence-during-diagnosis)
+   without asking. Return to the user after three follow-up rounds without convergence
+   or before exceeding authorized bounds. AWS requires a Region in task Resources.
+   Ask if missing. Refuse other Regions until Resources change, even if requested in chat.
 6. **Fold in, in the orchestrating session only,** under the shared contract's
    leads-versus-findings rule: verify load-bearing material claims directly, including
    commit-pinned source citations for repository claims, and report
@@ -235,8 +233,8 @@ Store-specific additions to each branch row:
   rationalization, not a removal: keep the fan-out and say why.
 - "The Grafana results will tell us whether AWS is worth querying." Launch order is not a
   triage tool; all in-scope branches launch before any result is awaited.
-- "Widening the window one hour is still the same investigation." Scope, window, and
-  Region changes return to the user; iteration happens inside the resolved bounds.
+- "A branch can choose its own lookback." The parent resolves historical comparisons
+  under Investigation Delivery. Explicit time restrictions and resource limits still apply.
 - "The sub-agent confirmed it, so it's verified." Sub-agent output is a lead; material
   claims are verified by the orchestrating session against retrievable evidence.
 

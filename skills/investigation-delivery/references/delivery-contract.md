@@ -48,6 +48,30 @@ send the checkpoint, schedule work, cancel tools, or grant authority. The orches
 send the findings/gaps checkpoint. Do not use the flag to suppress unexplained continuation.
 Record request/checkpoint/handoff endpoints, observed wait coverage and any gaps with the report.
 
+## Historical evidence during diagnosis
+
+A request to investigate authorizes the read-only historical comparisons needed to
+explain the incident. Treat a supplied alert or dashboard interval as the incident
+anchor. Preserve it for incident measurements. Honor an explicit time restriction
+such as "only this hour", an exclusion, or a provider limit. Exact queries, inventory,
+historical issue matching with its own lookback, and report-only delivery retain their
+specified bounds.
+
+When onset predates the first sample, a limit is already reached, or a cumulative
+failure is plausible, expand the evidence search automatically without asking for
+time approval. Start with the nearest healthy interval or the affected instance's
+start, rollout or last reset. Work back in bounded slices to a transition, a useful
+control, the retention boundary or a concrete access limit. For a growing resource,
+compare age and growth across peers and restarts. Inspect increments at the original
+sampling cadence before aggregation hides periodic activity. Check lifecycle logs for
+the first warning, recovery and recurrence. Stop when the causal question is resolved
+or further history cannot discriminate the alternatives.
+
+The orchestrator sets exact comparison bounds and passes them to the existing
+inspection owners. Record the reason, UTC bounds, resolution, identities and gaps
+separately from the incident interval. Keep the original budget, resources, contexts,
+accounts, Regions, permissions and prompt limits. No new paid prompt is implied.
+
 ## Prioritize and reuse
 
 Resolve cheap authoritative identities early (for example the named alert-channel message)
