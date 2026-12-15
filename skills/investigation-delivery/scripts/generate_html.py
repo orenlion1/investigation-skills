@@ -12,11 +12,15 @@ import sys
 from urllib.parse import urlsplit
 
 from markdown_it import MarkdownIt
+from markdown_it.token import Token
 
 
 ANCHOR = re.compile(r'<a\s+(?:id|name)=[\"\']([\w.:-]+)[\"\']\s*>', re.I)
 EMPTY_ANCHOR = re.compile(r'<a\s+(?:id|name)=[\"\']([\w.:-]+)[\"\']\s*>\s*</a>', re.I)
 HTML_THEMES = ('light', 'dark', 'system')
+INCIDENT_TIMELINES = {'timeline', 'incident timeline'}
+TIMELINE_HEADINGS = INCIDENT_TIMELINES | {'remediation timeline'}
+DIAGNOSTIC_HEADINGS = {'causal flow', 'alternatives checked', 'evidence gaps'}
 DARK_STYLE = 'body {color: #eaecf0; background: #101828} a {color: #84caff} pre {background: #1d2939}'
 STYLE = '''body {font: 1rem/1.6 system-ui, sans-serif; color: #182230;
 background: #fff; max-width: 72rem; margin: auto; padding: 2rem; overflow-wrap: anywhere}
@@ -91,6 +95,82 @@ class FigureHTML(HTMLParser):
         raise ValueError('raw HTML declarations are unsupported')
 
 
+def unique_id(slug, anchors):
+    identity, suffix = slug, 0
+    while identity in anchors:
+        suffix += 1
+        identity = slug + '-' + str(suffix)
+    anchors.add(identity)
+    return identity
+
+
+def link_events(tokens, start, heading_id, anchors):
+    """Give each timestamp a shareable row link without nesting authored links."""
+    number = 0
+    for index in range(start, len(tokens)):
+        token = tokens[index]
+        if token.type == 'tbody_close':
+            break
+        if token.type != 'tr_open':
+            continue
+        number += 1
+        identity = unique_id(f'{heading_id}-event-{number}', anchors)
+        token.attrSet('id', identity)
+        # MarkdownIt's table rows start with td_open and its inline content.
+        timestamp = tokens[index + 2].children
+        if timestamp and all(child.type in ('text', 'code_inline') for child in timestamp):
+            link = Token('link_open', 'a', 1)
+            link.attrSet('href', '#' + identity)
+            timestamp.insert(0, link)
+            timestamp.append(Token('link_close', 'a', -1))
+
+
+def mark_timelines(tokens, anchors):
+    """Recognize the first table under a timeline heading by its two column names."""
+    headings = {}
+    candidate = None
+    for index, token in enumerate(tokens):
+        if token.level != 0:
+            continue
+        if token.type == 'heading_open':
+            label = tokens[index + 1].content.strip().lower()
+            candidate = (index if token.tag in ('h2', 'h3')
+                         and label in TIMELINE_HEADINGS else None)
+        elif token.type == 'table_open' and candidate is not None:
+            headers = []
+            for offset in range(index + 1, len(tokens)):
+                child = tokens[offset]
+                if child.type in ('tbody_open', 'table_close'):
+                    break
+                if child.type == 'inline':
+                    headers.append(child.content.strip().lower())
+            if (child.type == 'tbody_open' and len(headers) == 2
+                    and headers[0] in ('time', 'time (utc)')
+                    and headers[1] in ('event', 'observation')):
+                token.attrSet('class', 'report-timeline')
+                headings[candidate] = label
+                link_events(tokens, offset + 1, tokens[candidate].attrGet('id'), anchors)
+            candidate = None
+    return headings
+
+
+def menu_position(tokens, sections, timelines):
+    """Keep the generated index out of a chart-led opening and its timeline."""
+    first, _, label = sections[0]
+    if tokens[first].tag != 'h2' or label.lower() != 'key findings':
+        return first
+    end = next((i for i, _, _ in sections[1:]
+                if tokens[i].tag == 'h2' and timelines.get(i) not in INCIDENT_TIMELINES),
+               len(tokens))
+    for token in tokens[first:end]:
+        if token.type == 'table_open':
+            break
+        for child in [token] + (token.children or []):
+            if child.type == 'image' or '<img ' in child.meta.get('safe_html', ''):
+                return end
+    return first
+
+
 def render(content, title, theme="system"):
     """Keep authored links and safe evidence anchors; reject unsupported raw HTML."""
     if theme not in HTML_THEMES:
@@ -139,14 +219,11 @@ def render(content, title, theme="system"):
             label = ''.join(child.content for child in children
                             if child.type in ('text', 'code_inline', 'image'))
             slug = re.sub(r'[^\w\- ]', '', label.lower()).replace(' ', '-') or 'section'
-            identity, suffix = slug, 0
-            while identity in anchors:
-                suffix += 1
-                identity = slug + '-' + str(suffix)
-            anchors.add(identity)
+            identity = unique_id(slug, anchors)
             token.attrSet('id', identity)
             if token.level == 0 and token.tag in ('h2', 'h3') and label.strip():
                 sections.append((index, identity, label.strip()))
+    timelines = mark_timelines(tokens, anchors)
     renderer = parser.renderer
     if sections:
         first_section = sections[0][0]
@@ -158,15 +235,19 @@ def render(content, title, theme="system"):
                     for child in links.children or [])
             for label, links in zip(intro, intro[1:]))
         if not authored_menu:
+            position = menu_position(tokens, sections, timelines)
+            if timelines and len(sections) > 8:
+                sections = [(i, identity, label) for i, identity, label in sections
+                            if tokens[i].tag == 'h2' or i in timelines
+                            or label.lower() in DIAGNOSTIC_HEADINGS]
             items = ' · '.join('<a href="#' + escape(identity, quote=True) + '">' +
                                escape(label) + '</a>' for _, identity, label in sections)
             menu = ('<div class="report-section-menu"><p><strong>In this report</strong></p>\n'
                     '<p>' + items + '</p></div>\n')
 
-            def heading_open(ts, i, opts, env):
-                return (menu if i == first_section else '') + renderer.renderToken(ts, i, opts, env)
-
-            renderer.rules['heading_open'] = heading_open
+            navigation = Token('html_block', '', 0)
+            navigation.meta['safe_html'] = menu
+            tokens.insert(position, navigation)
     body = renderer.render(tokens, parser.options, {})
     style = STYLE
     if theme == 'dark':

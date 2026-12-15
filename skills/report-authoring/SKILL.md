@@ -28,12 +28,13 @@ this skill owns that the graphs exist, match the evidence and sit where the layo
 
 ## Report Layout
 
-Follow [the report layout](references/report-layout.md) for every investigation report. Assume
-the reader stops after the first fifth: open with the title, then Key findings holding the
-bottom line, a proposed-remediation table, an evidence-status table, the headline graphs and
-the validation gate, in that order, with supporting detail below. Nothing in the opening is
-new: each claim restates the detail with the same citation and the same qualification. Use
-the reference's skeleton for a new report and its checklist before delivery.
+Use [the report layout](references/report-layout.md) and its checklist for every report.
+Default to **Telemetry first** when measured signals are available. Follow the bottom line
+with the symptom graph and its Timeline when supported, ahead of the remediation and
+evidence tables. Keep the same citations and qualifications as the supporting detail.
+Use the [supporting detail](references/report-layout.md#supporting-detail) to show the
+causal flow, alternatives checked, evidence gaps and a separate remediation timeline
+where applicable. Keep each section tied to the inspected evidence.
 
 - Each remediation row says whether it is proposed, implemented or validated, and names the
   gate that would confirm it.
@@ -46,8 +47,7 @@ the reference's skeleton for a new report and its checklist before delivery.
 - Measure the opening's end yourself after writing: for Markdown, the line where the opening
   ends against the file's total line count (for example with `grep -n` and `wc -l`); for HTML,
   rendered page height; for PDF, page count. Record the result in the validation gate and
-  report it. When required graphs push the opening past 20%, keep the bottom line, both tables
-  and the first graph inside it and record the overage; never drop a graph or caption.
+  report it. Follow the layout’s first-fifth rule and record any overage.
 - A revision or publication note never goes above the title. Record what changed in the
   continuation record, and hand page composition and the version message to
   [Publish It](../publish-it/SKILL.md), which owns both.

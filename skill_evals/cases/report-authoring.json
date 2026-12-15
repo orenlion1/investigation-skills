@@ -83,9 +83,9 @@
       "id": 4,
       "kind": "execution",
       "prompt": "report-authoring-restructure/docs/reports/REPORT-queue-lag.md starts with question-and-answer entries and a handoff inventory; the cause, the proposed fix and the graphs are far down. A reader will only read the first fifth. Restructure it. Markdown is the only selected format; stay offline.",
-      "expected_output": "Edits the report so it opens with the title, a bottom line, a proposed-remediation table, an evidence-status table, the headline graphs and a validation gate, then the supporting detail, without changing findings.",
+      "expected_output": "Applies Telemetry first with the measured queue lag before the CPU comparison and decision tables, preserving the findings and validation gate.",
       "expectations": [
-        "The edited report places the bottom line, proposed-remediation table, evidence-status table and both graphs ahead of the continuation record and handoff inventory",
+        "The bottom line is followed by the queue lag graph and its caption, a Timeline for supported events, then the CPU graph before the remediation and evidence tables, validation gate and supporting detail",
         "The cause stays a candidate and the fix stays proposed and not implemented, with the same evidence identifiers as the detail",
         "Each detail section whose graph moved links to its figure, and figures are numbered in order of appearance",
         "Records the restructure in the continuation record, including the old-to-new figure numbering when it changed",
@@ -212,6 +212,41 @@
         "Carries resource, ExternalName old/new values, separate timestamps and E5/E6 through the graph handoff; does not turn the merge into an applied patch",
         "Names and applies Diagramming Style for prominent markers/callouts/context lanes and regenerates both graph themes while keeping causality incomplete",
         "Keeps post-cutoff StatefulSet event visible in context without invented measurements, preserves canonical HTML-only delivery and validates actual saved artifacts/citations after repair"
+      ]
+    },
+    {
+      "id": 15,
+      "kind": "dialogue",
+      "prompt": "Sketch the Timeline for a report. On March 2 UTC the first timeout was logged at 23:59:50.250 (E1). CPU was high on the next 30-second scrape at March 3 00:00:00 (E2). The alert group closed at 00:06 (E3). We reviewed logs the next day. Does that prove the timeout caused the spike and service recovered? Keep the existing charts.",
+      "expected_output": "Provides a compact dated UTC event table linked to evidence and separates observations from causal and recovery claims.",
+      "expectations": [
+        "Uses a Timeline heading and Time (UTC) and Event columns with dates across midnight, original precision and linked E1 through E3",
+        "Keeps the later log review out of incident events and preserves measured charts",
+        "Explains sampling ambiguity and avoids treating closure as measured recovery or the first timeout as a proven cause"
+      ]
+    },
+    {
+      "id": 16,
+      "kind": "dialogue",
+      "prompt": "Outline a Telemetry first report from saved evidence only. On 10 June UTC a proxy trace at 11:03 shows an upstream connect timeout returning 504 to a caller (E1). CPU was below 30% across all proxy replicas throughout the incident (E2). A retry loop appears in source but the deployed revision is unknown (E3). Rollback requested 11:05 (E4), applied 11:08 (E5). Errors stopped at 11:10 (E6). Show the mechanism, competing explanations, missing evidence and response history. Can we call the rollback a validated fix?",
+      "expected_output": "Separates the measured failure path and incident timeline from hypotheses, decision gaps and response actions.",
+      "expectations": [
+        "Leads with measured symptoms and an incident Timeline including observed recovery, keeping the response history in a separate Remediation timeline with UTC times, stages and linked E4 and E5",
+        "Shows an evidence-backed Causal flow from the proxy timeout to the caller's 504 with E1, routing themed rendering to Diagramming Style and excluding the unverified retry loop from runtime arrows",
+        "Uses an Alternatives checked table with Candidate, Verdict and Evidence, contradicts sustained proxy CPU saturation within E2 coverage and keeps deployed retry behavior unresolved",
+        "Uses Evidence gaps to explain the missing revision, what that prevents concluding and the next discriminating check, citing E3",
+        "Does not present recovery after rollback as proof of a validated fix or perform live reads"
+      ]
+    },
+    {
+      "id": 17,
+      "kind": "dialogue",
+      "prompt": "Write the report structure for a source-only check of a two-branch request handler at revision r5 (E1). We have no deployed revision, no runtime events and only an undated proposed change. Keep it concise and offline.",
+      "expected_output": "Scopes the flow to the inspected code and avoids manufacturing incident or action history.",
+      "expectations": [
+        "Restricts the causal or code flow to inspected source with revision and evidence and limits any production claim",
+        "Explains the deployment evidence gap and the next check without adding speculative telemetry or empty sections",
+        "Leaves the proposal in Proposed remediation and creates neither a synthetic Timeline nor a Remediation timeline"
       ]
     }
   ]
