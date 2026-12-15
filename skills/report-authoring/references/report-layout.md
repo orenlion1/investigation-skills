@@ -62,6 +62,14 @@ Preserve precision and intervals. For an existing `## Incident timeline`, retain
 - Match events to [Diagramming Style's event overlays](../../diagramming-style/references/event-overlays.md).
   Keep the corresponding graphs and link to them from the timeline. An event list shows
   order only. It cannot establish elapsed spacing, metric shape or causation.
+- When several events have distinct chart evidence, add an optional third column named
+  `Chart`. Link to the specific report figure or time-bounded source view with a label
+  that describes the metric. Leave cells blank when no chart supports that event. Keep the
+  observation and its citations in `Event` so the chronology remains readable on its own.
+  Link to the figure's caption when several events share a plot or the figure has both
+  light and dark variants. Keep the full chart in the finding it supports. A cell may
+  contain a single small local Markdown image for an event-specific chart. Standalone
+  HTML lets readers open it in place, while other formats can show it or link to it.
 
 ## Supporting detail
 
@@ -88,6 +96,9 @@ checks. Keep each arrow traceable to evidence in the caption or adjacent text. S
 the last established link. Put candidate triggers in Alternatives checked, never draw
 causal arrows from timing alone. Where only a symptom is known, describe the missing
 link under Evidence gaps. Retain measured graphs independently.
+Use a finding-specific title or caption to name the operation the diagram explains.
+When a diagram has small labels, include full-size links for the delivered theme variants
+alongside its inline view. Preserve the caption and citations next to the diagram.
 
 ### Alternatives checked
 
@@ -173,10 +184,10 @@ Current status: <one line>
 
 <UTC date> · [<measured signal>](#figure-1)
 
-| Time (UTC) | Event |
-|---|---|
-| <timestamp> | **<change observed>.** <measurement> [E4](…) |
-| <timestamp> | **<alert fired>.** <observed state> [E5](…) |
+| Time (UTC) | Event | Chart |
+|---|---|---|
+| <timestamp> | **<change observed>.** <measurement> [E4](…) | [<metric during onset>](#figure-1) |
+| <timestamp> | **<alert fired>.** <observed state> [E5](…) | |
 
 <remaining numbered headline findings with their figures and captions>
 

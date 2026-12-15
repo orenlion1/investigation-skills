@@ -186,6 +186,24 @@ class HtmlGeneratorTests(unittest.TestCase):
         self.assertIn('<td><a href="#incident-timeline-event-1-1">12:00</a></td>', html)
         self.assertIn('<td><a href="#source">12:05</a></td>', html)
 
+    def test_optional_timeline_chart_discloses_images_and_keeps_evidence_links(self):
+        result = self.generate(
+            '## Timeline\n\nTime (UTC) | Event | Chart\n---|---|---\n'
+            '12:00 | CPU peaked [E1](#E1) | ![CPU peak](assets/cpu.png)\n'
+            '12:10 | CPU fell | [CPU overview](#overview)\n'
+            '12:15 | Alert closed |\n\n'
+            '### Overview\n\n<a id="E1"></a>')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        html = self.output.read_text()
+        self.assertIn('<table class="report-timeline">', html)
+        self.assertIn('<a href="#timeline-event-1">12:00</a>', html)
+        self.assertIn('.report-timeline tr:target', html)
+        self.assertIn('<summary>Show chart</summary><img src="assets/cpu.png" '
+                      'alt="CPU peak" /></details>', html)
+        self.assertIn('CPU peaked <a href="#E1">E1</a>', html)
+        self.assertIn('<a href="#overview">CPU overview</a>', html)
+        self.assertIn('id="timeline-event-3"', html)
+
     def test_only_the_first_matching_timeline_table_gets_event_styling(self):
         table = '| Time | Observation |\n|---|---|\n| 12:00 | One |\n\n'
         result = self.generate(

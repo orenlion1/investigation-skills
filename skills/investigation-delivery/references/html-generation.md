@@ -53,8 +53,15 @@ Verify that the menu links resolve in both the local export and any portable HTM
 For [Report Authoring's Timeline](../../report-authoring/references/report-layout.md#timeline),
 the first top-level table under `## Timeline`, `## Incident timeline` or
 `## Remediation timeline` (also level three)
-gets row IDs if populated and its two headers are `Time (UTC)` or `Time`, then `Event` or
-`Observation`. Plain timestamps link to their rows in this export. Formatted content and
+gets row IDs if populated and its headers are `Time (UTC)` or `Time`, then `Event` or
+`Observation`, with an optional third column named `Chart`. The standalone HTML connects
+the timestamps with a vertical line and highlights the row reached by a direct link.
+A chart cell with only a local Markdown image renders a keyboard-operable
+**Show chart** disclosure. A chart link stays visible. Use links for full-size or
+theme-paired figures and keep findings and citations in the event cell. The portable
+HTML download preserves these controls and embeds supported images. For a native
+Confluence page, keep the chart link or native media next to the event.
+Plain timestamps link to their rows in this export. Formatted content and
 authored links stay intact. Row IDs follow event order, so use evidence IDs for citations.
 With a recognized timeline and more than eight menu entries, the generated menu keeps
 level-two sections, recognized timelines, `Causal flow`, `Alternatives checked` and

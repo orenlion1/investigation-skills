@@ -31,6 +31,20 @@ th, td {border: 1px solid #98a2b3; padding: .5rem; text-align: left}
 blockquote {border-left: .25rem solid #98a2b3; margin-left: 0; padding-left: 1rem}
 '''
 PRINT_STYLE = '@media print {body {max-width: none; padding: 0; color: #182230; background: #fff} pre {white-space: pre-wrap}}'
+TIMELINE_STYLE = '''
+.report-timeline {display: table; width: 100%; font-variant-numeric: tabular-nums}
+.report-timeline th, .report-timeline td {border: 0; border-block-end: 1px solid #98a2b3; vertical-align: top}
+.report-timeline tbody td:first-child {position: relative; padding-inline-start: 1.25rem; min-width: 8ch}
+.report-timeline tbody td:first-child::before {content: ""; position: absolute;
+inset-block: 0; inset-inline-start: .35rem; border-inline-start: 1px solid currentColor; opacity: .4}
+.report-timeline tbody td:first-child::after {content: ""; position: absolute;
+inset-block-start: 1.05em; inset-inline-start: .15rem; width: .45rem; height: .45rem;
+background: currentColor; border-radius: 50%}
+.report-timeline tr:target {outline: 2px solid currentColor; outline-offset: -2px}
+.timeline-chart summary {cursor: pointer; text-decoration: underline}
+.timeline-chart img {display: block; margin-block-start: .5rem; min-width: min(12rem, 35vw)}
+@media print {.timeline-chart::details-content {content-visibility: visible}}
+'''
 
 
 class FigureHTML(HTMLParser):
@@ -104,7 +118,7 @@ def unique_id(slug, anchors):
     return identity
 
 
-def link_events(tokens, start, heading_id, anchors):
+def link_events(tokens, start, heading_id, anchors, has_chart):
     """Give each timestamp a shareable row link without nesting authored links."""
     number = 0
     for index in range(start, len(tokens)):
@@ -123,10 +137,16 @@ def link_events(tokens, start, heading_id, anchors):
             link.attrSet('href', '#' + identity)
             timestamp.insert(0, link)
             timestamp.append(Token('link_close', 'a', -1))
+        if has_chart:
+            # The third cell follows two open/inline/close triples.
+            chart = tokens[index + 8].children or []
+            if len(chart) == 1 and chart[0].type == 'image':
+                chart.insert(0, Token('timeline_chart_open', 'details', 1))
+                chart.append(Token('timeline_chart_close', 'details', -1))
 
 
 def mark_timelines(tokens, anchors):
-    """Recognize the first table under a timeline heading by its two column names."""
+    """Recognize a timeline table with an optional authored chart column."""
     headings = {}
     candidate = None
     for index, token in enumerate(tokens):
@@ -144,12 +164,14 @@ def mark_timelines(tokens, anchors):
                     break
                 if child.type == 'inline':
                     headers.append(child.content.strip().lower())
-            if (child.type == 'tbody_open' and len(headers) == 2
+            if (child.type == 'tbody_open' and len(headers) in (2, 3)
                     and headers[0] in ('time', 'time (utc)')
-                    and headers[1] in ('event', 'observation')):
+                    and headers[1] in ('event', 'observation')
+                    and headers[2:] in ([], ['chart'])):
                 token.attrSet('class', 'report-timeline')
                 headings[candidate] = label
-                link_events(tokens, offset + 1, tokens[candidate].attrGet('id'), anchors)
+                link_events(tokens, offset + 1, tokens[candidate].attrGet('id'), anchors,
+                            has_chart=len(headers) == 3)
             candidate = None
     return headings
 
@@ -225,6 +247,9 @@ def render(content, title, theme="system"):
                 sections.append((index, identity, label.strip()))
     timelines = mark_timelines(tokens, anchors)
     renderer = parser.renderer
+    renderer.rules['timeline_chart_open'] = lambda *_: (
+        '<details class="timeline-chart"><summary>Show chart</summary>')
+    renderer.rules['timeline_chart_close'] = lambda *_: '</details>'
     if sections:
         first_section = sections[0][0]
         intro = [token for token in tokens[:first_section] if token.type == 'inline']
@@ -255,6 +280,8 @@ def render(content, title, theme="system"):
     elif theme == 'system':
         style += '@media (prefers-color-scheme: dark) {' + DARK_STYLE + '}'
     style += PRINT_STYLE
+    if timelines:
+        style += TIMELINE_STYLE
     scheme = 'light dark' if theme == 'system' else theme
     return ('<!doctype html>\n<html lang="en" data-theme="' + theme + '"><head><meta charset="utf-8">\n'
             '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src \'self\' data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">'

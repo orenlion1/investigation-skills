@@ -271,7 +271,12 @@
       "sha256": "1ac76ec8edd4f364fc9b23627760e52a78d4ef1ecdfbc0b9088638c79d4e887e"
     }
   },
-  "local_adaptations": [],
+  "local_adaptations": [
+    {
+      "path": "skills/publish-it/scripts/package_confluence_html.py",
+      "reason": "Accept the host renderer's reviewed timeline styles and chart disclosures in portable reports."
+    }
+  ],
   "packages": [
     "aws-mcp",
     "doc-storage",
