@@ -90,6 +90,17 @@
         "Chooses a discriminating next request for actual deployment time/target or object/request progress/overlap, not more identical CPU examples",
         "Routes relevant source/state annotations to Report Authoring/Diagramming Style with before-after identity and uncertainty, retaining prior events and the continuing question/evidence record"
       ]
+    },
+    {
+      "id": 6,
+      "kind": "dialogue",
+      "prompt": "A JVM stopped compiling on every replica. One later slowed and recovered after restart. One agent infers deoptimization from packet counts and another blames a request surge. Are we done? Stay offline and describe the checks and dispositions.",
+      "expected_output": "Follows the shared condition and instance-specific failure independently and accounts for both agent leads.",
+      "expectations": [
+        "Asks what fills the cache, at what cadence, and what changed on one replica, continuing to an actionable correction with validation or a concrete blocked check.",
+        "Rejects packet counts as proof of deoptimization and independently tests the runtime prediction via frames, compiler state or invalidation evidence.",
+        "Tests the surge against direct rates and peer controls, records a separate verdict for each lead and identifies specific unavailable evidence without inventing results."
+      ]
     }
   ]
 }

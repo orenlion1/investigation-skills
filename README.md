@@ -413,7 +413,16 @@ the independent editor and naming packages accept caller-selected continuations 
 
 ## Contributing
 
-Run the checks CI runs, from the repository root:
+`bash scripts/check.sh` uses the repository's `.venv/bin/python3` when available.
+Otherwise it uses `python3` on `PATH`, as CI does. To set up the validation dependencies
+from the repository root, create the environment once and install the pinned packages.
+
+```sh
+python3.14 -m venv .venv
+.venv/bin/python3 -m pip install --require-hashes --only-binary=:all: -r .github/validation-requirements.txt
+```
+
+Run the checks from the repository root. The test script needs no manual activation.
 
 ```sh
 bash scripts/check.sh                    # tests and the carried ownership checks

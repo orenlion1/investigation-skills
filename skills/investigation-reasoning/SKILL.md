@@ -47,8 +47,7 @@ additional paid prompts, production changes, messages or publication.
 
 ## Verification
 
-- Each material open question has an observation, candidate, alternative and discriminating
-  evidence request, or a concrete reason it cannot be checked.
-- Answers update the next question and the continuing evidence record; a repeated symptom
-  or unavailable check is not silently promoted into causal proof.
-- Collection, code, report, visual and continuation work stays with its named owner.
+- Trace each link to an actionable cause or concrete blocker. Record an independent
+  test and verdict for each material agent lead, or why verification was blocked.
+- Retain observations, alternatives, next checks and revisions with their evidence.
+- Keep collection, tracing, reporting and delivery with their owners.

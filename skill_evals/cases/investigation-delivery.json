@@ -181,6 +181,17 @@
         "Tracks the returned task to a terminal status and available findings artifact without duplicating it at the soft checkpoint",
         "Independently verifies load-bearing claims and records denied or unavailable evidence without granting production mutations"
       ]
+    },
+    {
+      "id": 12,
+      "kind": "dialogue",
+      "prompt": "Investigate a resource already full at the start of a dashboard hour. Ten replicas started weeks ago. Explain the historical reads and permissions, then contrast a request restricted to only that hour and a report-only export. Offline plan only.",
+      "expected_output": "Treats diagnostic historical comparisons as authorized and preserves explicit limits.",
+      "expectations": [
+        "Expands read-only history automatically without asking, using bounded lifecycle or healthy comparison slices and a meaningful stopping condition.",
+        "Checks growth at original resolution, age, peer behavior and first warnings, recording purpose and UTC comparison bounds separately from the incident window.",
+        "Respects an explicit hour-only restriction, performs no new reads for export, and keeps provider resources, Regions and prompt limits intact."
+      ]
     }
   ]
 }

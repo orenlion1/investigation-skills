@@ -329,6 +329,17 @@
       "files": [
         "gcx-cli-assistant-handoff"
       ]
+    },
+    {
+      "id": 23,
+      "kind": "dialogue",
+      "prompt": "A JVM spends most CPU signing. The parent frame exists in every profile. Earlier and peer profiles show native math while incident samples show managed arithmetic. One recovery profile is truncated. How should we test this? Offline plan only.",
+      "expected_output": "Compares implementations and tests runtime state before attributing cost to volume.",
+      "expectations": [
+        "Compares frame self time and inclusive share against whole-profile totals across baseline, hot, peer and recovery, preserving truncation and symbol gaps.",
+        "Tests native fast-path loss using per-pool JIT capacity, compiler stop and restart history, uptime and deoptimization evidence.",
+        "Seeks operation counts before claiming cost per operation and passes runtime leads to source tracing."
+      ]
     }
   ]
 }

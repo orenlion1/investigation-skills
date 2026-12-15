@@ -60,6 +60,7 @@ capability or access gap into the ledger and final report.
 - Trace observed errors, alerts, and affected resources through the relevant execution paths
   and dependencies. Inspect the actual implementation and consumers before drawing a
   behavioral conclusion, including across repositories when the path crosses a boundary.
+- [Trace runtime dependencies](references/runtime-dependencies.md) including agents and profilers.
 - Use the provider's approved tooling and existing access for discovery, search, and
   inspection; reads only. Authentication requirements and separate gates for mutations,
   messages, publication, and deployment still apply.
@@ -82,12 +83,11 @@ capability or access gap into the ledger and final report.
 
 - "The stack trace names the file, so that's the root cause." The frame shows where the
   symptom surfaced; trace the triggering conditions and callers before concluding.
-- "It's in the supplied repo, so the search is done." The supplied repository is a starting
-  point; consumers and shared libraries elsewhere in the authorized scope may own the cause.
+- "It's in the supplied repo, so the search is done." Trace relevant consumers and
+  shared libraries within scope.
 - "The code on main shows the bug, so production has it." Verify the deployed revision, or
   label the finding as inspected-revision-only.
-- "Something must be reported as the cause." An unresolved gap with labeled hypotheses is a
-  valid, honest finding; an invented cause is not.
+- "Something must be reported as the cause." Label hypotheses and gaps.
 
 ## Red Flags
 

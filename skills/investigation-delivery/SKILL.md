@@ -11,8 +11,9 @@ Read [host integration](references/host-integration.md) for task continuations a
 
 Follow the [AWS Ops Agent workflow](references/aws-ops-agent.md) in AWS investigations.
 
-Own the shared investigation timing and delivery workflow, independently of task editing.
 Read the [delivery contract](references/delivery-contract.md) before setup or handoff.
+Apply its [historical evidence rule](references/delivery-contract.md#historical-evidence-during-diagnosis)
+when resolving investigation windows and again when a finding needs earlier evidence.
 Use [HTML generation](references/html-generation.md) for rendering and export checks.
 Provider access and publication stay with their owners.
 

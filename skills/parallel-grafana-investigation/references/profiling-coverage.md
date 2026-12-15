@@ -12,9 +12,11 @@ profiles where supported. Do not invent an unsupported profile type.
 
 Keep exact-query, inventory, setup-only, history-only and explicitly narrower requests within
 their existing scope. A profiling decision never authorizes extra resources, a new context,
-an expanded time window, instrumentation changes or another Assistant prompt. Record an
+instrumentation changes or another Assistant prompt. Record an
 explicit user exclusion as a scope limitation. The existing pair owns all internal profiling
 discovery and follow-ups; use the normal gcx setup, refresh and query mechanics.
+For diagnosis, the parent assigns comparison intervals without asking under Investigation Delivery's
+[historical evidence rule](../../investigation-delivery/references/delivery-contract.md#historical-evidence-during-diagnosis).
 
 ## Gather and interpret
 
@@ -27,6 +29,19 @@ Retained metadata covers datasource UID, selector, profile type, exact timestamp
 limits/truncation, observed stacks and sampling/scaling. Do not sum overlapping ancestor
 shares or convert sampled totals into actual CPU utilization without verified normalization. Compare like-for-like windows and expose
 uncontrolled workload, sampling and aggregation differences.
+
+Compare the hot call path down to its leaf frames across baseline, incident, healthy
+peer and recovery profiles where available. Record inclusive path share and per-frame
+self time against each whole-profile total. Check for replacement of native routines
+by managed fallback code, even when the parent function is unchanged. Verify symbol
+coverage, pruning and comparable sampling before interpreting a missing frame.
+Use independent operation counts to separate volume from cost per operation when
+available. Without counts, leave that distinction open.
+
+If a JVM loses a native fast path, inspect JIT code heap usage and limits by pool,
+uptime, compiler stop/restart logs, deoptimization and intrinsic evidence where
+available. Compare affected and healthy processes. Hand changed frames, timing and
+runtime leads to Source Investigation. A full cache alone cannot date an invalidation.
 
 Active CPU frames do not prove nonprogress or deadlock, and absent/short sampled contention
 does not exclude unfinished waits. A restart followed by improvement establishes
