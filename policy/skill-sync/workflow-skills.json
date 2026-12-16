@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "0827538919d9fcbf7393094881aa78e2d566d501",
+  "commit": "b74843311d85ad440ffc4a8397ff615e6a492c68",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -73,6 +73,18 @@
     "skills/hydrate-task/references/endpoint-handoff.md": {
       "mode": 420,
       "sha256": "1655565c5564e18df03619e1b7f9692e11822e46768eefcc69c1af4257e4be98"
+    },
+    "skills/nexus-registry-auth/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/nexus-registry-auth/SKILL.md": {
+      "mode": 420,
+      "sha256": "0a8d900218ed5d0f5b3c0727a5608e229d8e6b89842242dc329dbd13f356f144"
+    },
+    "skills/nexus-registry-auth/scripts/nexus_auth.py": {
+      "mode": 420,
+      "sha256": "e563f32c75492f2c6a634f072a6c5091ba0221e81867ca7dad1e73552208ab77"
     },
     "skills/open-edit-close-execute/LICENSE": {
       "mode": 420,
@@ -286,6 +298,7 @@
     "doc-storage",
     "gcx-cli",
     "hydrate-task",
+    "nexus-registry-auth",
     "open-edit-close-execute",
     "profile-manager",
     "publish-it",
@@ -300,6 +313,7 @@
     "doc-storage",
     "gcx-cli",
     "hydrate-task",
+    "nexus-registry-auth",
     "open-edit-close-execute",
     "profile-manager",
     "publish-it",
@@ -311,5 +325,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.13"
+  "version": "0.1.14"
 }

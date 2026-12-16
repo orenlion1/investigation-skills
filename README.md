@@ -399,7 +399,8 @@ remaining native packages and their existing provenance during that migration.
 The seven workflow skills (`hydrate-task`, `open-edit-close-execute`, `profile-manager`,
 `publish-it`, `release-it`, `token-usage` and `workflow-artifact-naming`) are maintained in
 [Workflow Skills](https://github.com/orenlion1/workflow-skills). Investigation Skills carries
-all eleven packages under `skills/` from the release pinned in
+the released packages, including [Nexus Registry Auth](skills/nexus-registry-auth/SKILL.md),
+under `skills/` from the release pinned in
 `policy/skill-sync/workflow-skills.json`. This repository owns their integration with
 investigation templates and execution.
 
