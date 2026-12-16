@@ -53,6 +53,31 @@ usable published references. Compose native theme pairs independently of the dow
 Keep all figures and their captions and qualifications together. Provide editable diagram
 sources without replacing main figures with source-file cards.
 
+### Incident timeline
+
+Publish the incident timeline as a native inline image under its existing heading. Use the
+same heading and anchor when replacing a published timeline matrix. Render the image from the
+verified report timeline through the host's diagram renderer. Preserve the chronology, time zone,
+timestamp precision, ranges and event wording. Check that labels are readable at the delivered
+width. Follow the native figure theme guidance for the page.
+
+Place an expandable **Timeline transcript and sources** immediately below the image. Include
+every event in order with its timestamp and original clickable evidence and chart links.
+Use an event list for the transcript and remove the incident timeline matrix from the page body.
+Keep adjacent qualifications, the separate remediation timeline and unrelated page content.
+This is a Confluence presentation change. The canonical report and its selected downloads retain
+their authored format and frozen evidence.
+
+Include the image and transcript links in the source and hosted reference preflights. Use the
+owning page's attachment and native media procedure below, with alt text that points readers to
+the transcript. For an existing page, validate the targeted replacement against the fresh draft
+and confirm that the other page sections are preserved before publishing.
+
+Read back the published heading, native media and complete linked transcript, and verify the
+downloaded image hash. In the browser, follow the incident timeline anchor, inspect the inline
+image at page width and expand the transcript. If rendering, upload or browser verification is
+blocked, record the specific gap and do not count a matrix as completed timeline delivery.
+
 ## Repository export links
 
 When the effective destinations include Confluence and an authorized GitHub or Bitbucket
