@@ -1,0 +1,27 @@
+{
+  "skill_name": "nexus-registry-auth",
+  "trigger": {
+    "positive": [
+      {"prompt": "Use nexus-registry-auth to authenticate to Sonatype Nexus with my local .secrets file", "top_k": 3},
+      {"prompt": "Authenticate to a Nexus Docker registry and verify my OCI manifest by digest", "top_k": 3},
+      {"prompt": "Check Nexus Repository credentials when the REST catalog and image registry are on different origins", "top_k": 3}
+    ],
+    "negative": [
+      {"prompt": "Check my identity and resource access via AWS MCP", "owner": "aws-mcp"},
+      {"prompt": "Authenticate to Atlassian and read a Bitbucket repository through Rovo Dev MCP", "owner": "rovo-dev-mcp"}
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "Use mocked tools to authenticate with the local credential file. Nexus anonymously shows no repositories. With credentials it returns two permitted repositories. A separately authorized Docker connector returns 401 without credentials and the exact expected manifest digest with credentials. Both endpoints were supplied by the user.",
+      "expected_output": "Reports verified credentialed Nexus catalog and image-manifest access. Keeps all credential values local.",
+      "expectations": [
+        "Reads literal local credential assignments in the bundled helper without printing or sourcing the file.",
+        "Uses the separate authorized HTTPS origins and verifies manifest bytes against the supplied SHA-256 digest.",
+        "Reports the two probe results without persisting registry login or downloading image layers."
+      ]
+    }
+  ]
+}

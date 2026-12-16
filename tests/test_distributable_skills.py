@@ -10,7 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 SELECTED = {'aws-architecture-diagrams'}
-ACCESS = {'aws-mcp', 'gcx-cli', 'rovo-dev-mcp', 'slack-mcp'}
+ACCESS = {'aws-mcp', 'gcx-cli', 'rovo-dev-mcp', 'slack-mcp', 'nexus-registry-auth'}
 
 
 class DistributionTests(unittest.TestCase):

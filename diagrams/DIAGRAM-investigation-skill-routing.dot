@@ -2,7 +2,7 @@
 // Coverage manifest, checked by the carried docs-contract check against the root routing table:
 // workflow-artifact-naming, open-edit-close-execute, profile-manager, token-usage,
 // investigation-reasoning, investigation-delivery, report-continuation, diagramming-style, report-authoring, source-investigation, publish-it, rovo-dev-mcp,
-// aws-mcp, aws-architecture-diagrams, gcx-cli, slack-mcp, rhyming-issue-search,
+// aws-mcp, aws-architecture-diagrams, gcx-cli, slack-mcp, nexus-registry-auth, rhyming-issue-search,
 // per-store-fan-out, parallel-grafana-investigation, release-it, skill-ownership.
 // skill-ownership governs this repository rather than an investigation step, so it has no node.
 // hydrate-task is an on-demand handoff for a saved task, documented in the README quick start.
@@ -49,6 +49,7 @@ digraph InvestigationSkillRouting {
         <TR><TD ALIGN="LEFT">AWS Ops Agent prompt</TD></TR>
         <TR><TD ALIGN="LEFT">Slack MCP</TD></TR>
         <TR><TD ALIGN="LEFT">Rovo Dev MCP</TD></TR>
+        <TR><TD ALIGN="LEFT">Nexus Registry Auth</TD></TR>
         <TR><TD ALIGN="LEFT">Source Investigation</TD></TR>
       </TABLE>>];
     orchestration -> resources [style=dashed, color="#0072b2",

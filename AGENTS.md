@@ -24,6 +24,7 @@ holds.
 | `publish it`, `publish-it`, authorized task/report publication to one or more Confluence pages and GitHub or Bitbucket repositories | [Publish It](skills/publish-it/SKILL.md) |
 | Store selected task, report, log and asset snapshots in a profile-selected repository or directory | [Doc Storage](skills/doc-storage/SKILL.md) |
 | Atlassian authentication, connectivity, resource probes, and Bitbucket/Jira/Confluence discovery | [Rovo Dev MCP](skills/rovo-dev-mcp/SKILL.md) |
+| Nexus artifact repository authentication and Docker manifest verification | [Nexus Registry Auth](skills/nexus-registry-auth/SKILL.md) |
 | AWS MCP authentication, connectivity, and read-only AWS troubleshooting | [AWS MCP](skills/aws-mcp/SKILL.md) |
 | AWS Ops Agent prompts during investigation evidence collection | [Investigation Delivery's AWS Ops Agent workflow](skills/investigation-delivery/references/aws-ops-agent.md) |
 | AWS architecture, topology, and data-flow diagrams | [AWS Architecture Diagrams](skills/aws-architecture-diagrams/SKILL.md) |

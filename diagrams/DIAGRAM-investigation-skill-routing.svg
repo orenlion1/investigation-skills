@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" width="2897pt" height="991pt" viewBox="0.00 0.00 2897.00 991.00">
+<svg xmlns="http://www.w3.org/2000/svg" width="2897pt" height="1041pt" viewBox="0.00 0.00 2897.00 1041.00">
 <style>
 @media (prefers-color-scheme: dark) {
   [fill="#0072b2"] { fill: #56b4e9; }
@@ -13,126 +13,127 @@
   [stroke="#57606a"] { stroke: #9198a1; }
   [stroke="#8c959f"] { stroke: #6e7681; }
 }
-</style><g id="graph0" class="graph" transform="scale(2 2) rotate(0) translate(18 477.5)">
+</style><g id="graph0" class="graph" transform="scale(2 2) rotate(0) translate(18 502.5)">
 <title>InvestigationSkillRouting</title>
-<polygon fill="#ffffff" stroke="none" points="-18,18 -18,-477.5 1430.5,-477.5 1430.5,18 -18,18" />
+<polygon fill="#ffffff" stroke="none" points="-18,18 -18,-502.5 1430.5,-502.5 1430.5,18 -18,18" />
 <g id="clust1" class="cluster">
 <title>cluster_initialize</title>
-<path fill="#f6f8fa" stroke="#8c959f" d="M20,-278C20,-278 256,-278 256,-278 262,-278 268,-284 268,-290 268,-290 268,-402 268,-402 268,-408 262,-414 256,-414 256,-414 20,-414 20,-414 14,-414 8,-408 8,-402 8,-402 8,-290 8,-290 8,-284 14,-278 20,-278" />
-<text xml:space="preserve" text-anchor="start" x="16" y="-397.7" font-family="Trebuchet MS" font-weight="bold" font-size="14.00" fill="#1f2328">1 · Initialize</text>
-<text xml:space="preserve" text-anchor="start" x="22" y="-386.55" font-family="Trebuchet MS" font-size="11.00" fill="#1f2328">Open and Edit</text>
+<path fill="#f6f8fa" stroke="#8c959f" d="M20,-303C20,-303 256,-303 256,-303 262,-303 268,-309 268,-315 268,-315 268,-427 268,-427 268,-433 262,-439 256,-439 256,-439 20,-439 20,-439 14,-439 8,-433 8,-427 8,-427 8,-315 8,-315 8,-309 14,-303 20,-303" />
+<text xml:space="preserve" text-anchor="start" x="16" y="-422.7" font-family="Trebuchet MS" font-weight="bold" font-size="14.00" fill="#1f2328">1 · Initialize</text>
+<text xml:space="preserve" text-anchor="start" x="22" y="-411.55" font-family="Trebuchet MS" font-size="11.00" fill="#1f2328">Open and Edit</text>
 </g>
 <g id="clust2" class="cluster">
 <title>cluster_investigate</title>
-<path fill="#f6f8fa" stroke="#8c959f" d="M306,-8C306,-8 542,-8 542,-8 548,-8 554,-14 554,-20 554,-20 554,-439.5 554,-439.5 554,-445.5 548,-451.5 542,-451.5 542,-451.5 306,-451.5 306,-451.5 300,-451.5 294,-445.5 294,-439.5 294,-439.5 294,-20 294,-20 294,-14 300,-8 306,-8" />
-<text xml:space="preserve" text-anchor="start" x="302" y="-435.2" font-family="Trebuchet MS" font-weight="bold" font-size="14.00" fill="#1f2328">2 · Investigate</text>
-<text xml:space="preserve" text-anchor="start" x="304.25" y="-424.05" font-family="Trebuchet MS" font-size="11.00" fill="#1f2328">Close and Execute</text>
+<path fill="#f6f8fa" stroke="#8c959f" d="M306,-8C306,-8 542,-8 542,-8 548,-8 554,-14 554,-20 554,-20 554,-464.5 554,-464.5 554,-470.5 548,-476.5 542,-476.5 542,-476.5 306,-476.5 306,-476.5 300,-476.5 294,-470.5 294,-464.5 294,-464.5 294,-20 294,-20 294,-14 300,-8 306,-8" />
+<text xml:space="preserve" text-anchor="start" x="302" y="-460.2" font-family="Trebuchet MS" font-weight="bold" font-size="14.00" fill="#1f2328">2 · Investigate</text>
+<text xml:space="preserve" text-anchor="start" x="304.25" y="-449.05" font-family="Trebuchet MS" font-size="11.00" fill="#1f2328">Close and Execute</text>
 </g>
 <g id="clust3" class="cluster">
 <title>cluster_report</title>
-<path fill="#f6f8fa" stroke="#8c959f" d="M592,-240.5C592,-240.5 828,-240.5 828,-240.5 834,-240.5 840,-246.5 840,-252.5 840,-252.5 840,-431.75 840,-431.75 840,-437.75 834,-443.75 828,-443.75 828,-443.75 592,-443.75 592,-443.75 586,-443.75 580,-437.75 580,-431.75 580,-431.75 580,-252.5 580,-252.5 580,-246.5 586,-240.5 592,-240.5" />
-<text xml:space="preserve" text-anchor="start" x="588" y="-427.45" font-family="Trebuchet MS" font-weight="bold" font-size="14.00" fill="#1f2328">3 · Report</text>
+<path fill="#f6f8fa" stroke="#8c959f" d="M592,-265.5C592,-265.5 828,-265.5 828,-265.5 834,-265.5 840,-271.5 840,-277.5 840,-277.5 840,-456.75 840,-456.75 840,-462.75 834,-468.75 828,-468.75 828,-468.75 592,-468.75 592,-468.75 586,-468.75 580,-462.75 580,-456.75 580,-456.75 580,-277.5 580,-277.5 580,-271.5 586,-265.5 592,-265.5" />
+<text xml:space="preserve" text-anchor="start" x="588" y="-452.45" font-family="Trebuchet MS" font-weight="bold" font-size="14.00" fill="#1f2328">3 · Report</text>
 </g>
 <g id="clust4" class="cluster">
 <title>cluster_publish</title>
-<path fill="#f6f8fa" stroke="#8c959f" d="M878,-278C878,-278 1114,-278 1114,-278 1120,-278 1126,-284 1126,-290 1126,-290 1126,-402 1126,-402 1126,-408 1120,-414 1114,-414 1114,-414 878,-414 878,-414 872,-414 866,-408 866,-402 866,-402 866,-290 866,-290 866,-284 872,-278 878,-278" />
-<text xml:space="preserve" text-anchor="start" x="878.88" y="-397.7" font-family="Trebuchet MS" font-weight="bold" font-size="14.00" fill="#1f2328">4 · Publish</text>
-<text xml:space="preserve" text-anchor="start" x="874" y="-386.55" font-family="Trebuchet MS" font-size="11.00" fill="#1f2328">only when asked</text>
+<path fill="#f6f8fa" stroke="#8c959f" d="M878,-303C878,-303 1114,-303 1114,-303 1120,-303 1126,-309 1126,-315 1126,-315 1126,-427 1126,-427 1126,-433 1120,-439 1114,-439 1114,-439 878,-439 878,-439 872,-439 866,-433 866,-427 866,-427 866,-315 866,-315 866,-309 872,-303 878,-303" />
+<text xml:space="preserve" text-anchor="start" x="878.88" y="-422.7" font-family="Trebuchet MS" font-weight="bold" font-size="14.00" fill="#1f2328">4 · Publish</text>
+<text xml:space="preserve" text-anchor="start" x="874" y="-411.55" font-family="Trebuchet MS" font-size="11.00" fill="#1f2328">only when asked</text>
 </g>
 
 <g id="node1" class="node">
 <title>setup</title>
-<path fill="#e6f1fa" stroke="none" d="M32,-290C32,-290 244,-290 244,-290 250,-290 256,-296 256,-302 256,-302 256,-357 256,-357 256,-363 250,-369 244,-369 244,-369 32,-369 32,-369 26,-369 20,-363 20,-357 20,-357 20,-302 20,-302 20,-296 26,-290 32,-290" />
-<path fill="none" stroke="#0072b2" d="M32,-290C32,-290 244,-290 244,-290 250,-290 256,-296 256,-302 256,-302 256,-357 256,-357 256,-363 250,-369 244,-369 244,-369 32,-369 32,-369 26,-369 20,-363 20,-357 20,-357 20,-302 20,-302 20,-296 26,-290 32,-290" />
-<text xml:space="preserve" text-anchor="start" x="27" y="-350" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Open/Edit/Close/Execute</text>
-<text xml:space="preserve" text-anchor="start" x="27" y="-325" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Workflow Artifact Naming</text>
-<text xml:space="preserve" text-anchor="start" x="27" y="-300" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Profile Manager</text>
+<path fill="#e6f1fa" stroke="none" d="M32,-315C32,-315 244,-315 244,-315 250,-315 256,-321 256,-327 256,-327 256,-382 256,-382 256,-388 250,-394 244,-394 244,-394 32,-394 32,-394 26,-394 20,-388 20,-382 20,-382 20,-327 20,-327 20,-321 26,-315 32,-315" />
+<path fill="none" stroke="#0072b2" d="M32,-315C32,-315 244,-315 244,-315 250,-315 256,-321 256,-327 256,-327 256,-382 256,-382 256,-388 250,-394 244,-394 244,-394 32,-394 32,-394 26,-394 20,-388 20,-382 20,-382 20,-327 20,-327 20,-321 26,-315 32,-315" />
+<text xml:space="preserve" text-anchor="start" x="27" y="-375" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Open/Edit/Close/Execute</text>
+<text xml:space="preserve" text-anchor="start" x="27" y="-350" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Workflow Artifact Naming</text>
+<text xml:space="preserve" text-anchor="start" x="27" y="-325" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Profile Manager</text>
 </g>
 
 <g id="node2" class="node">
 <title>orchestration</title>
-<path fill="#e6f1fa" stroke="none" d="M318,-252.5C318,-252.5 530,-252.5 530,-252.5 536,-252.5 542,-258.5 542,-264.5 542,-264.5 542,-394.5 542,-394.5 542,-400.5 536,-406.5 530,-406.5 530,-406.5 318,-406.5 318,-406.5 312,-406.5 306,-400.5 306,-394.5 306,-394.5 306,-264.5 306,-264.5 306,-258.5 312,-252.5 318,-252.5" />
-<path fill="none" stroke="#0072b2" d="M318,-252.5C318,-252.5 530,-252.5 530,-252.5 536,-252.5 542,-258.5 542,-264.5 542,-264.5 542,-394.5 542,-394.5 542,-400.5 536,-406.5 530,-406.5 530,-406.5 318,-406.5 318,-406.5 312,-406.5 306,-400.5 306,-394.5 306,-394.5 306,-264.5 306,-264.5 306,-258.5 312,-252.5 318,-252.5" />
-<text xml:space="preserve" text-anchor="start" x="313" y="-389.1" font-family="Trebuchet MS" font-weight="bold" font-size="12.00" fill="#0b4f8a">Orchestration</text>
-<text xml:space="preserve" text-anchor="start" x="313" y="-362.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Investigation Reasoning</text>
-<text xml:space="preserve" text-anchor="start" x="313" y="-337.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Investigation Delivery</text>
-<text xml:space="preserve" text-anchor="start" x="313" y="-312.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Per-Store Fan-Out</text>
-<text xml:space="preserve" text-anchor="start" x="313" y="-287.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Parallel Grafana Investigation</text>
-<text xml:space="preserve" text-anchor="start" x="313" y="-262.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Rhyming Issue Search</text>
+<path fill="#e6f1fa" stroke="none" d="M318,-277.5C318,-277.5 530,-277.5 530,-277.5 536,-277.5 542,-283.5 542,-289.5 542,-289.5 542,-419.5 542,-419.5 542,-425.5 536,-431.5 530,-431.5 530,-431.5 318,-431.5 318,-431.5 312,-431.5 306,-425.5 306,-419.5 306,-419.5 306,-289.5 306,-289.5 306,-283.5 312,-277.5 318,-277.5" />
+<path fill="none" stroke="#0072b2" d="M318,-277.5C318,-277.5 530,-277.5 530,-277.5 536,-277.5 542,-283.5 542,-289.5 542,-289.5 542,-419.5 542,-419.5 542,-425.5 536,-431.5 530,-431.5 530,-431.5 318,-431.5 318,-431.5 312,-431.5 306,-425.5 306,-419.5 306,-419.5 306,-289.5 306,-289.5 306,-283.5 312,-277.5 318,-277.5" />
+<text xml:space="preserve" text-anchor="start" x="313" y="-414.1" font-family="Trebuchet MS" font-weight="bold" font-size="12.00" fill="#0b4f8a">Orchestration</text>
+<text xml:space="preserve" text-anchor="start" x="313" y="-387.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Investigation Reasoning</text>
+<text xml:space="preserve" text-anchor="start" x="313" y="-362.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Investigation Delivery</text>
+<text xml:space="preserve" text-anchor="start" x="313" y="-337.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Per-Store Fan-Out</text>
+<text xml:space="preserve" text-anchor="start" x="313" y="-312.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Parallel Grafana Investigation</text>
+<text xml:space="preserve" text-anchor="start" x="313" y="-287.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Rhyming Issue Search</text>
 </g>
 
 <g id="edge2" class="edge">
 <title>setup-&gt;orchestration</title>
-<path fill="none" stroke="#57606a" stroke-width="1.4" d="M268,-329.5C273.39,-329.5 278.78,-329.5 284.17,-329.5" />
-<polygon fill="#57606a" stroke="#57606a" stroke-width="1.4" points="283.89,-332.3 291.89,-329.5 283.88,-326.7 283.89,-332.3" />
+<path fill="none" stroke="#57606a" stroke-width="1.4" d="M268,-354.5C273.39,-354.5 278.78,-354.5 284.17,-354.5" />
+<polygon fill="#57606a" stroke="#57606a" stroke-width="1.4" points="283.89,-357.3 291.89,-354.5 283.88,-351.7 283.89,-357.3" />
 </g>
 
 <g id="node3" class="node">
 <title>resources</title>
-<path fill="#ffffff" stroke="none" d="M318,-20C318,-20 530,-20 530,-20 536,-20 542,-26 542,-32 542,-32 542,-187 542,-187 542,-193 536,-199 530,-199 530,-199 318,-199 318,-199 312,-199 306,-193 306,-187 306,-187 306,-32 306,-32 306,-26 312,-20 318,-20" />
-<path fill="none" stroke="#0072b2" d="M318,-20C318,-20 530,-20 530,-20 536,-20 542,-26 542,-32 542,-32 542,-187 542,-187 542,-193 536,-199 530,-199 530,-199 318,-199 318,-199 312,-199 306,-193 306,-187 306,-187 306,-32 306,-32 306,-26 312,-20 318,-20" />
-<text xml:space="preserve" text-anchor="start" x="313" y="-181.6" font-family="Trebuchet MS" font-weight="bold" font-size="12.00" fill="#0b4f8a">Resources · read-only</text>
-<text xml:space="preserve" text-anchor="start" x="313" y="-155" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Grafana CLI</text>
-<text xml:space="preserve" text-anchor="start" x="313" y="-130" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">AWS MCP</text>
-<text xml:space="preserve" text-anchor="start" x="313" y="-105" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">AWS Ops Agent prompt</text>
-<text xml:space="preserve" text-anchor="start" x="313" y="-80" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Slack MCP</text>
-<text xml:space="preserve" text-anchor="start" x="313" y="-55" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Rovo Dev MCP</text>
+<path fill="#ffffff" stroke="none" d="M318,-20C318,-20 530,-20 530,-20 536,-20 542,-26 542,-32 542,-32 542,-212 542,-212 542,-218 536,-224 530,-224 530,-224 318,-224 318,-224 312,-224 306,-218 306,-212 306,-212 306,-32 306,-32 306,-26 312,-20 318,-20" />
+<path fill="none" stroke="#0072b2" d="M318,-20C318,-20 530,-20 530,-20 536,-20 542,-26 542,-32 542,-32 542,-212 542,-212 542,-218 536,-224 530,-224 530,-224 318,-224 318,-224 312,-224 306,-218 306,-212 306,-212 306,-32 306,-32 306,-26 312,-20 318,-20" />
+<text xml:space="preserve" text-anchor="start" x="313" y="-206.6" font-family="Trebuchet MS" font-weight="bold" font-size="12.00" fill="#0b4f8a">Resources · read-only</text>
+<text xml:space="preserve" text-anchor="start" x="313" y="-180" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Grafana CLI</text>
+<text xml:space="preserve" text-anchor="start" x="313" y="-155" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">AWS MCP</text>
+<text xml:space="preserve" text-anchor="start" x="313" y="-130" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">AWS Ops Agent prompt</text>
+<text xml:space="preserve" text-anchor="start" x="313" y="-105" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Slack MCP</text>
+<text xml:space="preserve" text-anchor="start" x="313" y="-80" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Rovo Dev MCP</text>
+<text xml:space="preserve" text-anchor="start" x="313" y="-55" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Nexus Registry Auth</text>
 <text xml:space="preserve" text-anchor="start" x="313" y="-30" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Source Investigation</text>
 </g>
 
 <g id="edge1" class="edge">
 <title>orchestration-&gt;resources</title>
-<path fill="none" stroke="#0072b2" stroke-width="1.4" stroke-dasharray="5,2" d="M424,-252.56C424,-238.48 424,-223.59 424,-208.96" />
-<polygon fill="#0072b2" stroke="#0072b2" stroke-width="1.4" points="426.8,-209 424,-201 421.2,-209 426.8,-209" />
-<text xml:space="preserve" text-anchor="start" x="434" y="-222" font-family="Trebuchet MS" font-size="11.00" fill="#0b4f8a">invokes</text>
+<path fill="none" stroke="#0072b2" stroke-width="1.4" stroke-dasharray="5,2" d="M424,-277.71C424,-263.61 424,-248.61 424,-233.71" />
+<polygon fill="#0072b2" stroke="#0072b2" stroke-width="1.4" points="426.8,-234.07 424,-226.07 421.2,-234.07 426.8,-234.07" />
+<text xml:space="preserve" text-anchor="start" x="434" y="-247" font-family="Trebuchet MS" font-size="11.00" fill="#0b4f8a">invokes</text>
 </g>
 
 <g id="node4" class="node">
 <title>reporting</title>
-<path fill="#e6f1fa" stroke="none" d="M604,-252.5C604,-252.5 816,-252.5 816,-252.5 822,-252.5 828,-258.5 828,-264.5 828,-264.5 828,-394.5 828,-394.5 828,-400.5 822,-406.5 816,-406.5 816,-406.5 604,-406.5 604,-406.5 598,-406.5 592,-400.5 592,-394.5 592,-394.5 592,-264.5 592,-264.5 592,-258.5 598,-252.5 604,-252.5" />
-<path fill="none" stroke="#0072b2" d="M604,-252.5C604,-252.5 816,-252.5 816,-252.5 822,-252.5 828,-258.5 828,-264.5 828,-264.5 828,-394.5 828,-394.5 828,-400.5 822,-406.5 816,-406.5 816,-406.5 604,-406.5 604,-406.5 598,-406.5 592,-400.5 592,-394.5 592,-394.5 592,-264.5 592,-264.5 592,-258.5 598,-252.5 604,-252.5" />
-<text xml:space="preserve" text-anchor="start" x="599" y="-387.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Report Continuation</text>
-<text xml:space="preserve" text-anchor="start" x="599" y="-362.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Report Authoring</text>
-<text xml:space="preserve" text-anchor="start" x="599" y="-337.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Diagramming Style</text>
-<text xml:space="preserve" text-anchor="start" x="599" y="-312.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">AWS Architecture Diagrams</text>
-<text xml:space="preserve" text-anchor="start" x="599" y="-287.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Token Usage</text>
-<text xml:space="preserve" text-anchor="start" x="599" y="-262.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Workflow Artifact Naming</text>
+<path fill="#e6f1fa" stroke="none" d="M604,-277.5C604,-277.5 816,-277.5 816,-277.5 822,-277.5 828,-283.5 828,-289.5 828,-289.5 828,-419.5 828,-419.5 828,-425.5 822,-431.5 816,-431.5 816,-431.5 604,-431.5 604,-431.5 598,-431.5 592,-425.5 592,-419.5 592,-419.5 592,-289.5 592,-289.5 592,-283.5 598,-277.5 604,-277.5" />
+<path fill="none" stroke="#0072b2" d="M604,-277.5C604,-277.5 816,-277.5 816,-277.5 822,-277.5 828,-283.5 828,-289.5 828,-289.5 828,-419.5 828,-419.5 828,-425.5 822,-431.5 816,-431.5 816,-431.5 604,-431.5 604,-431.5 598,-431.5 592,-425.5 592,-419.5 592,-419.5 592,-289.5 592,-289.5 592,-283.5 598,-277.5 604,-277.5" />
+<text xml:space="preserve" text-anchor="start" x="599" y="-412.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Report Continuation</text>
+<text xml:space="preserve" text-anchor="start" x="599" y="-387.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Report Authoring</text>
+<text xml:space="preserve" text-anchor="start" x="599" y="-362.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Diagramming Style</text>
+<text xml:space="preserve" text-anchor="start" x="599" y="-337.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">AWS Architecture Diagrams</text>
+<text xml:space="preserve" text-anchor="start" x="599" y="-312.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Token Usage</text>
+<text xml:space="preserve" text-anchor="start" x="599" y="-287.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Workflow Artifact Naming</text>
 </g>
 
 <g id="edge3" class="edge">
 <title>orchestration-&gt;reporting</title>
-<path fill="none" stroke="#57606a" stroke-width="1.4" d="M554,-329.5C559.39,-329.5 564.78,-329.5 570.17,-329.5" />
-<polygon fill="#57606a" stroke="#57606a" stroke-width="1.4" points="569.89,-332.3 577.89,-329.5 569.88,-326.7 569.89,-332.3" />
+<path fill="none" stroke="#57606a" stroke-width="1.4" d="M554,-354.5C559.39,-354.5 564.78,-354.5 570.17,-354.5" />
+<polygon fill="#57606a" stroke="#57606a" stroke-width="1.4" points="569.89,-357.3 577.89,-354.5 569.88,-351.7 569.89,-357.3" />
 </g>
 
 <g id="node5" class="node">
 <title>publishing</title>
-<path fill="#e6f1fa" stroke="none" d="M890,-290C890,-290 1102,-290 1102,-290 1108,-290 1114,-296 1114,-302 1114,-302 1114,-357 1114,-357 1114,-363 1108,-369 1102,-369 1102,-369 890,-369 890,-369 884,-369 878,-363 878,-357 878,-357 878,-302 878,-302 878,-296 884,-290 890,-290" />
-<path fill="none" stroke="#0072b2" d="M890,-290C890,-290 1102,-290 1102,-290 1108,-290 1114,-296 1114,-302 1114,-302 1114,-357 1114,-357 1114,-363 1108,-369 1102,-369 1102,-369 890,-369 890,-369 884,-369 878,-363 878,-357 878,-357 878,-302 878,-302 878,-296 884,-290 890,-290" />
-<text xml:space="preserve" text-anchor="start" x="885" y="-350" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Publish It</text>
-<text xml:space="preserve" text-anchor="start" x="885" y="-325" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Release It</text>
-<text xml:space="preserve" text-anchor="start" x="885" y="-300" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Rovo Dev MCP</text>
+<path fill="#e6f1fa" stroke="none" d="M890,-315C890,-315 1102,-315 1102,-315 1108,-315 1114,-321 1114,-327 1114,-327 1114,-382 1114,-382 1114,-388 1108,-394 1102,-394 1102,-394 890,-394 890,-394 884,-394 878,-388 878,-382 878,-382 878,-327 878,-327 878,-321 884,-315 890,-315" />
+<path fill="none" stroke="#0072b2" d="M890,-315C890,-315 1102,-315 1102,-315 1108,-315 1114,-321 1114,-327 1114,-327 1114,-382 1114,-382 1114,-388 1108,-394 1102,-394 1102,-394 890,-394 890,-394 884,-394 878,-388 878,-382 878,-382 878,-327 878,-327 878,-321 884,-315 890,-315" />
+<text xml:space="preserve" text-anchor="start" x="885" y="-375" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Publish It</text>
+<text xml:space="preserve" text-anchor="start" x="885" y="-350" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Release It</text>
+<text xml:space="preserve" text-anchor="start" x="885" y="-325" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Rovo Dev MCP</text>
 </g>
 
 <g id="edge4" class="edge">
 <title>reporting-&gt;publishing</title>
-<path fill="none" stroke="#57606a" stroke-width="1.4" d="M840,-329.5C845.39,-329.5 850.78,-329.5 856.17,-329.5" />
-<polygon fill="#57606a" stroke="#57606a" stroke-width="1.4" points="855.89,-332.3 863.89,-329.5 855.88,-326.7 855.89,-332.3" />
+<path fill="none" stroke="#57606a" stroke-width="1.4" d="M840,-354.5C845.39,-354.5 850.78,-354.5 856.17,-354.5" />
+<polygon fill="#57606a" stroke="#57606a" stroke-width="1.4" points="855.89,-357.3 863.89,-354.5 855.88,-351.7 855.89,-357.3" />
 </g>
 
 <g id="node6" class="node">
 <title>destination</title>
-<path fill="#ffffff" stroke="none" d="M1225.5,-300.5C1225.5,-300.5 1400.5,-300.5 1400.5,-300.5 1406.5,-300.5 1412.5,-306.5 1412.5,-312.5 1412.5,-312.5 1412.5,-346.5 1412.5,-346.5 1412.5,-352.5 1406.5,-358.5 1400.5,-358.5 1400.5,-358.5 1225.5,-358.5 1225.5,-358.5 1219.5,-358.5 1213.5,-352.5 1213.5,-346.5 1213.5,-346.5 1213.5,-312.5 1213.5,-312.5 1213.5,-306.5 1219.5,-300.5 1225.5,-300.5" />
-<path fill="none" stroke="#8c959f" d="M1225.5,-300.5C1225.5,-300.5 1400.5,-300.5 1400.5,-300.5 1406.5,-300.5 1412.5,-306.5 1412.5,-312.5 1412.5,-312.5 1412.5,-346.5 1412.5,-346.5 1412.5,-352.5 1406.5,-358.5 1400.5,-358.5 1400.5,-358.5 1225.5,-358.5 1225.5,-358.5 1219.5,-358.5 1213.5,-352.5 1213.5,-346.5 1213.5,-346.5 1213.5,-312.5 1213.5,-312.5 1213.5,-306.5 1219.5,-300.5 1225.5,-300.5" />
-<text xml:space="preserve" text-anchor="start" x="1221.5" y="-340.1" font-family="Trebuchet MS" font-weight="bold" font-size="12.00" fill="#1f2328">Confluence page or repository</text>
-<text xml:space="preserve" text-anchor="start" x="1221.5" y="-311.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">where the next person picks it up</text>
+<path fill="#ffffff" stroke="none" d="M1225.5,-325.5C1225.5,-325.5 1400.5,-325.5 1400.5,-325.5 1406.5,-325.5 1412.5,-331.5 1412.5,-337.5 1412.5,-337.5 1412.5,-371.5 1412.5,-371.5 1412.5,-377.5 1406.5,-383.5 1400.5,-383.5 1400.5,-383.5 1225.5,-383.5 1225.5,-383.5 1219.5,-383.5 1213.5,-377.5 1213.5,-371.5 1213.5,-371.5 1213.5,-337.5 1213.5,-337.5 1213.5,-331.5 1219.5,-325.5 1225.5,-325.5" />
+<path fill="none" stroke="#8c959f" d="M1225.5,-325.5C1225.5,-325.5 1400.5,-325.5 1400.5,-325.5 1406.5,-325.5 1412.5,-331.5 1412.5,-337.5 1412.5,-337.5 1412.5,-371.5 1412.5,-371.5 1412.5,-377.5 1406.5,-383.5 1400.5,-383.5 1400.5,-383.5 1225.5,-383.5 1225.5,-383.5 1219.5,-383.5 1213.5,-377.5 1213.5,-371.5 1213.5,-371.5 1213.5,-337.5 1213.5,-337.5 1213.5,-331.5 1219.5,-325.5 1225.5,-325.5" />
+<text xml:space="preserve" text-anchor="start" x="1221.5" y="-365.1" font-family="Trebuchet MS" font-weight="bold" font-size="12.00" fill="#1f2328">Confluence page or repository</text>
+<text xml:space="preserve" text-anchor="start" x="1221.5" y="-336.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">where the next person picks it up</text>
 </g>
 
 <g id="edge5" class="edge">
 <title>publishing-&gt;destination</title>
-<path fill="none" stroke="#0072b2" stroke-width="1.4" d="M1113.59,-329.5C1143.11,-329.5 1174.67,-329.5 1203.77,-329.5" />
-<polygon fill="#0072b2" stroke="#0072b2" stroke-width="1.4" points="1203.41,-332.3 1211.41,-329.5 1203.41,-326.7 1203.41,-332.3" />
-<text xml:space="preserve" text-anchor="start" x="1137.88" y="-341.5" font-family="Trebuchet MS" font-size="11.00" fill="#0b4f8a">delivers to</text>
+<path fill="none" stroke="#0072b2" stroke-width="1.4" d="M1113.59,-354.5C1143.11,-354.5 1174.67,-354.5 1203.77,-354.5" />
+<polygon fill="#0072b2" stroke="#0072b2" stroke-width="1.4" points="1203.41,-357.3 1211.41,-354.5 1203.41,-351.7 1203.41,-357.3" />
+<text xml:space="preserve" text-anchor="start" x="1137.88" y="-366.5" font-family="Trebuchet MS" font-size="11.00" fill="#0b4f8a">delivers to</text>
 </g>
 </g>
 </svg>
