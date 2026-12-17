@@ -84,13 +84,14 @@ class DistributionTests(unittest.TestCase):
 
     def test_standalone_publication_and_provider_contracts_have_no_mandatory_siblings(self):
         publication = (ROOT / 'skills/publish-it/SKILL.md').read_text()
-        self.assertIn("caller's frozen artifact inventory", publication)
-        self.assertIn('standalone validator', publication)
+        self.assertIn('A Publish It request authorizes page publication only.', publication)
+        self.assertIn('verified existing', publication)
+        self.assertIn('[check_reference_links.py](scripts/check_reference_links.py)', publication)
         for old in ('Read effective settings and legacy-input validation through Profile Manager',
                     'Resolve themes through Profile Manager', 'Workflow Artifact Naming before writes'):
             self.assertNotIn(old, publication)
         html = (ROOT / 'skills/publish-it/references/confluence-html-only.md').read_text()
-        self.assertIn('bundled reference checker', html)
+        self.assertIn('[verified Doc Storage snapshot](repository-publication.md)', html)
         self.assertNotIn('HTML artifacts directly to Report Authoring', html)
         aws = (ROOT / 'skills/aws-mcp/references/investigation-evidence.md').read_text()
         self.assertIn("Without one, use the caller's explicit resource configuration.", aws)

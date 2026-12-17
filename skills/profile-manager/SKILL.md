@@ -146,10 +146,9 @@ never migrate it. Entry rules are in [list fields](references/profile-store.md#l
 - `set` replaces the field; it never appends. To add an entry to a list that already has one,
   read the stored value with `show` and set the complete array, keeping every existing entry
   unless the user asked to remove it.
-- `PUBLISH` may name Confluence parent pages, GitHub or Bitbucket repositories, or both.
-  Profile operations never contact a destination and storing one authorizes nothing;
-  the host's selected publication workflow resolves each saved bullet's kind, identity
-  and access when the user asks to publish.
+- `PUBLISH` names readable Confluence or Grafana Page destinations. A legacy repository value
+  can still be read and edited as saved configuration, but it is not a page destination.
+  Use `DOCUMENT_STORAGE` for file archives. Saving a destination grants no authority.
 - Profile operations never query Slack. The parent resolves actual workspace/channel
   identities and cardinality after user overrides, then applies its explicitly selected channel workflow. Profile storage installs no fan-out workflow.
 
@@ -230,7 +229,7 @@ formats.
 [HTML theme](references/profile-store.md#html-theme) for validation. Fixed themes keep page
 colors and diagrams in that mode under any viewer preference.
 Investigation Delivery (when supplied by the host) owns variant generation/validation;
-Publish It owns packaging. Themes never enable generation.
+Publish It owns page composition. Themes never enable generation.
 
 A toggle or historical-window setting alone is configuration: never an actual resource, never
 a trigger for the supplied-resource overwrite guard, never scope or authorization for an

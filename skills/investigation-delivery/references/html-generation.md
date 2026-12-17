@@ -108,4 +108,4 @@ or hash match alone is not reference or browser acceptance.
 
 For separately authorized publication, hand the verified HTML, its receipt and linked
 assets to [Publish It's packaging workflow](../../publish-it/references/html-packaging.md).
-Destination packaging, uploads and hosted read-back stay with that owner.
+Page composition and hosted read-back stay with Publish It. Doc Storage owns file archives.

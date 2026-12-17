@@ -34,7 +34,7 @@ You write a short task file. Saving and closing it starts the run:
    survives the evidence.
 4. **Report.** Verified findings, inferences and open questions stay apart, and every material
    claim links to a pinned evidence index.
-5. **Publish** — only when you ask — to Confluence or a repository the team already reads.
+5. **Publish** — only when you ask — to a Confluence or Grafana Page the team can read.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="diagrams/DIAGRAM-investigation-timeline-dark.png">
@@ -158,7 +158,7 @@ Optional lines in the task's Resources section adjust how a run behaves:
 
 | Setting | Default | Effect |
 | --- | --- | --- |
-| `Publish: <page or repository>` | none | Where the report is published; repeat the line for several destinations. Best set once in a profile — see [Publish the report](#publish-the-report). Publishing still needs your request. |
+| `Publish: <page destination>` | none | Confluence or Grafana Page destination. Repeat for several destinations. See [Publish the report](#publish-the-report). |
 | `Grafana Assistant: disabled` | enabled | Skips Grafana Assistant prompts, which can incur fees beyond ordinary Grafana usage; direct queries still run. |
 | `Fan-out: disabled` | enabled | Investigates in one session instead of parallel sub-agents. Can be saved in a profile. |
 | `Generate Markdown: disabled` | disabled | Skips the Markdown report artifact; PDF and HTML remain independent. |
@@ -199,56 +199,20 @@ working; they are read as `enabled` and `disabled`.
 | `.env` | Your resource profiles. |
 
 All of it is local and ignored by Git, so findings about live systems are never committed
-here; the published page or repository is the shared copy. An existing draft or a filename
+here. Publish It shares the page, and Doc Storage archives the selected files. An existing draft or a filename
 collision is left for you to resolve, never overwritten.
 
 ## Publish the report
 
-Publish to one or more destinations:
+Use [Publish It](skills/publish-it/SKILL.md) to create or update a readable Confluence
+or Grafana Page from a saved investigation. The page presents the frozen findings and
+links to required files in a verified Doc Storage revision.
 
-| Destination | What you get |
-| --- | --- |
-| A Confluence page | The report as a child page with its diagrams and evidence, plus the original report and task as downloads. |
-| A GitHub or Bitbucket repository | The report, task, PDF and assets on a branch, with a pull request for you to review and merge. |
-
-For an HTML-only Confluence report, use `publish it --report <HTML path> --parent <page URL>
-HTML only, light mode` (or dark or system mode); see
-[HTML-only Confluence publication](skills/publish-it/references/confluence-html-only.md).
-
-### Set the destinations once
-
-Set destinations in the profile you load into your tasks, rather than in every
-task. For example, to publish under an "Investigations" launch page in
-Confluence:
+Save a Confluence destination in the profile used for your tasks:
 
 ```text
 edit profile: Prod US, add publish: https://<company>.atlassian.net/wiki/spaces/PRD/pages/4547051801/Investigation
 ```
-
-To publish to a repository as well, add it the same way. A profile holds up to
-16 destinations:
-
-```text
-edit profile: Prod US, add publish: https://github.com/<org>/investigation-reports
-```
-
-From then on, loading the profile into a task fills them in for you:
-
-```text
-load profile: Prod US
-```
-
-```markdown
-- Publish: `https://<company>.atlassian.net/wiki/spaces/PRD/pages/4547051801/Investigation`
-- Publish: `https://github.com/<org>/investigation-reports`
-```
-
-Give a repository destination the branch and directory to publish into, such
-as `https://github.com/<org>/investigation-reports/tree/main/reports`. Without a
-directory, the agent uses the location that repository documents for reports,
-and asks you if there is none.
-
-### Publish
 
 When the report is ready, ask:
 
@@ -256,27 +220,12 @@ When the report is ready, ask:
 publish it --task docs/tasks/TASK-example.md
 ```
 
-[Publish It](skills/publish-it/SKILL.md) publishes to every `Publish:` line in
-the task and reports a result for each. Destinations are independent: if one
-fails, the others still publish.
+Confirm the selected page destinations and audiences before delivery. A Confluence parent
+or Grafana folder selects a new page. An existing page URL selects an update. Explicit
+destinations override the list on the TASK. A repository in an older `Publish:` entry is a
+legacy file-store destination. Use a separate Doc Storage request to save investigation files.
 
-- **Report exports.** A paired Confluence page links to verified exports in the
-  repository. Confluence attaches the exports when no repository destination is
-  supplied or repository publication or export verification fails.
-- **No destination, no guess.** If the task has no `Publish:` line, nothing is
-  published. The agent asks you to either supply a destination, which it adds
-  to the task's Resources, or add it to your profile and reload the profile so
-  the question does not come up again.
-- **One-off changes.** Edit the `Publish:` lines in a single task, or name
-  destinations in the request with `--parent <Confluence page URL>` or
-  `--repo <repository URL>`. Either replaces the profile's list for that
-  publication. You can also narrow it: `publish it … to Confluence only`.
-- **Repositories are never pushed to directly.** The agent pushes a
-  `publish/<slug>` branch and opens a pull request; merging is yours. A public
-  repository needs your explicit confirmation first.
-- **Publishing does not rerun anything.** It presents the investigation as it
-  was recorded. Republish a revised report rather than editing a page or
-  branch away from its evidence.
+For a saved HTML report, see [HTML-only Confluence publication](skills/publish-it/references/confluence-html-only.md).
 
 ## Store working documents in a separate repository
 
@@ -339,7 +288,7 @@ The profile selects a destination, and each transfer starts when you ask for it.
 | [Diagramming Style](skills/diagramming-style/SKILL.md) | Readable diagrams in light and dark themes. |
 | [AWS Architecture Diagrams](skills/aws-architecture-diagrams/SKILL.md) | AWS architecture and data-flow diagrams. |
 | [Token Usage](skills/token-usage/SKILL.md) | Report duration and token totals. |
-| [Publish It](skills/publish-it/SKILL.md) | Publish tasks and reports to Confluence pages and GitHub or Bitbucket repositories. |
+| [Publish It](skills/publish-it/SKILL.md) | Publish saved task or report content to Confluence or Grafana Pages. |
 | [Doc Storage](skills/doc-storage/SKILL.md) | Store selected working-document snapshots in a profile-selected GitHub or Bitbucket repository or directory. |
 | [AWS MCP](skills/aws-mcp/SKILL.md) | AWS sign-in and read-only queries. |
 | [Grafana CLI](skills/gcx-cli/SKILL.md) | `gcx` setup, sign-in, and read-only queries. |
@@ -350,7 +299,7 @@ The profile selects a destination, and each transfer starts when you ask for it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="diagrams/DIAGRAM-investigation-skill-routing-dark.png">
-  <img alt="Four lifecycle phases, left to right, each listing the skills that own it. 1, Initialize, in Open and Edit mode: Open/Edit/Close/Execute, Workflow Artifact Naming and Profile Manager. 2, Investigate, in Close and Execute mode: the orchestration skills Investigation Reasoning, Investigation Delivery, Per-Store Fan-Out, Parallel Grafana Investigation and Rhyming Issue Search invoke the read-only resource skills Grafana CLI, AWS MCP, Slack MCP, Rovo Dev MCP and Source Investigation. The AWS investigation path includes the Ops Agent prompt. 3, Report: Report Continuation, Report Authoring, Diagramming Style, AWS Architecture Diagrams, Token Usage and Workflow Artifact Naming. 4, Publish, only when asked: Publish It, Release It and Rovo Dev MCP, which deliver to a Confluence page or repository where the next person picks it up." src="diagrams/DIAGRAM-investigation-skill-routing-light.png">
+  <img alt="Four lifecycle phases, left to right, each listing the skills that own it. 1, Initialize, in Open and Edit mode: Open/Edit/Close/Execute, Workflow Artifact Naming and Profile Manager. 2, Investigate, in Close and Execute mode: the orchestration skills Investigation Reasoning, Investigation Delivery, Per-Store Fan-Out, Parallel Grafana Investigation and Rhyming Issue Search invoke the read-only resource skills Grafana CLI, AWS MCP, Slack MCP, Rovo Dev MCP and Source Investigation. The AWS investigation path includes the Ops Agent prompt. 3, Report: Report Continuation, Report Authoring, Diagramming Style, AWS Architecture Diagrams, Token Usage and Workflow Artifact Naming. 4, Publish, only when asked: Publish It, Release It and Rovo Dev MCP, which handle page publication and repository releases." src="diagrams/DIAGRAM-investigation-skill-routing-light.png">
 </picture>
 
 **Figure 3 — Skill routing.** The core execution lifecycle. Grey arrows are

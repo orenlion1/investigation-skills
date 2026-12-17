@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "a6113075eb447ea5483dde603b5f27cd8cdf7548",
+  "commit": "832b839b128d2e0f1404753ceb7e03b32ba2ec96",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -32,11 +32,11 @@
     },
     "skills/doc-storage/SKILL.md": {
       "mode": 420,
-      "sha256": "7bebd8a3cf209910ae9abe18d746e0768f8cbe2bc5cdd070a7ba95f081abecb2"
+      "sha256": "fbeea49d763d089abfff1311364e454590a2e637afe30f0fe3aaae899301841d"
     },
     "skills/doc-storage/references/storage.md": {
       "mode": 420,
-      "sha256": "f9aae950cc80e6d5f2a152bb27a2bda6970c84d6757e8e07fd8da82191c1608a"
+      "sha256": "75d7b0dc7b7180b7bba4851572f0da11fdbbd5fdf51f17c34cbce9f3340ed5b2"
     },
     "skills/doc-storage/scripts/doc_storage.py": {
       "mode": 420,
@@ -112,7 +112,7 @@
     },
     "skills/profile-manager/SKILL.md": {
       "mode": 420,
-      "sha256": "bf1a523571af3f83a490af66b039c49c7e87f0808462d67074f4636a9e07bf26"
+      "sha256": "1988e4db3e29ddffa45b049a19142d5a882a8a86c7ce96baf044b7774e95a94f"
     },
     "skills/profile-manager/agents/openai.yaml": {
       "mode": 420,
@@ -124,7 +124,7 @@
     },
     "skills/profile-manager/references/profile-store.md": {
       "mode": 420,
-      "sha256": "cf2be460259107598dd09e613d11c3cc6de0fbb6a338b0193d6e95a9a28c5b5a"
+      "sha256": "7ee2721f36833c1cd0994a14d45123117d436eec39b43732c14750640639a3e3"
     },
     "skills/profile-manager/scripts/profile_env.py": {
       "mode": 420,
@@ -136,27 +136,27 @@
     },
     "skills/publish-it/SKILL.md": {
       "mode": 420,
-      "sha256": "074cc88f05565b260d910e9ab80ea6f628dd1096c0c02f71d2f504fe32b1f96c"
+      "sha256": "78b5c18ed2c1cd82b512ca04750864827cae19578edaed92c6ad56611452820e"
     },
     "skills/publish-it/references/confluence-html-only.md": {
       "mode": 420,
-      "sha256": "1050a80214f68c270fbc902c5ef8ca43bfc6e2c35cb0983b5154bde6ebb6ddd3"
+      "sha256": "4b17c6c1180cdfea3614e3e12397fa6742e02edee6b9c0621c16103197676c8c"
     },
     "skills/publish-it/references/confluence-publication.md": {
       "mode": 420,
-      "sha256": "643ce5b131fa416d4a2537547f7bcb55cdd22b63b1daaf7dce69fd97789f3243"
+      "sha256": "419e4c061a69b56e98c41f090a7655d7b3022571f5b70a258069718e48d4d54d"
     },
     "skills/publish-it/references/grafana-pages-publication.md": {
       "mode": 420,
-      "sha256": "6f532c44a45605ea29fe6da823b7331eaa938c00aac873f3017e98496973c557"
+      "sha256": "ec675809a1071bf20ded112653596ce438a041ef513cb324d33a977dc2a4b336"
     },
     "skills/publish-it/references/html-packaging.md": {
       "mode": 420,
-      "sha256": "95583e1bdd568aaeb78e1230472e198813a67e0081426437e47d3e1c8fe8fc19"
+      "sha256": "874ad152c351f3e2240b9a2d61953fc9304cea82fd1f86909720c63f13cf6a5b"
     },
     "skills/publish-it/references/repository-publication.md": {
       "mode": 420,
-      "sha256": "7af9f2007aad2c0ec2f7cac2c14a70c3d860a692154d7fb20dbaceb29d083a8d"
+      "sha256": "0739d0c645347640201bc9c408ad17f80fbcf6977056fb0cafefa61a2d0008c8"
     },
     "skills/publish-it/scripts/check_reference_links.py": {
       "mode": 420,
@@ -325,5 +325,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.15"
+  "version": "0.1.16"
 }

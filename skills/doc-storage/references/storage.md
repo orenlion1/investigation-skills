@@ -129,3 +129,12 @@ and reviews. Confirm the merged PR and its exact resulting commit, then run
 and checks that the supplied commit is reachable there before verifying its files. Where the
 host requires an atomic expected-head merge, keep the verified PR open until that requirement
 can be satisfied.
+
+
+## Hand off verified references for page publication
+
+After hosted read-back, record the archive prefix, exact verified revision, selected file
+hashes, and viewer-accessible commit-pinned links. For a filesystem archive, report whether
+a separate reader-accessible link exists. Give the receipt to the caller or the page publisher.
+A request to publish a readable page does not authorize a storage mutation. The page publishes
+links to existing archived files and keeps its own version and audience verification.
