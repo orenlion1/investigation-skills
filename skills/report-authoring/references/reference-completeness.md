@@ -4,7 +4,7 @@ This contract belongs to Report Authoring and is reused by Publish It. It checks
 relationships that existing-link validation cannot see. It does not rerun an investigation,
 change evidence windows, revise incident causality or refresh historical token cutoffs.
 
-Contents: [Build and review the source inventory](#build-and-review-the-source-inventory) · [Attachment preparation and hosted-page gates](#attachment-preparation-and-hosted-page-gates) · [Run before delivery and before publication writes](#run-before-delivery-and-before-publication-writes) · [Publication and read-back](#publication-and-read-back) · [Retained regressions and diagnosis](#retained-regressions-and-diagnosis)
+Contents: [Build and review the source inventory](#build-and-review-the-source-inventory) · [Local evidence and hosted-page gates](#local-evidence-and-hosted-page-gates) · [Run before delivery and before publication writes](#run-before-delivery-and-before-publication-writes) · [Publication and read-back](#publication-and-read-back) · [Retained regressions and diagnosis](#retained-regressions-and-diagnosis)
 
 ## Build and review the source inventory
 
@@ -61,26 +61,13 @@ separate review when outside the helper's supported URI-reference extraction. Un
 remain incomplete. Never label an unverified extraction path as passed, or claim that scanning only
 the registry establishes whole-report reference completeness.
 
-## Attachment preparation and hosted-page gates
+## Local evidence and hosted-page gates
 
-Source references must pass before any publication write. A local evidence link can be a valid
-source reference before its upload creates a hosted destination. For attachment preparation only,
-use Publish It's [source validator](../../publish-it/scripts/validate_publication_source.py).
-It runs this occurrence inventory without dropping labels, and accepts a local occurrence only
-when its authored and registered targets match, its actual regular non-symlink file exists inside
-explicit approved asset roots, and its bytes/hash are read back. Missing, wrong-target, unlinked,
-unverified, escaping and unsupported references still block. Retain the original `local-only`
-diagnostic beside the `verified-local-file` disposition, file hashes and source artifact hash.
-
-A `publication-attachment-preflight/v1` receipt permits only the inventoried attachment uploads;
-`page_publication_allowed` is always false. Recheck hashes before each upload. It is not a
-`reference-link-coverage/v1` page receipt and cannot satisfy `require_complete` or page delivery.
-After upload, derive mappings from returned media IDs/collections and verified attachment
-metadata. All references in the composed page and hosted HTML derivative must then pass the
-ordinary strict checker with real hosted targets before a page write. No invented URL, unresolved
-media slot or local link qualifies. Source originals retained solely for provenance use the local
-source receipt; identify them as snapshots whose relative links need the original local package.
-Their archival links are never evidence of usable hosted-page navigation.
+A source validator may verify a local evidence path inside approved roots and record its hash.
+The hosted-page check still requires exact reader-accessible URLs for each required file. Resolve
+these from the verified Doc Storage revision, preserving required fragments and link labels.
+Check the composed page before a hosted write. A source receipt or an invented URL cannot
+establish hosted reference completeness.
 
 ## Run before delivery and before publication writes
 
@@ -114,8 +101,7 @@ Markdown source-line equivalence. Preformatted source blocks are not treated as 
 Exit codes: `0` means all extracted registered occurrences matched; `1` means unresolved coverage;
 `2` means configuration/extraction was unavailable. A passing receipt alone never proves that the
 registry was complete, a URL was reachable, or an external anchor landed successfully. All three
-checks are required separately. A nonzero applicable preflight blocks its dependent writes; the attachment-only receipt above
-never authorizes a page write.
+checks are required separately. A nonzero applicable preflight blocks its dependent page write.
 
 Keep the JSON receipt: artifact names/hashes, manifest hash, reference type/text/source identity,
 section, locator, occurrence sequence, expected and actual link, status and exact unresolved count.
@@ -133,25 +119,13 @@ URLs does not establish a working destination.
 
 ## Publication and read-back
 
-Require source-reference completeness before the first external write, even when attachments,
-hashes and all existing URLs pass other checks. For native-media slots whose IDs depend on upload,
-retain the separate packaging dependency and rerun the complete composed-page check after the
-verified IDs/collections are known. Native media uses the actual file ID and nonempty owning
-collection, not an attachment ID guessed to be a file ID. For an inventoried native download label,
-use its source-derived representation `media:FILE_ID@COLLECTION`; verify ownership and metadata
-through the publication procedure as well. Missing labels or collections are incomplete.
+Require reference completeness before the first page write. Check every required file link
+against its verified Doc Storage revision and confirm the intended audience can read it.
 
-Read back published HTML from the exact same page identity and published version, run the occurrence
-check again and reconcile canonical identities/fragments and counts with the preflight. Verify every
-native figure/file with its adjacent caption and evidence links. Download every selected report attachment, including HTML derivatives, verify SHA-256 equality
-and prove they derive from the same saved source;
-a pair of unrelated current hashes cannot establish freshness. Record generation provenance and
-retain old cutoffs. Reject stale companions or local-only page links.
-
-Use the supported browser to open each required object, land on evidence anchors, load native media
-and preview the files. A tool launch, HTML href, media ID or successful upload is not visual acceptance.
-Record authentication/capability failures and exact unfinished checks without calling them passing.
-Publication-only work cannot repair such a gap by silently rerunning the historical investigation.
+Read back the published version and reconcile canonical identities, fragments and occurrence
+counts with the preflight. Use the supported browser to verify required evidence anchors,
+media captions and file navigation. Record unavailable browser or viewer checks and preserve
+the saved evidence cutoff.
 
 ## Retained regressions and diagnosis
 

@@ -32,25 +32,22 @@ same saved artifacts and evidence cutoff as the other Publish It destinations.
 ## Compose and validate the frozen report
 
 Apply the [required reference preflight](../SKILL.md#required-reference-preflight) before any
-hosted draft creation or update. Resolve the selected assets and originals from the reviewed
-package. Use verified links for selected downloads and cited evidence that live elsewhere.
-When a required asset or destination link cannot be mapped, preserve its diagnostic and stop the
-dependent publication.
+hosted draft creation or update. Resolve cited task, report, log, figure and evidence files to
+[verified Doc Storage links](repository-publication.md). Keep the page's citation labels and
+anchor destinations. If a required archive link is missing or inaccessible, preserve the
+diagnostic and stop the dependent publication.
 
 Create a Grafana Pages draft using the SDK template, or pull the verified existing page into a
-private working directory. Compose the saved document as a React/TypeScript page with the
-supported SDK provider and readiness signal. Preserve headings, anchored timeline, figures and
-captions, caveats, findings, and task and evidence references. Bundle the verified chart images
-and choose the matching supplied variant for each supported theme. Apply the theme to the full
-page background and ensure the report remains readable on narrow and wide viewports. Keep saved
-evidence in the page and its assets. Republishing an investigation snapshot does not introduce
-live queries.
+private working directory. Compose the saved document as a React/TypeScript page with the supported SDK provider and
+readiness signal. Preserve headings, timeline, captions, caveats, findings, and evidence
+references. Apply the hosted theme to the full page and test narrow and wide viewports.
+Use native presentation components for the readable report and frozen-data drilldowns. For
+figures from the archive, use verified existing media links or link the caption where inline
+rendering is unavailable. Keep artifact files out of the project and do not add download
+payloads or exports of them. Publication does not introduce live queries.
 
-Validate the composed report's rendered HTML and asset mappings against the reviewed inventory
-before pushing the draft. Check every required occurrence, link and anchor, and compare bundled
-asset hashes to their reviewed source. Keep large media in supported project assets or split it
-into validated modules when required by the stack. Verify that all required modules build and
-the full report renders before treating a draft push as successful.
+Validate the composed HTML, reader-accessible archive references and anchors against the
+reviewed inventory. Read back the exact built revision before releasing it.
 
 ## Publish the verified build
 

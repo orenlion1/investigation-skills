@@ -12,8 +12,7 @@ metadata:
 Store selected working documents and their supporting files in a profile-selected destination.
 Place each snapshot under the source repository name and the dated task name. Preserve
 source-relative paths inside that folder so links between artifacts still work. Workflow Artifact Naming
-owns working locations. Use the host's publication workflow for audience-facing report
-publication such as Confluence.
+owns working locations. Use the host's page publisher for audience-facing content.
 
 ## When to Use
 

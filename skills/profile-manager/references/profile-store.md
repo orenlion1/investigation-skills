@@ -182,7 +182,7 @@ exposes the limits.
 | --- | --- | --- |
 | `REPO` | Repository name or URL | URL queries and fragments are refused. `ssh://git@host/path` and `git@host:owner/repo.git` are accepted. Use explicit GitHub or Bitbucket URLs for mixed providers; a short name needs verified provider context. Resolution belongs to source investigation. |
 | `SLACK_CHANNEL` | Channel name or ID | Names, IDs, aliases, workspaces and access are resolved later through Slack MCP. |
-| `PUBLISH` | Confluence parent page (URL, ID or title), GitHub or Bitbucket repository URL with optional branch and directory, or Grafana Pages catalog, folder, or published page URL | A URL query can carry a Confluence page ID or Grafana Pages folder UID. Publish It classifies entries and verifies the audience. An explicit publish request is still required. |
+| `PUBLISH` | Confluence parent or existing page, or Grafana Pages catalog, folder or existing page | Publish It verifies the page destination and audience. Repository URLs in legacy settings are not page destinations. Use `DOCUMENT_STORAGE` for an archive; a separate Doc Storage request authorizes file transfer. |
 
 ## Profile composition
 

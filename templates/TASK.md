@@ -23,7 +23,7 @@ the settings that do not apply. Placeholders and examples do not count as resour
 - Grafana context: `<enter gcx profile>` (example: `example`)
 - Grafana IRM context: `<enter gcx IRM profile>` (example: `incident-lab`)
 - Alert: `<Alert name>`; UID `<Enter UID>`
-- Publish: `<Parent page or repository>` (examples: Confluence page "Investigations" or `https://github.com/example-org/example-reports`)
+- Publish: `<Confluence or Grafana Page destination>`
 - Document storage: `<GitHub or Bitbucket repository URL or file URI>`
 - Rhyming endpoints: `<JSON endpoint array>`
   <!-- grafana-assistant-search uses id/kind/target/context for scoped Assistant matching;

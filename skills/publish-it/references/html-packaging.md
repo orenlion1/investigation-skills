@@ -1,32 +1,17 @@
-# HTML publication packaging
+# Compose a readable page from saved HTML
 
-Use the caller's frozen selected formats/themes, input hashes and authorized paths.
-A host settings adapter may resolve these first; standalone publication requires no
-profile manager or investigation workflow. Missing choices block only operations needing them.
-Publication-specific selections follow [HTML-only Confluence](confluence-html-only.md).
-Do not copy setting defaults here. A setting alone never authorizes external writes.
-
-When standalone HTML is disabled, create and attach none, and exclude historical HTML
-without deleting it. Confluence page composition and read-back HTML remain required for
-page publication regardless of that setting.
-
-Reuse selected verified HTML from the frozen canonical content. If an authorized publication
-needs a missing derivative, use the caller's explicitly selected renderer and verified canonical source;
-publication does not own or duplicate the rendering procedure. Conversion never refreshes
-findings, evidence windows or accounting. Do not require Markdown/PDF companions for HTML-only
-input, reuse stale same-name output, or overwrite collisions.
+Use the verified canonical Markdown or HTML source and the current selected formats. Keep the
+same evidence window, source heading IDs, timeline, figure captions and accounting cutoff.
+Read the source only within approved local roots and reject unrelated files and unsafe links.
 
 ## Package and verify each destination
 
-Keep the verified relative asset layout and original HTML bytes in repository packages. For
-Confluence, follow the [HTML-only packaging and theme procedure](confluence-html-only.md).
-Embed raster figures in a disclosed portable derivative when the page uses attachment downloads.
-When the page uses [verified repository exports](confluence-publication.md#repository-export-links),
-keep their original bytes and relative asset layout. Resolve rewritten links against verified
-hosted targets.
+Compose page content for the destination's supported renderer. Resolve relative evidence links
+through the [verified Doc Storage snapshot](repository-publication.md#validate-the-package).
+Reconcile report sections, captions and anchors between the saved source and proposed hosted page.
+Use native presentation components for the page where applicable. Keep original files and
+generated report variants in Doc Storage.
 
-Run the bundled reference checker on the selected source and derivatives, plus the host's explicitly configured authoring checks. If any selected output is missing,
-stale or unverified, stop dependent publication writes. Add the HTML, assets and source/hash
-receipt to the bounded publication inventory. Verify downloaded HTML hashes for each destination;
-repository read-back also checks HTML-relative asset paths. Hosted preview availability stays a
-separate result from successful file download. Confluence-native media still needs its own checks.
+Run the reviewed reference check on the composed page and check the result before any hosted
+write. After publishing, verify the exact version and rendered content. Record which archived
+file links and embedded or linked figures were checked and which browser checks were unavailable.
