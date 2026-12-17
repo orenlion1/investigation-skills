@@ -9,6 +9,25 @@ light/dark profiles. Align related peer paths side by side where this makes comp
 split a view when its text would otherwise become unreadable at the delivered page width.
 Layout is not evidence: preserve the investigated relationships and current/proposed identity.
 
+## Environment and ownership inventories
+
+Use a compact comparison matrix with one CVE per row and one environment per column.
+Keep numeric counts and environment names visible. Assign each environment a distinct hue
+and keep its meaning consistent in the matrix, legend, stacked bars and drilldown. Adapt
+contrast to the theme while preserving each hue. Use a neutral zero cell and an explicit
+unavailable label so readers can distinguish a checked zero from missing coverage.
+
+For interactive reports, provide labeled CVE and environment filters and allow readers to
+expand the ownership hierarchy through resource IDs. Have bars, totals and detail rows
+apply the same filters and show the resulting resource count. Use a readable static
+matrix and breakdown in formats that lack interactive controls. Source the views from the
+same saved inventory.
+
+Check light and dark renders at desktop and narrow widths. Keep column labels readable,
+support keyboard navigation and focus, and keep horizontal scrolling inside the matrix
+when needed. Check a populated environment, a checked zero and a team-to-service
+drilldown. Compare visible counts across the matrix, filtered chart and detailed rows.
+
 ## ER relationships
 
 Show verified keys, foreign-key targets, cardinality, nullability, and relevant uniqueness,

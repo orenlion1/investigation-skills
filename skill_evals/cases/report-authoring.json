@@ -248,6 +248,17 @@
         "Explains the deployment evidence gap and the next check without adding speculative telemetry or empty sections",
         "Leaves the proposal in Proposed remediation and creates neither a synthetic Timeline nor a Remediation timeline"
       ]
+    },
+    {
+      "id": 18,
+      "kind": "dialogue",
+      "prompt": "Plan the opening of a CVE investigation report by environment and the supporting Team → Service line → Service breakdown. Some tags are missing. The owner assigns those resources to Platform, except a named pilot assigned to Data.",
+      "expected_output": "Places a priority-first CVE matrix under Key findings and reconciles it with the frozen ownership detail and explicit exceptions.",
+      "expectations": [
+        "Distinguishes distinct fleet resources from repeat CVE and resource pairs and distinguishes observed zero from unavailable coverage",
+        "Applies the named owner exception and preserves the missing source tag as evidence",
+        "Uses one frozen population and cutoff across the summary and ownership detail"
+      ]
     }
   ]
 }

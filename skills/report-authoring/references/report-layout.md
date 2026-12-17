@@ -42,6 +42,26 @@ Keep the status line to the present state. Aim for two sentences in the bottom l
 one decision per table row. Move full queries, reproduction steps and collector history
 to linked detail. Keep the result, scope, uncertainty, verification gate and citations visible.
 
+## Affected resource inventories
+
+When exposure is the central finding, put a compact **CVEs by environment** matrix under
+Key findings. Lead with the highest-priority CVE. Give each CVE and environment a label
+and show the count of distinct flagged resources in the observed scope. Define an observed
+zero and mark unavailable coverage explicitly. A resource can contribute to several CVE
+rows, so calculate the fleet total independently. Qualify inventory flags with deployment,
+version and reachability evidence where those affect the finding.
+
+Link the headline view to a **Team → Service line → Service** breakdown. Start ownership
+from verified tags and use asset names for documented inferences. Track explicit owner
+assignments and exceptions separately from observed metadata. Keep the underlying tag
+status visible when an assignment supplies a team for a resource without a service line.
+Provide resource identifiers and an evidence link at the detail level. Reconcile the
+matrix, ownership totals and detail rows to the same frozen inventory and cutoff.
+
+Use [the inventory visualization profile](../../diagramming-style/references/graph-profile.md#environment-and-ownership-inventories)
+for the matrix, chart and drilldown. Retain the static breakdown in formats without
+interactive controls.
+
 ## Timeline
 
 When the evidence establishes a sequence of material incident events, include one `### Timeline`

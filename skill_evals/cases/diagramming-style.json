@@ -283,6 +283,17 @@
         "Asks for or points to the takeaway of the view to decide, instead of declaring either notation the winner from the totals alone",
         "If it mentions the ranking script, expects it to report the C4 result as within margin, not as a C4 win"
       ]
+    },
+    {
+      "id": 21,
+      "kind": "dialogue",
+      "prompt": "Review a light and dark CVE exposure plot with an environment matrix and Team → Service line → Service filters. What do you verify before delivery on desktop, mobile and static export?",
+      "expected_output": "Specifies a consistent accessible environment color key and checks that the interactive and static views agree.",
+      "expectations": [
+        "Pairs stable environment hues with text labels and counts, and distinguishes observed zero from unavailable coverage",
+        "Checks theme contrast, column label visibility and keyboard access at narrow and desktop widths",
+        "Checks that filters and ownership drilldown recalculate visible counts and provides a readable static view from the same saved inventory"
+      ]
     }
   ]
 }
