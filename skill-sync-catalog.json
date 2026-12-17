@@ -2,10 +2,15 @@
   "schema": "skill-sync-catalog/v1",
   "id": "investigation-skills",
   "roots": [
-    "aws-architecture-diagrams"
+    "aws-architecture-diagrams",
+    "post-incident-review"
   ],
   "packages": {
     "aws-architecture-diagrams": {
+      "dependencies": [],
+      "host_files": []
+    },
+    "post-incident-review": {
       "dependencies": [],
       "host_files": []
     }

@@ -385,10 +385,27 @@ the checks fail when the two disagree. Update it with
 [Skill Sync](https://github.com/orenlion1/skill-sync)'s `update`; the carried skill's
 `references/carrying.md` lists the commands.
 
+## Post-incident reviews
+
+Run `open incident review` in agent chat, enter the Slack channel and incident
+details, then save and close the TASK. In full-cross-source mode, add
+`Investigation input:` entries for saved investigation TASKs, Markdown or HTML
+reports, or Bitbucket file and package URLs. The review reads those artifacts
+as evidence and retains their source revision and cutoff.
+
+For investigations, `publish it` uses the verified investigation TASK's
+`Publish:` entries or a destination you supply. For a verified incident review
+with neither, it reads `PROFILE__POST_INCIDENT_REVIEW__PUBLISH` through Profile
+Manager and confirms the resolved list. Configure the two publication destinations
+independently in your local profiles. [Review workflow](skills/post-incident-review/README.md) ·
+[Publication routing and receiving-repo setup](skills/investigation-delivery/references/incident-review-integration.md)
+
 ## Distributable skills
 
-AWS Architecture Diagrams is published through this repository's
-[Skill Sync catalog](skill-sync-catalog.json) as `aws-architecture-diagrams`.
+AWS Architecture Diagrams and Post-Incident Review are the native packages in
+this repository's [Skill Sync catalog](skill-sync-catalog.json). Import
+`aws-architecture-diagrams` or `post-incident-review` from this upstream after
+the release containing the package is available.
 The access skills (`aws-mcp`, `gcx-cli`, `rovo-dev-mcp` and `slack-mcp`) have moved to
 [Workflow Skills](https://github.com/orenlion1/workflow-skills); new imports and updates
 for those packages use that upstream. Existing consumers pinned to this catalogue retain

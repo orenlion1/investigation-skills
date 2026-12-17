@@ -3,7 +3,7 @@
 // workflow-artifact-naming, open-edit-close-execute, profile-manager, token-usage,
 // investigation-reasoning, investigation-delivery, report-continuation, diagramming-style, report-authoring, source-investigation, publish-it, rovo-dev-mcp,
 // aws-mcp, aws-architecture-diagrams, gcx-cli, slack-mcp, nexus-registry-auth, rhyming-issue-search,
-// per-store-fan-out, parallel-grafana-investigation, release-it, skill-ownership.
+// per-store-fan-out, parallel-grafana-investigation, release-it, skill-ownership, post-incident-review.
 // skill-ownership governs this repository rather than an investigation step, so it has no node.
 // hydrate-task is an on-demand handoff for a saved task, documented in the README quick start.
 // doc-storage is an on-demand archive workflow, documented in the README's storage setup.
@@ -63,6 +63,7 @@ digraph InvestigationSkillRouting {
       <TABLE BORDER="1" COLOR="#0072b2" BGCOLOR="#e6f1fa" CELLBORDER="0" CELLSPACING="2" CELLPADDING="4" STYLE="ROUNDED" WIDTH="236">
         <TR><TD ALIGN="LEFT">Report Continuation</TD></TR>
         <TR><TD ALIGN="LEFT">Report Authoring</TD></TR>
+        <TR><TD ALIGN="LEFT">Post-Incident Review (on request)</TD></TR>
         <TR><TD ALIGN="LEFT">Diagramming Style</TD></TR>
         <TR><TD ALIGN="LEFT">AWS Architecture Diagrams</TD></TR>
         <TR><TD ALIGN="LEFT">Token Usage</TD></TR>
@@ -83,7 +84,7 @@ digraph InvestigationSkillRouting {
 
   destination [label=<
     <TABLE BORDER="1" COLOR="#8c959f" BGCOLOR="#ffffff" CELLBORDER="0" CELLSPACING="2" CELLPADDING="5" STYLE="ROUNDED">
-      <TR><TD ALIGN="LEFT"><B>Confluence page or repository</B></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>Grafana Pages, Confluence, or repository</B></TD></TR>
       <TR><TD ALIGN="LEFT">where the next person picks it up</TD></TR>
     </TABLE>>];
 
