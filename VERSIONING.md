@@ -126,7 +126,7 @@ Do not claim native plugin installation or host parity: this release ships sourc
 
 ## Carried-skill distribution
 
-`skill-sync-catalog.json` declares the native AWS Architecture Diagrams package.
+`skill-sync-catalog.json` declares the native AWS Architecture Diagrams and Post-Incident Review packages.
 The access skills are exported only by `orenlion1/workflow-skills`. A source
 release supplies the distribution version and immutable commit; it does not rewrite imported
 `metadata.version` or their upstream provenance pins. Skill Sync computes per-file checksums

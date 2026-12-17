@@ -1,0 +1,4 @@
+interface:
+  display_name: "Post-Incident Review"
+  short_description: "Initialize and write evidence-backed incident reviews"
+  default_prompt: "Use $post-incident-review to initialize or write an evidence-backed incident report."

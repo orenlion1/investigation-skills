@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SELECTED = {'aws-architecture-diagrams'}
+SELECTED = {'aws-architecture-diagrams', 'post-incident-review'}
 ACCESS = {'aws-mcp', 'gcx-cli', 'rovo-dev-mcp', 'slack-mcp', 'nexus-registry-auth'}
 
 

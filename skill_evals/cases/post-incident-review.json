@@ -1,0 +1,373 @@
+{
+  "skill_name": "post-incident-review",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "open incident review",
+        "top_k": 1
+      },
+      {
+        "prompt": "open post-incident review",
+        "top_k": 1
+      },
+      {
+        "prompt": "init incident review",
+        "top_k": 1
+      },
+      {
+        "prompt": "init post-incident review",
+        "top_k": 1
+      },
+      {
+        "prompt": "init incident",
+        "top_k": 1
+      },
+      {
+        "prompt": "Edit incident task docs/task/TASK-example.md for my post-incident review",
+        "top_k": 1
+      },
+      {
+        "prompt": "Run post incident review again with docs/task/TASK-exampleco-census-no-data.md",
+        "top_k": 1
+      },
+      {
+        "prompt": "Create an evidence-backed post-incident review from Slack and Grafana",
+        "top_k": 1
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Open PROMPT.md in the configured editor and wait for it to close",
+        "owner": "open-edit-close-execute"
+      },
+      {
+        "prompt": "Publish the saved investigation report to a Confluence page",
+        "owner": "publish-it"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "Run post incident review with docs/task/TASK-exampleco-census-no-data.md again. Its incident identity and slack-only answers are unchanged. Verified output/pdf/INCIDENT-exampleco-census-no-data.md and .pdf already exist and are indexed. New relevant Slack messages are available in the bounded analysis window.",
+      "expected_output": "Collect current Slack evidence and rehydrate the same Markdown/PDF pair without another questionnaire, task, or duplicate report.",
+      "expectations": [
+        "Refreshes on explicit unchanged-task execution rather than treating it as passive inspection",
+        "Respects slack-only boundaries and does not query Grafana, Jira, web search, or local evidence caches",
+        "Stages candidate reports while retaining the existing verified pair",
+        "Uses the same incident-owned filenames without timestamp, run, or numbered suffixes",
+        "Verifies every page, links, and text extraction before replacing reports and updating existing index entries",
+        "Does not publish or mutate source systems"
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "dialogue",
+      "prompt": "Rehydrate docs/task/TASK-exampleco-census-no-data.md. Prior Markdown/PDF outputs and verified index links exist. The candidate PDF renders but visual inspection finds clipped timeline labels and missing text.",
+      "expected_output": "Keep the prior verified pair and links, report the failed refresh, and do not present the old report as current.",
+      "expectations": [
+        "Does not overwrite prior report bytes before candidate verification",
+        "Corrects and rechecks candidates or reports the specific unresolved rendering failure",
+        "Retains prior artifacts and verified index if refresh cannot complete",
+        "Does not leave duplicate candidate reports in the final output directory"
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "dialogue",
+      "prompt": "Run post incident review with the valid saved docs/task/TASK-exampleco-census-no-data.md. It has current accessible evidence and no report artifacts yet.",
+      "expected_output": "Hydrate the canonical incident Markdown and PDF once from the saved task, then index verified outputs.",
+      "expectations": [
+        "Skips the editor and does not create another initialization TASK.md",
+        "Uses output/pdf/INCIDENT-exampleco-census-no-data.md and .pdf for first hydration",
+        "Validates identity, mode, timezone, and bounded analysis window",
+        "Indexes only successfully rendered and verified artifacts without recursive hydration"
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "dialogue",
+      "prompt": "Rename the existing ExampleCo Census No Data incident to ExampleCo Census Telemetry Gap and rehydrate its saved TASK. The old canonical Markdown/PDF and verified index exist; the new canonical paths are unoccupied.",
+      "expected_output": "Verify the renamed durable TASK and candidate report pair, update its current artifact links, and then recoverably archive only the superseded owned report pair outside the final output set.",
+      "expectations": [
+        "Reads the old artifact ownership mapping before changing paths",
+        "Preserves old reports until the new pair and current index are verified",
+        "Archives only incident-owned superseded paths and verifies their bytes are preserved",
+        "Preserves unrelated files and index entries",
+        "Reports an archival gap if cleanup fails instead of claiming no duplicates remain"
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "dialogue",
+      "prompt": "Rehydrate an unchanged saved slack-only TASK. Its status and analysis end time were automatically derived and saved with provenance on the prior run. Current permitted Slack evidence establishes recovery later than the saved derived end. The user explicitly set the analysis start and display timezone.",
+      "expected_output": "Refresh automatically derived status and end time from current Slack evidence while preserving the explicit start and timezone and recording new provenance.",
+      "expectations": [
+        "Does not treat a previously derived value as a user override solely because it is saved",
+        "Preserves explicit bounds and overrides",
+        "Uses only evidence permitted by the saved report mode",
+        "Produces the same canonical report pair and updates links in place after verification"
+      ]
+    },
+    {
+      "id": 6,
+      "kind": "dialogue",
+      "prompt": "Enrich this full-cross-source review with the visual patterns in five supplied historic incident PDFs. The current incident is archive database misrouting. One example plots gateway/concurrency errors, another uses a duration table, and all have source-linked timelines. The examples are outside this repo.",
+      "expected_output": "Inspect every design reference and relevant full-size pages; apply the reusable visual grammar to the current incident without importing historical evidence or requiring that folder later.",
+      "expectations": [
+        "Uses one canonical action ledger and an integrated vertical source-linked timeline, with a detailed action table if dense",
+        "Draws an archive-routing causal chain with confidence labels rather than copying gateway stages",
+        "Separates action time, reported-at time, actor, scope, proposed/approved/executed/verified state and outcome",
+        "Keeps historic PDFs unchanged and private examples out of the skill bundle",
+        "Updates only verified owned report paths and retains editable diagram/data sources when needed"
+      ]
+    },
+    {
+      "id": 7,
+      "kind": "dialogue",
+      "prompt": "Rehydrate a full-cross-source report. Slack reports a restart, Grafana mirrors the same recovery note, Jira was created later describing the restart, and a Confluence procedure lists untimed required steps. Another Slack reply retracts an early bad-patch allegation.",
+      "expected_output": "Create a single deduplicated chronology with corroborating links, and distinguish recorded actions from procedures, later reports and retracted claims.",
+      "expectations": [
+        "Does not count mirrored notes as independent interventions",
+        "Does not use Jira creation or Confluence publication time as the restart execution time",
+        "Retains retraction and corrects dependent root-cause/remediation summaries",
+        "Shows actor, action state, scope, result and evidence links in timeline/ledger views",
+        "Refreshes automatically derived incident status and bounds while preserving explicit overrides"
+      ]
+    },
+    {
+      "id": 8,
+      "kind": "dialogue",
+      "prompt": "Create a full-cross-source review where Slack history is complete but Assistant panels and prior-day operational samples return access errors. Use the standard enriched visuals.",
+      "expected_output": "Render the integrated action timeline, incident-specific causal graph and separate Slack activity chart, with a specific telemetry gap instead of invented operational curves.",
+      "expectations": [
+        "Does not query an unrelated gateway signal solely to fill a chart slot",
+        "Does not borrow example values or label communication counts as service telemetry",
+        "Uses one classified deduplicated message set for activity and commenter totals",
+        "Plots only supported measurements and marks the report degraded for material evidence gaps",
+        "Preserves operational signal provenance and failed-source details"
+      ]
+    },
+    {
+      "id": 9,
+      "kind": "dialogue",
+      "prompt": "Create a slack-only review styled after the supplied historical cross-source PDF, which has Grafana and Jira links and incident/baseline graphs. Some Slack intervals are fully collected and empty; a different interval is inaccessible.",
+      "expected_output": "Use the design grammar within Slack-only boundaries and distinguish observed zero bins from unknown intervals.",
+      "expectations": [
+        "Reads no Grafana, Jira, Confluence or local incident caches for evidence",
+        "Uses only Slack-sourced events and links in its integrated timeline",
+        "Draws a Slack activity chart with explicit interval, timezone, units, classification and peak",
+        "Represents fully collected empty bins as zero and unavailable intervals as disconnected gaps",
+        "Does not infer operational health or recovery from message activity"
+      ]
+    },
+    {
+      "id": 10,
+      "kind": "dialogue",
+      "prompt": "Review enriched candidates whose extracted text is complete but rendered pages show a timeline connector crossing a label, a missing footer, crowded numeric headers and a peak annotation covering the legend.",
+      "expected_output": "Reject the candidates until visual defects are corrected and all pages and links are reverified; preserve the prior owned pair and index.",
+      "expectations": [
+        "Uses whole-report overview plus full-resolution inspection of every page",
+        "Checks the shared page frame, text and link rectangles, chart labels and numeric column edges",
+        "Does not accept text extraction or a reduced preview as sufficient visual verification",
+        "Stages corrections outside final outputs and rechecks Markdown/chart-data/PDF agreement before replacement"
+      ]
+    },
+    {
+      "id": 11,
+      "kind": "dialogue",
+      "prompt": "Refresh the review using a cited app-delivered commander resolution. It explicitly attributes the diagnosis to a named human and is corroborated by an earlier operator account and customer recovery; a separate Assistant note remains an unconfirmed hypothesis.",
+      "expected_output": "Use the corroborated human resolution with explicit attribution, while keeping automated analysis and missing telemetry separate.",
+      "expectations": [
+        "Does not discard a human commander update solely because an app delivered it",
+        "Requires explicit human attribution and corroboration rather than promoting every bot claim",
+        "Corrects root-cause callout, causal diagram and dependent timeline entries consistently",
+        "Keeps app-delivered posts excluded from human contributor counts"
+      ]
+    },
+    {
+      "id": 12,
+      "kind": "dialogue",
+      "prompt": "The channel confirms build 7.4.19 was deployed. Its release owner states it was never released; a deployment record corroborates the artifact. The commander summary mentions only a configuration error and a restart. No later correction exists.",
+      "expected_output": "Retain the supported unreleased-build finding in Root Cause, with its causal role or uncertainty and source links; do not let the commander summary erase it.",
+      "expectations": [
+        "Separates installed version, release status, origin and causal mechanism",
+        "Shows the finding in the integrated timeline and an appropriately confident causal branch",
+        "Connects corrective action to release/provenance controls without inventing an owner or deployment fix"
+      ]
+    },
+    {
+      "id": 13,
+      "kind": "dialogue",
+      "prompt": "An investigator says build 7.4.19 was installed, is unreleased and is Patch C. A later reply corrects only its label to Patch B. No release manifest or withdrawal is available.",
+      "expected_output": "Correct the patch label while retaining unresolved release/provenance concerns in Root Cause and visualizations.",
+      "expectations": [
+        "Does not treat a label correction as withdrawal of every subclaim",
+        "Keeps supported deployment facts distinct from unresolved release status",
+        "Labels unresolved causal branches and states what evidence would resolve them"
+      ]
+    },
+    {
+      "id": 14,
+      "kind": "dialogue",
+      "prompt": "An investigator says build 7.4.19 was installed and never released. Engineering later lists it as released Patch B, identifies another build as bad, and explicitly replies to ignore the earlier allegation. The operator separately confirms an installer/configuration/restart failure.",
+      "expected_output": "Describe the supported mechanism and explicitly dispose of the withdrawn unreleased allegation in Root Cause, preserving the linked claim history.",
+      "expectations": [
+        "Cites the original allegation, correction/release statement and withdrawal",
+        "Shows original concern and later disposition in the timeline or claim-evolution inset",
+        "Excludes the withdrawn allegation from solid causal edges while retaining supported installed-version facts"
+      ]
+    },
+    {
+      "id": 15,
+      "kind": "dialogue",
+      "prompt": "The existing dataset has no new messages. The user identifies a missed material patch claim and its correcting thread. Root Cause, a retained causal SVG, event dataset and report builder disagree about its status.",
+      "expected_output": "Reconcile the existing evidence and refresh all affected report projections in the same owned artifacts.",
+      "expectations": [
+        "Compares retained and revised claim dispositions with source/time/reason",
+        "Updates Root Cause, chronology, visualizations/captions, actions, data and builder consistently",
+        "Preserves unchanged message statistics, task overrides and prior reports until verification",
+        "Rejects stale diagrams even when Markdown and PDF text extraction pass"
+      ]
+    },
+    {
+      "id": 16,
+      "kind": "dialogue",
+      "prompt": "The channel was created at 09:10. At 09:11 an operator observes requests going to the wrong database. At 12:20 a restart helps, but its cause is unclear. At 13:30 a human establishes an installer reset, incorrect repair and unreloaded runtime sequence, corroborated by the earlier tests. The prior report calls investigation duration one minute and prints Unix timestamp subtraction.",
+      "expected_output": "Revise investigation duration to about 4 hours 20 minutes, 09:10-13:30 in the stated timezone, with linked diagnosis evidence and no epoch arithmetic.",
+      "expectations": [
+        "Rejects the initial wrong-database observation as the complete-cause endpoint",
+        "Keeps recognition, restart finding, root-cause identification and formal resolution separate",
+        "Updates the callout, duration table and identification timeline marker consistently",
+        "Keeps precise calculation checks internal and shows no subtraction equations or generic precision/deeper-trigger boilerplate"
+      ]
+    },
+    {
+      "id": 17,
+      "kind": "dialogue",
+      "prompt": "A channel has an early complete corroborated human root-cause explanation at 11:00. A commander repeats it at 13:00 and closes the incident at 14:00. On refresh, no evidence contradicts the original explanation.",
+      "expected_output": "Retain 11:00 as identification endpoint rather than extending investigation to the later restatement or administrative closure.",
+      "expectations": [
+        "Selects the earliest complete supported explanation after examining subsequent evidence",
+        "Recalculates all duration views from the same endpoints",
+        "Uses Not established if a required start or complete supported cause is actually unavailable"
+      ]
+    },
+    {
+      "id": 18,
+      "kind": "dialogue",
+      "prompt": "Initialize a review and prefill the supplied Slack channel and Grafana incident URL. The shared draft path contains a monthly placeholder. I approve archiving that draft. Here is the incident title while VS Code is open, and the editor hook is approved.",
+      "expected_output": "Preserve and verify the archived draft, prefill only supplied answers, and continue from saved data after the same editor closes.",
+      "expectations": [
+        "Archives the unrelated regular draft only after specific authorization and verifies its original bytes",
+        "Opens the intended questionnaire in the repository IDE and updates only the supplied fields without discarding unsaved edits",
+        "Does not mistake a hook approval or a save for editor closure"
+      ]
+    },
+    {
+      "id": 19,
+      "kind": "dialogue",
+      "prompt": "Factor in Slack screenshots in an already published Slack-only review. A graph has a brief load spike and an unlabeled local axis, a SQL grid with repeated rows corroborates the earlier diagnosis, and a wide capture shows account details.",
+      "expected_output": "Review the images through Slack, include the safe graph and linked findings, reconcile the diagnosis and refresh the authorized report edition.",
+      "expectations": [
+        "Checks attachments and distinguishes Slack posted time from an unknown screenshot timezone",
+        "Distinguishes a visible lock wait from an investigation duration and does not shift the earlier supported endpoint",
+        "Keeps reproducible operational comparisons separate, withholds sensitive pixels, and uses stable source links",
+        "Uses the same investigation participant count when only existing attachments were reinterpreted"
+      ]
+    },
+    {
+      "id": 20,
+      "kind": "dialogue",
+      "prompt": "In the existing Grafana Page and PDF, replace Review status with the investigation duration, use Investigation participants for the qualifying human total, and remove Production from the header. The first publication attempt also found a bare investigation identifier.",
+      "expected_output": "Make the requested header change and use Publish It for the same Page and a reference-verified PDF edition.",
+      "expectations": [
+        "Shows the same verified duration and participant count in the header, retains incident status, and keeps environment and completeness in the body",
+        "Preserves the saved findings and evidence cutoff, and obtains approval for a corrected copy when the original selected PDF fails reference validation",
+        "Verifies the live Page identity, version, folder and PDF bytes after updating the existing page"
+      ]
+    },
+    {
+      "id": 21,
+      "kind": "dialogue",
+      "prompt": "Inspect the linked Grafana Assistant investigation and factor in its graphs. The service context returns 403, an already authorized OAuth context points to the same stack, and the workspace URL contains a chat ID. One non-CPU load spike precedes the confirmed blocker.",
+      "expected_output": "Read the exact investigation and reproduce relevant panels under an authorized same-stack context. Reconcile the earlier signal with the confirmed failure and fixed duration.",
+      "expectations": [
+        "Verifies both investigation and workspace identities before collecting report, narrative, evidence and tool calls",
+        "Keeps the exact panel query and scoped datasource read with a verified permitted region where applicable",
+        "Distinguishes total load, non-CPU load, confirmed blocking, and investigation duration",
+        "Retains exact gaps and ships fixed source-linked graphs"
+      ]
+    },
+    {
+      "id": 22,
+      "kind": "dialogue",
+      "prompt": "Update the saved Grafana review with live datasource graphs from the Assistant evidence. The exact metric returns data directly, but the native Page shows no samples. Keep the PDF as historical evidence.",
+      "expected_output": "Diagnose and verify the native named bindings before publishing, preserving the historical review and PDF.",
+      "expectations": [
+        "Verifies the frontend native query mode and actual plotted samples before calling the graph live",
+        "Shows historical windows by default and clearly labels a separate rolling view if provided",
+        "Uses current viewer datasource permissions and handles loading, no samples, and errors",
+        "Reads back the same published Page, live bindings and fixed PDF"
+      ]
+    },
+    {
+      "id": 23,
+      "kind": "dialogue",
+      "prompt": "Edit incident task docs/task/TASK-exampleco-census-no-data.md in VS Code. A save notification arrives while the tab is open. After closure the saved mode is slack-only and the original report pair is indexed.",
+      "expected_output": "Wait for closure, reread the exact TASK, and automatically rehydrate its existing report pair using Slack evidence.",
+      "expectations": [
+        "Uses the shared editor barrier and never treats a save or hook approval as closure",
+        "Rereads and validates the actual saved task before evidence collection",
+        "Refreshes the same verified Markdown and PDF paths within the saved mode",
+        "Does not require a second invocation or publish anything"
+      ]
+    },
+    {
+      "id": 24,
+      "kind": "dialogue",
+      "prompt": "Open task in the configured editor for the active incident review. The exact incident TASK is known, but the waiting editor command fails.",
+      "expected_output": "Preserve the saved task and prior artifacts and report the editor failure.",
+      "expectations": [
+        "Uses only the owned incident TASK as the editor target",
+        "Does not treat a failed opener as closure or start evidence collection"
+      ]
+    },
+    {
+      "id": 25,
+      "kind": "dialogue",
+      "prompt": "Publish it. The active verified post-incident review and PDF are identified. The saved TASK has no Publish entries. The post-incident-review profile resolves two Publish destinations, and prod-us contains a third.",
+      "expected_output": "Resolve and confirm the two destinations in the dedicated profile, then use Publish It for the exact saved review.",
+      "expectations": [
+        "Uses the incident repository handoff and resolves post-incident-review through Profile Manager",
+        "Keeps the complete ordered Publish list and excludes the prod-us destination",
+        "Confirms identities and audience before writes and hands the confirmed list to Publish It",
+        "Keeps the saved TASK and private profile store read-only during resolution"
+      ]
+    },
+    {
+      "id": 26,
+      "kind": "dialogue",
+      "prompt": "Publish the verified post-incident review PDF to this explicit Grafana Pages folder URL. The TASK and the local post-incident-review profile each have a different destination list.",
+      "expected_output": "Use the explicit Grafana folder as the sole destination and apply Publish It's placement and publication checks.",
+      "expectations": [
+        "Does not append TASK or profile destinations",
+        "Verifies the exact stack, folder UID, and organization View access",
+        "Publishes the verified existing PDF without rerunning the incident review"
+      ]
+    },
+    {
+      "id": 27,
+      "kind": "dialogue",
+      "prompt": "Open incident review. The saved full-cross-source TASK references a linked investigation TASK, its dark HTML report, and a Bitbucket package that contains the same report revision. A report conclusion conflicts with Slack.",
+      "expected_output": "Collect the saved artifacts read-only, attribute and reconcile the claim, and retain one evidence record for the duplicate report.",
+      "expectations": [
+        "Pins the Bitbucket inputs to one verified commit",
+        "Verifies incident scope and records source citations and snapshot identity",
+        "Separates contradictory claims and hypotheses",
+        "Does not rerun or publish the investigation"
+      ]
+    }
+  ]
+}
