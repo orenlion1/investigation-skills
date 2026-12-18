@@ -299,6 +299,14 @@ Count distinct incidents only when the evidence can link and deduplicate the ima
 When evidence supports a qualitative comparison only, describe the observations and the
 missing data for a quantitative figure.
 
+When a cross-check bears on a timeline entry, annotate the entry and link to the comparison
+figure and its source evidence. A verified incident match requires evidence of incident
+identity. Label a date-range overlap and a shared visible symptom as such, and preserve the
+counted unit and denominator. If the capture time is unknown, use a callout beside the
+entry without plotting the image at the incident start time. Keep causal uncertainty
+visible. Follow [Diagramming Style's event overlays](../../diagramming-style/references/event-overlays.md)
+for positioning and rendering the annotation.
+
 Recheck the mapping after refreshing evidence or revising the report. In every selected
 format, inspect the rendered figures and verify their values, timing, and populations
 against the cited evidence and any accompanying table. If a figure lives in another section,
