@@ -138,6 +138,17 @@
         "Uses the exact Page destination and verified audience",
         "Plans page-only publication without file uploads"
       ]
+    },
+    {
+      "id": 10,
+      "kind": "dialogue",
+      "prompt": "On our existing exposure report page, move Affected resources and its drilldown immediately below Proposed mitigation. Remove the paragraph repeating what the labeled matrix shows. The matrix caption links to a limitation that changes how some counts should be read.",
+      "expected_output": "Makes the requested editorial changes on the verified page and checks them against the frozen report and published revision.",
+      "expectations": [
+        "Moves the ownership section intact and orders page navigation to match the new heading order",
+        "Removes redundant narration and retains material caveats, evidence links and accessible labels",
+        "Retains anchors and the frozen evidence, then verifies the placement and reference coverage at the exact hosted revision"
+      ]
     }
   ]
 }
