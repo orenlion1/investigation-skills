@@ -136,10 +136,8 @@ When Pyroscope profiles support a finding, apply the
   Diagramming Style's [flapping-alert graphs reference](../diagramming-style/references/flapping-alert-graphs.md);
   that reference owns the pair's visual specification, and this skill owns that the pair
   exists and matches the alert-state and metric evidence.
-- Before delivery, map every pattern claim to a visible graph and verify that the plotted
-  values, timing, and populations agree with its evidence and any accompanying table.
-  Include the complete graph inventory in every delivered format, and apply Diagramming
-  Style's theme, caption, rendering, and visual-verification requirements to every graph.
+- Run the [graph coverage review](references/report-layout.md#graph-coverage-review)
+  before delivery and after evidence changes.
 
 ## Common Rationalizations
 
