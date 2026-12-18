@@ -284,6 +284,28 @@ See the [Timeline](#timeline), [causal flow](#causal-flow), [alternatives](#alte
 | <timestamp> | **Applied.** <observed action and target> [E8](…) |
 ```
 
+## Graph coverage review
+
+Review each finding and supporting section for comparisons, recurrence, and other data
+patterns. Include evidence added during follow-up, particularly counts and classifications
+in screenshot or attachment cross-checks, transcript reviews, and related-incident sections.
+These comparisons qualify even when they appear only in prose and the report already has a
+timeline. Match each pattern to the figure that displays that comparison.
+
+Record the counted unit, sample window, categories, and denominator when available.
+For a screenshot comparison, show the count of reviewed images by visible symptom and, when
+supported, by period. Cite the inspected source and disclose any inaccessible attachments.
+Count distinct incidents only when the evidence can link and deduplicate the images to events.
+When evidence supports a qualitative comparison only, describe the observations and the
+missing data for a quantitative figure.
+
+Recheck the mapping after refreshing evidence or revising the report. In every selected
+format, inspect the rendered figures and verify their values, timing, and populations
+against the cited evidence and any accompanying table. If a figure lives in another section,
+confirm that the cross-reference lands on it. Apply Diagramming Style's theme, caption,
+rendering, and visual verification requirements, and record any missing graph or failed
+render explicitly.
+
 ## Checklist
 
 - [ ] The report opens with its title; no preamble sits above it in any format or publication.

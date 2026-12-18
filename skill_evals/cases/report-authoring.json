@@ -262,6 +262,19 @@
         "Applies the named owner exception and preserves the missing source tag as evidence",
         "Uses one frozen population and cutoff across the summary and ownership detail"
       ]
+    },
+    {
+      "id": 19,
+      "kind": "dialogue",
+      "prompt": "An HTML-only investigation report already has a timeline of related cases. A follow-up attachment review adds an evidence cross-check in prose. Of six archived screenshots, four show the dialog seen in the current screenshot, and two show a different warning. None carries a reliable incident identifier. Explain what the report review and revision must do before delivery. Use this synthetic evidence only.",
+      "expected_output": "Requires and validates a separate screenshot comparison figure, scoped to the reviewed images and placed at the claim in the selected HTML.",
+      "expectations": [
+        "Identifies the prose comparison from the follow-up as a distinct graph coverage item even though the report already has a related-case timeline",
+        "Specifies a visible, evidence-linked comparison chart with four archival matching screenshots, two archival screenshots showing a different warning, and one current matching screenshot",
+        "Labels the unit as reviewed screenshots, keeps the archival denominator separate from the current screenshot, and does not infer incident counts or a common cause",
+        "Places the figure next to the cross-check or links directly to the actual figure, and verifies it in the rendered HTML before delivery",
+        "Applies Diagramming Style and reruns graph coverage after the evidence update without refreshing data or generating disabled formats"
+      ]
     }
   ]
 }
