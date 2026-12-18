@@ -29,9 +29,10 @@ this skill owns that the graphs exist, match the evidence and sit where the layo
 ## Report Layout
 
 Use [the report layout](references/report-layout.md) and its checklist for every report.
-Default to **Telemetry first** when measured signals are available. Follow the bottom line
-with the symptom graph and its Timeline when supported, ahead of the remediation and
-evidence tables. Keep the same citations and qualifications as the supporting detail.
+Use the [exposure report flow](references/report-layout.md#affected-resource-inventories)
+to prioritize mitigation and locate affected resources. For incident
+diagnosis, lead with the measured symptom and its Timeline when supported. Preserve citations
+and qualifications from the supporting detail.
 Use the [supporting detail](references/report-layout.md#supporting-detail) to show the
 causal flow, alternatives checked, evidence gaps and a separate remediation timeline
 where applicable. Keep each section tied to the inspected evidence.

@@ -315,6 +315,13 @@ shaded heading or cell fill. Avoid blanket shape-removal rules that would erase 
 structure. For a true grouping, prefer a plain heading and spacing; make any necessary boundary
 minimal and explain its meaning.
 
+## Self-explanatory visuals
+
+Use clear titles, labels, units, legends and control names so readers can interpret the visual.
+Omit prose that merely narrates what the visual already shows, repeats displayed values or
+explains an obvious control. Keep accessible text alternatives. Use concise captions
+for findings, scope limits, interpretation and evidence links the visual cannot convey.
+
 ## Caveats outside drawings
 
 Keep all caveats in adjacent captions or prose. Rendered titles, subtitles, nodes, edges,
