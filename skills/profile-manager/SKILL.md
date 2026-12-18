@@ -257,8 +257,8 @@ bullet. Read the [endpoint contract](references/profile-store.md#rhyming-endpoin
 storing it, and validate it through the helper. Each object names an endpoint, not a
 credential or authorization. Old profiles need no change.
 
-- `endpoints --profile NAME` returns only that profile's validated endpoint list, or an empty
-  list when unset, without network queries or authentication.
+- Follow the [endpoint addition workflow](references/profile-store.md#adding-rhyming-endpoints)
+  when supplementing profiles or tasks.
 - State validation rules even in plans: unique kebab-case ids, supported kinds from `schema`,
   target and conditional key (`context` for each Grafana endpoint). Check before storage; `endpoints`
   reads back resources and `historical_window_days`.

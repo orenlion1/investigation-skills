@@ -420,6 +420,20 @@ or kinds are errors. `schema` exposes type, kinds, limits, required and conditio
   management itself needs only Python and Git; an unavailable integration is handled later
   by the host's explicitly selected historical-search integration.
 
+### Adding rhyming endpoints
+
+When a user asks to add an endpoint to a profile or task, or supplies specific rhyming
+endpoints when loading profiles into a task, build the complete list before passing
+`--field RHYMING_ENDPOINTS=<json>` to the helper. Read each applicable profile through
+`endpoints --profile NAME` and read the task's saved list when present. Preserve the task's
+existing order, then append missing entries in the requested profile order and finally the
+user's additions. For an addition to a profile, start with that profile's effective list.
+
+Keep one copy of each identical endpoint. If two different definitions use the same ID,
+surface the conflict before writing. Validate the resulting array with the helper's dry run,
+then read back the saved list. Pass the combined list to the target task or profile only.
+A user instruction to replace, remove, or restrict endpoints changes the list as specified.
+
 ## Rhyming historical window
 
 `RHYMING_HISTORICAL_WINDOW_DAYS` is an ASCII positive integer without units, signs, leading
