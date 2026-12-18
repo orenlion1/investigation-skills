@@ -98,6 +98,30 @@ and queries within its existing branches never recursively launch another pair. 
 authoring and incident handling retain their own scope; connecting does not authorize mutations.
 
 
+## Incident-linked Assistant evidence
+
+When investigating a named Grafana IRM incident, check for an existing Assistant conversation
+on that incident. Use the verified stack, incident ID and title. Inspect available incident
+overview links, attached contexts and relevant activity for an Assistant workspace or
+conversation link. Read each candidate by ID with `gcx assistant conversation get` under the
+approved user context for the same stack. If the incident exposes no link, use a bounded
+`gcx assistant conversation list` under that context. Check incident ID or URL and title, and
+record the list cap or unavailable surface. Use offset pagination within the existing
+investigation budget when the first page does not cover the incident. Confirm a candidate's
+incident ID or URL in its transcript before using its findings. An inaccessible link or a
+limited list without a match leaves coverage incomplete.
+
+This is evidence for the current incident. It does not require a configured rhyming endpoint.
+An Assistant prompt about a datasource, app, or alert does not satisfy the incident check.
+Finding or reading an existing conversation does not send a new prompt. Respect explicit
+read exclusions and keep the Assistant prompt setting unchanged. Run these reads inside the
+existing Grafana evidence path without launching another pair for internal discovery.
+
+Record the conversation URL or the specific coverage gap in the Source snapshot and task
+handoff. For load-bearing claims, retain the query, datasource and UTC window and verify
+them against direct evidence. Reference later workspace activity as a dated follow-up.
+Skip new reads during report-only delivery.
+
 ## Grafana matching handoff
 
 Only that designated branch sends the prompt, including any compatible prepared matching handoff
