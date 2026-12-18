@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "832b839b128d2e0f1404753ceb7e03b32ba2ec96",
+  "commit": "c45b6dfb32b47404ffec4d6ab8c36cd2afd0842c",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -136,7 +136,7 @@
     },
     "skills/publish-it/SKILL.md": {
       "mode": 420,
-      "sha256": "78b5c18ed2c1cd82b512ca04750864827cae19578edaed92c6ad56611452820e"
+      "sha256": "af90549013c35da55e6503e394f693c11065654a749d5a551aec3d83456fb4e8"
     },
     "skills/publish-it/references/confluence-html-only.md": {
       "mode": 420,
@@ -325,5 +325,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.16"
+  "version": "0.1.17"
 }

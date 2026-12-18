@@ -17,6 +17,10 @@ and keep its meaning consistent in the matrix, legend, stacked bars and drilldow
 contrast to the theme while preserving each hue. Use a neutral zero cell and an explicit
 unavailable label so readers can distinguish a checked zero from missing coverage.
 
+Apply the guide's [self-explanatory visuals](diagramming-style.md#self-explanatory-visuals)
+rules to the matrix and drilldown. Keep the highest-priority group visible on load.
+Collapse longer groups where interaction is available and show each group's label and CVE count.
+
 For interactive reports, provide labeled CVE and environment filters and allow readers to
 expand the ownership hierarchy through resource IDs. Have bars, totals and detail rows
 apply the same filters and show the resulting resource count. Use a readable static

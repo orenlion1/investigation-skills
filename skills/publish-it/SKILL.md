@@ -39,10 +39,14 @@ Use for authorized Confluence or Grafana Page creation or updates from saved con
 1. Use the saved findings and the selected current formats. Preserve the evidence window,
    findings, revision pins and token-accounting cutoff. Publication never reruns the
    investigation or regenerates historical evidence.
-2. Compose readable page content from the saved source. Preserve its heading anchors,
-   timeline, caveats, proposed actions and necessary evidence. Native tables and charts
-   built into the page may present evidence from the frozen source. They do not serve
-   as alternate file storage, bundled originals, or a replacement for required evidence links.
+2. Compose the page in the saved report's section order or apply the layout change the
+   user requested for that page. For an existing page update, reconcile the saved source
+   with its current published revision. Match page navigation to the resulting section
+   order. Preserve heading anchors, findings, proposed actions, caveats and evidence links.
+   Use labels, units, legends and controls to explain native visuals. For requested prose
+   edits, remove narration that repeats the visual and retain material interpretation,
+   scope limits, citations and accessible text alternatives. Native tables and charts may
+   present the frozen evidence directly; they do not serve as file storage.
 3. For a cited local file or a file link presented to readers, use a verified existing
    [Doc Storage link](references/repository-publication.md). Link to its actual accessible
    version and verify the reader audience independently. Do not invent links from a

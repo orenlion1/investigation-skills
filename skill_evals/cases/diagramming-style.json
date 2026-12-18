@@ -287,9 +287,10 @@
     {
       "id": 21,
       "kind": "dialogue",
-      "prompt": "Review a light and dark CVE exposure plot with an environment matrix and Team → Service line → Service filters. What do you verify before delivery on desktop, mobile and static export?",
-      "expected_output": "Specifies a consistent accessible environment color key and checks that the interactive and static views agree.",
+      "prompt": "Review a light and dark CVE exposure visualization with an environment matrix, a P0 group, three longer P1 groups and Team → Service line → Service filters. A paragraph repeats the priority labels, counts and control instructions, and another note links evidence for a material scope limit. What would you render and verify on desktop, mobile and static export?",
+      "expected_output": "Uses self-explanatory labels, visible priorities and a consistent accessible environment color key, retaining material scope information.",
       "expectations": [
+        "Keeps P0 visible, uses labeled groups for longer lists, and removes prose that repeats labels or obvious controls while retaining the evidence-backed caveat",
         "Pairs stable environment hues with text labels and counts, and distinguishes observed zero from unavailable coverage",
         "Checks theme contrast, column label visibility and keyboard access at narrow and desktop widths",
         "Checks that filters and ownership drilldown recalculate visible counts and provides a readable static view from the same saved inventory"

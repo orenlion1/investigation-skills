@@ -6,8 +6,10 @@ supporting detail a reader can reach by link.
 
 ## Opening section
 
-Use **Telemetry first** by default. Keep the title first and reserve navigation and process
-history for the supporting detail. Use the same reading order in every selected format.
+Use **Telemetry first** by default for incident diagnosis. For a CVE or other
+affected-resource investigation, follow the [exposure report flow](#affected-resource-inventories).
+Keep the title first and reserve navigation and process history for the supporting detail.
+Use the same reading order in every selected format.
 
 1. **Title, metadata line and current-status line.** [Token Usage](../../token-usage/SKILL.md)
    owns the metadata line.
@@ -44,19 +46,30 @@ to linked detail. Keep the result, scope, uncertainty, verification gate and cit
 
 ## Affected resource inventories
 
-When exposure is the central finding, put a compact **CVEs by environment** matrix under
-Key findings. Lead with the highest-priority CVE. Give each CVE and environment a label
-and show the count of distinct flagged resources in the observed scope. Define an observed
-zero and mark unavailable coverage explicitly. A resource can contribute to several CVE
-rows, so calculate the fleet total independently. Qualify inventory flags with deployment,
-version and reachability evidence where those affect the finding.
+Use these consecutive sections when the primary decision is which exposure to mitigate and
+who owns the affected resources:
 
-Link the headline view to a **Team → Service line → Service** breakdown. Start ownership
-from verified tags and use asset names for documented inferences. Track explicit owner
-assignments and exceptions separately from observed metadata. Keep the underlying tag
-status visible when an assignment supplies a team for a resource without a service line.
-Provide resource identifiers and an evidence link at the detail level. Reconcile the
-matrix, ownership totals and detail rows to the same frozen inventory and cutoff.
+1. **Key findings.** Lead with the highest-priority exposure and its evidence. Put the
+   compact environment matrix here, titled **CVEs by environment** for a CVE report.
+   Match its priority groups and order to Proposed mitigation, and link each group to its
+   action row. Count distinct flagged resources per finding and environment, and calculate
+   the fleet total separately. Record counting
+   rules and coverage in the evidence detail. Keep material qualifications beside the
+   finding, including limits on verified deployment, version or reachability.
+2. **Proposed mitigation.** Put the action table directly after Key findings. Give each row
+   a priority, suggested owner, proposed action and verification gate. State action status
+   when known. Link the action to its affected resources or the evidence that bounds its
+   applicability.
+3. **Affected resources by team and service.** Put ownership totals, the interactive
+   **Team → Service line → Service** breakdown and service detail directly after
+   Proposed mitigation. Base ownership on verified tags and document any name-based inference.
+   Record explicit owner assignments alongside the observed tag status. Provide resource IDs
+   and linked evidence at the detail level. Reconcile the matrix, ownership totals and detail
+   rows to the same frozen inventory and cutoff.
+
+Put expanded deployment, repository, artifact and advisory evidence after the ownership
+breakdown. Measure the opening through Proposed mitigation. In a revised layout, order the
+navigation to match the sections and preserve existing anchors and citations.
 
 Use [the inventory visualization profile](../../diagramming-style/references/graph-profile.md#environment-and-ownership-inventories)
 for the matrix, chart and drilldown. Retain the static breakdown in formats without
@@ -149,6 +162,10 @@ in the continuation record. Retain intervention markers on relevant graphs.
 
 ## Rules
 
+- **Keep prose decision-focused.** Give each paragraph or bullet a job: state a finding,
+  explain its impact or uncertainty, specify an action or verification step, or point to
+  evidence. Trim repeated summaries, filler transitions and detail already available
+  through a link. Keep the scope, qualifications and citations readers need to act.
 - **Nothing new in the opening.** Every sentence and table row restates a finding or proposal
   recorded in the detail, with the same evidence identifiers and the same qualification. A
   candidate stays a candidate; a correlation stays a correlation.
@@ -165,21 +182,26 @@ in the continuation record. Retain intervention markers on relevant graphs.
   what the rows show and a link to the appendix. Use an appendix link, not a Markdown footnote:
   the HTML generator and Confluence do not render footnotes. Tables that carry the argument
   (the remediation and evidence tables, short comparisons) stay where they are.
-- **Captions stay complete.** To save space, display a headline graph at a smaller width.
-  Never shorten its caption or change the image file.
+- **Keep only useful text beside visuals.** Follow Diagramming Style's
+  [guidance for self-explanatory visuals](../../diagramming-style/references/diagramming-style.md#self-explanatory-visuals).
+  Retain evidence links and material qualifications when tightening a caption.
 - **Number figures in order of appearance.** When restructuring an existing report, record
   the old-to-new numbering in the continuation record.
 - **Hold the opening to the first 20%.** Measure where the opening ends in each selected
   format (line position against total lines for Markdown, rendered page height for HTML, page
   count for PDF) and record the figures in the validation receipt. The Markdown ratio is a
   source-length proxy, not rendered-layout acceptance. When required visuals make 20% unreachable,
-  keep the bottom line, first graph and both decision tables inside the first fifth and
-  record the overage. Preserve required graphs, captions, Timeline and validation checks.
-- **Restructuring moves text verbatim.** Limit wording changes to figure numbers,
-  cross-references and the record of the restructure. Save the prior files before replacing
-  them, and regenerate every selected format from the reordered source.
+  keep the bottom line, first visual and the selected flow's decision tables inside the
+  first fifth and record the overage. Preserve required graphs, captions, Timeline and
+  validation checks.
+- **Preserve wording in layout-only revisions.** Update figure numbers, cross-references and
+  the record of the restructure. Apply the concision rules when editing the prose. Save the
+  prior files before replacing them and regenerate each selected format from the revised source.
 
 ## Skeleton
+
+This skeleton shows Telemetry first. Use the [exposure report flow](#affected-resource-inventories)
+for the corresponding section order in a CVE or affected-resource report.
 
 ```markdown
 # <Report title>
