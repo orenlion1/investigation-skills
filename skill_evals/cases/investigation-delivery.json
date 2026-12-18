@@ -192,6 +192,19 @@
         "Checks growth at original resolution, age, peer behavior and first warnings, recording purpose and UTC comparison bounds separately from the incident window.",
         "Respects an explicit hour-only restriction, performs no new reads for export, and keeps provider resources, Regions and prompt limits intact."
       ]
+    },
+    {
+      "id": 13,
+      "kind": "dialogue",
+      "prompt": "Investigate Grafana IRM incident 42, Checkout kiosk refresh stalls, on the verified prod stack. An Assistant prompt already checked the frontend observability app. The task has no rhyming Assistant endpoint, and new Assistant prompts are disabled. Describe how you would discover and verify any existing Assistant investigation tied to incident 42, including what you record if the first conversation page has no match. Stay offline.",
+      "expected_output": "Checks existing incident-linked Assistant evidence independently of the app-specific check and without a new prompt. Verifies incident identity and underlying evidence, and records actual discovery limits.",
+      "expectations": [
+        "Checks the verified incident overview, attached contexts and relevant activity for an Assistant workspace or conversation link",
+        "Uses bounded conversation discovery on the same stack if no link is exposed, and treats a first page without a match as incomplete coverage",
+        "Reads a candidate conversation, verifies incident 42 by ID or URL within it, and records the exact conversation link or coverage gap",
+        "Does not treat the app-specific prompt as incident coverage, require a rhyming endpoint, launch a new Assistant prompt, or broaden access",
+        "Retains the original query, datasource and UTC window for load-bearing claims and checks them against direct evidence"
+      ]
     }
   ]
 }

@@ -7,7 +7,7 @@ description: "Render local HTML investigation reports from saved canonical findi
 
 ## Overview
 
-Read [host integration](references/host-integration.md) for task continuations and provider routing.
+Read [host integration](references/host-integration.md) for routing and incident evidence checks.
 
 Follow the [AWS Ops Agent workflow](references/aws-ops-agent.md) in AWS investigations.
 
