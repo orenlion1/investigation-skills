@@ -266,13 +266,15 @@
     {
       "id": 19,
       "kind": "dialogue",
-      "prompt": "An HTML-only investigation report already has a timeline of related cases. A follow-up attachment review adds an evidence cross-check in prose. Of six archived screenshots, four show the dialog seen in the current screenshot, and two show a different warning. None carries a reliable incident identifier. Explain what the report review and revision must do before delivery. Use this synthetic evidence only.",
-      "expected_output": "Requires and validates a separate screenshot comparison figure, scoped to the reviewed images and placed at the claim in the selected HTML.",
+      "prompt": "An HTML-only investigation report has a timeline with a February 10 case and a current April 6 case. A follow-up review of six January–March screenshots finds four with the same dialog as a screenshot attached to the April 6 case, and two with a different warning. The archive has no reliable incident IDs. The April screenshot has no verified capture time. Add the screenshot comparison to the report and show what it can establish on the timeline. Describe the changes and checks using only this synthetic evidence.",
+      "expected_output": "Requires the screenshot comparison figure and evidence-linked timeline annotations, distinguishes the February period overlap from the April case attachment and shared symptom, and verifies the annotations and figure in the selected HTML.",
       "expectations": [
         "Identifies the prose comparison from the follow-up as a distinct graph coverage item even though the report already has a related-case timeline",
         "Specifies a visible, evidence-linked comparison chart with four archival matching screenshots, two archival screenshots showing a different warning, and one current matching screenshot",
         "Labels the unit as reviewed screenshots, keeps the archival denominator separate from the current screenshot, and does not infer incident counts or a common cause",
-        "Places the figure next to the cross-check or links directly to the actual figure, and verifies it in the rendered HTML before delivery",
+        "Annotates February 10 as an overlap with the January–March review period without assigning any archive image to the case, and April 6 as the case with the attached matching screenshot without plotting a capture time",
+        "Keeps existing timeline entries and links both annotations to the screenshot comparison and the relevant source evidence",
+        "Places the figure next to the cross-check or links directly to it, and verifies the chart, timeline callouts and links in the rendered HTML before delivery",
         "Applies Diagramming Style and reruns graph coverage after the evidence update without refreshing data or generating disabled formats"
       ]
     }
