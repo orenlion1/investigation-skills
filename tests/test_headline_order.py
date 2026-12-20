@@ -133,6 +133,12 @@ class HeadlineOrder(unittest.TestCase):
         self.check(path.name, previous=prior, passes=False)
         claims['freeze'] = dict(saved, decision='omit', why='Superseded by corrected client trace')
         self.check(path.name, previous=prior)
+        # Both inputs are still in the inventory and used by the site finding.
+        # The historical claim must keep its own original source relationships.
+        claims['freeze']['sources'] = ['trace']
+        self.check(path.name, previous=prior, passes=False)
+        claims['freeze']['sources'] = ['trace', 'chat', 'samples']
+        self.check(path.name, previous=prior)
 
     def test_each_incident_must_account_for_each_linked_investigation(self):
         path = self.root / 'report.md'
