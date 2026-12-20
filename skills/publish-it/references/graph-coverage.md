@@ -17,6 +17,30 @@ access, embed credentials, expand filters or start a fresh investigation to make
    the saved conclusions. Preserve time zone, sampling, dimensions, transformations and
    caveats. If a reader's query fails, keep static evidence readable and explain the gap.
 
+## Explain the measurement
+
+Reopen the source review on every revision, even after a passing check. Preserve the
+host's approved finding order, source attribution, corrections, confidence and causal
+limits. A graph cannot establish a stronger conclusion than its reviewed finding.
+If the source or a counterexample changes the ranking, return it to the author for
+reassessment before writing. Keep verified Explore and conversation links distinct.
+
+Read the actual query, grouped labels, transformations and display filters. Explain the
+measurement beside each graph without waiting for a reader to ask. For related graphs
+use a **Graph / What it measures** table to distinguish units and populations. For
+example, a counter increase may be fractional through extrapolation. One event in a
+rolling window can produce many positive samples. Strip width cannot establish downtime.
+Blank spans can hide filtered zeros or missing samples. Distinguish affected series from
+events and shared resources from a verified site. Apply only relevant qualifications.
+
+Use `--require-reading` for new and revised publications. In each reviewed graph supply
+a `reading` object with the four nonempty strings below. In each corresponding layout
+panel transcribe the visible caption, guide or table cells independently, using the same
+fields. Match the approved wording after normalizing whitespace in both inputs. Repeat
+for any saved fallback and on published read-back. The check detects missing or changed
+explanations. Inspect proximity, visibility, evidence links and accuracy separately.
+Legacy inventories without readings remain usable to audit historical bindings only.
+
 ## Check both versions
 
 Run [check_graph_coverage.py](../scripts/check_graph_coverage.py) before the first write
@@ -29,7 +53,7 @@ window controls. Check every group.
 
 ```sh
 python3 skills/publish-it/scripts/check_graph_coverage.py --inventory reviewed.json \
-  --layout chart-layout.json --bindings pages.bindings.json
+  --layout chart-layout.json --bindings pages.bindings.json --require-reading
 ```
 
 Example reviewed inventory for one live chart and one static fallback
@@ -40,11 +64,19 @@ Example reviewed inventory for one live chart and one static fallback
   "graphs": {
     "traffic": {
       "source": "E1 panel 4", "mode": "live",
+      "reading": {
+        "measure": "Reporting targets marked up", "population": "Grouped by zone",
+        "window": "01:00–02:00 UTC", "limits": "Missing targets may have stopped reporting."
+      },
       "windows": {"event": {"from": "2026-01-02T01:00:00Z", "to": "2026-01-02T02:00:00Z"}},
       "target": {"datasourceUid": "metrics", "query": {"expr": "sum by (zone) (up)", "range": true}}
     },
     "history": {
       "source": "E2 figure 3", "mode": "static", "reason": "Historical source retired",
+      "reading": {
+        "measure": "Requests per minute", "population": "All sites",
+        "window": "Previous day, 01:00–02:00 UTC", "limits": "Site attribution unavailable."
+      },
       "sha256": "3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a"
     }
   }

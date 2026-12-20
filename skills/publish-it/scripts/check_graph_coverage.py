@@ -25,7 +25,15 @@ def text(value):
     return isinstance(value, str) and bool(value.strip())
 
 
-def validate(spec):
+READING_FIELDS = {'measure', 'population', 'window', 'limits'}
+
+
+def validate(spec, require_reading):
+    if require_reading or (isinstance(spec, dict) and 'reading' in spec):
+        reading = spec.get('reading') if isinstance(spec, dict) else None
+        if (not isinstance(reading, dict) or set(reading) != READING_FIELDS
+                or not all(text(value) for value in reading.values())):
+            raise ValueError('incomplete chart interpretation')
     if not isinstance(spec, dict) or not text(spec.get('source')):
         raise ValueError('missing evidence source')
     mode = spec.get('mode')
@@ -54,7 +62,7 @@ def canonical(value):
     return json.dumps(value, sort_keys=True, allow_nan=False)
 
 
-def compare(inventory, layout, bindings):
+def compare(inventory, layout, bindings, require_reading=False):
     graphs = inventory.get('graphs')
     if inventory.get('reviewed') is not True or not isinstance(graphs, dict) or not graphs:
         raise ValueError('reviewed graphs required')
@@ -65,12 +73,14 @@ def compare(inventory, layout, bindings):
     for index, (key, spec) in enumerate(graphs.items(), 1):
         if not text(key):
             raise ValueError('missing graph identity')
-        validate(spec)
+        validate(spec, require_reading)
         panel = panels.get(key)
         if not isinstance(panel, dict):
             problem = 'missing graph'
         elif panel.get('mode') != spec['mode']:
             problem = 'wrong rendering mode'
+        elif 'reading' in spec and panel.get('reading') != spec['reading']:
+            problem = 'missing or changed chart interpretation'
         elif spec['mode'] == 'static':
             problem = None if panel.get('sha256') == spec['sha256'] and 'binding' not in panel else 'wrong static figure'
         else:
@@ -93,10 +103,13 @@ def main():
     parser.add_argument('--inventory', type=Path, required=True)
     parser.add_argument('--layout', type=Path, required=True)
     parser.add_argument('--bindings', type=Path)
+    parser.add_argument('--require-reading', action='store_true',
+                        help='require reviewed interpretation for every graph, including static figures')
     args = parser.parse_args()
     try:
         inventory = read(args.inventory)
-        errors = compare(inventory, read(args.layout), read(args.bindings) if args.bindings else {})
+        errors = compare(inventory, read(args.layout), read(args.bindings) if args.bindings else {},
+                         require_reading=args.require_reading)
     except (OSError, TypeError, ValueError, RecursionError):
         print('Graph coverage unavailable. Check input files and reviewed inventory.', file=sys.stderr)
         return 2
