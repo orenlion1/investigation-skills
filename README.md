@@ -405,8 +405,11 @@ bash scripts/check-disclosure.sh         # public policy locally; CI runs the pr
   [VERSIONING.md](VERSIONING.md) holds the contract.
 - The opt-in Live Behavioral Evals workflow runs one skill or the whole catalog against a model,
   optionally limited with `case_ids`, for example
-  `gh workflow run live-behavioral-evals.yml --ref <branch> -f skill=profile-manager -f case_ids=12`.
-  Unknown or duplicate IDs fail before any model call.
+  `gh workflow run live-behavioral-evals.yml --ref main -f skill=profile-manager -f case_ids=12`.
+  Unknown or duplicate IDs fail before any model call. On protected `main`, the workflow runs
+  the quality gate first, then runs the same pinned harness through the metered,
+  [isolated runner](SECURITY.md#live-behavioral-evaluations). Check the execution step for
+  per-case scores. The local quality gate keeps its separate Docker requirements.
 
 ## License
 

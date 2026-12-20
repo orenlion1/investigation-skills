@@ -213,10 +213,7 @@ jobs:
           LIVE_EVAL_LEDGER="$RUNNER_TEMP/live-eval-ledger.jsonl"
           export LIVE_EVAL_REAL_CLAUDE LIVE_EVAL_LEDGER
           echo "This job has a metering allocation of \$$LIVE_EVAL_JOB_BUDGET_USD."
-          scripts/run-skill-quality-gate.sh --execute-behavioral --skill "$SKILL" \
-            --cases-dir "$RUNNER_TEMP/live-eval-cases" \
-            --runner-dir scripts/live-evals-runner \
-            --output-dir "$results" >"$results/runner.log" 2>&1
+          python3 scripts/run_live_evals.py
 
       - name: Record this job's spend
         if: always()
