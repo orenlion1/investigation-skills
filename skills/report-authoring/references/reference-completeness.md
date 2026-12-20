@@ -23,9 +23,27 @@ Create a private manifest under caller-resolved workflow asset paths. Minimal ex
   "reviewed": true,
   "opening": {
     "mode": "telemetry",
+    "review_id": "timing-review-2",
     "rationale": "Connection timing distinguishes two windows that the earlier totals combined.",
     "findings": [
-      {"heading": "1. Connections peaked after failures", "figures": ["Figure 1. Site connections"]}
+      {
+        "heading": "1. Connections peaked after failures",
+        "figures": ["Figure 1. Site connections"],
+        "candidates": [
+          {
+            "source": "Site and failure series, both windows",
+            "scores": {"directness": 2, "scope": 2, "timing": 2, "coverage": 2},
+            "why": "Shows both signals on the affected site at one-minute resolution.",
+            "figures": ["Figure 1. Site connections"]
+          },
+          {
+            "source": "Earlier fleet totals",
+            "scores": {"directness": 0, "scope": 0, "timing": 0, "coverage": 1},
+            "why": "Older fleet totals cannot distinguish the current events.",
+            "figures": []
+          }
+        ]
+      }
     ],
     "retained": ["Figure 2. Earlier error counts"]
   },
@@ -77,6 +95,35 @@ inventory displaced graphs in `retained` (empty when none). Keep earlier evidenc
 Add this review to older manifests before delivery. Never infer the ranking from the order
 already rendered. Set `reviewed` only after checking both inventories.
 
+For telemetry, start a fresh `review_id` for each decision. Before rendering, enumerate
+every material candidate per finding, including the incumbent and credible alternatives
+from supporting sections and source panels. Score each from 0 (absent), 1 (partial) to
+2 (strong) for directness of measurement, scope match, time alignment and sample coverage.
+Compare the sums out of eight. These editorial scores help select evidence. They cannot
+establish causality. Apply the same criteria to proposed and incumbent graphs. Recency,
+interactivity, visual polish and earlier validation earn no points.
+
+Give each candidate a distinct `source` identifying the inspected series or panel and window.
+Explain its strengths, limits and any tie in `why`. List the exact captions it leads in
+`figures`, or an empty list for supporting evidence. Keep inseparable paired windows
+together. Selected captions must cover the finding's figures once, in descending score
+order, with a highest-scoring candidate first. Retain the current lead when it still wins
+and record why. A graph can change even when the claim, heading or caption stays the same.
+Check the actual plotted series and their prominence at render time.
+
+**Re-evaluate before reuse.** For an update or explicit re-evaluation, rerank from sources
+even when the earlier report passed every check. Give the local command below
+`--previous prior-coverage.json` and a new output path. Preserve the previous receipt
+as history. The command records its digest and permits a changed or reaffirmed decision,
+including migration from an older receipt. A changed ID alone does not establish review.
+Without a previous receipt, run the same fresh comparison and omit that flag.
+
+Rebuild only the authorized outputs. For a page-only change, review a local representation
+of the proposed page from the frozen evidence and preserve the original report. Use the
+new passing local receipt as `--approved` for the composed and published versions. Never
+supply the superseded approval as a constraint on the new review or regenerate approval
+from a published page to excuse drift. Recheck the live and fallback presentations.
+
 For telemetry use the [layout skeleton](report-layout.md#skeleton). List exact numbered
 finding headings in rank order and the distinctive opening words of each numbered caption,
 including citations when needed to disambiguate. Use plain visible text with spaces normalized.
@@ -89,7 +136,8 @@ rationale and omit both lists. Verify the applicable layout separately. Never us
 exception to skip a measured finding.
 
 The checker compares Markdown and HTML block order and PDF text and graphic positions.
-It cannot rank evidence, identify a chart by its pixels, evaluate CSS or confirm that a
+It validates recorded scores and order. It cannot discover omitted candidates, judge the
+scores, identify a chart by its pixels, evaluate CSS or confirm that a
 linked image loads. Inspect the rendered result against the reviewed evidence, including
 any multi-column Timeline. Resolve ambiguous extraction before claiming a pass.
 
