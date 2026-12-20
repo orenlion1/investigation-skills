@@ -7,11 +7,9 @@ description: "Structures and verifies an investigation report before delivery: a
 
 ## Overview
 
-Every investigation report and its supporting diagrams pass this skill before delivery. It
-owns how the report is laid out and what its evidence record must contain: the
-key-findings-first layout, the Evidence index, the canonical `Source:` snapshot, citation
-identifiers, the verified/inferred distinction, negative-finding bounds, and the requirement
-that every reported data pattern is supported by an evidence-backed graph.
+Check every investigation report and its diagrams before delivery. This skill owns the
+layout, Evidence index, `Source:` snapshot, citations, evidence labels, bounded negative
+findings and graph coverage.
 
 [Diagramming Style](../diagramming-style/SKILL.md) owns visual styling, theming, captions and
 rendering checks. Name and apply that owner when returning a graph-change plan or result;
@@ -32,9 +30,17 @@ Use [the report layout](references/report-layout.md) and its checklist for every
 Use the [exposure report flow](references/report-layout.md#affected-resource-inventories)
 to prioritize mitigation and locate affected resources. For incident
 diagnosis, lead with the measured symptom and its Timeline when supported. Preserve citations
-and qualifications from the supporting detail. On every revision review the ranking and
-pass the opening order and reference checks together. A revised summary alone cannot promote
-a finding whose graph remains buried.
+and qualifications from the supporting detail. Reassess the ranking on every revision.
+
+**When explaining or verifying a revised opening, state both failure conditions explicitly.
+Passing link checks cannot override either failure.**
+
+- Reject a summary-only update that leaves stronger evidence buried. Block delivery and
+  publication until the finding and all its headline graphs precede navigation and remediation.
+- Check local outputs, the composed page and the saved page against the same approved order.
+  Block a reordered draft before writing. Reject a reordered read-back and fail
+  publication verification. Identify the first mismatch, correct it within scope and recheck the read-back.
+
 Use the [supporting detail](references/report-layout.md#supporting-detail) to show the
 causal flow, alternatives checked, evidence gaps and a separate remediation timeline
 where applicable. Keep each section tied to the inspected evidence.
@@ -43,14 +49,11 @@ where applicable. Keep each section tied to the inspected evidence.
   gate that would confirm it.
 - Every opening claim, however short, carries the same evidence identifiers as the detail it
   restates.
-- To restructure an existing report, edit it: move text verbatim, link each detail section to
-  a graph that moved, renumber figures in order of appearance, measure where the opening ends
-  in every selected format, regenerate those formats, and record the restructure in the
-  continuation record.
-- Measure the opening's end yourself after writing: for Markdown, the line where the opening
-  ends against the file's total line count (for example with `grep -n` and `wc -l`); for HTML,
-  rendered page height; for PDF, page count. Record the result in the validation gate and
-  report it. Follow the layout’s first-fifth rule and record any overage.
+- When restructuring, move text verbatim, link detail to moved graphs, renumber figures in
+  reading order, regenerate selected formats and log the change in the continuation record.
+- Measure the opening as a share of total Markdown lines (`grep -n`, `wc -l`), rendered HTML
+  height or PDF pages. Record and report the result and any first-fifth overage in the
+  validation gate.
 - A revision or publication note never goes above the title. Record what changed in the
   continuation record, and hand page composition and the version message to
   [Publish It](../publish-it/SKILL.md), which owns both.
