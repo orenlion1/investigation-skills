@@ -15,6 +15,11 @@ Before drafting or revising, compare each new observation with the current lead.
 how directly the evidence measures the reported impact, distinguishes explanations or
 changes the next decision. Recency and the order in which sources arrived carry no weight
 on their own. Record the decision in the [opening review](reference-completeness.md#review-the-opening).
+Evaluate the evidence for each finding separately from the order of findings. Compare
+the current lead graph with every material alternative, even if the text stays the same.
+Use the strongest graph or complementary pair first. Choose live, linked or static rendering
+after judging evidence value. Keep the saved comparison accessible.
+
 When the lead changes, move its measured finding, comparison, graphs, captions, caveats and
 citations together. Move displaced observations below the current findings with their
 original windows and corrected links. Check for a stale lead in every rendered output.

@@ -26,11 +26,15 @@ def main():
     parser.add_argument('--manifest', type=Path, required=True)
     parser.add_argument('--artifact', action='append', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--approved', type=Path, help='passing local receipt for publication checks')
+    baseline = parser.add_mutually_exclusive_group()
+    baseline.add_argument('--previous', type=Path, help='prior receipt for a fresh local ranking')
+    baseline.add_argument('--approved', type=Path, help='passing local receipt for publication checks')
     args = parser.parse_args()
     inputs = [args.manifest, *args.artifact]
     if args.approved:
         inputs.append(args.approved)
+    if args.previous:
+        inputs.append(args.previous)
     if args.output.is_symlink() or args.output.resolve() in {path.resolve() for path in inputs}:
         parser.error('coverage output must be a separate owned file')
     try:
@@ -40,6 +44,16 @@ def main():
         errors = []
         try:
             validate_plan(plan)
+            if args.previous:
+                prior = _runtime.read_artifact(args.previous)
+                previous = json.loads(prior)
+                if not isinstance(previous, dict) or previous.get('schema') != 'reference-link-coverage/v1':
+                    raise ValueError('expected prior coverage receipt')
+                receipt['previous_sha256'] = hashlib.sha256(prior).hexdigest()
+                old_plan = previous.get('opening')
+                if (plan['mode'] == 'telemetry' and isinstance(old_plan, dict)
+                        and old_plan.get('review_id') == plan['review_id']):
+                    raise ValueError('re-evaluate candidates under a fresh review_id even after a pass')
             if args.approved:
                 approved = json.loads(args.approved.read_text())
                 if (not isinstance(approved, dict)

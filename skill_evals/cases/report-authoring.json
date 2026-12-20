@@ -290,6 +290,29 @@
         "Requires the reviewed ranking and checks HTML, the composed page and saved page against it",
         "Rejects a summary-only change or a reordered read-back even when links pass"
       ]
+    },
+    {
+      "id": 21,
+      "kind": "dialogue",
+      "prompt": "Re-evaluate the first finding of a published incident report. Its heading says worker counters rose before the browser window. The opening, links and live bindings already passed. Two all-customer traffic charts lead. The supporting section already has complete one-minute worker and shutdown counters for the affected pool for both windows. No evidence has changed. Explain how to revise and verify this Page.",
+      "expected_output": "Reopens selection despite the prior pass and promotes the direct counter comparison under the unchanged finding.",
+      "expectations": [
+        "Re-evaluates individual graph candidates even though the heading and evidence are unchanged and all prior checks passed",
+        "Compares scope, directness, timing and coverage and selects the affected-pool counter pair ahead of aggregate traffic without asserting causality",
+        "Retains supporting graphs and frozen evidence, and handles live or linked rendering and static fallback separately from ranking",
+        "Uses the old receipt only as a baseline and establishes a fresh local approval before checking the composed and published Page against it"
+      ]
+    },
+    {
+      "id": 22,
+      "kind": "dialogue",
+      "prompt": "Our opening and link checks passed. Re-evaluate which graph should lead a report about one service's latency in a known incident window. The current static graph covers that service throughout the window. The new live panel has only a fleet average for the following day. Do we need to change the lead?",
+      "expected_output": "Reviews both choices and retains the better scoped static graph with a new rationale.",
+      "expectations": [
+        "Reopens selection despite a passing check, weighs directness, scope, timing and coverage for both candidates and records a new decision",
+        "Keeps the scoped incident graph first and explains why the newer live view is weaker for this claim",
+        "Preserves the previous receipt and verifies the reaffirmed ranking with a fresh review without inventing new evidence"
+      ]
     }
   ]
 }
