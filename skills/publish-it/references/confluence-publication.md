@@ -22,6 +22,10 @@ captions and the evidence cross-references in their original narrative order. Us
 existing media or a viewer-accessible Doc Storage reference if the renderer supports it.
 Otherwise show the caption with a verified figure link and keep the readable content.
 
+Apply [graph coverage](graph-coverage.md) to dashboard evidence. Verify a supported
+chart integration actually renders for readers before relying on it. Use the static
+figure when the destination cannot render a data-bound graph.
+
 ### Incident timeline
 
 Use the saved timeline and its supporting evidence. If a verified archived timeline image

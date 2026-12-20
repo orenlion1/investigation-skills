@@ -91,6 +91,38 @@ class HeadlineOrder(unittest.TestCase):
                 (self.root / 'report.html').write_text(MarkdownIt().render(INTRO + change + HISTORY))
                 self.check('report.html', passes=False)
 
+    def test_approved_static_opening_cannot_prove_live_graph_coverage(self):
+        # The saved report groups two signals into a single headline figure.
+        source = self.root / 'report.md'
+        source.write_text(INTRO + CURRENT + HISTORY)
+        self.check(source.name)
+        approved = self.root / 'approved.json'
+        (self.root / 'coverage.json').rename(approved)
+        page = self.root / 'page.html'
+        page.write_text(MarkdownIt().render(source.read_text()))
+        self.check(page.name, approved=approved)
+
+        windows = {'event': {'from': '2026-01-01T00:00Z', 'to': '2026-01-01T05:00Z'}}
+        targets = {'sites': {'datasourceUid': 'metrics', 'query': {'expr': 'sum by (site) (connections)'}},
+                   'errors': {'datasourceUid': 'logs', 'query': {'expr': 'sum(count_over_time({job="api"}[10m]))'}}}
+        inventory = {'reviewed': True, 'graphs': {
+            key: dict(mode='live', source=GRAPH, target=target, windows=windows)
+            for key, target in targets.items()}}
+        panels = {'sites': dict(mode='live', binding='sites')}
+        layout = dict(windows=windows, panels=panels)
+        command = [sys.executable, str(ROOT / 'skills/publish-it/scripts/check_graph_coverage.py')]
+        for key, obj in [('inventory', inventory), ('bindings', targets), ('layout', layout)]:
+            path = self.root / (key + '.json')
+            path.write_text(json.dumps(obj))
+            command.extend(['--' + key, str(path)])
+        # Even a correct binding left unused by the page must fail.
+        result = subprocess.run(command, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('missing graph', result.stderr)
+        panels['errors'] = dict(mode='live', binding='errors')
+        (self.root / 'layout.json').write_text(json.dumps(layout))
+        subprocess.run(command, check=True, capture_output=True)
+
     def test_published_page_cannot_redefine_the_approved_ranking(self):
         path = self.root / 'report.md'
         path.write_text(INTRO + CURRENT + HISTORY)

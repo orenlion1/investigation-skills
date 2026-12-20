@@ -160,6 +160,12 @@ authored body in reading order without application chrome. Inspect the actual re
 for leading finding and graph parity. Before writing, check each required file link against
 its verified Doc Storage revision and confirm the intended audience can read it.
 
+For dashboard evidence, hand off the source panel identities, resolved queries and comparison
+windows with the approved figures. Apply [Publish It’s graph coverage check](../../publish-it/references/graph-coverage.md)
+before writing and on the exact published revision. Keep additional interactive panels under
+the same finding, immediately after its approved figures and captions. Record the chosen
+rendering mode per destination independently of the link and opening checks.
+
 Report link and order results separately. For example, if the second headline graph moves
 below remediation on the saved page, record “Links passed. Publication verification failed.
 The second graph follows remediation.” Keep the approved order, identify the affected version

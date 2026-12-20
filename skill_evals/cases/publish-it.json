@@ -149,6 +149,28 @@
         "Removes redundant narration and retains material caveats, evidence links and accessible labels",
         "Retains anchors and the frozen evidence, then verifies the placement and reference coverage at the exact hosted revision"
       ]
+    },
+    {
+      "id": 11,
+      "kind": "dialogue",
+      "prompt": "Publish the incident report to an existing Grafana Page with native query support. The opening uses site totals and gateway errors over two UTC windows. Links pass. The page has a per-host chart filtered to one site, omits the gateway panel and only offers the last hour. Can we ship?",
+      "expected_output": "Blocks the write until both dashboard graphs and their ranges are correctly implemented and checked.",
+      "expectations": [
+        "Rejects link success and the differently scoped graph as evidence of graph coverage",
+        "Requires both live charts under the finding, matching the source queries, grouping, filters and both fixed windows",
+        "Preserves frozen figures and requires independent preflight and rendered published revision checks"
+      ]
+    },
+    {
+      "id": 12,
+      "kind": "dialogue",
+      "prompt": "Publish the same dashboard findings on two approved pages. One supports only a verified data-source-linked chart integration. The second can show saved figures but has no chart integration or live queries. Readers can access the original static figures. What should each receive?",
+      "expected_output": "Chooses the best supported graph per surface and retains the saved record.",
+      "expectations": [
+        "Uses a rendering data-source-linked graph on the first page, not a plain dashboard URL",
+        "Uses static graphs with source, period and caveats on the second page and records why",
+        "Preserves historical evidence, checks each destination before and after publication and does not widen access"
+      ]
     }
   ]
 }
