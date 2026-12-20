@@ -13,11 +13,9 @@ This skill owns the store, schema and ignore rules. The
 limits and per-command behavior; read the linked section before a dependent operation. A tested
 end-to-end run is in [profile-composition-example.md](references/profile-composition-example.md).
 
-- **Store.** One `.env` at the repository root: local, untracked, owner-only, never committed.
-  It names one person's accounts, channels and contexts, not reviewed repository policy. Only
-  `PROFILE__` keys are interpreted; other entries are preserved byte-for-byte and their values
-  never parsed, printed, or rewritten. Never source `.env` as shell; read it through the helper.
-  See [store format](references/profile-store.md#store-format).
+- **Stores.** Keep `.env` and optional `.settings` local, untracked and owner-only. Read stores
+  through the helper. See the [store format](references/profile-store.md#store-format) and
+  [split settings](references/split-settings.md) for linking, editing or migrating groups.
 - **Schema.** Derived, never hardcoded: each labeled bullet in the `## Resources` section of
   the receiving repository's selected task template is one field, and a trailing labeled segment on
   the same bullet is a dependent field that cannot be stored or rendered without its primary.
@@ -61,7 +59,7 @@ show --profile example
 render --profile example
 endpoints --profile example
 compose --profile prod-us --profile app-alpha --into prod-us-app-alpha [--field F=v] [--replace] [--dry-run]
-load --profile example --task docs/tasks/TASK.md [--field F=v] [--replace] [--dry-run]
+load --profile example [--profile app-alpha] --task docs/tasks/TASK.md [--field F=v] [--replace] [--dry-run]
 lint [--profile example] [--task docs/tasks/TASK.md] [--fix] [--dry-run]
 remove --profile example
 remove-env [--dry-run] [--force]
@@ -154,16 +152,17 @@ never migrate it. Entry rules are in [list fields](references/profile-store.md#l
 
 ## Compose environmental and application profiles
 
-`compose` persists a named combined snapshot of ordered sources in `.env`; preview it with
-`--dry-run`, then `load` the snapshot into a TASK. Display names “Prod US” and “App Alpha” use
-CLI identifiers `prod-us` and `app-alpha`. Source, target, union, `--replace` and snapshot
-rules are in [profile composition](references/profile-store.md#profile-composition).
+For `load profile: prod-us, app-alpha`, pass `--profile prod-us --profile app-alpha` in
+one `load`. Repeat both flags on `show`, `render` and `endpoints`. See
+[live selection and routing](references/profile-store.md#live-selection).
 
-- List fields form a first-seen ordered union, deduplicated, with limits revalidated; every
-  other stored field, including stored PDF and history defaults, must agree. A conflict fails
-  before any write, naming the field without its values. Never pick a winner: align or clear the
-  conflicting source setting, or resolve that one field with `--field` carrying a value the
-  user states, never one you chose from a source.
+For a [saved snapshot](references/profile-store.md#profile-composition), preview `compose`
+with `--dry-run`, save it, then `load` the target. “Prod US” and “App Alpha” use CLI
+names `prod-us` and `app-alpha`.
+
+- Deduplicate list unions in order and revalidate limits. Other fields must agree unless
+  explicitly resolved. Stop before writing on conflicts, naming only the field. Never
+  choose a winner. Ask the user to align or clear it, or supply a `--field` value.
 - Sources and unrelated `.env` bytes stay unchanged, the store stays ignored and `0600`, and
   every profile is read back after the write.
 - Live links use [`set --inherit`](references/profile-store.md#environment-inheritance).

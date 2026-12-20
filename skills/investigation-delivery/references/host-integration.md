@@ -27,11 +27,16 @@ This skill owns the workflow for this repository's templated tasks (template
   draft and clarify whether to resume it.
 - Before execution, at least one actual supplied or verified resource is required in the
   task's Resources section; placeholders and examples do not count. Resources may be filled
-  from a named local profile through [Profile Manager](../../profile-manager/SKILL.md) before
+  from one or more named local profiles through [Profile Manager](../../profile-manager/SKILL.md) before
   the editor opens, and a loaded value counts only when it is an actual resource. If none
   exists, ask for one and preserve the task. Do not fail a task over an omitted field: skip
   unneeded integrations, resolve missing identity only before a dependent operation, and
   never guess a target.
+- For `load profile: prod-us, app-alpha`, trim the comma-separated names and pass
+  `--profile prod-us --profile app-alpha` together to a single `load`. Preview with
+  `--dry-run` and apply the same selection before opening the draft. Stop on a missing
+  profile or unresolved conflict. Preserve the selection for later endpoint reads and
+  honor explicit saved TASK values.
 - After the barrier, resolve `TASK-{slug}.md` from the saved draft's `# Task Title: ...`
   through Workflow Artifact Naming, in the same directory. Missing titles or collisions
   leave the draft intact; never invent a title, overwrite a task, or add a numeric suffix.
