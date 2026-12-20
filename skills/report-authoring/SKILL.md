@@ -26,10 +26,22 @@ diagnosis, lead with the measured symptom and its Timeline when supported. Prese
 and qualifications from the supporting detail. Reassess the ranking on every revision.
 
 **Rank findings before graphs on every revision**, even after a pass. Review the full
-thread, corrections, workspace Report tab, conversation and panels separately. [Account
-for every material claim](references/reference-completeness.md#review-the-opening). [Score each graph against its claim](references/reference-completeness.md#review-the-opening),
-including supporting and live alternatives. Promote stronger graphs or explain why the
-lead holds. Use the prior pass only as a baseline for fresh approval.
+thread, corrections, workspace Report tab, conversation and panels separately. Use the
+prior pass only as a baseline. Apply these steps even when explaining a review plan.
+
+1. [Account for every material claim](references/reference-completeness.md#review-the-opening).
+   Preserve prior source and claim IDs. For each assertion, including corrections and
+   demotions, record the evidence checked, independent verdict, decision (headline,
+   supporting detail or omit) and reason. Keep superseded claims in the review record.
+2. **Attribute high-confidence assessments in the Key findings bottom line.** Name the
+   source, its conclusion and its confidence, even when disputing the conclusion.
+   Separate the observed symptom, proposed mechanism and competing triggers. For example,
+   a request gap alone cannot show that retries stopped or identify the cause. State
+   what a later counterexample changes and what remains unverified.
+3. Rank findings by impact, ability to distinguish explanations and effect on the next
+   action. [Score each graph against its claim](references/reference-completeness.md#review-the-opening),
+   including supporting and live alternatives. Promote stronger graphs or explain why
+   the lead holds.
 
 **When explaining or verifying a revised opening, state both failure conditions explicitly.
 Passing link checks cannot override either failure.**
@@ -40,22 +52,18 @@ Passing link checks cannot override either failure.**
   Block a reordered draft before writing. Reject a reordered read-back and fail
   publication verification. Identify the first mismatch, correct it within scope and recheck the read-back.
 
-Use the [supporting detail](references/report-layout.md#supporting-detail) to show the
-causal flow, alternatives checked, evidence gaps and a separate remediation timeline
-where applicable. Keep each section tied to the inspected evidence.
+Tie [supporting detail](references/report-layout.md#supporting-detail) to inspected
+evidence. Show the causal flow, alternatives, gaps and any remediation timeline separately.
 
-- Each remediation row says whether it is proposed, implemented or validated, and names the
-  gate that would confirm it.
-- Every opening claim, however short, carries the same evidence identifiers as the detail it
-  restates.
+- Mark each remedy proposed, implemented or validated and name its verification gate.
+- Keep every opening claim's evidence IDs consistent with the detail.
 - When restructuring, move text verbatim, link detail to moved graphs, renumber figures in
   reading order, regenerate selected formats and log the change in the continuation record.
 - Measure the opening as a share of total Markdown lines (`grep -n`, `wc -l`), rendered HTML
   height or PDF pages. Record and report the result and any first-fifth overage in the
   validation gate.
-- A revision or publication note never goes above the title. Record what changed in the
-  continuation record, and hand page composition and the version message to
-  [Publish It](../publish-it/SKILL.md), which owns both.
+- Keep revision notes below the title. Log changes in the continuation record.
+  [Publish It](../publish-it/SKILL.md) owns page composition and version messages.
 
 ## Evidence Index
 
@@ -125,17 +133,13 @@ When Pyroscope profiles support a finding, apply the
   correlations. One graph may support several claims when each pattern is clearly visible.
   Tables, prose, links to dashboards, and architecture or code-flow diagrams do not replace
   data graphs.
-- Place each graph beside the claims it supports, in every delivered format: in that
-  claim's section, or as a headline graph in the opening with a linked cross-reference from
-  that section, as the report layout sets out.
-- Choose views that expose the claimed pattern: time series for trends and spikes, event
-  or state timelines for recurrence and flapping, and suitable distribution or comparison
-  plots for variation across resources. Add a focused view when a full-window graph hides
-  short events.
-- Link the same inspected evidence used by the claim; identify missing coverage and
-  distinguish missing data from observed zero. If evidence cannot establish a pattern, label
-  it unverified rather than inventing points or implying that an empty or unavailable result
-  proves absence.
+- In each output put the graph beside its claim or link from there to its headline graph.
+- Use time series for trends and spikes, timelines for recurrence and flapping, and
+  distribution or comparison plots for variation across resources. Zoom in on brief
+  events obscured by the full window.
+- Cite the claim's inspected evidence. Identify gaps and distinguish missing data from
+  observed zero. Mark unsupported patterns unverified. Never invent points or infer
+  absence from unavailable data.
 - For flapping or recurring alerts, always include the complementary graph pair defined by
   Diagramming Style's [flapping-alert graphs reference](../diagramming-style/references/flapping-alert-graphs.md);
   that reference owns the pair's visual specification, and this skill owns that the pair
@@ -145,14 +149,11 @@ When Pyroscope profiles support a finding, apply the
 
 ## Common Rationalizations
 
-- "The table already shows the numbers." Tables, prose, and dashboard links do not replace
-  evidence-backed data graphs; every pattern claim needs a visible graph.
-- "The peak is above the threshold, so the alert fired." Outcomes come from saved alert-state
-  history, independently of the peak; a peak proves magnitude, not firing.
-- "Nothing came back, so it doesn't exist." An empty search bounds a negative finding to the
-  scope examined; it never proves universal absence.
-- "The class name says it all." Code, schemas, and names alone do not prove deployed
-  configuration, active execution, or a production defect.
+- "The table shows it." Every pattern needs a visible graph.
+- "It crossed the threshold." Only saved alert-state history establishes firing.
+- "Nothing came back." Bound negative findings by the search scope.
+- "The name says it all." Code and schema names alone cannot prove deployment,
+  execution or a production defect.
 
 ## Red Flags
 

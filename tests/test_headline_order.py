@@ -179,6 +179,30 @@ class HeadlineOrder(unittest.TestCase):
         path.write_text(INTRO.replace('Timing alone', phrase + ' Timing alone') + CURRENT + HISTORY)
         self.check(path.name)
 
+    def test_correcting_a_source_does_not_erase_its_assessment(self):
+        path = self.root / 'report.md'
+        phrase = 'The investigation rated the trigger highly likely.'
+        attributed = INTRO.replace('Timing alone', phrase + ' Timing alone') + CURRENT + HISTORY
+        path.write_text(attributed)
+        trigger = dict(claim('support'), claim='Shared trigger', confidence='high',
+                       attribution=phrase, status='inconclusive', why='Only timing is known')
+        self.plan['claims']['trigger'] = trigger
+        self.check(path.name)
+        prior = self.root / 'prior.json'
+        (self.root / 'coverage.json').rename(prior)
+        self.plan['review_id'] = 'correction'
+        path.write_text(INTRO + CURRENT + HISTORY + phrase)
+        self.check(path.name, previous=prior, passes=False)
+        trigger.update(decision='omit', status='contradicted', evidence='Later independent failure',
+                       why='The later failure rules out an exclusive trigger')
+        self.check(path.name, previous=prior, passes=False)
+        path.write_text(attributed)
+        self.check(path.name, previous=prior)
+        del trigger['attribution']
+        self.check(path.name, previous=prior, passes=False)
+        del trigger['confidence']
+        self.check(path.name, previous=prior, passes=False)
+
     def test_candidate_inventory_is_complete_and_well_formed(self):
         path = self.root / 'report.md'
         path.write_text(INTRO + CURRENT + HISTORY)

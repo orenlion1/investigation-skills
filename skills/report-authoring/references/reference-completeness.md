@@ -123,7 +123,10 @@ Set `decision` to the exact numbered heading, `support` or `omit`. Explain `why`
 especially excluded, corrected or demoted claims. Give independently important observations
 their own finding. Attribute a material high-confidence assessment in Key findings alongside
 the independent result and limits. Mark these claims with `confidence: "high"` and put the
-exact source-and-confidence phrase from the bottom line in `attribution`. This checks visible
+exact source-and-confidence phrase from the bottom line in `attribution`. Preserve the
+original confidence on the same claim ID. Record a correction separately and update the
+independent verdict. A `support` or `omit` decision can remove the claim as a standalone
+finding. The bottom line must still attribute and qualify the assessment. This checks visible
 attribution only. A confidence label alone cannot verify causality.
 Retain prior source and claim IDs with updated dispositions. Reconcile the inventory against
 the actual sources manually. Structural validation cannot discover an unregistered claim
