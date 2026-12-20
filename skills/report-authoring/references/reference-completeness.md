@@ -157,8 +157,14 @@ Pass `--approved <local-coverage.json>` to the same command for both the compose
 investigation page and the saved page read-back. Use separate receipts. Preserve the local
 `opening` unchanged even when hosted URLs require a separate reference manifest. Check the
 authored body in reading order without application chrome. Inspect the actual rendered page
-for leading finding and graph parity. Require reference completeness before the first page write. Check every required file link
-against its verified Doc Storage revision and confirm the intended audience can read it.
+for leading finding and graph parity. Before writing, check each required file link against
+its verified Doc Storage revision and confirm the intended audience can read it.
+
+Report link and order results separately. For example, if the second headline graph moves
+below remediation on the saved page, record “Links passed. Publication verification failed.
+The second graph follows remediation.” Keep the approved order, identify the affected version
+and repeat both checks after an authorized correction. Never approve the changed order by
+regenerating the review from the saved page.
 
 Read back the published version and reconcile canonical identities, fragments and occurrence
 counts with the preflight. Use the supported browser to verify required evidence anchors,

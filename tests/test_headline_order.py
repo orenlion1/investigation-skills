@@ -106,6 +106,25 @@ class HeadlineOrder(unittest.TestCase):
         approved.write_text(json.dumps({'passed': True, 'opening': self.plan}))
         self.check(page.name, approved=approved, passes=False)
 
+    def test_valid_links_cannot_override_a_displaced_second_graph(self):
+        self.plan['findings'][0]['figures'].append('Figure 2. Worker failures')
+        self.plan['retained'] = [OLD.replace('2.', '3.')]
+        second = '![Failures](failures.png)\n\nFigure 2. Worker failures.\n\n'
+        history = HISTORY.replace('2.', '3.')
+        page = self.root / 'report.html'
+        ordered = MarkdownIt().render(INTRO + CURRENT + second + ACTIONS + history)
+        page.write_text(ordered)
+        self.check(page.name)
+        approved = self.root / 'approved.json'
+        (self.root / 'coverage.json').rename(approved)
+        for name in ['composed.html', 'saved.html']:
+            with self.subTest(name=name):
+                artifact = self.root / name
+                artifact.write_text(MarkdownIt().render(INTRO + CURRENT + ACTIONS + second + history))
+                self.check(name, passes=False, approved=approved)
+                artifact.write_text(ordered)
+                self.check(name, approved=approved)
+
     def test_retained_history_can_follow_another_supporting_chart(self):
         path = self.root / 'report.md'
         self.plan['retained'] = [OLD.replace('2.', '3.')]
