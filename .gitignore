@@ -24,3 +24,4 @@ __pycache__/
 
 # Editor settings stay local.
 /.vscode/
+/.settings

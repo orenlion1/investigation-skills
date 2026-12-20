@@ -62,6 +62,37 @@ class EndToEndChainTests(unittest.TestCase):
         path = self.root / '.gitignore'
         return path.read_text(encoding='utf-8').splitlines() if path.exists() else []
 
+    def test_load_environment_and_app_into_host_draft(self):
+        self.ok('ignore', '--settings')
+        self.ok('init')
+        self.ok('settings-set', '--group', 'default', '--field', 'GENERATE_PDF=enabled')
+        self.ok('set', '--profile', 'prod-us', '--field', 'AWS_ACCOUNT=demo-reader',
+                '--field', 'AWS_REGION=us-east-1', '--field', 'REPO=shared',
+                '--field', 'SLACK_CHANNEL=#general')
+        folder = 'https://example.grafana.net/dashboards/f/demo/app-alpha'
+        self.ok('set', '--profile', 'app-alpha', '--field', 'REPO=app-alpha',
+                '--field', 'DASHBOARD_REFERENCE=' + folder)
+        self.ok('set', '--profile', 'app-alpha', '--route-for', 'prod-us',
+                '--field', 'SLACK_CHANNEL=#app-ops')
+        self.task.write_bytes(TEMPLATE.read_bytes())
+        settings = self.root / '.settings'
+        before = self.store.read_bytes(), settings.read_bytes()
+        pair = ('--profile', 'prod-us', '--profile', 'app-alpha')
+        preview = self.ok('render', *pair)
+        load = ('load', *pair, '--task', str(self.task))
+        planned = self.ok(*load, '--dry-run')
+        self.assertEqual(self.task.read_bytes(), TEMPLATE.read_bytes())
+        written = self.ok(*load)
+        self.assertTrue(written['verified'])
+        self.assertEqual(planned['resources'], written['resources'])
+        self.assertEqual(written['fields']['SLACK_CHANNEL'], '#app-ops')
+        self.assertEqual(written['fields']['GENERATE_PDF'], 'enabled')
+        for value in ('app-alpha', 'shared', 'demo-reader', 'us-east-1', '#app-ops', folder):
+            self.assertIn(value, preview)
+            self.assertIn(value, self.task.read_text())
+        self.assertEqual(before, (self.store.read_bytes(), settings.read_bytes()))
+        self.assertEqual(self.ok('list')['profiles'], ['app-alpha', 'prod-us'])
+
     def test_documented_chain_from_an_unignored_repository(self):
         """ignore, create, add, load into a task, remove, delete — in that order."""
         (self.root / '.gitignore').write_text('# pre-existing\nnode_modules/\n', encoding='utf-8')

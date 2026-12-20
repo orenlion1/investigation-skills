@@ -1,6 +1,7 @@
 # Resource profile store and schema contract
 
-The profile store is one `.env` file at the repository root: local, untracked, owner-only.
+The profile store is `.env` at the repository root: local, untracked, owner-only.
+Use [split settings](split-settings.md) for optional named groups in `.settings`.
 This contract covers how it is parsed and written, how the schema is derived from the task
 template, and what each command accepts. Rules stated once apply to every field of that kind.
 A tested end-to-end run is in [profile-composition-example.md](profile-composition-example.md).
@@ -184,6 +185,37 @@ exposes the limits.
 | `SLACK_CHANNEL` | Channel name or ID | Names, IDs, aliases, workspaces and access are resolved later through Slack MCP. |
 | `PUBLISH` | Confluence parent or existing page, or Grafana Pages catalog, folder or existing page | Publish It verifies the page destination and audience. Repository URLs in legacy settings are not page destinations. Use `DOCUMENT_STORAGE` for an archive; a separate Doc Storage request authorizes file transfer. |
 
+## Live selection
+
+Repeat `--profile` in one `show`, `render`, `endpoints` or `load` command to read the
+current sources together. Each name must exist and appear once. JSON results identify
+a single selection with `profile` and multiple selections with `profiles`. Neither store
+changes. To save a named snapshot instead, use [compose](#profile-composition).
+
+List fields use the ordered union below. Other fields must agree unless resolved explicitly.
+On load, `--field` wins over explicit TASK values, followed by workspace defaults,
+pair-specific routes and the profiles. A conflicting field stops the command before writing.
+
+### Route Slack and historical search for a pair
+
+When a destination depends on both profiles, attach only the differing fields to the
+application. For example, preview the edit and then repeat without `--dry-run`.
+
+```sh
+python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . \
+  set --profile app-alpha --route-for prod-us --field 'SLACK_CHANNEL=#demo-ops' --dry-run
+```
+
+Only `SLACK_CHANNEL` and `RHYMING_ENDPOINTS` support this option. Supply the complete
+channel list or validated endpoint array. Each replaces its field for this pair only.
+An empty assignment clears that route. For example, the store key
+`PROFILE__APP_ALPHA__0SLACK_CHANNEL_FOR_PROD_US` is metadata and never a TASK field.
+Remove routes before deleting their environment. Single-profile reads ignore routes.
+When both profiles are selected, the application contributes its lists first, in either
+argument order. Conflicting route owners or extra profiles with an active route fail.
+The same routing rules apply to snapshots. Review `show` and `endpoints` for the pair
+before retiring an older combined profile.
+
 ## Profile composition
 
 `compose --profile prod-us --profile app-alpha --into prod-us-app-alpha` reads the sources in
@@ -205,9 +237,8 @@ authentication or investigation.
 - An existing target needs `--replace`, which replaces its whole field set. Unrelated bytes,
   including CRLF line endings, are unchanged; a store-size overflow fails before mutation;
   the write is followed by a read-back of all profiles.
-- A snapshot does not track its sources; recompose after changing them. Direct multi-profile
-  task loading and shell export are out of scope. A linked profile can be one source in a
-  snapshot, using its resolved values.
+- A snapshot does not track its sources; recompose after changing them. Shell export
+  is out of scope. A snapshot can use the resolved values of a linked profile.
 
 ## Environment inheritance
 

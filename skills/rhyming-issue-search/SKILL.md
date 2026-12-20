@@ -40,17 +40,17 @@ those workflows or authorize new resource mutations.
 
 ## Resolve inputs before probes
 
-1. Resolve the profile name explicitly from the caller/task. Do not pick the first profile.
-   Run the template-derived schema check and endpoint read with the intended repository root:
+1. Use every profile explicitly selected by the caller or task. Check the schema and read
+   endpoints at the intended repository root.
 
    ```sh
    python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . schema
    python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . endpoints --profile example
    ```
 
-   `example` is a placeholder profile name; substitute the resolved name using structured
-   process arguments. The helper verifies ignored/untracked storage and returns only the
-   selected profile's validated endpoints. Never persist a raw profile dump.
+   Replace `example` with the selected name. Repeat `--profile` for each name in one
+   structured call. The helper verifies ignored/untracked storage and returns validated
+   endpoints. Never persist a raw profile dump.
 2. Read the [endpoint and probe contract](references/endpoint-probes.md). A validation
    error stops all endpoint launch. An absent optional field returns an empty list: record
    `not configured` and skip, without querying an integration or treating it as no matches.

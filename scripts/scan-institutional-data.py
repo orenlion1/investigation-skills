@@ -198,7 +198,7 @@ class Scanner:
         parts = PurePosixPath(path).parts
         lowered = [p.casefold() for p in parts]
         if (not parts or lowered[0] in PRIVATE_ROOTS or '__pycache__' in lowered
-                or any(p == '.env' or p.startswith('.env.') and p != '.env.example'
+                or any(p in {'.env', '.settings'} or p.startswith('.env.') and p != '.env.example'
                        or p.endswith(('.pem', '.key', '.p12', '.pfx', '.pyc', '.pyo', '.bundle'))
                        for p in lowered)):
             self.report('private-path', path)

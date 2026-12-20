@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Local .env resource-profile store whose schema comes from the TASK template (Python 3.8+)."""
 import argparse
+from contextlib import contextmanager
+import fcntl
+import hashlib
 import ipaddress
 import json
 import os
@@ -29,6 +32,10 @@ LIST_FIELDS = {'REPO': 'repository-or-array', 'SLACK_CHANNEL': 'channel-or-array
                'PUBLISH': 'destination-or-array'}
 HISTORICAL_WINDOW = 'RHYMING_HISTORICAL_WINDOW_DAYS'
 INHERIT = '0INHERIT'
+ROUTE = re.compile(r'0(SLACK_CHANNEL|RHYMING_ENDPOINTS)_FOR_([A-Z0-9]+(?:_[A-Z0-9]+)*)\Z')
+SETTINGS_LINK = '0SETTINGS'
+SETTINGS_PREFIX = 'SETTINGS__'
+DEFAULT_SETTINGS_GROUP = 'default'
 DEFAULT_HISTORICAL_WINDOW_DAYS = '7'
 GENERATE_MARKDOWN = 'GENERATE_MARKDOWN'
 GENERATE_HTML = 'GENERATE_HTML'
@@ -54,6 +61,9 @@ HTML_THEME = 'HTML_THEME'
 HTML_THEMES = ('light', 'dark', 'system')
 DEFAULT_HTML_THEME = 'light, dark'
 SETTING_DEFAULTS = {**CONTROL_DEFAULTS, HTML_THEME: DEFAULT_HTML_THEME}
+SETTINGS_FIELDS = frozenset(SETTING_DEFAULTS) | {
+    'DOCUMENT_STORAGE', 'PUBLISH', 'RHYMING_ENDPOINTS', HISTORICAL_WINDOW,
+}
 
 
 LINT_MESSAGE = ('the profile store holds legacy or hand-edited settings; ask the user to run '
@@ -453,7 +463,7 @@ def assigned_keys(lines):
     return keys
 
 
-def parse_store(text):
+def parse_store(text, prefix=PREFIX):
     """Return (lines, managed) where managed maps line index to (key, value).
 
     Only keys inside the managed namespace are interpreted; every other line is
@@ -466,7 +476,7 @@ def parse_store(text):
         if not stripped or stripped.startswith('#'):
             continue
         match = ASSIGNMENT.fullmatch(stripped)
-        if not match or not match.group('key').startswith(PREFIX):
+        if not match or not match.group('key').startswith(prefix):
             continue
         key, raw = match.group('key'), match.group('value').strip()
         if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in {'"', "'"}:
@@ -489,7 +499,12 @@ def profiles(managed):
     found = {}
     for key, value in managed.values():
         name, field = profile_from_key(key)
-        found.setdefault(name, {})[field] = value
+        fields = found.setdefault(name, {})
+        if field == SETTINGS_LINK and field in fields:
+            raise ProfileError('duplicate settings link for profile ' + name)
+        if ROUTE.fullmatch(field) and field in fields:
+            raise ProfileError('duplicate profile route for ' + name)
+        fields[field] = value
     return found
 
 
@@ -625,13 +640,54 @@ def inheritance(specification, schema):
     return source, fields
 
 
-def resolve_profile(store_values, schema, name):
+def workspace_settings(schema):
+    return schema.get('settings_groups', {}).get(DEFAULT_SETTINGS_GROUP, {})
+
+
+def linked_settings(values, schema):
+    group = values.get(SETTINGS_LINK)
+    if group is None:
+        return {}
+    if not NAME.fullmatch(group):
+        raise ProfileError('settings link must name a lowercase kebab-case group')
+    settings = schema.get('settings_groups', {}).get(group)
+    if settings is None:
+        raise ProfileError('settings group is not in the store: ' + group)
+    return settings
+
+
+def routes_to(values, name):
+    return any(match and match.group(2) == name.upper().replace('-', '_')
+               for match in map(ROUTE.fullmatch, values))
+
+
+def route_spec(key, value, schema):
+    """Store-only routing overrides belong to an application and one environment."""
+    field, environment = ROUTE.fullmatch(key).groups()
+    if field not in schema['fields']:
+        raise ProfileError('route field is absent from the template: ' + field)
+    return environment.lower().replace('_', '-'), field, check_field(field, value)
+
+
+def resolve_profile(store_values, schema, name, sources=None):
     values = store_values.get(name)
     if values is None:
         raise ProfileError('profile is not in the store: ' + name)
-    # Legacy toggle values resolve to their canonical value without rewriting the store.
+    workspace = workspace_settings(schema)
+    # Keep saved overrides as fallback data for fields the workspace does not manage.
     known = {field: check_field(field, value) for field, value in values.items()
-             if field in schema['fields']}
+             if field in schema['fields'] and field not in workspace}
+    direct = linked_settings(values, schema)
+    if sources is not None:
+        sources.update(dict.fromkeys(known, 'profile'))
+    for field, value in direct.items():
+        if field in workspace:
+            continue
+        if field in known and known[field] != value:
+            raise ProfileError('profile ' + name + ' conflicts with its settings group on ' + field)
+        known[field] = value
+        if sources is not None:
+            sources[field] = 'settings:' + values[SETTINGS_LINK]
     if INHERIT in values:
         source, fields = inheritance(values[INHERIT], schema)
         environment = store_values.get(source)
@@ -639,12 +695,34 @@ def resolve_profile(store_values, schema, name):
             raise ProfileError('environment profile is not in the store: ' + source)
         if INHERIT in environment:
             raise ProfileError('environment profile must be standalone: ' + source)
+        inherited_settings = linked_settings(environment, schema)
         for field in fields:
-            if field not in environment:
+            if field in workspace:
+                continue
+            inherited_value = inherited_settings.get(field)
+            if field in environment:
+                legacy_value = check_field(field, environment[field])
+                if inherited_value is not None and inherited_value != legacy_value:
+                    raise ProfileError('profile ' + source + ' conflicts with its settings group on ' + field)
+                inherited_value = legacy_value
+            if inherited_value is None:
                 raise ProfileError('environment profile ' + source + ' lacks ' + field)
             if field not in known:
-                known[field] = check_field(field, environment[field])
-    unknown = sorted(field for field in values if field != INHERIT and field not in schema['fields'])
+                known[field] = inherited_value
+                if sources is not None:
+                    sources[field] = 'inherited:' + source
+    known.update(workspace)
+    if sources is not None:
+        sources.update(dict.fromkeys(workspace, 'settings:' + DEFAULT_SETTINGS_GROUP))
+    for key, value in values.items():
+        if ROUTE.fullmatch(key):
+            env, _, _ = route_spec(key, value, schema)
+            if env == name or env not in store_values:
+                raise ProfileError('route requires a distinct existing environment profile')
+            if routes_to(store_values[env], name):
+                raise ProfileError('ambiguous routing; only one application can own the route')
+    unknown = sorted(field for field in values if field not in {INHERIT, SETTINGS_LINK}
+                     and not ROUTE.fullmatch(field) and field not in schema['fields'])
     return known, unknown
 
 
@@ -657,15 +735,16 @@ def verify_profile_change(store, schema, name, values):
     else:
         prospective.pop(name, None)
     for dependent, fields in prospective.items():
-        if dependent != name and fields.get(INHERIT, '').partition(':')[0] == name:
+        routed = routes_to(fields, name)
+        if dependent != name and (routed or fields.get(INHERIT, '').partition(':')[0] == name):
             known, _ = resolve_profile(prospective, schema, dependent)
             render_section(schema, known)
 
 
 def command_schema(arguments, context):
     return {'schema': SCHEMA, 'template': context['template_relative'],
-            'fields': [context['schema']['fields'][key]
-                       for key in sorted(context['schema']['fields'])]}
+            'fields': [dict(definition, storage='.settings' if key in SETTINGS_FIELDS else '.env')
+                       for key, definition in sorted(context['schema']['fields'].items())]}
 
 
 def command_list(arguments, context):
@@ -676,12 +755,94 @@ def command_list(arguments, context):
             'profiles': sorted(store), 'profile_count': len(store)}
 
 
+def selection_label(names):
+    return {'profile': names[0]} if len(names) == 1 else {'profiles': names}
+
+
+def resolve_selection(names, context, overrides=None, sources=None):
+    """Resolve all selected profiles once, without persisting a combined profile."""
+    store, schema = profiles(context['managed']), context['schema']
+    overrides = overrides or {}
+    if len(names) == 1:
+        known, unknown = resolve_profile(store, schema, names[0], sources)
+        known.update(overrides)
+        return known, unknown
+    if len(set(names)) != len(names):
+        raise ProfileError('select each profile only once')
+    if any(name not in store for name in names):
+        raise ProfileError('selected profile is not in the store')
+    seen = set()
+    for key, _ in context['managed'].values():
+        identity = profile_from_key(key)
+        if identity[0] in names and identity in seen:
+            raise ProfileError('lint duplicate profile fields before combining profiles')
+        seen.add(identity)
+    workspace = workspace_settings(schema)
+    routes = {}
+    owner = None
+    for name in names:
+        for key, value in store[name].items():
+            if not ROUTE.fullmatch(key):
+                continue
+            env, field, value = route_spec(key, value, schema)
+            if env in names:
+                if len(names) != 2 or owner not in (None, name):
+                    raise ProfileError('ambiguous routing; select one environment and one application')
+                owner = name
+                routes[field] = value
+    # A routed pair keeps application repositories first in either invocation order.
+    order = sorted(names, key=lambda name: name != owner) if owner else names
+    fixed = {**routes, **workspace, **overrides}
+    values, lists = {}, {field: [] for field in LIST_FIELDS}
+    origins = {}
+    for name in order:
+        known, unknown = resolve_profile(store, schema, name)
+        if unknown:
+            raise ProfileError('source profile has unknown fields; verify the intended template')
+        for field, value in known.items():
+            if field in fixed:
+                continue
+            origins.setdefault(field, []).append(name)
+            if field in LIST_FIELDS:
+                for entry in resource_values(value, field):
+                    if entry not in lists[field]:
+                        lists[field].append(entry)
+            elif field in values and values[field] != value:
+                raise ProfileError('conflicting field ' + field + '; align source profiles first')
+            else:
+                values[field] = value
+    for field, entries in lists.items():
+        if entries:
+            value = entries[0] if len(entries) == 1 else json.dumps(
+                entries, separators=(',', ':'), ensure_ascii=False)
+            values[field] = check_field(field, value)
+    if sources is not None:
+        sources.update({key: 'profile:' + ','.join(items) for key, items in origins.items()})
+        if owner:
+            sources.update(dict.fromkeys(routes, 'route:' + owner))
+        sources.update(dict.fromkeys(workspace, 'settings:' + DEFAULT_SETTINGS_GROUP))
+    values.update(fixed)
+    render_section(schema, values)
+    return values, []
+
+
 def command_show(arguments, context):
     store = profiles(context['managed'])
-    known, unknown = resolve_profile(store, context['schema'], arguments.profile)
-    link = store[arguments.profile].get(INHERIT)
-    return {'profile': arguments.profile, 'store': context['env_relative'], 'fields': known,
+    sources = {}
+    known, unknown = resolve_selection(arguments.profile, context, sources=sources)
+    values = store[arguments.profile[0]] if len(arguments.profile) == 1 else {}
+    link = values.get(INHERIT)
+    group = values.get(SETTINGS_LINK)
+    if context['settings_exists']:
+        sources.update({field: 'default' for field in SETTING_DEFAULTS
+                        if field in context['schema']['fields'] and field not in known})
+        if ('RHYMING_ENDPOINTS' in known and HISTORICAL_WINDOW in context['schema']['fields']
+                and HISTORICAL_WINDOW not in known):
+            sources[HISTORICAL_WINDOW] = 'default'
+    return {**selection_label(arguments.profile), 'store': context['env_relative'], 'fields': known,
             **({'inherits': link} if link else {}),
+            **({'settings_group': group} if group else {}),
+            **({'field_sources': sources} if context['settings_exists'] or len(arguments.profile) > 1 else {}),
             'unknown_fields': unknown,
             'missing_fields': sorted(set(context['schema']['fields']) - set(known)),
             'effective_generate_markdown': known.get(GENERATE_MARKDOWN, DEFAULT_GENERATE_MARKDOWN)
@@ -704,14 +865,36 @@ def command_set(arguments, context):
     schema, updates, cleared = context['schema'], {}, []
     for assignment in arguments.field:
         field, value = parse_assignment(assignment, schema)
+        if field in updates or field in cleared:
+            raise ProfileError('duplicate explicit field ' + field)
         if value == '':
             cleared.append(field)
         else:
             updates[field] = check_field(field, value)
-    if not updates and not cleared and arguments.inherit is None:
+    workspace = workspace_settings(schema)
+    shared_updates = sorted(workspace.keys() & updates.keys())
+    if shared_updates:
+        raise ProfileError('edit workspace settings with settings-set --group default: ' +
+                           ', '.join(shared_updates))
+    if not updates and not cleared and arguments.inherit is None and arguments.settings is None:
         raise ProfileError('supply at least one FIELD=value')
     store = profiles(context['managed'])
     existing = store.get(name, {})
+    if arguments.route_for is not None:
+        env = profile_name(arguments.route_for)
+        if not existing or env not in store or env == name:
+            raise ProfileError('routing requires two distinct existing profiles')
+        if arguments.replace or arguments.inherit is not None or arguments.settings is not None:
+            raise ProfileError('--route-for accepts only field edits')
+
+        def route_key(field):
+            key = '0' + field + '_FOR_' + env.upper().replace('-', '_')
+            if not ROUTE.fullmatch(key):
+                raise ProfileError('only SLACK_CHANNEL and RHYMING_ENDPOINTS support routing')
+            return key
+
+        updates = {route_key(field): value for field, value in updates.items()}
+        cleared = [route_key(field) for field in cleared]
     values = {} if arguments.replace else dict(existing)
     values.update(updates)
     for field in cleared:
@@ -720,16 +903,28 @@ def command_set(arguments, context):
         values[INHERIT] = arguments.inherit
     elif arguments.inherit == '':
         values.pop(INHERIT, None)
+    if arguments.settings:
+        if arguments.settings == DEFAULT_SETTINGS_GROUP:
+            raise ProfileError('workspace settings apply without a profile link')
+        if arguments.settings.startswith('snapshot-') and arguments.settings != existing.get(SETTINGS_LINK):
+            raise ProfileError('a composed snapshot group belongs to its original profile')
+        values[SETTINGS_LINK] = profile_name(arguments.settings)
+    elif arguments.settings == '':
+        values.pop(SETTINGS_LINK, None)
+    if SETTINGS_LINK in values and SETTINGS_FIELDS.intersection(updates):
+        raise ProfileError('edit linked workflow settings with settings-set')
     inherited = inheritance(values[INHERIT], schema)[1] if INHERIT in values else []
-    if (values and HISTORICAL_WINDOW in schema['fields'] and HISTORICAL_WINDOW not in cleared
-            and HISTORICAL_WINDOW not in inherited
+    legacy = SETTINGS_LINK not in values and not workspace and arguments.route_for is None
+    if (legacy and values and HISTORICAL_WINDOW in schema['fields'] and HISTORICAL_WINDOW not in cleared
+            and HISTORICAL_WINDOW not in inherited and HISTORICAL_WINDOW not in workspace
             and (not existing or 'RHYMING_ENDPOINTS' in values)):
         values.setdefault(HISTORICAL_WINDOW, DEFAULT_HISTORICAL_WINDOW_DAYS)
     for field, default in SETTING_DEFAULTS.items():
-        if values and field in schema['fields'] and field not in cleared and field not in inherited:
+        if (legacy and values and field in schema['fields'] and field not in cleared
+                and field not in inherited and field not in workspace):
             values.setdefault(field, default)
     for field in list(values):
-        if field == INHERIT:
+        if field in {INHERIT, SETTINGS_LINK} or ROUTE.fullmatch(field):
             continue
         if field not in schema['fields']:
             raise ProfileError('store holds unknown field ' + field + ' for profile ' + name)
@@ -737,6 +932,7 @@ def command_set(arguments, context):
     verify_profile_change(store, schema, name, values)
     relative = require_ignored(context['root'], context['env_path'])
     lines = render_store(context['lines'], context['managed'], name, values)
+    validate_store_size('\n'.join(lines) + ('\n' if lines else ''))
     result = {'profile': name, 'store': relative, 'fields': values,
               'added': sorted(set(values) - set(existing)),
               'updated': sorted(field for field in values
@@ -780,34 +976,34 @@ def command_compose(arguments, context):
     store = profiles(context['managed'])
     if target in store and not arguments.replace:
         raise ProfileError('target profile already exists; use --replace to replace it')
-    overrides = explicit_fields(arguments.field, context['schema'])
-    values, lists = {}, {field: [] for field in LIST_FIELDS}
-    for name in names:
-        known, unknown = resolve_profile(store, context['schema'], name)
-        if unknown:
-            raise ProfileError('source profile has unknown fields; verify the intended template')
-        for field, value in known.items():
-            if field in LIST_FIELDS:
-                for entry in resource_values(value, field):
-                    if entry not in lists[field]:
-                        lists[field].append(entry)
-            elif field in values and values[field] != value and field not in overrides:
-                raise ProfileError('conflicting field ' + field + '; align source profiles first')
-            else:
-                values[field] = value
-    for field, entries in lists.items():
-        if entries and field not in overrides:
-            values[field] = (entries[0] if len(entries) == 1
-                             else json.dumps(entries, separators=(',', ':'), ensure_ascii=False))
-            check_field(field, values[field])
-    values.update(overrides)
+    schema = context['schema']
+    workspace = workspace_settings(schema)
+    overrides = explicit_fields(arguments.field, schema)
+    if workspace.keys() & overrides.keys():
+        raise ProfileError('edit workspace settings with settings-set --group default')
+    values, _ = resolve_selection(names, context, overrides)
+    for field in workspace:
+        values.pop(field, None)
     # Defaults apply only after all stored source values have been reconciled.
     if values:
         for field, default in (*SETTING_DEFAULTS.items(),
                                (HISTORICAL_WINDOW, DEFAULT_HISTORICAL_WINDOW_DAYS)):
-            if field in context['schema']['fields']:
+            if field in schema['fields'] and field not in workspace:
                 values.setdefault(field, default)
-    verify_profile_change(store, context['schema'], target, values)
+    effective = dict(values, **workspace)
+    snapshot = None
+    settings_body = context['settings_body']
+    if context['settings_exists'] or arguments.settings_file:
+        selected = {field: values.pop(field) for field in sorted(SETTINGS_FIELDS.intersection(values))}
+        if selected:
+            groups = dict(schema['settings_groups'])
+            snapshot = allocate_group(groups, selected, 'snapshot-' + target)
+            if snapshot not in groups:
+                groups[snapshot] = selected
+                settings_body = settings_body_with_group(settings_body, snapshot, selected)
+            values[SETTINGS_LINK] = snapshot
+            schema = dict(schema, settings_groups=groups)
+    verify_profile_change(store, schema, target, values)
     relative = require_ignored(context['root'], context['env_path'])
     # Preserve original newline bytes outside the destination profile as well as values.
     regular_file(context['env_path'], 'profile store', MAX_ENV_BYTES)
@@ -828,8 +1024,13 @@ def command_compose(arguments, context):
     if len(body.encode('utf-8')) > MAX_ENV_BYTES:
         raise ProfileError('composed store exceeds maximum bytes')
     result = {'profile': target, 'sources': names, 'store': relative,
-              'fields': values, 'replaced': target in store, 'dry_run': arguments.dry_run}
+              'fields': effective, 'replaced': target in store, 'dry_run': arguments.dry_run}
+    if snapshot:
+        result['settings_group'] = snapshot
+        publish_settings(context, schema, settings_body, arguments.dry_run)
     if not arguments.dry_run:
+        if read_store_bytes(context['env_path']) != original:
+            raise ProfileError('profile store changed during composition')
         result['mode'] = oct(write_file(context['env_path'], body, enforce=True))
         _, written = parse_store(read_text(context['env_path'], 'profile store', MAX_ENV_BYTES))
         expected = dict(store, **{target: values})
@@ -874,27 +1075,37 @@ def command_remove_env(arguments, context):
 def command_ignore(arguments, context):
     root, relative = context['root'], require_untracked(context['root'], context['env_path'])
     gitignore = root / '.gitignore'
-    if ignored(root, relative) is True:
+    missing = [] if ignored(root, relative) is True else [relative]
+    if arguments.settings:
+        if context['settings_path'] != root / '.settings':
+            raise ProfileError('add a Git ignore rule for the explicitly selected settings file')
+        settings = require_untracked(root, context['settings_path'])
+        if ignored(root, settings) is not True:
+            missing.append(settings)
+    if not missing:
         return {'store': relative, 'gitignore': '.gitignore', 'already_ignored': True,
                 'appended': [], 'dry_run': arguments.dry_run}
     existing = read_text(gitignore, 'gitignore', MAX_ENV_BYTES) if os.path.lexists(gitignore) else ''
     present = {line.strip() for line in existing.splitlines()}
-    appended = [line for line in IGNORE_BLOCK if line not in present]
+    patterns = list(IGNORE_BLOCK) if relative in missing else []
+    if '.settings' in missing:
+        patterns.append('/.settings')
+    appended = [line for line in patterns if line not in present]
     result = {'store': relative, 'gitignore': '.gitignore', 'already_ignored': False,
               'appended': appended, 'dry_run': arguments.dry_run}
     if not arguments.dry_run:
         separator = '' if not existing or existing.endswith('\n') else '\n'
         gap = '\n' if existing.strip() else ''
         write_file(gitignore, existing + separator + gap + '\n'.join(appended) + '\n', 0o644)
-        if ignored(root, relative) is not True:
-            raise ProfileError('store is still not ignored after updating .gitignore: ' + relative)
+        for path in missing:
+            if ignored(root, path) is not True:
+                raise ProfileError('store is still not ignored after updating .gitignore: ' + path)
         result['verified'] = True
     return result
 
 
 def command_render(arguments, context):
-    known, unknown = resolve_profile(profiles(context['managed']), context['schema'],
-                                     arguments.profile)
+    known, unknown = resolve_selection(arguments.profile, context)
     bullets = render_section(context['schema'], known)
     print('\n'.join([HEADING, ''] + bullets))
     return None
@@ -903,20 +1114,17 @@ def command_render(arguments, context):
 def command_endpoints(arguments, context):
     """Read only selected, validated endpoint resources; do not authenticate or query."""
     require_ignored(context['root'], context['env_path'])
-    known, unknown = resolve_profile(profiles(context['managed']), context['schema'],
-                                     arguments.profile)
+    known, unknown = resolve_selection(arguments.profile, context)
     if unknown:
         raise ProfileError('profile has unknown fields; verify the intended template')
     value = known.get('RHYMING_ENDPOINTS')
-    return {'profile': arguments.profile,
+    return {**selection_label(arguments.profile),
             'endpoints': validate_rhyming_endpoints(value) if value else [],
             'historical_window_days': int(known.get(HISTORICAL_WINDOW,
                                                    DEFAULT_HISTORICAL_WINDOW_DAYS)) if value else None}
 
 
 def command_load(arguments, context):
-    known, unknown = resolve_profile(profiles(context['managed']), context['schema'],
-                                     arguments.profile)
     task_path = Path(arguments.task)
     if not task_path.is_absolute():
         task_path = context['root'] / task_path
@@ -927,8 +1135,8 @@ def command_load(arguments, context):
     start, end = section_bounds(lines, 'task')
     section = lines[start + 1:end]
     task_values, _ = task_fields(section, context['schema'])
-    known.update(task_values)
-    known.update(explicit_fields(arguments.field, context['schema']))
+    task_values.update(explicit_fields(arguments.field, context['schema']))
+    known, unknown = resolve_selection(arguments.profile, context, task_values)
     bullets = render_section(context['schema'], known)
     toggles = {squash(bullet['label']) for bullet in context['schema']['bullets']
                if bullet['keys'][0] in SETTING_DEFAULTS}
@@ -941,7 +1149,7 @@ def command_load(arguments, context):
     resources = [line for _, line in active_lines(section) if line.startswith('- ')]
     updated = lines[:start + 1] + section + lines[end:]
     body = '\n'.join(updated) + ('\n' if text.endswith('\n') or not text else '')
-    result = {'profile': arguments.profile, 'task': str(task_path), 'fields': known,
+    result = {**selection_label(arguments.profile), 'task': str(task_path), 'fields': known,
               'unknown_fields': unknown, 'resources': resources, 'replaced': bool(supplied),
               'dry_run': arguments.dry_run}
     if not arguments.dry_run:
@@ -1097,14 +1305,21 @@ def lint_store(lines, managed, schema, only=None):
             continue
         where = {'profile': name}
         try:
-            field = INHERIT if raw_field == INHERIT else resolve_field(raw_field, schema)
+            field = (raw_field if raw_field in {INHERIT, SETTINGS_LINK} or ROUTE.fullmatch(raw_field)
+                     else resolve_field(raw_field, schema))
         except ProfileError:
             findings.append(finding('unknown-field', 'store', index + 1, False, **where))
             continue
         where['field'] = field
         try:
-            if field == INHERIT:
+            if ROUTE.fullmatch(field):
+                canonical = route_spec(field, value, schema)[2]
+            elif field == INHERIT:
                 inheritance(value, schema)
+                canonical = value
+            elif field == SETTINGS_LINK:
+                if not NAME.fullmatch(value):
+                    raise ProfileError('invalid settings group name')
                 canonical = value
             else:
                 canonical = check_field(field, value)
@@ -1263,33 +1478,319 @@ def command_lint(arguments, context):
     return result
 
 
+
+def read_store_bytes(path):
+    if not os.path.lexists(path):
+        return None
+    regular_file(path, 'store', MAX_ENV_BYTES)
+    with path.open(encoding='utf-8', newline='') as stream:
+        return stream.read()
+
+
+def settings_namespace(group):
+    return SETTINGS_PREFIX + profile_name(group).replace('-', '_').upper() + SEPARATOR
+
+
+def parse_settings(body, schema):
+    groups = {}
+    _, managed = parse_store(body, SETTINGS_PREFIX)
+    for key, value in managed.values():
+        parts = key[len(SETTINGS_PREFIX):].split(SEPARATOR)
+        if len(parts) != 2:
+            raise ProfileError('invalid settings key: ' + key)
+        raw_group, field = parts
+        group = raw_group.lower().replace('_', '-')
+        if not NAME.fullmatch(group) or key != settings_namespace(group) + field:
+            raise ProfileError('invalid settings key: ' + key)
+        if field not in SETTINGS_FIELDS or field not in schema['fields']:
+            raise ProfileError('field is not allowed in the settings store: ' + field)
+        values = groups.setdefault(group, {})
+        if field in values:
+            raise ProfileError('duplicate settings field ' + field + ' in group ' + group)
+        values[field] = check_field(field, value)
+    return groups
+
+
+def settings_body_with_group(body, group, values):
+    prefix = settings_namespace(group)
+    _, managed = parse_store(body, SETTINGS_PREFIX)
+    owned = {index for index, (key, _) in managed.items() if key.startswith(prefix)}
+    lines = body.splitlines(keepends=True)
+    if not owned and lines and not lines[-1].endswith(('\n', '\r')):
+        lines[-1] += '\n'
+    block = ''.join(prefix + field + "='" + value + "'\n"
+                    for field, value in sorted(values.items()))
+    anchor = min(owned) if owned else len(lines)
+    kept = [line for index, line in enumerate(lines) if index not in owned]
+    return ''.join(kept[:anchor]) + block + ''.join(kept[anchor:])
+
+
+def require_settings_store(context):
+    path = context['settings_path']
+    if path is None:
+        raise ProfileError('supply --settings-file when using a custom profile store')
+    return path, require_ignored(context['root'], path)
+
+
+def validate_store_size(body):
+    if len(body.encode('utf-8')) > MAX_ENV_BYTES:
+        raise ProfileError('store exceeds maximum bytes')
+
+
+def publish_settings(context, schema, body, dry_run):
+    path, relative = require_settings_store(context)
+    validate_store_size(body)
+    if parse_settings(body, schema) != schema['settings_groups']:
+        raise ProfileError('planned settings do not match the serialized store')
+    if not dry_run and body != context['settings_body']:
+        if (read_store_bytes(path) or '') != context['settings_body']:
+            raise ProfileError('settings store changed during the operation')
+        write_file(path, body, enforce=True)
+        if parse_settings(read_store_bytes(path), schema) != schema['settings_groups']:
+            raise ProfileError('settings groups did not read back as written')
+    return relative
+
+
+def settings_users(store, schema, group):
+    direct = {name for name, fields in store.items() if fields.get(SETTINGS_LINK) == group}
+    impacted = set(direct)
+    for name, values in store.items():
+        if INHERIT not in values:
+            continue
+        parent, fields = inheritance(values[INHERIT], schema)
+        if parent in direct and SETTINGS_FIELDS.intersection(fields):
+            impacted.add(name)
+    return sorted(impacted)
+
+
+def command_settings_list(arguments, context):
+    path = context['settings_path']
+    groups = context['schema']['settings_groups']
+    return {'store': Path(os.path.relpath(path, context['root'])).as_posix() if path else None,
+            'groups': {name: sorted(fields) for name, fields in sorted(groups.items())}}
+
+
+def command_settings_set(arguments, context):
+    group = profile_name(arguments.group)
+    if group.startswith('snapshot-'):
+        raise ProfileError('snapshot groups are managed by compose')
+    schema = context['schema']
+    groups = dict(schema['settings_groups'])
+    values = {} if arguments.replace else dict(groups.get(group, {}))
+    seen = set()
+    if not arguments.field:
+        raise ProfileError('supply at least one FIELD=value')
+    for assignment in arguments.field:
+        field, value = parse_assignment(assignment, schema)
+        if field not in SETTINGS_FIELDS:
+            raise ProfileError('field belongs in the profile store: ' + field)
+        if field in seen:
+            raise ProfileError('duplicate settings field ' + field)
+        seen.add(field)
+        if value:
+            values[field] = check_field(field, value)
+        else:
+            values.pop(field, None)
+    if not values:
+        raise ProfileError('use settings-remove to delete a group')
+    groups[group] = values
+    proposed = dict(schema, settings_groups=groups)
+    store = profiles(context['managed'])
+    affected = sorted(store) if group == DEFAULT_SETTINGS_GROUP else settings_users(store, schema, group)
+    for name in affected:
+        known, _ = resolve_profile(store, proposed, name)
+        render_section(proposed, known)
+    body = settings_body_with_group(context['settings_body'], group, values)
+    relative = publish_settings(context, proposed, body, arguments.dry_run)
+    return {'group': group, 'store': relative, 'fields': sorted(values),
+            'affected_profiles': affected, 'dry_run': arguments.dry_run}
+
+
+def command_settings_remove(arguments, context):
+    group = profile_name(arguments.group)
+    schema = context['schema']
+    groups = dict(schema['settings_groups'])
+    if group not in groups:
+        raise ProfileError('settings group is not in the store: ' + group)
+    store = profiles(context['managed'])
+    linked = settings_users(store, schema, group)
+    if linked:
+        raise ProfileError('settings group is linked by: ' + ', '.join(linked))
+    del groups[group]
+    proposed = dict(schema, settings_groups=groups)
+    affected = sorted(store) if group == DEFAULT_SETTINGS_GROUP else []
+    for name in affected:
+        known, _ = resolve_profile(store, proposed, name)
+        render_section(proposed, known)
+    body = settings_body_with_group(context['settings_body'], group, {})
+    relative = publish_settings(context, proposed, body, arguments.dry_run)
+    return {'group': group, 'store': relative, 'affected_profiles': affected,
+            'dry_run': arguments.dry_run}
+
+
+def allocate_group(groups, values, stem):
+    payload = json.dumps(values, sort_keys=True, separators=(',', ':')).encode('utf-8')
+    name = stem + '-' + hashlib.sha256(payload).hexdigest()[:16]
+    if name in groups and groups[name] != values:
+        raise ProfileError('generated settings group name conflicts with an existing group')
+    return name
+
+
+def command_migrate_settings(arguments, context):
+    schema = context['schema']
+    store = profiles(context['managed'])
+    selected = sorted(store) if not arguments.profile else [profile_name(arguments.profile)]
+    if any(name not in store for name in selected):
+        raise ProfileError('profile is not in the store: ' + selected[0])
+    seen = set()
+    for key, _ in context['managed'].values():
+        identity = profile_from_key(key)
+        if identity in seen:
+            raise ProfileError('lint duplicate profile fields before migration: ' + identity[1])
+        seen.add(identity)
+    prospective = dict(store)
+    groups = dict(schema['settings_groups'])
+    body = context['settings_body']
+    replacements = {}
+    changes = []
+    for name in selected:
+        original = store[name]
+        moved = SETTINGS_FIELDS.intersection(original, schema['fields']) - workspace_settings(schema).keys()
+        if not moved:
+            continue
+        known, _ = resolve_profile(store, schema, name)
+        values = dict(linked_settings(original, schema))
+        values.update({field: known[field] for field in moved})
+        current = original.get(SETTINGS_LINK)
+        match = next((group for group, fields in sorted(groups.items())
+                      if not group.startswith('snapshot-') and fields == values), None)
+        group = current if current and groups[current] == values else match
+        if current and current.startswith('snapshot-') and groups[current] != values:
+            group = allocate_group(groups, values, 'snapshot-' + name)
+        elif group is None:
+            group = allocate_group(groups, values, 'migrated')
+        if group not in groups:
+            groups[group] = values
+            body = settings_body_with_group(body, group, values)
+        prospective[name] = {field: value for field, value in original.items() if field not in moved}
+        prospective[name][SETTINGS_LINK] = group
+        replacements[name] = moved
+        changes.append({'profile': name, 'group': group, 'fields': sorted(moved)})
+    proposed = dict(schema, settings_groups=groups)
+    for name in store:
+        before = resolve_profile(store, schema, name)
+        after = resolve_profile(prospective, proposed, name)
+        if before != after:
+            raise ProfileError('migration changes effective fields for profile ' + name)
+        if name in replacements and render_section(schema, before[0]) != render_section(proposed, after[0]):
+            raise ProfileError('migration changes rendered resources for profile ' + name)
+    dry_run = not arguments.apply
+    if not changes:
+        return {'profiles': changes, 'dry_run': dry_run, 'verified': True}
+    env_path = context['env_path']
+    require_ignored(context['root'], env_path)
+    original_body = read_store_bytes(env_path)
+    _, managed = parse_store(original_body)
+    if managed != context['managed']:
+        raise ProfileError('profile store changed during migration')
+    output = []
+    written_links = set()
+    for index, line in enumerate(original_body.splitlines(keepends=True)):
+        if index in managed:
+            name, field = profile_from_key(managed[index][0])
+            if name in replacements and (field in replacements[name] or field == SETTINGS_LINK):
+                if name not in written_links:
+                    ending = '\r\n' if line.endswith('\r\n') else '\n'
+                    output.append(namespace(name) + SETTINGS_LINK + "='" +
+                                  prospective[name][SETTINGS_LINK] + "'" + ending)
+                    written_links.add(name)
+                continue
+        output.append(line)
+    env_body = ''.join(output)
+    validate_store_size(env_body)
+    if profiles(parse_store(env_body)[1]) != prospective:
+        raise ProfileError('planned profile store differs from the migration result')
+    # A retry reuses unreferenced groups written before the atomic .env replacement.
+    relative = publish_settings(context, proposed, body, dry_run)
+    if not dry_run:
+        if read_store_bytes(env_path) != original_body:
+            raise ProfileError('profile store changed during migration; rerun the preview')
+        write_file(env_path, env_body, enforce=True)
+        if profiles(parse_store(read_store_bytes(env_path))[1]) != prospective:
+            raise ProfileError('migrated profiles did not read back as written')
+    return {'profiles': changes, 'settings_store': relative, 'dry_run': dry_run, 'verified': True}
+
+
+@contextmanager
+def store_write_lock(arguments):
+    """Serialize store mutations in the receiving worktree."""
+    if arguments.command not in {
+        'set', 'remove', 'remove-env', 'ignore', 'init', 'compose', 'lint',
+        'settings-set', 'settings-remove', 'migrate-settings',
+    } or getattr(arguments, 'dry_run', False) or (
+            arguments.command == 'migrate-settings' and not arguments.apply) or (
+            arguments.command == 'lint' and not arguments.fix):
+        yield
+        return
+    result = subprocess.run(['git', '-C', arguments.repository_root, 'rev-parse',
+                             '--absolute-git-dir'], capture_output=True, text=True, check=False)
+    if result.returncode != 0:
+        if arguments.command in {'settings-set', 'settings-remove', 'migrate-settings'}:
+            raise ProfileError('split store writes require an initialized Git worktree')
+        yield
+        return
+    lock = Path(result.stdout.strip()) / 'profile-manager.lock'
+    descriptor = os.open(lock, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(descriptor, 'rb') as stream:
+        fcntl.flock(stream, fcntl.LOCK_EX)
+        yield
+
+
+
 COMMANDS = {'schema': command_schema, 'list': command_list, 'show': command_show,
             'set': command_set, 'remove': command_remove, 'init': command_init,
             'remove-env': command_remove_env, 'ignore': command_ignore,
             'render': command_render, 'load': command_load, 'endpoints': command_endpoints,
-            'compose': command_compose, 'lint': command_lint}
+            'compose': command_compose, 'lint': command_lint,
+            'settings-list': command_settings_list, 'settings-set': command_settings_set,
+            'settings-remove': command_settings_remove, 'migrate-settings': command_migrate_settings}
 
 
 def build_parser():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repository-root', required=True)
     parser.add_argument('--env', help='profile store path; default <repository-root>/.env')
+    parser.add_argument('--settings-file', help='settings store path; default .settings for .env')
     parser.add_argument('--template', help='TASK template; default <repository-root>/templates/TASK.md')
     subparsers = parser.add_subparsers(dest='command', required=True)
     for command in COMMANDS:
         sub = subparsers.add_parser(command)
-        if command in {'show', 'set', 'remove', 'render', 'load', 'endpoints'}:
+        if command in {'show', 'render', 'load', 'endpoints'}:
+            sub.add_argument('--profile', required=True, action='append',
+                             help='repeat for live composition without a saved profile')
+        if command in {'set', 'remove'}:
             sub.add_argument('--profile', required=True)
         if command == 'compose':
             sub.add_argument('--profile', action='append', required=True,
                              help='source profile, repeated in merge order')
             sub.add_argument('--into', required=True, help='named destination profile in .env')
-        if command in {'set', 'compose', 'load'}:
+        if command in {'settings-set', 'settings-remove'}:
+            sub.add_argument('--group', required=True)
+        if command == 'migrate-settings':
+            sub.add_argument('--profile', help='limit migration to one profile')
+            mode = sub.add_mutually_exclusive_group()
+            mode.add_argument('--apply', action='store_true')
+            mode.add_argument('--dry-run', action='store_true')
+        if command in {'set', 'compose', 'load', 'settings-set'}:
             sub.add_argument('--field', action='append', default=[], metavar='FIELD=value')
         if command == 'set':
             sub.add_argument('--inherit', metavar='PROFILE:FIELD[,FIELD]',
                              help='inherit selected environment fields; empty clears the link')
-        if command in {'set', 'load', 'compose'}:
+            sub.add_argument('--route-for', metavar='ENV',
+                             help='set application Slack or historical search fields for one environment')
+            sub.add_argument('--settings', metavar='GROUP',
+                             help='link an existing settings group; empty clears the link')
+        if command in {'set', 'load', 'compose', 'settings-set'}:
             sub.add_argument('--replace', action='store_true',
                              help='discard values this command would otherwise preserve')
         if command == 'load':
@@ -1301,10 +1802,14 @@ def build_parser():
                              help='saved tasks to check, read-only, when no --task is given')
             sub.add_argument('--fix', action='store_true',
                              help='rewrite fixable findings in canonical form')
+        if command == 'ignore':
+            sub.add_argument('--settings', action='store_true',
+                             help='also add the default .settings ignore rule')
         if command == 'remove-env':
             sub.add_argument('--force', action='store_true',
                              help='delete the store even though it holds unmanaged keys')
-        if command not in {'schema', 'list', 'show', 'render', 'endpoints'}:
+        if command not in {'schema', 'list', 'show', 'render', 'endpoints', 'settings-list',
+                           'migrate-settings'}:
             sub.add_argument('--dry-run', action='store_true')
     return parser
 
@@ -1359,18 +1864,31 @@ def build_context(arguments):
     env_path = store_path(root, arguments.env)
     template = host_template(root, arguments.template)
     lines, managed, exists = load_store(env_path)
+    settings_value = arguments.settings_file or ('.settings' if env_path == root / '.env' else None)
+    settings_path = store_path(root, settings_value) if settings_value else None
+    if settings_path == env_path or (settings_path is not None and settings_path.exists()
+                                      and env_path.exists() and settings_path.samefile(env_path)):
+        raise ProfileError('profile and settings stores must be distinct files')
+    schema = parse_template(read_text(template, 'TASK template', MAX_TEMPLATE_BYTES))
+    settings_body = read_store_bytes(settings_path) if settings_path else None
+    if settings_body is not None and arguments.command != 'ignore':
+        require_ignored(root, settings_path)
+    schema['settings_groups'] = parse_settings(settings_body or '', schema)
     return {'root': root, 'env_path': env_path, 'exists': exists, 'lines': lines,
+            'settings_path': settings_path, 'settings_body': settings_body or '',
+            'settings_exists': settings_body is not None,
             'managed': managed, 'template_path': template,
             'template_relative': Path(os.path.relpath(template, root)).as_posix(),
             'env_relative': Path(os.path.relpath(env_path, root)).as_posix(),
-            'schema': parse_template(read_text(template, 'TASK template', MAX_TEMPLATE_BYTES))}
+            'schema': schema}
 
 
 def main():
     arguments = build_parser().parse_args()
     try:
-        context = build_context(arguments)
-        result = COMMANDS[arguments.command](arguments, context)
+        with store_write_lock(arguments):
+            context = build_context(arguments)
+            result = COMMANDS[arguments.command](arguments, context)
         status = result.pop('exit_status', 0) if isinstance(result, dict) else 0
         # Every other command reports, but never repairs, a store that needs linting.
         notice = lint_notice(context) if arguments.command != 'lint' else None
@@ -1381,7 +1899,7 @@ def main():
         if result is not None:
             print(json.dumps(result, sort_keys=True))
         return status
-    except (ProfileError, OSError, RuntimeError) as error:
+    except (ProfileError, OSError, RuntimeError, UnicodeError) as error:
         print('profile_env.py: ' + str(error), file=sys.stderr)
         return 2
     return 0

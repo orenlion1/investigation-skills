@@ -90,7 +90,7 @@ terminal works best: the draft opens in a tab beside the session.
    ```
 
    `init task` starts the same workflow. On subsequent lines you can supply
-   `investigate: <problem>` and `load profile: <profile-name>` to prefill the draft.
+   `investigate: <problem>` and [one or more saved profiles](#reuse-resources-with-profiles) to prefill the draft.
    The agent creates `docs/tasks/TASK.md` from the [template](templates/TASK.md) and opens it.
    An existing draft is kept, not replaced.
 
@@ -140,17 +140,27 @@ and the next person who sees the alert flap starts there.
 
 ### Reuse resources with profiles
 
-Save the resources you use repeatedly once, then load them into any draft:
+Save an environment with `add profile prod-us` and an application with
+`add profile app-alpha`. Select both when opening a task.
 
 ```text
-add profile prod-us
-load profile prod-us into the task
+open task
+investigate: elevated checkout latency
+load profile: prod-us, app-alpha
 ```
 
-Profiles live in a local `.env` that stays out of Git and hold identifiers only, never
-credentials. Compose profiles (for example environment plus application) into one named
-profile. Anything you write in the task wins over a profile value. Details:
-[Profile Manager](skills/profile-manager/SKILL.md).
+Replace the example names with your saved profiles, or use just `load profile: prod-us`.
+[Profile Manager](skills/profile-manager/SKILL.md) reads both profiles from `.env` and
+shared defaults from `.settings` each time. No combined profile is saved. Explicit task
+values win. For app-specific Slack channels and historical searches, see
+[routing by environment](skills/profile-manager/references/profile-store.md#live-selection).
+
+Preview the combined Resources without opening a task.
+
+```sh
+python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . \
+  render --profile prod-us --profile app-alpha
+```
 
 ### Task settings
 
@@ -196,7 +206,8 @@ working; they are read as `enabled` and `disabled`.
 | `docs/reports/REPORT-{slug}.md` and `.pdf` | The investigation report. |
 | `docs/reports/assets/{slug}/` | Diagrams and other report assets. |
 | `logs/` | Investigation logs and supporting evidence. |
-| `.env` | Your resource profiles. |
+| `.env` | Local resource profiles and routing. Keep credentials in their own stores. |
+| `.settings` | Optional shared workflow settings. |
 
 All of it is local and ignored by Git, so findings about live systems are never committed
 here. Publish It shares the page, and Doc Storage archives the selected files. An existing draft or a filename
