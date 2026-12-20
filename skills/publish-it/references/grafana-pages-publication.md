@@ -44,7 +44,10 @@ references. Apply the hosted theme to the full page and test narrow and wide vie
 Use native presentation components for the readable report and frozen-data drilldowns. For
 figures from the archive, use verified existing media links or link the caption where inline
 rendering is unavailable. Keep artifact files out of the project and do not add download
-payloads or exports of them. Publication does not introduce live queries.
+payloads or exports of them. Follow [graph coverage](graph-coverage.md). Use viewer-scoped
+SDK queries and native panels with fixed evidence-window presets, a refresh control and
+visible source labels. Verify the pulled bindings and actual panel use against the dashboard.
+Keep saved figures available even when a viewer cannot query the data source.
 
 Validate the composed HTML, reader-accessible archive references and anchors against the
 reviewed inventory. Read back the exact built revision before releasing it.

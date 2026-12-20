@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "85c227455930d0259bf6bc2ed2693d4bd7c70e51",
+  "commit": "74dda69c0ca319bd2d14601693652eda481f0b47",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -140,7 +140,7 @@
     },
     "skills/publish-it/SKILL.md": {
       "mode": 420,
-      "sha256": "af90549013c35da55e6503e394f693c11065654a749d5a551aec3d83456fb4e8"
+      "sha256": "e1325e98df6bfb20fc851dd832083be6f6f4f5bb7714bd2de659ea1b28ed9fa4"
     },
     "skills/publish-it/references/confluence-html-only.md": {
       "mode": 420,
@@ -148,11 +148,15 @@
     },
     "skills/publish-it/references/confluence-publication.md": {
       "mode": 420,
-      "sha256": "419e4c061a69b56e98c41f090a7655d7b3022571f5b70a258069718e48d4d54d"
+      "sha256": "946cc8c2ec066d5b8bd490dc5cdd8e47e7a5d04ce2bb9221b88075f2867e1f37"
     },
     "skills/publish-it/references/grafana-pages-publication.md": {
       "mode": 420,
-      "sha256": "ec675809a1071bf20ded112653596ce438a041ef513cb324d33a977dc2a4b336"
+      "sha256": "c507ade3dcd3b8f6151b9f5dc51d29e61d34606f0d25c7412e5134eff2e0cc06"
+    },
+    "skills/publish-it/references/graph-coverage.md": {
+      "mode": 420,
+      "sha256": "a7a67850e6a2337b78216e158bbe603d24ad42c843d515453007c3feb59ca5cd"
     },
     "skills/publish-it/references/html-packaging.md": {
       "mode": 420,
@@ -161,6 +165,10 @@
     "skills/publish-it/references/repository-publication.md": {
       "mode": 420,
       "sha256": "0739d0c645347640201bc9c408ad17f80fbcf6977056fb0cafefa61a2d0008c8"
+    },
+    "skills/publish-it/scripts/check_graph_coverage.py": {
+      "mode": 420,
+      "sha256": "0a53e53691a87120b3b08f37f31490dd8ecbab11c92190ef0e02a21ac1b0229a"
     },
     "skills/publish-it/scripts/check_reference_links.py": {
       "mode": 420,
@@ -329,5 +337,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.20"
+  "version": "0.1.21"
 }

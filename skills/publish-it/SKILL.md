@@ -57,6 +57,13 @@ Use for authorized Confluence or Grafana Page creation or updates from saved con
 4. Use [HTML packaging](references/html-packaging.md) for saved HTML. Select only current
    artifacts. A disabled format creates no download or QA requirement.
 
+## Dashboard graphs
+
+For material dashboard evidence, follow [graph coverage](references/graph-coverage.md)
+on every destination. Prefer live or data-source-linked graphs where supported for the
+intended audience. Otherwise use static graphs. Preserve the dated evidence. Check graph
+coverage independently of links before writing and on published read-back.
+
 ## Required reference preflight
 
 Run [check_reference_links.py](scripts/check_reference_links.py) on the final proposed page
@@ -84,6 +91,6 @@ browser or viewer-session check separately instead of reporting it as passed.
 ## Verification
 
 For each destination, report the page URL, exact published version, folder or parent, effective
-audience, reference and visual read-back, and any unresolved file links. Identify the archive
+audience, graph modes and fallback reasons, reference and visual read-back, and any unresolved file links. Identify the archive
 revision for each verified Doc Storage link. Record the unchanged evidence window and token
 accounting cutoff. Page publication and file storage have independent outcomes.
