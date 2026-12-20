@@ -41,13 +41,13 @@ it does not replace this orchestration or widen the user's scope.
 
 ## Workflow
 
-1. **Resolve shared inputs.** Use gcx-cli for installation, bundle refresh and
-   [context routing](../gcx-cli/SKILL.md#resolve-the-context). Carry ordinary/endpoint and
-   IRM contexts in both briefs when needed.
-   Resolve the exact request/expression, targets, filters, limits, output, environment and
-   read-only scope. Temporal queries need an exact range/instant and timezone; mark these
-   not applicable for non-temporal inventory. Ask only for missing required inputs; never
-   guess context through live discovery. The request authorizes this read-only workflow.
+1. **Resolve shared inputs.** Use gcx-cli for setup, bundle refresh and
+   [context routing](../gcx-cli/SKILL.md#resolve-the-context). Carry both contexts as needed.
+   Capture the exact request/expression, targets, filters, limits, output, environment and
+   read-only scope. Give the exact range/instant and timezone, or mark them inapplicable for
+   inventory. Ask for missing required inputs; never guess context through live discovery. The
+   request authorizes these reads. Resolve a
+   [saved dashboard reference](references/dashboard-references.md) before launch.
    Before launch, accept a parent-prepared `grafana-assistant-search` handoff under
    [Assistant matching](../rhyming-issue-search/references/assistant-search.md). Register the
    prospective branch with its original request, exact context/scope/shared block and unsent

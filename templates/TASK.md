@@ -22,6 +22,7 @@ the settings that do not apply. Placeholders and examples do not count as resour
 - AWS region: `<enter AWS Region>`
 - Grafana context: `<enter gcx profile>` (example: `example`)
 - Grafana IRM context: `<enter gcx IRM profile>` (example: `incident-lab`)
+- Dashboard reference: `<enter Grafana dashboard or folder URL>`
 - Alert: `<Alert name>`; UID `<Enter UID>`
 - Publish: `<Confluence or Grafana Page destination>`
 - Document storage: `<GitHub or Bitbucket repository URL or file URI>`
