@@ -11,13 +11,21 @@ affected-resource investigation, follow the [exposure report flow](#affected-res
 Keep the title first and reserve navigation and process history for the supporting detail.
 Use the same reading order in every selected format.
 
+Before drafting or revising, compare each new observation with the current lead. Rank by
+how directly the evidence measures the reported impact, distinguishes explanations or
+changes the next decision. Recency and the order in which sources arrived carry no weight
+on their own. Record the decision in the [opening review](reference-completeness.md#review-the-opening).
+When the lead changes, move its measured finding, comparison, graphs, captions, caveats and
+citations together. Move displaced observations below the current findings with their
+original windows and corrected links. Check for a stale lead in every rendered output.
+
 1. **Title, metadata line and current-status line.** [Token Usage](../../token-usage/SKILL.md)
    owns the metadata line.
 2. **`## Key findings`, starting with a `**Bottom line.**` paragraph.** State what happened,
    what the evidence shows, what is still unproven, and the state of remediation, with
    evidence identifiers.
 3. **Headline telemetry.** Lead with the measured symptom. Use a numbered `###` finding
-   heading, the figure and its complete caption. When comparable data exists, summarize
+   heading, at most one comparison line, then each figure immediately with its complete caption. When comparable data exists, summarize
    baseline, incident and recovery values in one short line with units, windows and
    citations. Label missing intervals. Keep paired graphs together.
 4. **[Timeline](#timeline)** when chronology matters. Pair it with the first graph, beside

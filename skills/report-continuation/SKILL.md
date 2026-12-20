@@ -73,11 +73,11 @@ reloading a profile, dropping existing resources or exposing credentials. Task/p
 remain with their existing owners and caller authorization. Configured resources are not proof
 that a query ran; a question, user lead or agent answer is not verified evidence by itself.
 
-Reconcile the main conclusion, affected analysis, recommendations and open questions with each
-update. [Report Authoring](../report-authoring/SKILL.md) owns the layout: update its opening
-bottom line and tables in place, and keep the continuation record, checkpoint and dependency
-inventory below the analysis rather than letting new entries push the findings down. Retain earlier observations with their dates/windows; identify corrected or superseded
-conclusions and explain why, rather than leaving contradictory findings in separate sections.
+On each update, re-rank findings by diagnostic value and record why the lead changed or
+held. Apply [Report Authoring](../report-authoring/SKILL.md) to move findings, graphs,
+captions and links together. Revise the bottom line, tables, analysis, recommendations and
+open questions. Date earlier observations and explain superseded conclusions. Keep history,
+the continuation record, checkpoint and dependency inventory below the current analysis.
 Distinguish the incident timeline from the question/evidence-acquisition timeline. Unrelated UI
 actions, repository delivery chatter and generic skill-design discussion do not belong in an
 incident report unless they materially affect that investigation.

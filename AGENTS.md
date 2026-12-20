@@ -22,7 +22,7 @@ holds.
 | Investigation report layout (key findings, proposed remediation and headline graphs first), Evidence index, `Source:` snapshot, citation discipline, and data-pattern-graph coverage | [Report Authoring](skills/report-authoring/SKILL.md) |
 | Tracing an investigated problem to source code: cross-repository tracing, root cause, fix proposal, deployed-revision verification | [Source Investigation](skills/source-investigation/SKILL.md) |
 | The post-incident review commands, review evidence inputs, and publication of verified incident reviews | [Post-Incident Review](skills/post-incident-review/SKILL.md) and its [host integration](skills/investigation-delivery/references/incident-review-integration.md) |
-| `publish it`, `publish-it`, authorized task or report publication to Confluence or Grafana Pages | [Publish It](skills/publish-it/SKILL.md) |
+| `publish it`, `publish-it`, authorized task or report publication to Confluence or Grafana Pages | [Publish It](skills/publish-it/SKILL.md) and its [investigation report handoff](skills/investigation-delivery/references/host-integration.md#shared-investigation-handoffs) |
 | Store selected task, report, log and asset snapshots in a profile-selected repository or directory | [Doc Storage](skills/doc-storage/SKILL.md) |
 | Atlassian authentication, connectivity, resource probes, and Bitbucket/Jira/Confluence discovery | [Rovo Dev MCP](skills/rovo-dev-mcp/SKILL.md) |
 | Nexus artifact repository authentication and Docker manifest verification | [Nexus Registry Auth](skills/nexus-registry-auth/SKILL.md) |

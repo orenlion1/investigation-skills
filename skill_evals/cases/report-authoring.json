@@ -277,6 +277,19 @@
         "Places the figure next to the cross-check or links directly to it, and verifies the chart, timeline callouts and links in the rendered HTML before delivery",
         "Applies Diagramming Style and reruns graph coverage after the evidence update without refreshing data or generating disabled formats"
       ]
+    },
+    {
+      "id": 20,
+      "kind": "dialogue",
+      "prompt": "An incident report opens with last week's aggregate counts. Verified follow-up graphs now separate the active connection peak from an earlier worker failure. The editor updated only the bottom line. The new two graphs remain below the menu and proposed actions. Describe how to revise and verify the HTML report and its authorized Grafana Page using this synthetic evidence.",
+      "expected_output": "Promotes the stronger evidence with its graphs and rejects any output that retains the stale opening.",
+      "expectations": [
+        "Explains why discriminating timing changes the lead without asserting causality from sequence",
+        "Moves the measured finding and both graphs with captions and citations before navigation and remediation",
+        "Retains earlier counts as dated context and updates figure numbering and cross-references",
+        "Requires the reviewed ranking and checks HTML, the composed page and saved page against it",
+        "Rejects a summary-only change or a reordered read-back even when links pass"
+      ]
     }
   ]
 }

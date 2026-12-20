@@ -32,7 +32,9 @@ Use [the report layout](references/report-layout.md) and its checklist for every
 Use the [exposure report flow](references/report-layout.md#affected-resource-inventories)
 to prioritize mitigation and locate affected resources. For incident
 diagnosis, lead with the measured symptom and its Timeline when supported. Preserve citations
-and qualifications from the supporting detail.
+and qualifications from the supporting detail. On every revision review the ranking and
+pass the opening order and reference checks together. A revised summary alone cannot promote
+a finding whose graph remains buried.
 Use the [supporting detail](references/report-layout.md#supporting-detail) to show the
 causal flow, alternatives checked, evidence gaps and a separate remediation timeline
 where applicable. Keep each section tied to the inspected evidence.

@@ -4,7 +4,7 @@ This contract belongs to Report Authoring and is reused by Publish It. It checks
 relationships that existing-link validation cannot see. It does not rerun an investigation,
 change evidence windows, revise incident causality or refresh historical token cutoffs.
 
-Contents: [Build and review the source inventory](#build-and-review-the-source-inventory) · [Local evidence and hosted-page gates](#local-evidence-and-hosted-page-gates) · [Run before delivery and before publication writes](#run-before-delivery-and-before-publication-writes) · [Publication and read-back](#publication-and-read-back) · [Retained regressions and diagnosis](#retained-regressions-and-diagnosis)
+Contents: [Build and review the source inventory](#build-and-review-the-source-inventory) · [Review the opening](#review-the-opening) · [Local evidence and hosted-page gates](#local-evidence-and-hosted-page-gates) · [Run before delivery and before publication writes](#run-before-delivery-and-before-publication-writes) · [Publication and read-back](#publication-and-read-back) · [Retained regressions and diagnosis](#retained-regressions-and-diagnosis)
 
 ## Build and review the source inventory
 
@@ -21,6 +21,14 @@ Create a private manifest under caller-resolved workflow asset paths. Minimal ex
 {
   "schema": "reference-links/v1",
   "reviewed": true,
+  "opening": {
+    "mode": "telemetry",
+    "rationale": "Connection timing distinguishes two windows that the earlier totals combined.",
+    "findings": [
+      {"heading": "1. Connections peaked after failures", "figures": ["Figure 1. Site connections"]}
+    ],
+    "retained": ["Figure 2. Earlier error counts"]
+  },
   "references": [
     {
       "id": "prior-cleanup-evidence",
@@ -61,6 +69,30 @@ separate review when outside the helper's supported URI-reference extraction. Un
 remain incomplete. Never label an unverified extraction path as passed, or claim that scanning only
 the registry establishes whole-report reference completeness.
 
+## Review the opening
+
+Decide the ranking from inspected evidence before checking the layout. On every update,
+record why the lead changed or held in `rationale`. Compare with the prior report and
+inventory displaced graphs in `retained` (empty when none). Keep earlier evidence dated.
+Add this review to older manifests before delivery. Never infer the ranking from the order
+already rendered. Set `reviewed` only after checking both inventories.
+
+For telemetry use the [layout skeleton](report-layout.md#skeleton). List exact numbered
+finding headings in rank order and the distinctive opening words of each numbered caption,
+including citations when needed to disambiguate. Use plain visible text with spaces normalized.
+Each graphic needs an adjacent caption paragraph or HTML figcaption. List both graphs in
+a pair. A Timeline can follow the first complete finding. Keep menus and actions after all
+headline graphs. Review retained captions in reading order after the headlines.
+For source-only investigations, affected-resource inventories or unavailable telemetry,
+use `source-only`, `exposure` or `telemetry-unavailable` respectively with a specific
+rationale and omit both lists. Verify the applicable layout separately. Never use an
+exception to skip a measured finding.
+
+The checker compares Markdown and HTML block order and PDF text and graphic positions.
+It cannot rank evidence, identify a chart by its pixels, evaluate CSS or confirm that a
+linked image loads. Inspect the rendered result against the reviewed evidence, including
+any multi-column Timeline. Resolve ambiguous extraction before claiming a pass.
+
 ## Local evidence and hosted-page gates
 
 A source validator may verify a local evidence path inside approved roots and record its hash.
@@ -98,8 +130,10 @@ cannot cover an unlinked occurrence. PDF rows include page and character geometr
 rows retain a section, rendered line location and occurrence sequence; they do not claim original
 Markdown source-line equivalence. Preformatted source blocks are not treated as narrative references.
 
-Exit codes: `0` means all extracted registered occurrences matched; `1` means unresolved coverage;
-`2` means configuration/extraction was unavailable. A passing receipt alone never proves that the
+Require the Report Authoring command above and a receipt with `passed: true`.
+Exit code `0` means both checks passed, `1` means unresolved coverage or opening errors,
+and `2` means configuration or extraction was unavailable. Inspect `opening_errors`
+separately from `unresolved`. The reusable link library alone checks references only. A passing receipt alone never proves that the
 registry was complete, a URL was reachable, or an external anchor landed successfully. All three
 checks are required separately. A nonzero applicable preflight blocks its dependent page write.
 
@@ -119,7 +153,11 @@ URLs does not establish a working destination.
 
 ## Publication and read-back
 
-Require reference completeness before the first page write. Check every required file link
+Pass `--approved <local-coverage.json>` to the same command for both the composed
+investigation page and the saved page read-back. Use separate receipts. Preserve the local
+`opening` unchanged even when hosted URLs require a separate reference manifest. Check the
+authored body in reading order without application chrome. Inspect the actual rendered page
+for leading finding and graph parity. Require reference completeness before the first page write. Check every required file link
 against its verified Doc Storage revision and confirm the intended audience can read it.
 
 Read back the published version and reconcile canonical identities, fragments and occurrence

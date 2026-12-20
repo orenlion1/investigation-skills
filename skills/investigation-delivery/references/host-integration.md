@@ -156,4 +156,8 @@ Profile operations never initiate those workflows.
 Publication consumes frozen report settings, source inventories and accounting cutoffs.
 Apply [Report Authoring](../../report-authoring/SKILL.md) before handing an investigation
 report to the reusable publication workflow. The latter's bundled reference preflight remains
-mandatory; it never authorizes page publication by itself.
+mandatory. For Grafana Pages and Confluence investigation reports also run the
+[opening check](../../report-authoring/references/reference-completeness.md#publication-and-read-back)
+with the approved local receipt on the composed page before writing and on the saved version
+afterward. Block writes on failed preflight and withhold verification on read-back drift or
+unavailable evidence. These checks grant no publication authority.
