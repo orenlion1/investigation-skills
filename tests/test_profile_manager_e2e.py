@@ -69,7 +69,8 @@ class EndToEndChainTests(unittest.TestCase):
         with self.subTest('schema comes from the task template'):
             fields = {field['field'] for field in self.ok('schema')['fields']}
             self.assertEqual(fields, {'REPO', 'ARTIFACT_REPO', 'SLACK_CHANNEL', 'AWS_ACCOUNT', 'AWS_REGION',
-                                      'GRAFANA_CONTEXT', 'GRAFANA_IRM_CONTEXT', 'ALERT', 'ALERT_UID', 'PUBLISH',
+                                      'GRAFANA_CONTEXT', 'GRAFANA_IRM_CONTEXT', 'DASHBOARD_REFERENCE',
+                                      'ALERT', 'ALERT_UID', 'PUBLISH',
                                       'DOCUMENT_STORAGE', 'RHYMING_ENDPOINTS', 'RHYMING_HISTORICAL_WINDOW_DAYS',
                                       'GENERATE_HTML', 'GENERATE_MARKDOWN', 'GENERATE_PDF',
                                       'GRAFANA_ASSISTANT', 'FAN_OUT', 'HTML_THEME'})
