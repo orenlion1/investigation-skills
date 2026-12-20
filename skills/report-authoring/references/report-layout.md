@@ -11,7 +11,10 @@ affected-resource investigation, follow the [exposure report flow](#affected-res
 Keep the title first and reserve navigation and process history for the supporting detail.
 Use the same reading order in every selected format.
 
-Before drafting or revising, compare each new observation with the current lead. Rank by
+Before drafting or revising, rank candidate findings across sources, including explanations
+absent from the current report. Attribute source confidence separately from verified findings.
+Split the observed symptom, failure mechanism and initiating trigger. A weak link to one
+trigger must not bury strong evidence of a different mechanism. Rank by
 how directly the evidence measures the reported impact, distinguishes explanations or
 changes the next decision. Recency and the order in which sources arrived carry no weight
 on their own. Record the decision in the [opening review](reference-completeness.md#review-the-opening).
@@ -306,6 +309,19 @@ These comparisons qualify even when they appear only in prose and the report alr
 timeline. Match each pattern to the figure that displays that comparison.
 
 Record the counted unit, sample window, categories, and denominator when available.
+For each telemetry figure, read the actual query, transformations and display settings.
+Explain any likely misreading beside the figure without waiting for a reader to ask.
+For related graphs with different units or populations, use a short **Graph / What it
+measures** table. Link the scoped Explore view and supporting Assistant conversation
+separately when available. Check the links, scope and time range on read-back.
+
+For example, an extrapolated counter increase can be fractional. With a 30-minute
+lookback evaluated every minute, one event can produce about 30 positive samples.
+The strip shows overlapping windows and cannot establish outage duration. A positive-only
+filter can leave blanks both for zero increases and missing scrapes. Distinguish counts
+of affected series from failure totals and fleet pools from a verified site pool.
+State when the mapping is uncertain. Apply only the limits supported by the actual query.
+
 For a screenshot comparison, show the count of reviewed images by visible symptom and, when
 supported, by period. Cite the inspected source and disclose any inaccessible attachments.
 Count distinct incidents only when the evidence can link and deduplicate the images to events.

@@ -40,6 +40,10 @@ holds.
 
 Repository-specific routing limits:
 
+- For changes to this repository, `implement` includes validation, push and protected
+  PR merge under [Contributing](README.md#contributing), plus applicable live evaluations
+  already authorized for this work. Honor explicit scope limits. Releases, deployment,
+  investigation publication, archival and new spending require separate authorization.
 - The local task template is [templates/TASK.md](templates/TASK.md), and the default draft
   directory is `docs/tasks`. Task contents never bypass separate authorization gates.
 - Atlassian probes are required before a repository investigation and when connectivity is

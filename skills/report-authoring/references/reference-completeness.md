@@ -24,6 +24,15 @@ Create a private manifest under caller-resolved workflow asset paths. Minimal ex
   "opening": {
     "mode": "telemetry",
     "review_id": "timing-review-2",
+    "inputs": {"samples": {"kind": "metrics", "scope": "Site samples in both windows"}},
+    "claims": {
+      "sequence": {
+        "claim": "Connections peaked after failures", "sources": ["samples"],
+        "evidence": "One-minute samples separate both peaks", "status": "confirmed",
+        "scores": {"impact": 1, "discrimination": 2, "action": 1},
+        "decision": "1. Connections peaked after failures", "why": "Changes the next trace to inspect"
+      }
+    },
     "rationale": "Connection timing distinguishes two windows that the earlier totals combined.",
     "findings": [
       {
@@ -88,6 +97,37 @@ remain incomplete. Never label an unverified extraction path as passed, or claim
 the registry establishes whole-report reference completeness.
 
 ## Review the opening
+
+Start from the supplied sources and prior receipt, never just the visible headings. For
+telemetry, record stable IDs in `opening.inputs`. Give each input a `kind` and inspected
+`scope`. For these kinds use the following fields instead of a single scope.
+
+- `rhyming-incident` requires `scope`, `linked` (all linked workspace input IDs, possibly
+  empty), and `coverage` (discovery location, gaps or reason for no link). Cite the incident and
+  each linked source together in the relevant claims. Preserve unavailable links and blockers.
+- `thread` requires `parent`, `replies` (pagination, cutoff and attachments) and `corrections`.
+- `workspace` uses the reference ID. Check `conversation` through the latest in-scope message,
+  the **Report tab** (`report`, including confidence, competing explanations and actions)
+  and cited `panels` independently. A transcript cutoff cannot establish Report coverage.
+  Reopen each on follow-up. Record revision or observation time and ranges. If inaccessible,
+  identify the exact limitation and affected unverified claims. Never report a missing tab
+  as inspected. Record why a surface is inapplicable for a prompt-only source.
+
+Before scoring graphs, inventory every material assertion in `opening.claims` with stable IDs.
+Split compound conclusions. For each record the attributed `claim` and original confidence,
+`sources` (input IDs), exact `evidence` checked and independent `status` (confirmed, contradicted,
+inconclusive or unverified). Compare denominators, scopes, windows, corrections and counterexamples.
+Score impact evidence, discrimination between explanations and effect on the next action
+from 0 to 2 each. Use the maximum individual total per headline, highest first. Explain ties.
+Set `decision` to the exact numbered heading, `support` or `omit`. Explain `why` for each,
+especially excluded, corrected or demoted claims. Give independently important observations
+their own finding. Attribute a material high-confidence assessment in Key findings alongside
+the independent result and limits. Mark these claims with `confidence: "high"` and put the
+exact source-and-confidence phrase from the bottom line in `attribution`. This checks visible
+attribution only. A confidence label alone cannot verify causality.
+Retain prior source and claim IDs with updated dispositions. Reconcile the inventory against
+the actual sources manually. Structural validation cannot discover an unregistered claim
+or verify a reviewer's account of an inspection.
 
 Decide the ranking from inspected evidence before checking the layout. On every update,
 record why the lead changed or held in `rationale`. Compare with the prior report and

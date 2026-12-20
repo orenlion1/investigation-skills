@@ -30,12 +30,19 @@ def finding(heading, *figures):
                 candidates=[candidate('Site samples', list(figures))])
 
 
+def claim(heading):
+    return dict(claim='Connection timing', sources=['samples'], status='confirmed',
+                evidence='Site counters', why='Direct observation in both windows.',
+                scores=dict(impact=2, discrimination=2, action=2), decision=heading)
+
+
 class HeadlineOrder(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
         self.plan = dict(mode='telemetry', review_id='review-1', rationale='The new traces separate two windows.',
+                         inputs={'samples': dict(kind='metrics', scope='Incident')}, claims={'site': claim(LEAD)},
                          findings=[finding(LEAD, GRAPH)], retained=[OLD])
         self.data = dict(schema='reference-links/v1', reviewed=True, opening=self.plan,
                          references=[dict(id='trace', type='trace', identity='trace', labels=['Evidence'],
@@ -93,6 +100,85 @@ class HeadlineOrder(unittest.TestCase):
         self.check(path.name, approved=previous, passes=False)
         self.assertTrue(json.loads(previous.read_text())['passed'])
 
+    def test_source_coverage_and_dispositions_survive_a_passing_opening(self):
+        path = self.root / 'report.md'
+        url = 'https://example.org/a/grafana-assistant-app/workspace/synthetic'
+        self.data['references'][0]['url'] = url
+        path.write_text((INTRO + CURRENT + HISTORY).replace('https://example.org/record', url))
+        self.check(path.name, passes=False)
+        inputs = self.plan['inputs']
+        inputs.update(trace=dict(kind='workspace', conversation='Read to current cutoff',
+                                 panels='Client activity panel', report='High confidence in a freeze'),
+                      chat=dict(kind='thread', parent='Warning', replies='All', corrections='Peak revised'))
+        claims = self.plan['claims']
+        claims['freeze'] = dict(claim('support'), sources=['trace', 'chat'], status='inconclusive',
+                                why='No client join', claim='Freeze', evidence='Only server samples')
+        self.check(path.name)
+        prior = self.root / 'prior.json'
+        (self.root / 'coverage.json').rename(prior)
+        self.plan['review_id'] = 'review-2'
+        for source, field in [('trace', 'report'), ('trace', 'conversation'), ('trace', 'panels'),
+                              ('chat', 'replies'), ('chat', 'corrections')]:
+            value = inputs[source].pop(field)
+            self.check(path.name, previous=prior, passes=False)
+            inputs[source][field] = value
+        for field, bad in [('why', ''), ('status', 'high confidence'), ('sources', ['unknown']),
+                           ('scores', {}), ('decision', 'absent heading')]:
+            old = claims['freeze'][field]
+            claims['freeze'][field] = bad
+            self.check(path.name, previous=prior, passes=False)
+            claims['freeze'][field] = old
+        claims['site']['sources'] += ['trace', 'chat']
+        saved = claims.pop('freeze')
+        self.check(path.name, previous=prior, passes=False)
+        claims['freeze'] = dict(saved, decision='omit', why='Superseded by corrected client trace')
+        self.check(path.name, previous=prior)
+
+    def test_each_incident_must_account_for_each_linked_investigation(self):
+        path = self.root / 'report.md'
+        path.write_text(INTRO + CURRENT + HISTORY)
+        inputs = self.plan['inputs']
+        inputs['older'] = dict(kind='rhyming-incident', scope='Older outage', linked=['first', 'other'],
+                               coverage='Two linked investigations')
+        self.plan['claims']['site']['sources'].extend(['older', 'first'])
+        inputs['first'] = dict(kind='workspace', report='Cause disputed', conversation='Read',
+                               panels='Event log')
+        self.check(path.name, passes=False)
+        inputs['other'] = dict(kind='workspace', report='Access denied', conversation='Access denied',
+                               panels='Access denied')
+        self.plan['claims']['missing'] = dict(claim('support'), sources=['other'],
+                                              status='unverified', why='Access denied')
+        self.check(path.name, passes=False)
+        self.plan['claims']['missing']['sources'].append('older')
+        self.check(path.name)
+        prior = self.root / 'prior.json'
+        (self.root / 'coverage.json').rename(prior)
+        self.plan['review_id'] = 'review-3'
+        inputs['older']['linked'].remove('other')
+        self.check(path.name, previous=prior, passes=False)
+
+    def test_finding_rank_precedes_valid_chart_scores(self):
+        path = self.root / 'report.md'
+        second = '2. Client stopped sending requests'
+        self.plan['findings'].append(finding(second, 'Figure 2. Client requests'))
+        self.plan['retained'] = []
+        self.plan['claims']['client'] = claim(second)
+        self.plan['claims']['site']['scores']['impact'] = 0
+        path.write_text(INTRO + CURRENT + f'### {second}\n\n![Client](client.png)\n\nFigure 2. Client requests.\n')
+        self.check(path.name, passes=False)
+        self.assertIn('stronger finding', (self.root / 'coverage.json').read_text())
+
+    def test_high_confidence_attribution_must_remain_visible_in_the_opening(self):
+        path = self.root / 'report.md'
+        phrase = 'The Assistant report assigns high confidence.'
+        path.write_text(INTRO + CURRENT + HISTORY + phrase)
+        self.plan['claims']['site']['confidence'] = 'high'
+        self.check(path.name, passes=False)
+        self.plan['claims']['site']['attribution'] = phrase
+        self.check(path.name, passes=False)
+        path.write_text(INTRO.replace('Timing alone', phrase + ' Timing alone') + CURRENT + HISTORY)
+        self.check(path.name)
+
     def test_candidate_inventory_is_complete_and_well_formed(self):
         path = self.root / 'report.md'
         path.write_text(INTRO + CURRENT + HISTORY)
@@ -119,6 +205,7 @@ class HeadlineOrder(unittest.TestCase):
         previous = OLD.replace('2.', '1.')
         earlier = f'### {original}\n\n![Errors](old.png)\n\n{previous}.\n\n'
         self.data['opening'] = dict(mode='telemetry', review_id='review-1', rationale='Only startup counts available.',
+                                    inputs=self.plan['inputs'], claims={'site': claim(original)},
                                     findings=[finding(original, previous)], retained=[])
         path.write_text(INTRO.replace('Timing alone cannot prove cause.', 'Startup spike.') + earlier + ACTIONS)
         self.check(path.name)
@@ -246,6 +333,7 @@ class HeadlineOrder(unittest.TestCase):
         mechanism = '2. Queue drained'
         self.plan['findings'][0]['figures'].append('Figure 2. Duration')
         self.plan['findings'][0]['candidates'].append(candidate('Counter comparison', ['Figure 2. Duration']))
+        self.plan['claims']['queue'] = claim(mechanism)
         self.plan['findings'].append(finding(mechanism, 'Figure 3. Queue'))
         self.plan['retained'] = []
         duration = '![Duration](time.png)\n\nFigure 2. Duration.\n\n'

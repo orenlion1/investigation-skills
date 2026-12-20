@@ -30,7 +30,7 @@ Reuse verified setup and shared evidence; preserve this skill's required coverag
 ## When to Use
 
 - Find rhyming issues, bugs, regressions, incidents or prior investigations in the selected profile's endpoints.
-- Search prior IRM incidents, gcx investigations and Assistant conversations.
+- [Follow each linked Assistant investigation](references/endpoint-probes.md#linked-assistant-investigations) for every prior incident.
 - Look for issue relationships in configured Confluence, Slack or repository endpoints.
 - Invoke once from the parent of a per-store fan-out when rhyming endpoints are configured.
 

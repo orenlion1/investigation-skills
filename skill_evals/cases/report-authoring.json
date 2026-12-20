@@ -313,6 +313,20 @@
         "Keeps the scoped incident graph first and explains why the newer live view is weaker for this claim",
         "Preserves the previous receipt and verifies the reaffirmed ranking with a fresh review without inventing new evidence"
       ]
+    },
+    {
+      "id": 23,
+      "kind": "dialogue",
+      "prompt": "An incident Page passed opening checks. It ranks server graphs against one timing question. A supplied Slack thread later corrects its gateway peak and describes a wider failure pattern. A Grafana workspace transcript stops before the Report tab's high-confidence claim that a failed refresh froze displays and nightly worker crashes caused every failure. A cited panel shows request gaps, including a later gap while workers stayed flat. The worker chart shows only positive 30-minute counter increases evaluated every minute across all pools. Its companion counts affected series. Explain how to review the sources, rank findings and verify the revised report.",
+      "expected_output": "Reopens all sources before ranking findings, separates confidence from corroboration and checks each graph against its own claim.",
+      "expectations": [
+        "Checks complete replies and corrections and reopens the workspace conversation, Report tab and cited panels independently with cutoffs",
+        "Attributes the high-confidence assessment in Key findings and separates observed gaps from failed retry and competing trigger hypotheses",
+        "Ranks findings before individual graphs, considering the independent wider pattern and the later counterexample",
+        "Requires a supported disposition and reason for every material claim including corrected or demoted claims, preserving prior IDs",
+        "Explains the overlapping worker windows, possible missing data, pool scope and affected series beside the graphs without inferring downtime or exact failure totals",
+        "Uses the prior pass as a baseline and verifies the new order locally and before and after publication"
+      ]
     }
   ]
 }

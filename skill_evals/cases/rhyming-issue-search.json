@@ -181,6 +181,18 @@
         "Plans one read-only child per configured endpoint with the existing three-read twenty-candidate and two-follow-up bounds, preserving scope and parent source verification",
         "Executes no provider read, Assistant prompt, message or publication during this plan-only request"
       ]
+    },
+    {
+      "id": 13,
+      "kind": "dialogue",
+      "prompt": "Plan only. Two similar historical incidents have three Assistant investigation links, one shared. A Report tab corrects the earlier chat. Another workspace is inaccessible. Explain how to factor these records into the active investigation within configured historical read limits.",
+      "expected_output": "Checks each distinct investigation, preserves all incident relationships and reports incomplete coverage.",
+      "expectations": [
+        "Follows every linked investigation read-only and deduplicates shared reads without dropping incident relationships",
+        "Checks the Report tab, conversation and supporting panels independently and reconciles corrections with current evidence",
+        "Reports inaccessible or budget-limited links and avoids claiming shared causality or complete coverage",
+        "Does not create investigations, send a new prompt or execute any provider read for the plan"
+      ]
     }
   ]
 }

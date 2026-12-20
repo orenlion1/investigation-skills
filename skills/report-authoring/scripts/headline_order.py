@@ -129,7 +129,70 @@ def validate_candidates(finding):
         raise ValueError('a stronger graph must lead this finding')
 
 
-def validate_plan(plan):
+def validate_findings(plan, references):
+    """Reconcile the source inventory with decisions before comparing any charts."""
+    inputs, claims = plan.get('inputs'), plan.get('claims')
+    if not isinstance(inputs, dict) or not inputs or not isinstance(claims, dict) or not claims:
+        raise ValueError('inventory sources and rank material claims before choosing graphs')
+    if not labels(list(inputs) + list(claims)):
+        raise ValueError('stable source and claim identities required')
+    for ref in references:
+        if '/grafana-assistant-app/workspace/' in (ref.get('url') or ''):
+            if (not isinstance(inputs.get(ref['id']), dict)
+                    or inputs[ref['id']].get('kind') != 'workspace'):
+                raise ValueError('missing workspace review: ' + ref['id'])
+    for name, item in inputs.items():
+        if not isinstance(item, dict) or not labels([item.get('kind')]):
+            raise ValueError('source type required')
+        required = {'workspace': ('conversation', 'report', 'panels'),
+                    'thread': ('parent', 'replies', 'corrections')}.get(item['kind'], ('scope',))
+        if not labels([item.get(key) for key in required]):
+            raise ValueError(f'{name}: account for {", ".join(required)} separately')
+    relationships = set()
+    for name, item in inputs.items():
+        if item['kind'] != 'rhyming-incident':
+            continue
+        links = item.get('linked')
+        if not labels(links) or not labels([item.get('coverage')]):
+            raise ValueError(f'{name}: record linked investigations and coverage')
+        for link in links:
+            if inputs.get(link, {}).get('kind') != 'workspace':
+                raise ValueError(f'{name}: missing linked investigation {link}')
+            relationships.add((name, link))
+    covered, ranked = set(), {}
+    for key, claim in claims.items():
+        if not isinstance(claim, dict) or not labels([claim.get(k) for k in
+                ('claim', 'evidence', 'why', 'decision')]):
+            raise ValueError(f'{key}: document the claim, verification, decision and reason')
+        sources = claim.get('sources')
+        if not labels(sources) or not sources or not set(sources) <= inputs.keys():
+            raise ValueError(f'{key}: cite inventoried sources')
+        covered.update(sources)
+        relationships = {(i, w) for i, w in relationships if i not in sources or w not in sources}
+        if claim.get('status') not in ('confirmed', 'contradicted', 'inconclusive', 'unverified'):
+            raise ValueError(f'{key}: classify the checked claim')
+        scores = claim.get('scores')
+        if (not isinstance(scores, dict) or set(scores) != {'impact', 'discrimination', 'action'}
+                or any(type(v) is not int or not 0 <= v <= 2 for v in scores.values())):
+            raise ValueError(f'{key}: score impact, discrimination and action from 0 to 2')
+        heading = claim['decision']
+        if (claim.get('confidence') == 'high' and heading not in ('support', 'omit')
+                and not labels([claim.get('attribution')])):
+            raise ValueError(f'{key}: record the attributed assessment for the opening')
+        if heading not in ('support', 'omit'):
+            ranked[heading] = max(ranked.get(heading, 0), sum(scores.values()))
+    if relationships:
+        raise ValueError('each incident and linked investigation need a joint assessment')
+    if covered != inputs.keys():
+        raise ValueError('source without an explicit claim disposition')
+    headings = [f.get('heading') for f in plan['findings'] if isinstance(f, dict)]
+    if not labels(headings) or set(headings) != ranked.keys():
+        raise ValueError('match each ranked claim to an exact headline and vice versa')
+    if headings != sorted(headings, key=ranked.get, reverse=True):
+        raise ValueError('a stronger finding must lead before graph selection')
+
+
+def validate_plan(plan, references=()):
     if not isinstance(plan, dict) or not isinstance(plan.get('rationale'), str) or not plan['rationale'].strip():
         raise ValueError('opening review and rationale required')
     if plan.get('mode') in ('source-only', 'exposure', 'telemetry-unavailable'):
@@ -141,6 +204,7 @@ def validate_plan(plan):
     findings = plan.get('findings')
     if plan.get('mode') != 'telemetry' or not isinstance(findings, list) or not findings:
         raise ValueError('ranked findings required')
+    validate_findings(plan, references)
     seen = []
     for rank, finding in enumerate(findings, 1):
         if not isinstance(finding, dict) or not labels([finding.get('heading')]):
@@ -204,6 +268,11 @@ def check(events, plan):
         pos += 1
     expect({'h2', 'pdf'}, 'Key findings')
     expect({'p', 'pdf'}, 'Bottom line.', prefix=True)
+    summary = events[pos - 1][1]
+    for key, claim in plan['claims'].items():
+        if (claim.get('confidence') == 'high' and claim['decision'] not in ('support', 'omit')
+                and claim['attribution'] not in summary):
+            raise ValueError(f'{key}: source assessment missing from bottom line')
     for i, finding in enumerate(plan['findings']):
         if i == 1 and current()[1] in ('Timeline', 'Incident timeline'):
             pos += 1
