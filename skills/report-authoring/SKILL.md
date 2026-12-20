@@ -7,22 +7,15 @@ description: "Structures and verifies an investigation report before delivery: a
 
 ## Overview
 
-Check every investigation report and its diagrams before delivery. This skill owns the
-layout, Evidence index, `Source:` snapshot, citations, evidence labels, bounded negative
-findings and graph coverage.
-
-[Diagramming Style](../diagramming-style/SKILL.md) owns visual styling, theming, captions and
-rendering checks. Name and apply that owner when returning a graph-change plan or result;
-this skill owns that the graphs exist, match the evidence and sit where the layout puts them.
+Verify report structure, citations, findings and graph coverage before delivery.
+Name and apply [Diagramming Style](../diagramming-style/SKILL.md) for graph plans and
+results. It owns styling, themes, captions and rendering. Check evidence fit and placement here.
 
 ## When to Use
 
-- Assembling the Evidence index and `Source:` snapshot for an investigation report.
-- Placing or verifying `E1`/`E2` citation identifiers beside report claims.
-- Checking a report's evidence discipline, citations, or graph coverage before delivery.
-- Deciding whether a finding is verified, observed, inferred, assumed, or proposed.
-- Writing a new investigation report, or restructuring one so its key findings, proposed
-  remediation and graphs come first.
+- Write, reorder or verify findings, remediation and graphs.
+- Assemble the Evidence index, `Source:` snapshot and inline `E1`/`E2` citations.
+- Classify claims as verified, observed, inferred, assumed or proposed.
 
 ## Report Layout
 
@@ -32,12 +25,10 @@ to prioritize mitigation and locate affected resources. For incident
 diagnosis, lead with the measured symptom and its Timeline when supported. Preserve citations
 and qualifications from the supporting detail. Reassess the ranking on every revision.
 
-**Reopen graph selection before checking layout.** On new evidence, a publication update
-or a request to reconsider the lead, score the individual graphs against each claim, including
-supporting, newly available and live views. Do this even with an unchanged heading, unchanged
-data or a passing opening, link and query check. Record the [fresh comparison](references/reference-completeness.md#review-the-opening)
-and promote stronger graphs. If the choice holds, explain why. A prior pass is a baseline
-only. Never skip reconsideration or use the previous approval to veto a new ranking.
+**Reopen graph selection on every revision or request**, even after opening, link and
+query checks pass or the evidence stays unchanged. [Score each graph against its claim](references/reference-completeness.md#review-the-opening),
+including supporting and live alternatives. Promote stronger graphs or explain why the
+lead holds. Use the prior pass only as a baseline for fresh approval.
 
 **When explaining or verifying a revised opening, state both failure conditions explicitly.
 Passing link checks cannot override either failure.**
