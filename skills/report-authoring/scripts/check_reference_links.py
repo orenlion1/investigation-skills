@@ -56,6 +56,12 @@ def main():
                         inventory = old_plan.get(field)
                         if isinstance(inventory, dict) and inventory.keys() - plan.get(field, {}).keys():
                             raise ValueError(f'prior {field} missing: retain explicit dispositions')
+                    prior_claims = old_plan.get('claims')
+                    if isinstance(prior_claims, dict):
+                        for key, claim in prior_claims.items():
+                            if (isinstance(claim, dict) and claim.get('confidence') == 'high'
+                                    and plan['claims'][key].get('confidence') != 'high'):
+                                raise ValueError(f'{key}: preserve the original source confidence')
                     prior_inputs = old_plan.get('inputs')
                     if isinstance(prior_inputs, dict):
                         for key, source in prior_inputs.items():

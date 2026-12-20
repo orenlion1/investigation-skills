@@ -176,7 +176,7 @@ def validate_findings(plan, references):
                 or any(type(v) is not int or not 0 <= v <= 2 for v in scores.values())):
             raise ValueError(f'{key}: score impact, discrimination and action from 0 to 2')
         heading = claim['decision']
-        if (claim.get('confidence') == 'high' and heading not in ('support', 'omit')
+        if (claim.get('confidence') == 'high'
                 and not labels([claim.get('attribution')])):
             raise ValueError(f'{key}: record the attributed assessment for the opening')
         if heading not in ('support', 'omit'):
@@ -270,7 +270,7 @@ def check(events, plan):
     expect({'p', 'pdf'}, 'Bottom line.', prefix=True)
     summary = events[pos - 1][1]
     for key, claim in plan['claims'].items():
-        if (claim.get('confidence') == 'high' and claim['decision'] not in ('support', 'omit')
+        if (claim.get('confidence') == 'high'
                 and claim['attribution'] not in summary):
             raise ValueError(f'{key}: source assessment missing from bottom line')
     for i, finding in enumerate(plan['findings']):
