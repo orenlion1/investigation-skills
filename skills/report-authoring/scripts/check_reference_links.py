@@ -43,7 +43,7 @@ def main():
         plan = data.get('opening')
         errors = []
         try:
-            validate_plan(plan)
+            validate_plan(plan, data['references'])
             if args.previous:
                 prior = _runtime.read_artifact(args.previous)
                 previous = json.loads(prior)
@@ -51,6 +51,22 @@ def main():
                     raise ValueError('expected prior coverage receipt')
                 receipt['previous_sha256'] = hashlib.sha256(prior).hexdigest()
                 old_plan = previous.get('opening')
+                if isinstance(old_plan, dict) and old_plan.get('mode') == 'telemetry':
+                    for field in ('inputs', 'claims'):
+                        inventory = old_plan.get(field)
+                        if isinstance(inventory, dict) and inventory.keys() - plan.get(field, {}).keys():
+                            raise ValueError(f'prior {field} missing: retain explicit dispositions')
+                    prior_inputs = old_plan.get('inputs')
+                    if isinstance(prior_inputs, dict):
+                        for key, source in prior_inputs.items():
+                            if not isinstance(source, dict):
+                                continue
+                            current = plan['inputs'][key]
+                            if current['kind'] != source.get('kind'):
+                                raise ValueError('prior source kind changed')
+                            if (current['kind'] == 'rhyming-incident'
+                                    and set(source.get('linked', [])) - set(current['linked'])):
+                                raise ValueError('prior investigation link disappeared')
                 if (plan['mode'] == 'telemetry' and isinstance(old_plan, dict)
                         and old_plan.get('review_id') == plan['review_id']):
                     raise ValueError('re-evaluate candidates under a fresh review_id even after a pass')

@@ -25,8 +25,9 @@ to prioritize mitigation and locate affected resources. For incident
 diagnosis, lead with the measured symptom and its Timeline when supported. Preserve citations
 and qualifications from the supporting detail. Reassess the ranking on every revision.
 
-**Reopen graph selection on every revision or request**, even after opening, link and
-query checks pass or the evidence stays unchanged. [Score each graph against its claim](references/reference-completeness.md#review-the-opening),
+**Rank findings before graphs on every revision**, even after a pass. Review the full
+thread, corrections, workspace Report tab, conversation and panels separately. [Account
+for every material claim](references/reference-completeness.md#review-the-opening). [Score each graph against its claim](references/reference-completeness.md#review-the-opening),
 including supporting and live alternatives. Promote stronger graphs or explain why the
 lead holds. Use the prior pass only as a baseline for fresh approval.
 

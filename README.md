@@ -410,7 +410,12 @@ bash scripts/check-disclosure.sh         # public policy locally; CI runs the pr
 ```
 
 - [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) are byte-identical; change policy in both.
-- Changes land through a protected squash pull request with the required `Tests` check.
+- Submit only scoped changes through a protected squash pull request. Keep unrelated work
+  and private investigation artifacts out of commits. Validate the reviewed diff, run the
+  disclosure preflight before pushing, and resolve review feedback and failed checks.
+- Verify required checks, approvals, resolved threads and mergeability on the current head.
+  Recheck after a head or base change. Merge the reviewed head through branch protection,
+  then fetch the default branch and verify the merge and the changed files.
 - [SECURITY.md](SECURITY.md) covers what may be committed and the local pre-push hook.
 - [VERSION](VERSION) holds the release version. Ask the agent to `run release-it`;
   [VERSIONING.md](VERSIONING.md) holds the contract.
@@ -421,6 +426,13 @@ bash scripts/check-disclosure.sh         # public policy locally; CI runs the pr
   the quality gate first, then runs the same pinned harness through the metered,
   [isolated runner](SECURITY.md#live-behavioral-evaluations). Check the execution step for
   per-case scores. The local quality gate keeps its separate Docker requirements.
+
+For an implementation request, follow the [repository scope policy](AGENTS.md#routing).
+Carry forward live evaluation approval within its original scope. Run the approved cases
+after merge on the verified default-branch revision. Check the run SHA and individual
+results, and restore any temporarily changed workflow state even on failure. Report local
+validation, hosted checks, merge and live results separately, including any blockers.
+A dry run verifies the plan only.
 
 ## License
 

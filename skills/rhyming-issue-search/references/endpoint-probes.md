@@ -87,6 +87,30 @@ with known integration/team filters as applicable. `--all` includes resolved/chi
 integration identifies a single escalation chain. Keep that additional scope and read accounting
 explicit in the owning Grafana branch.
 
+### Linked Assistant investigations
+
+For every candidate incident inspected, inventory its explicit Assistant links in the
+incident record, references, context and available activity. Record the source, event time,
+read cutoff and any truncation. Follow **each** distinct in-scope link read-only. Deduplicate
+the fetch by stack and object, preserving every incident relationship and correction.
+Treat an investigation ID, linked conversation ID and workspace URL as distinct. Resolve
+the relationship from the source. Never substitute an incident number for a chat ID.
+
+Read the existing investigation narrative or workspace Report tab, including confidence,
+the full in-scope conversation, and the cited panels supporting material claims. Verify
+the decisive observations and compare symptom, trigger, mechanism, mitigation and recovery
+against this case. Return exact links, observations, disagreements and how each affects
+the current conclusion or next test. Apply [Report Authoring's source review](../../report-authoring/references/reference-completeness.md#review-the-opening)
+through the parent for every incident and linked investigation, including inaccessible ones.
+An incident summary, search snippet or transcript alone cannot establish that review.
+Record no link observed separately from denied access, expired links, uninspected pages
+and inconclusive data. Missing evidence cannot confirm a common cause.
+
+Reserve read capacity for linked detail and parent verification before expanding discovery.
+Honor endpoint scope, time, read and follow-up bounds. If any link remains unreviewed,
+record the exact pending relationship, blocker and partial coverage. Do not claim completion,
+silently skip a link, launch a new investigation or prompt Assistant to replace history.
+
 ### Verify relationships
 
 For each candidate compare environment, service/resource identity, symptom timeline, measured
