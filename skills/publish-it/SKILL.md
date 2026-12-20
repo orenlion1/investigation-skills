@@ -59,10 +59,9 @@ Use for authorized Confluence or Grafana Page creation or updates from saved con
 
 ## Dashboard graphs
 
-For material dashboard evidence, follow [graph coverage](references/graph-coverage.md)
-on every destination. Prefer live or data-source-linked graphs where supported for the
-intended audience. Otherwise use static graphs. Preserve the dated evidence. Check graph
-coverage independently of links before writing and on published read-back.
+Recheck [graph coverage](references/graph-coverage.md) on every revision. Use live,
+then data-source-linked, then static graphs as reader access permits. Keep dated evidence.
+Verify each chart and its explanation independently of links before and after publication.
 
 ## Required reference preflight
 
