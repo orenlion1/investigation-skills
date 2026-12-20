@@ -30,9 +30,10 @@ thread, corrections, workspace Report tab, conversation and panels separately. U
 prior pass only as a baseline. Apply these steps even when explaining a review plan.
 
 1. [Account for every material claim](references/reference-completeness.md#review-the-opening).
-   Preserve prior source and claim IDs. For each assertion, including corrections and
-   demotions, record the evidence checked, independent verdict, decision (headline,
-   supporting detail or omit) and reason. Keep superseded claims in the review record.
+   Show a decision table in the review, even for a plan. Use one row per claim with
+   stable claim ID | source IDs | evidence | verdict | headline, support or omit | why.
+   Keep prior IDs and their links. Include corrected, demoted and superseded claims.
+   Give each correction its own ID. Block approval for a missing row, evidence or reason.
 2. **Attribute high-confidence assessments in the Key findings bottom line.** Name the
    source, its conclusion and its confidence, even when disputing the conclusion.
    Separate the observed symptom, proposed mechanism and competing triggers. For example,
@@ -98,12 +99,11 @@ counts. Unavailable provenance and unverified navigation remain explicit incompl
 ## Evidence Discipline
 
 - Distinguish verified source findings, observed runtime behavior, inferences, assumptions,
-  and proposed designs. Code, schemas, migrations, or class names alone do not prove deployed
-  configuration, active execution, customer behavior, or a production defect.
-- Trace the relevant paths and consumers before drawing behavioral conclusions; do not
-  generalize from one field, filename, screen, or legacy artifact.
-- Bound negative findings by the scope examined, stated as the concrete scope actually
-  searched rather than a template; an empty search is not proof of universal absence. Record unresolved questions and the evidence needed to answer them.
+  and proposals. Code, schemas, migrations and names alone cannot prove deployment,
+  execution, customer behavior or a production defect.
+- Trace relevant paths and consumers before inferring behavior from a single artifact.
+- Bound negative findings by the actual search scope. Empty results cannot prove
+  universal absence. Record open questions and the evidence needed to answer them.
 - Keep connectivity evidence separate from behavioral evidence: a successful sample proves
   access to that object only.
 - Tie diagram captions to the same evidence identifiers; mark current versus proposed

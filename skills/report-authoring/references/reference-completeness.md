@@ -128,7 +128,16 @@ original confidence on the same claim ID. Record a correction separately and upd
 independent verdict. A `support` or `omit` decision can remove the claim as a standalone
 finding. The bottom line must still attribute and qualify the assessment. This checks visible
 attribution only. A confidence label alone cannot verify causality.
-Retain prior source and claim IDs with updated dispositions. Reconcile the inventory against
+Retain prior source and claim IDs and the sources attached to each claim. Add new
+evidence without reassigning the original references. Keep the decision table in the
+review record. For example, two rows can explain a change of lead.
+
+| Claim ID | Source IDs | Evidence | Verdict | Decision | Why |
+| --- | --- | --- | --- | --- | --- |
+| C1 | S1, S2 | The corrected peak preceded the symptom | Contradicted | Omit the overlap claim | The two windows do not coincide |
+| C2 | S2 | Requests ceased after a failed attempt | Confirmed | Headline | Measures the interruption directly |
+
+Reconcile the inventory against
 the actual sources manually. Structural validation cannot discover an unregistered claim
 or verify a reviewer's account of an inspection.
 

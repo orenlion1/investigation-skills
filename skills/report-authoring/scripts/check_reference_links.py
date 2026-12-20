@@ -59,8 +59,12 @@ def main():
                     prior_claims = old_plan.get('claims')
                     if isinstance(prior_claims, dict):
                         for key, claim in prior_claims.items():
-                            if (isinstance(claim, dict) and claim.get('confidence') == 'high'
-                                    and plan['claims'][key].get('confidence') != 'high'):
+                            if not isinstance(claim, dict):
+                                raise ValueError(f'{key}: malformed prior claim')
+                            current = plan['claims'][key]
+                            if set(claim.get('sources', [])) - set(current['sources']):
+                                raise ValueError(f'{key}: retain prior claim sources')
+                            if claim.get('confidence') == 'high' and current.get('confidence') != 'high':
                                 raise ValueError(f'{key}: preserve the original source confidence')
                     prior_inputs = old_plan.get('inputs')
                     if isinstance(prior_inputs, dict):
