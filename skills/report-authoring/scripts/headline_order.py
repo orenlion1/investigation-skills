@@ -96,6 +96,39 @@ def labels(values):
     return isinstance(values, list) and all(isinstance(v, str) and v and v == clean(v) for v in values)
 
 
+DIMENSIONS = {'directness', 'scope', 'timing', 'coverage'}
+
+
+def validate_candidates(finding):
+    """Compare reviewed alternatives for this claim, independent of its heading rank."""
+    candidates = finding.get('candidates')
+    if not isinstance(candidates, list) or not candidates:
+        raise ValueError('score the candidate graphs for each finding')
+    sources = set()
+    selected = []
+    scores = []
+    for item in candidates:
+        if not isinstance(item, dict) or not labels([item.get('source'), item.get('why')]):
+            raise ValueError('each candidate needs an evidence identity and rationale')
+        if item['source'] in sources:
+            raise ValueError('duplicate graph candidate')
+        sources.add(item['source'])
+        marks = item.get('scores')
+        if (not isinstance(marks, dict) or set(marks) != DIMENSIONS
+                or any(type(value) is not int or not 0 <= value <= 2 for value in marks.values())):
+            raise ValueError('score directness, scope, timing and coverage from 0 to 2')
+        captions = item.get('figures')
+        if not labels(captions):
+            raise ValueError('list selected captions or an empty list for supporting evidence')
+        scores.append(sum(marks.values()))
+        selected.extend((caption, scores[-1]) for caption in captions)
+    if [caption for caption, _ in selected] != finding['figures']:
+        raise ValueError('graph selections must cover the finding captions in reading order')
+    ranks = [score for _, score in selected]
+    if ranks[0] != max(scores) or ranks != sorted(ranks, reverse=True):
+        raise ValueError('a stronger graph must lead this finding')
+
+
 def validate_plan(plan):
     if not isinstance(plan, dict) or not isinstance(plan.get('rationale'), str) or not plan['rationale'].strip():
         raise ValueError('opening review and rationale required')
@@ -103,6 +136,8 @@ def validate_plan(plan):
         if plan.get('findings') or plan.get('retained'):
             raise ValueError('headline figures require telemetry review')
         return
+    if not labels([plan.get('review_id')]):
+        raise ValueError('a fresh graph review identity is required')
     findings = plan.get('findings')
     if plan.get('mode') != 'telemetry' or not isinstance(findings, list) or not findings:
         raise ValueError('ranked findings required')
@@ -115,6 +150,7 @@ def validate_plan(plan):
         figures = finding.get('figures')
         if not labels(figures) or not figures:
             raise ValueError('each finding needs a figure')
+        validate_candidates(finding)
         seen.extend(figures)
     if not labels(plan.get('retained')):
         raise ValueError('declare retained captions, including an empty list')

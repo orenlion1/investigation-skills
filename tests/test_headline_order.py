@@ -20,24 +20,36 @@ HISTORY = f'## Historical evidence\n\n![Errors](old.png)\n\n{OLD}.\n'
 ACTIONS = '### Proposed remediation\n\nVerify recovery.\n\n'
 
 
+def candidate(source, figures, directness=2):
+    return dict(source=source, why='Measured at the affected site in both windows.',
+                scores=dict(directness=directness, scope=2, timing=2, coverage=2), figures=figures)
+
+
+def finding(heading, *figures):
+    return dict(heading=heading, figures=list(figures),
+                candidates=[candidate('Site samples', list(figures))])
+
+
 class HeadlineOrder(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
-        self.plan = dict(mode='telemetry', rationale='The new traces separate two windows.',
-                         findings=[dict(heading=LEAD, figures=[GRAPH])], retained=[OLD])
+        self.plan = dict(mode='telemetry', review_id='review-1', rationale='The new traces separate two windows.',
+                         findings=[finding(LEAD, GRAPH)], retained=[OLD])
         self.data = dict(schema='reference-links/v1', reviewed=True, opening=self.plan,
                          references=[dict(id='trace', type='trace', identity='trace', labels=['Evidence'],
                                           source='synthetic', url='https://example.org/record',
                                           provenance='verified')])
 
-    def check(self, *names, passes=True, approved=None):
+    def check(self, *names, passes=True, approved=None, previous=None):
         manifest = self.root / 'review.json'
         manifest.write_text(json.dumps(self.data))
         receipt = self.root / 'coverage.json'
         command = [sys.executable, str(SCRIPTS / 'check_reference_links.py'),
                    '--manifest', str(manifest), '--output', str(receipt)]
+        if previous:
+            command += ['--previous', str(previous)]
         if approved:
             command += ['--approved', str(approved)]
         for name in names:
@@ -50,13 +62,64 @@ class HeadlineOrder(unittest.TestCase):
         if not passes:
             self.assertTrue(report['opening_errors'])
 
+    def test_passing_opening_is_a_baseline_and_can_be_replaced_or_retained(self):
+        path = self.root / 'report.md'
+        path.write_text(INTRO + CURRENT + HISTORY)
+        self.check(path.name)
+        previous = self.root / 'previous.json'
+        (self.root / 'coverage.json').rename(previous)
+        self.check(path.name, passes=False, previous=previous)
+        self.plan.update(review_id='review-2', rationale='Same site plot still best after checking coverage.')
+        self.check(path.name, previous=previous)
+        # The heading and references still pass, but the strongest chart is buried.
+        lead = self.plan['findings'][0]
+        lead['candidates'][0]['scores']['directness'] = 1
+        lead['candidates'].append(candidate('Worker counters', []))
+        self.check(path.name, passes=False, previous=previous)
+        self.assertIn('stronger graph', (self.root / 'coverage.json').read_text())
+        replacement = 'Figure 1. Worker counters'
+        lead['figures'] = [replacement]
+        lead['candidates'][0]['figures'] = []
+        lead['candidates'][1]['figures'] = [replacement]
+        self.plan.update(review_id='review-3', rationale='Direct counters now outrank site traffic.')
+        self.plan['retained'] = ['Figure 2. Site connections', 'Figure 3. Earlier error counts']
+        revised = CURRENT.replace(GRAPH, replacement).replace('new.png', 'workers.png')
+        path.write_text(INTRO + revised + HISTORY.replace(OLD, 'Figure 2. Site connections')
+                        .replace('old.png', 'new.png') + HISTORY.replace('2.', '3.'))
+        self.check(path.name, previous=previous)
+        current = self.root / 'current.json'
+        (self.root / 'coverage.json').rename(current)
+        self.check(path.name, approved=current)
+        self.check(path.name, approved=previous, passes=False)
+        self.assertTrue(json.loads(previous.read_text())['passed'])
+
+    def test_candidate_inventory_is_complete_and_well_formed(self):
+        path = self.root / 'report.md'
+        path.write_text(INTRO + CURRENT + HISTORY)
+        lead = self.plan['findings'][0]
+        item = candidate('Site', [GRAPH])
+        for bad in [[], [item, item], [candidate('Site', [])], [candidate('Site', [GRAPH], True)],
+                    [candidate('Site', [GRAPH], 3)], [dict(item, scores={})], [dict(item, why='')]]:
+            with self.subTest(bad=bad):
+                lead['candidates'] = bad
+                self.check(path.name, passes=False)
+
+    def test_legacy_pass_and_tied_scores_do_not_freeze_the_lead(self):
+        path = self.root / 'report.md'
+        path.write_text(INTRO + CURRENT + HISTORY)
+        previous = self.root / 'legacy.json'
+        previous.write_text(json.dumps(dict(schema='reference-link-coverage/v1', passed=True,
+                                            opening=dict(mode='telemetry', findings=[]))))
+        self.plan['findings'][0]['candidates'].append(candidate('Equivalent site series', []))
+        self.check(path.name, previous=previous)
+
     def test_summary_only_revision_and_lost_history_block_delivery(self):
         path = self.root / 'report.md'
         original = '1. Errors peaked during startup'
         previous = OLD.replace('2.', '1.')
         earlier = f'### {original}\n\n![Errors](old.png)\n\n{previous}.\n\n'
-        self.data['opening'] = dict(mode='telemetry', rationale='Only startup counts available.',
-                                    findings=[dict(heading=original, figures=[previous])], retained=[])
+        self.data['opening'] = dict(mode='telemetry', review_id='review-1', rationale='Only startup counts available.',
+                                    findings=[finding(original, previous)], retained=[])
         path.write_text(INTRO.replace('Timing alone cannot prove cause.', 'Startup spike.') + earlier + ACTIONS)
         self.check(path.name)
         self.data['opening'] = self.plan
@@ -140,6 +203,7 @@ class HeadlineOrder(unittest.TestCase):
 
     def test_valid_links_cannot_override_a_displaced_second_graph(self):
         self.plan['findings'][0]['figures'].append('Figure 2. Worker failures')
+        self.plan['findings'][0]['candidates'].append(candidate('Counter comparison', ['Figure 2. Worker failures']))
         self.plan['retained'] = [OLD.replace('2.', '3.')]
         second = '![Failures](failures.png)\n\nFigure 2. Worker failures.\n\n'
         history = HISTORY.replace('2.', '3.')
@@ -181,7 +245,8 @@ class HeadlineOrder(unittest.TestCase):
         path = self.root / 'report.md'
         mechanism = '2. Queue drained'
         self.plan['findings'][0]['figures'].append('Figure 2. Duration')
-        self.plan['findings'].append(dict(heading=mechanism, figures=['Figure 3. Queue']))
+        self.plan['findings'][0]['candidates'].append(candidate('Counter comparison', ['Figure 2. Duration']))
+        self.plan['findings'].append(finding(mechanism, 'Figure 3. Queue'))
         self.plan['retained'] = []
         duration = '![Duration](time.png)\n\nFigure 2. Duration.\n\n'
         timeline = '### Timeline\n\n| Time | Event |\n| --- | --- |\n| 10 | Peak |\n\n'

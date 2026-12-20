@@ -32,6 +32,13 @@ to prioritize mitigation and locate affected resources. For incident
 diagnosis, lead with the measured symptom and its Timeline when supported. Preserve citations
 and qualifications from the supporting detail. Reassess the ranking on every revision.
 
+**Reopen graph selection before checking layout.** On new evidence, a publication update
+or a request to reconsider the lead, score the individual graphs against each claim, including
+supporting, newly available and live views. Do this even with an unchanged heading, unchanged
+data or a passing opening, link and query check. Record the [fresh comparison](references/reference-completeness.md#review-the-opening)
+and promote stronger graphs. If the choice holds, explain why. A prior pass is a baseline
+only. Never skip reconsideration or use the previous approval to veto a new ranking.
+
 **When explaining or verifying a revised opening, state both failure conditions explicitly.
 Passing link checks cannot override either failure.**
 
