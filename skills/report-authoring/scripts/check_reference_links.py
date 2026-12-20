@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compatibility entry point for the publication-owned reference validator."""
+"""Check investigation opening order and publication-owned reference coverage."""
 import importlib.util
 from pathlib import Path
 
@@ -8,5 +8,72 @@ _spec = importlib.util.spec_from_file_location('publication_reference_runtime', 
 _runtime = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_runtime)
 globals().update({key: value for key, value in vars(_runtime).items() if not key.startswith('_')})
+
+def verify_freshness(receipt, paths):
+    _runtime.verify_freshness(receipt, paths)
+    if receipt.get('passed') is False:
+        raise ValueError('incomplete opening review')
+
+
+def main():
+    import argparse
+    import hashlib
+    import json
+    import sys
+    from headline_order import check, outline, validate_plan
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--manifest', type=Path, required=True)
+    parser.add_argument('--artifact', action='append', type=Path, required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--approved', type=Path, help='passing local receipt for publication checks')
+    args = parser.parse_args()
+    inputs = [args.manifest, *args.artifact]
+    if args.approved:
+        inputs.append(args.approved)
+    if args.output.is_symlink() or args.output.resolve() in {path.resolve() for path in inputs}:
+        parser.error('coverage output must be a separate owned file')
+    try:
+        data = json.loads(args.manifest.read_text())
+        receipt = _runtime.build_receipt(args.artifact, data)
+        plan = data.get('opening')
+        errors = []
+        try:
+            validate_plan(plan)
+            if args.approved:
+                approved = json.loads(args.approved.read_text())
+                if (not isinstance(approved, dict)
+                        or approved.get('schema') != 'reference-link-coverage/v1'
+                        or approved.get('passed') is not True or approved.get('unresolved') != 0
+                        or approved.get('opening_errors') != [] or not approved.get('artifacts')
+                        or approved.get('opening') != plan):
+                    raise ValueError('opening differs from approved local review or approval missing')
+        except ValueError as error:
+            errors.append({'review': str(error)})
+        else:
+            if plan['mode'] == 'telemetry':
+                for path, record in zip(args.artifact, receipt['artifacts']):
+                    raw = _runtime.read_artifact(path)
+                    if hashlib.sha256(raw).hexdigest() != record['sha256']:
+                        raise ValueError('artifact changed during opening review')
+                    events = outline(raw, path.suffix.lower())
+                    try:
+                        check(events, plan)
+                    except ValueError as error:
+                        errors.append({'artifact': path.name, 'error': str(error)})
+        receipt.update(opening=plan, opening_errors=errors, passed=not (errors or receipt['unresolved']))
+        _runtime.write_receipt(args.output, receipt)
+        print(f"{receipt['unresolved']} unresolved references, {len(errors)} opening errors")
+        return int(not receipt['passed'])
+    except (ValueError, OSError, ImportError, KeyError, RuntimeError) as error:
+        try:
+            _runtime.write_receipt(args.output, {'status': 'unavailable', 'passed': False,
+                                                'unresolved': None})
+        except OSError:
+            pass
+        print(f'Validation unavailable ({type(error).__name__}).', file=sys.stderr)
+        return 2
+
+
 if __name__ == '__main__':
-    raise SystemExit(_runtime.main())
+    raise SystemExit(main())

@@ -1,0 +1,192 @@
+"""Compare visible report structure with an independently reviewed evidence ranking."""
+from html.parser import HTMLParser
+import re
+
+
+def clean(text):
+    return ' '.join(text.split())
+
+
+class Outline(HTMLParser):
+    """Collect headings, text blocks and visual positions, ignoring examples and metadata."""
+    void = set('area base br col embed hr img input link meta param source track wbr'.split())
+    blocks = set('h1 h2 h3 h4 h5 h6 p div section li figcaption figure article main table nav'.split())
+
+    def __init__(self):
+        super().__init__()
+        self.events = []
+        self.buffer = []
+        self.kind = 'text'
+        self.skip = 0
+
+    def flush(self):
+        text = clean(''.join(self.buffer))
+        if text:
+            self.events.append((self.kind, text))
+        self.kind = 'text'
+        self.buffer.clear()
+
+    def handle_data(self, data):
+        if not self.skip:
+            self.buffer.append(data)
+
+    def handle_starttag(self, tag, attrs):
+        attr = dict(attrs)
+        style = re.sub(r'\s+', '', attr.get('style') or '').lower()
+        hidden = ('hidden' in attr or 'display:none' in style or 'visibility:hidden' in style
+                  or tag in ('head', 'script', 'style', 'pre', 'template', 'details', 'noscript'))
+        if self.skip or hidden:
+            self.skip += tag not in self.void
+            return
+        if tag == 'br':
+            self.buffer.append(' ')
+        if tag in self.blocks:
+            self.flush()
+            self.kind = tag
+        classes = (attr.get('class') or '').split()
+        if tag == 'nav' or attr.get('role') == 'navigation' or 'report-section-menu' in classes:
+            self.events.append(('nav', ''))
+        if tag == 'table':
+            self.events.append(('table', ''))
+        if (tag == 'img' and (attr.get('src') or '').strip()) or tag in ('svg', 'canvas'):
+            self.flush()
+            self.events.append(('graphic', ''))
+            if tag != 'img':
+                self.skip = 1
+
+    def handle_endtag(self, tag):
+        if self.skip:
+            self.skip -= tag not in self.void
+        elif tag in self.blocks:
+            self.flush()
+
+
+def pdf_outline(raw):
+    """Use page geometry, not text-stream order. Leave visual identity to render review."""
+    import pymupdf
+    events = []
+    with pymupdf.open(stream=raw, filetype='pdf') as document:
+        for page in document:
+            blocks = [(y, x, 'pdf', clean(text))
+                      for x, y, _, _, text, *_ in page.get_text('blocks') if clean(text)]
+            rectangles = [image['bbox'] for image in page.get_image_info()]
+            rectangles.extend(page.cluster_drawings())
+            for x, y, right, bottom in rectangles:
+                if right - x >= 24 and bottom - y >= 24:
+                    blocks.append((y, x, 'graphic', ''))
+            events.extend((kind, text) for _, _, kind, text in sorted(blocks))
+    return events
+
+
+def outline(raw, suffix):
+    if suffix == '.pdf':
+        return pdf_outline(raw)
+    text = raw.decode('utf-8')
+    if suffix == '.md':
+        from markdown_it import MarkdownIt
+        text = MarkdownIt('commonmark').enable('table').render(text)
+    parser = Outline()
+    parser.feed(text)
+    parser.close()
+    parser.flush()
+    return parser.events
+
+
+def labels(values):
+    return isinstance(values, list) and all(isinstance(v, str) and v and v == clean(v) for v in values)
+
+
+def validate_plan(plan):
+    if not isinstance(plan, dict) or not isinstance(plan.get('rationale'), str) or not plan['rationale'].strip():
+        raise ValueError('opening review and rationale required')
+    if plan.get('mode') in ('source-only', 'exposure', 'telemetry-unavailable'):
+        if plan.get('findings') or plan.get('retained'):
+            raise ValueError('headline figures require telemetry review')
+        return
+    findings = plan.get('findings')
+    if plan.get('mode') != 'telemetry' or not isinstance(findings, list) or not findings:
+        raise ValueError('ranked findings required')
+    seen = []
+    for rank, finding in enumerate(findings, 1):
+        if not isinstance(finding, dict) or not labels([finding.get('heading')]):
+            raise ValueError('finding heading required')
+        if not finding['heading'].startswith(f'{rank}. '):
+            raise ValueError('finding rank mismatch')
+        figures = finding.get('figures')
+        if not labels(figures) or not figures:
+            raise ValueError('each finding needs a figure')
+        seen.extend(figures)
+    if not labels(plan.get('retained')):
+        raise ValueError('declare retained captions, including an empty list')
+    for number, label in enumerate(seen, 1):
+        if not label.startswith(f'Figure {number}. '):
+            raise ValueError('figure numbering must follow reading order')
+    # Supporting figures may occur between the displaced charts.
+    last = len(seen)
+    for label in plan['retained']:
+        match = re.match(r'Figure ([1-9][0-9]*)\. ', label)
+        if not match or int(match[1]) <= last:
+            raise ValueError('retained figures must follow headline figures in reading order')
+        last = int(match[1])
+
+
+def check(events, plan):
+    """Require the opening in reading order, before any menu, action or detail."""
+    if plan['mode'] != 'telemetry':
+        return
+    pos = 0
+
+    def current():
+        return events[pos] if pos < len(events) else ('end', '')
+
+    def expect(kinds, label, *, prefix=False):
+        nonlocal pos
+        kind, text = current()
+        matches = text == label or (prefix and text.startswith(label) and
+                                    text[len(label)] in ' .,;:–—([')
+        if kind not in kinds or not matches:
+            raise ValueError(f'expected {label or "graphic"} at block {pos + 1}')
+        pos += 1
+
+    def figure(caption):
+        # HTML permits a figcaption on either side of its graphic.
+        leading = current()[0] == 'figcaption'
+        if leading:
+            expect({'figcaption'}, caption, prefix=True)
+        expect({'graphic'}, '')
+        if not leading:
+            expect({'figcaption', 'p', 'pdf'}, caption, prefix=True)
+
+    def interruption(text):
+        return text.casefold().startswith(('in this report', 'table of contents', 'contents',
+                                           'proposed remediation', 'supporting detail', 'figure '))
+
+    # Allow only title, metadata and current status ahead of the opening.
+    while pos < 3 and current()[0] in ('p', 'text', 'pdf', 'h1') and current()[1] != 'Key findings':
+        if interruption(current()[1]):
+            raise ValueError('navigation or detail precedes key findings')
+        pos += 1
+    expect({'h2', 'pdf'}, 'Key findings')
+    expect({'p', 'pdf'}, 'Bottom line.', prefix=True)
+    for i, finding in enumerate(plan['findings']):
+        if i == 1 and current()[1] in ('Timeline', 'Incident timeline'):
+            pos += 1
+            while current()[0] in ('table', 'text', 'p', 'pdf') and current()[1] != finding['heading']:
+                if interruption(current()[1]):
+                    raise ValueError('opening interrupted after timeline')
+                pos += 1
+        expect({'h3', 'pdf'}, finding['heading'])
+        kind, text = current()
+        if kind in ('p', 'pdf') and not interruption(text):
+            pos += 1  # optional comparison line
+        for caption in finding['figures']:
+            figure(caption)
+
+    for caption in plan['retained']:
+        while pos < len(events) and not current()[1].startswith(caption):
+            pos += 1
+        if pos == len(events):
+            raise ValueError(f'missing historical caption {caption}')
+        if events[pos - 1][0] == 'graphic':
+            pos -= 1
+        figure(caption)

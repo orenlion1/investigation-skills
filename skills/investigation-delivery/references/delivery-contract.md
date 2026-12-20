@@ -106,6 +106,11 @@ every selected output, with format-specific reference and visual checks. Disable
 no renderer, dependency, attachment, preview, download card or format-only check. Preserve older
 files as historical outside the current inventory; never infer freshness from a filename.
 Resolve only produced formats through Workflow Artifact Naming and read the outputs back.
+Run [Report Authoring’s combined check](../../report-authoring/references/reference-completeness.md#review-the-opening)
+on the selected final bytes, including both themes when delivered separately. Require a fresh
+passing receipt and inspect the rendered opening in each format. Block delivery if older evidence,
+navigation, remediation or detail displaces a ranked finding or separates it from its graphs.
+Verify graph identity, visibility, caption links and the first-fifth measurement visually.
 
 Later authorized publication consumes the frozen settings and same-source inventory; it does not
 refresh the investigation, timer or accounting cutoff. Reconcile task/report setting conflicts
