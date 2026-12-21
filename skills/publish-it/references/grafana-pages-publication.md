@@ -17,7 +17,7 @@ same saved artifacts and evidence cutoff as the other Publish It destinations.
   workflow. Use the host's Grafana CLI setup procedure if supplied.
 - Read the folder or existing page in the Pages catalog and inspect current effective sharing.
   The publisher's access alone does not establish the audience. For an update, resolve the stable
-  page ID, existing title, folder or unlisted state, and current revision before pulling.
+  page ID, existing title, category, folder or unlisted state, and current revision before pulling.
 - A new page in a catalog without a specified folder is unlisted with organization link sharing.
   For a specified folder, verify that its inherited view permission covers the organization
   before publishing there. If inheritance is restrictive or unverifiable, request an authorized
@@ -86,14 +86,17 @@ build using the selected themes and representative viewport widths. Check the pa
 timeline, figures, captions and evidence sections. A timeout, incomplete upload or failed build
 requires reconciliation and a successful read-back before publication.
 
-Use the exact verified draft and explicit context for the relevant publish command:
+Use the **Investigation** catalog category (`investigation`) for a new Page unless the user
+selects another category. Pass the selected value with `--category` for either new placement.
+For an existing Page, keep its current category unless the user explicitly requests a change.
+Use the exact verified draft and explicit context for the relevant publish command.
 
 ```sh
 # New page. Authenticated organization members open it by link.
-gcx pages drafts publish --context "$context" --dir "$project" --unlisted --link-sharing --category report
+gcx pages drafts publish --context "$context" --dir "$project" --unlisted --link-sharing --category investigation
 
 # New page in the authorized folder, after verifying its inherited organization access.
-gcx pages drafts publish --context "$context" --dir "$project" --folder "$folder_uid" --category report
+gcx pages drafts publish --context "$context" --dir "$project" --folder "$folder_uid" --category investigation
 
 # Update the same Page pulled earlier, after reconciling its current published revision.
 gcx pages drafts publish --context "$context" --dir "$project"
@@ -108,14 +111,15 @@ permissions.
 ## Verify the hosted result
 
 Read the exact page and its revision back from the published catalog and open its stable URL.
+Verify the recorded catalog category against the selected or preserved value.
 Check the rendered content, charts and captions, navigation and required references on the
 published revision. Verify access in the saved Share dialog or confirmed folder permissions.
 For link sharing, verify the organization-only scope and any expiry. Where a separate authorized
 viewer session is available, use it to check view access without relying on publisher privileges.
 A catalog entry marked unlisted alone is insufficient evidence for organization access.
 
-Record the URL, page ID, published version or revision, folder or unlisted placement, verified
-audience, expiry if present, and content checks. Reconcile ambiguous create or publish results
+Record the URL, page ID, published version or revision, category, folder or unlisted placement,
+verified audience, expiry if present, and content checks. Reconcile ambiguous create or publish results
 using hosted identity and release history before retrying. If the required audience, revision or
 render cannot be verified, report the result as incomplete and retain the existing page identity.
 
