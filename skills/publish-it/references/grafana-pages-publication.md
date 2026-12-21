@@ -52,6 +52,30 @@ Keep saved figures available even when a viewer cannot query the data source.
 Validate the composed HTML, reader-accessible archive references and anchors against the
 reviewed inventory. Read back the exact built revision before releasing it.
 
+## Add heading permalinks
+
+Use a stable, unique DOM id for each linkable heading. Preserve existing published ids when
+headings are renamed or reordered. Reserve those ids before assigning any new ones. For new
+headings, use readable slugs and deterministic suffixes for collisions, including headings
+with the same title. Keep a mapping from source fragments to rendered ids and update the
+table of contents and internal links together.
+
+Add a real heading permalink beside the heading with an accessible name such as “Link to Next
+steps”. Its href is the canonical published Page URL with `section=<heading-id>` set using
+`URLSearchParams`. Preserve relevant viewer state from the hosted URL and use a URL that works
+outside the Page iframe. In a new project, resolve the published identity from the supported
+host context when available, then verify the final canonical URL after first publication.
+In an SDK project, use `grafana.navigate({ kind: 'page', id: pageId, section: headingId })` for
+ordinary in-page activation and scroll to the matching heading. Preserve the anchor's native
+behavior for copying the link and opening it in another tab. Allow for the sticky header so it
+does not cover the heading. Follow the installed SDK guidance for host navigation and readiness.
+
+Before publishing, check that each permalink and table-of-contents link maps to exactly one
+rendered heading and opens it in the preview. After publishing, open a copied section link
+directly in a fresh viewer tab, including a repeated-title heading when present. Verify the
+correct heading is visible and the URL remains on the intended Page. Record the checked URLs
+and any unavailable browser or viewer checks against the exact revision.
+
 ## Publish the verified build
 
 Push using `gcx pages drafts push` in the verified context. Read back the resulting build identity

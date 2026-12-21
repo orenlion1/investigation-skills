@@ -84,7 +84,9 @@ class DistributionTests(unittest.TestCase):
 
     def test_standalone_publication_and_provider_contracts_have_no_mandatory_siblings(self):
         publication = (ROOT / 'skills/publish-it/SKILL.md').read_text()
-        self.assertIn('A Publish It request authorizes page publication only.', publication)
+        self.assertIn('A Publish It request authorizes publication to the selected destination only.', publication)
+        self.assertIn('Select a Notebook only when explicitly', publication)
+        self.assertIn('storage run, upload investigation files as attachments', publication)
         self.assertIn('verified existing', publication)
         self.assertIn('[check_reference_links.py](scripts/check_reference_links.py)', publication)
         for old in ('Read effective settings and legacy-input validation through Profile Manager',

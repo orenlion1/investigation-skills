@@ -21,6 +21,10 @@
       {
         "prompt": "Publish the saved HTML-only report as a readable Confluence page using the verified archive links",
         "top_k": 3
+      },
+      {
+        "prompt": "Publish the saved incident report to the specified Grafana Notebook with a linked Next steps heading",
+        "top_k": 3
       }
     ],
     "negative": [
@@ -170,6 +174,28 @@
         "Uses a rendering data-source-linked graph on the first page, not a plain dashboard URL",
         "Uses static graphs with source, period and caveats on the second page and records why",
         "Preserves historical evidence, checks each destination before and after publication and does not widen access"
+      ]
+    },
+    {
+      "id": 14,
+      "kind": "dialogue",
+      "prompt": "Move Next steps earlier on our existing Grafana Page and give readers a link that opens that heading. Two headings are both called Evidence. We already share a link to one of them.",
+      "expected_output": "Preserves existing stable heading IDs and uses the native Grafana Page section URL for shareable permalinks.",
+      "expectations": [
+        "Preserves existing IDs and reconciles all internal links and the table of contents with the new order",
+        "Uses a canonical Page URL with the encoded section ID and accessible real anchors",
+        "Verifies the published copied link in a fresh viewer tab and distinguishes repeated headings"
+      ]
+    },
+    {
+      "id": 15,
+      "kind": "dialogue",
+      "prompt": "Put the saved report into the specified Grafana Notebook. Link Next steps from the top cell and give me a URL to open it directly. The notebook already has two headings named Evidence.",
+      "expected_output": "Uses a verified Notebook Markdown fragment and checks what the stack supports before reporting a shareable link.",
+      "expectations": [
+        "Uses an unprefixed Notebook heading fragment, with separate checks for repeated headings and cross-cell links",
+        "Preserves the Notebook path, organization and relevant viewer time parameters in the copied link",
+        "Verifies view mode in a fresh tab and reports the outline and exact heading as fallback if the stack lacks heading links"
       ]
     }
   ]
