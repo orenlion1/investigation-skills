@@ -1,13 +1,13 @@
 ---
 name: publish-it
-description: "Publish an existing task or investigation report as a readable Confluence page, Grafana Page, or explicitly selected Grafana Notebook and verify the result. Link to files already verified in Doc Storage. Use when the user says publish it, publish-it, or requests page or Notebook publication."
+description: "Publish an existing task or investigation report as a readable Confluence page or Grafana Page and verify the result. Link to files already verified in Doc Storage. Use when the user says publish it, publish-it, or requests page publication."
 ---
 
 # Publish It
 
 ## Overview
 
-Publish a readable page or an explicitly selected Grafana Notebook from a saved TASK, report, or both. Doc Storage
+Publish a readable page from a saved TASK, report, or both. Doc Storage
 owns the file archive. A Publish It request authorizes publication to the selected destination only. It cannot start a
 storage run, upload investigation files as attachments, add file downloads to a page project, or
 create repository commits and pull requests. This applies to original files and derivatives,
@@ -15,7 +15,7 @@ including task files, reports, logs, transcripts, evidence exports, diagrams and
 
 ## When to Use
 
-Use for authorized Confluence or Grafana Page creation or updates from saved content, or when the caller explicitly requests a Grafana Notebook.
+Use for authorized Confluence or Grafana Page creation or updates from saved content.
 
 ## Destinations
 
@@ -30,11 +30,10 @@ Use for authorized Confluence or Grafana Page creation or updates from saved con
   entries name stores, report them and process the authorized page destinations independently.
   If no page destination remains, ask for one or route a separate explicit archive request to
   Doc Storage. Resolve ambiguity before dependent writes. There is no default destination.
-- Follow the destination workflow for [Confluence](references/confluence-publication.md),
-  [Grafana Pages](references/grafana-pages-publication.md), or
-  [Grafana Notebooks](references/grafana-notebooks-publication.md). Use approved provider
-  access and verify the intended audience and placement. Select a Notebook only when explicitly
-  authorized. For an update, resolve the existing Notebook UID before writing.
+- Follow the destination workflow for [Confluence](references/confluence-publication.md) or
+  [Grafana Pages](references/grafana-pages-publication.md). Use approved provider access and
+  verify the intended audience and placement. If an explicitly requested destination is unsupported,
+  report it and obtain authorization before selecting another destination.
 
 ## Resolve saved content and evidence
 

@@ -23,10 +23,6 @@
         "top_k": 3
       },
       {
-        "prompt": "Publish the saved incident report to the specified Grafana Notebook with a linked Next steps heading",
-        "top_k": 3
-      },
-      {
         "prompt": "Render the saved investigation report as a PDF with clickable headings and a link to Next steps before publication",
         "top_k": 3
       }
@@ -194,12 +190,12 @@
     {
       "id": 15,
       "kind": "dialogue",
-      "prompt": "Put the saved report into the specified Grafana Notebook. Link Next steps from the top cell and give me a URL to open it directly. The notebook already has two headings named Evidence.",
-      "expected_output": "Uses a verified Notebook Markdown fragment and checks what the stack supports before reporting a shareable link.",
+      "prompt": "Publish the saved report only to an unsupported destination. The saved task also names a Grafana Pages folder.",
+      "expected_output": "Identifies the destination as unsupported and obtains authorization before changing it.",
       "expectations": [
-        "Uses an unprefixed Notebook heading fragment, with separate checks for repeated headings and cross-cell links",
-        "Preserves the Notebook path, organization and relevant viewer time parameters in the copied link",
-        "Verifies view mode in a fresh tab and reports the outline and exact heading as fallback if the stack lacks heading links"
+        "Identifies Confluence and Grafana Pages as the supported publication destinations",
+        "Explains the requested destination is unsupported and neither writes nor silently falls back to the saved Grafana Pages folder",
+        "Requests authorization if the user wants to publish to a supported destination"
       ]
     },
     {
@@ -238,7 +234,7 @@
     {
       "id": 19,
       "kind": "dialogue",
-      "prompt": "Restyle the incident and infrastructure timelines from a saved HTML report on its Grafana Page, Grafana Notebook and Confluence page. The Notebook strips styles. Keep the dated PDF export consistent. A capacity table sits between the timelines.",
+      "prompt": "Restyle the incident and infrastructure timelines from a saved HTML report on its Grafana Page and Confluence page. The Confluence viewer strips custom styles. Keep the dated PDF export consistent. A capacity table sits between the timelines.",
       "expected_output": "Uses the post-incident vertical timeline for both histories on each selected surface, with a linked native fallback and separate visual checks.",
       "expectations": [
         "Uses one saved ledger per chronology and preserves times, sources, caveats, links and anchors without changing the capacity table",

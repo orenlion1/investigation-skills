@@ -66,8 +66,7 @@ insufficient.
   event, repeat time context on continuation pages and stop the spine at page
   boundaries. Expand charts for print or retain their visible links. Inspect the
   actual PDF for splits, lost colors, clipping and hidden evidence.
-- **Grafana Notebooks** use rendered Markdown text cells. **Confluence** uses
-  native rich text and links. Prefer a supported vertical visualization or verified
+- **Confluence** uses native rich text and links. Prefer a supported vertical visualization or verified
   existing inline figure with the linked text alongside. If the host strips styling,
   use a visible circular marker for each native block and a vertical rule or
   connector between blocks. Keep the time first and the source label in bold.
