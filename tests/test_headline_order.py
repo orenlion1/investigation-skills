@@ -277,6 +277,14 @@ class HeadlineOrder(unittest.TestCase):
         self.check('light.html', page.name, passes=False)
         self.check(page.name, passes=False)
 
+    def test_compact_markdown_contents_do_not_replace_the_opening(self):
+        report = self.root / 'report.md'
+        content = INTRO.replace('## Key findings', '**In this report**\n\n'
+                                '[Key findings](#key-findings) · [Historical evidence](#historical-evidence)\n\n'
+                                '## Key findings')
+        report.write_text(content + CURRENT + HISTORY)
+        self.check(report.name)
+
     def test_navigation_links_hidden_images_and_unrelated_graphs_cannot_stand_in(self):
         for change in ['<nav>Contents</nav>\n\n' + CURRENT,
                        CURRENT.replace('![Connections]', 'Table of contents\n\n![Connections]'),

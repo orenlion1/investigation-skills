@@ -17,8 +17,9 @@ report hashing, Doc Storage, or any hosted publication that depends on the PDF.
 python3 render_anchored_pdf.py report.html report.pdf --browser /path/to/chromium
 ```
 
-The browser generates clickable PDF bookmarks for the headings and preserves authored internal
-fragment links. The helper checks bookmark titles and order, in-document link destinations and
+The browser generates clickable PDF bookmarks for the headings and preserves internal
+fragment links. Ensure the print layout expands the contents and report sections, exposes their links, and makes each
+remediation permalink lands on the exact ranked row. The helper checks bookmark titles and order, in-document link destinations and
 valid target pages before writing a new PDF. It keeps the HTML source intact. If the browser
 cannot preserve navigation, correct the print source or renderer and rerender before delivery.
 Inspect the final PDF in a viewer and click a representative bookmark and cross-page link.

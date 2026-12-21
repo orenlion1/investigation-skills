@@ -30,6 +30,20 @@ STYLESHEETS = {
     '175d975b5e802b0a96fa9f32e590c99920f86c1ef371065c788da2d011a54e0b',
     'b423f207a4c4f28bc634d65e401b99041fcb55f1468217e1544f5a865cc9f49e',
     '9e6f019e59e00756519a5040a529e422c1f7d9e7a211553a96a268694e65d151',
+    # Compact contents and remediation permalinks.
+    '04779cbde7a266843352595292e54240528ea0fa73959379fc788bd3ec67dfae',
+    '82179dad77e58080f42518bf114f9b6f5ec5c102b9bf9fd3fc72c498e43fcf60',
+    'c5904bbb551649b4b68ffa29e3c9388d1480d909471e21a222999be9cb64d776',
+    '16d7bfd448529e1f484f51af70526ffbd053997250298067eb96135994a08a4f',
+    'cc60440d8dedad3f4e98b77bb8678b759d17737c41d6e8ca4b0637413ce740ea',
+    '665f76faf42112a1d1780f5a7dbd45de61c1da617a99783d34491495d912edc0',
+    # Independently collapsible report sections, expanded for print.
+    '24ae85f557f45cbc4e7e1123b8f6e3c67cfe4cd9d82435c130efea07123acdeb',
+    '84a34203cd822044e7a22436487196aac2bc965e41fcd7b0efe7af2a9abf3b29',
+    '16ec510993465c22e0f92e817839a3b498f72796188521149adb468b4452bd6a',
+    '6a10dbadf947e700d4b5b4ac426bcfbd0963c67ee18ad92deb5d78c58d713818',
+    'baebc63db75c2a68f1a366bc3b8293cfa3897bd7c811adf3c35dd77cc2d52808',
+    '638de9d5dcfd0c452064b9e4bfa6c5c9170c2baedadbef6d4aa9a13e6a77ee2d',
 }
 
 MAX_SOURCE_BYTES = 32 * 1024 * 1024
@@ -39,11 +53,11 @@ MAX_IMAGE_BYTES = 20 * 1024 * 1024
 # Deliberately limited to semantic report markup and embedded raster pictures.
 REPORT_TAGS = set(('html head meta title style body main h1 h2 h3 h4 h5 h6 p a '
                    'strong em s del code pre blockquote ul ol li table caption thead tbody '
-                   'tr th td colgroup col div picture source img details summary br hr').split())
+                   'tr th td colgroup col div nav picture source img details summary br hr').split())
 GLOBAL_ATTRIBUTES = {'id', 'class', 'title', 'lang'}
 TAG_ATTRIBUTES = {
     'html': {'data-theme'}, 'meta': {'charset', 'name', 'content'},
-    'a': {'href', 'name'}, 'ol': {'start'}, 'col': {'style'},
+    'a': {'href', 'name', 'aria-label'}, 'nav': {'aria-label'}, 'details': {'open'}, 'ol': {'start'}, 'col': {'style'},
     'th': {'style', 'colspan', 'rowspan'}, 'td': {'style', 'colspan', 'rowspan'},
     'img': {'src', 'alt', 'width', 'height', 'loading'},
     'source': {'media', 'srcset', 'type'},

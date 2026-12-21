@@ -8,8 +8,15 @@ supporting detail a reader can reach by link.
 
 Use **Telemetry first** by default for incident diagnosis. For a CVE or other
 affected-resource investigation, follow the [exposure report flow](#affected-resource-inventories).
-Keep the title first and reserve navigation and process history for the supporting detail.
-Use the same reading order in every selected format.
+Keep the title first. Put **In this report** after the title and metadata, with any material
+current-status line above it, and before
+Key Findings. Link Key Findings and Next Steps directly. Put supporting links into a short
+secondary list for Markdown or a vertical disclosure where the destination supports it.
+Let readers collapse the whole contents block in interactive views and start it open.
+Make each main section independently collapsible. Start Key Findings and Next Steps open
+and supporting sections closed. Use the same collapsed control for every section.
+Keep deep links usable when a section is closed.
+Use the same section order in every selected format and keep process history in supporting detail.
 
 Before drafting or revising, rank candidate findings across sources, including explanations
 absent from the current report. Attribute source confidence separately from verified findings.
@@ -27,8 +34,9 @@ When the lead changes, move its measured finding, comparison, graphs, captions, 
 citations together. Move displaced observations below the current findings with their
 original windows and corrected links. Check for a stale lead in every rendered output.
 
-1. **Title, metadata line and current-status line.** Use the incident title alone in the report
-   title and first heading. Put the incident ID and its link in the metadata or status line.
+1. **Title and metadata.** Use the incident title alone in the report title and first heading.
+   Put the incident ID and its link in metadata or evidence. Add a current-status line only
+   when it changes what the reader should do. Leave dated status updates in their timeline.
    Preserve existing heading IDs on editorial revisions. [Token Usage](../../token-usage/SKILL.md)
    owns the metadata line.
 2. **`## Key findings`, starting with a `**Bottom line.**` paragraph.** State what happened,
@@ -50,7 +58,11 @@ original windows and corrected links. Check for a stale lead in every rendered o
    rows. Keep the
    heading when there are no proposals and state the status. Use `next-steps` for a new
    section ID. When consolidating existing sections, preserve the current Next Steps ID
-   and keep the retired remediation ID on the ranked table where supported.
+   and keep the retired remediation ID on the ranked table where supported. Assign every row a
+   stable action-based `remediation-<action>` ID. In Markdown put an empty anchor in the first cell,
+   and use an ordinary link to that ID if readers receive the Markdown directly. Keep the ID when
+   you edit the wording or reprioritize or reorder the row. Verify each selected output lands on
+   the intended action.
 6. **`### What the evidence shows` table** with the columns `Question`, `What the evidence
    shows` and `Status`. `Status` uses the evidence labels from the skill entrypoint (verified,
    observed, supported, candidate, unverified) and names the limit that applies.
@@ -194,8 +206,11 @@ in the continuation record. Retain intervention markers on relevant graphs.
 
 - **Keep prose decision-focused.** Give each paragraph or bullet a job: state a finding,
   explain its impact or uncertainty, specify an action or verification step, or point to
-  evidence. Trim repeated summaries, filler transitions and detail already available
-  through a link. Keep the scope, qualifications and citations readers need to act.
+  evidence. Before rendering, remove dated status lines already covered by the timeline,
+  statements that repeat a heading, chart, caption or table, and routine process narration.
+  Move required report metadata to its designated line. Keep decision-relevant status,
+  scope, qualifications, actions, citations and text alternatives. When removing a repeated
+  claim, retain its evidence link with the surviving claim.
 - **Nothing new in the opening.** Every sentence and table row restates a finding or proposal
   recorded in the detail, with the same evidence identifiers and the same qualification. A
   candidate stays a candidate; a correlation stays a correlation.
@@ -238,7 +253,7 @@ for the corresponding section order in a CVE or affected-resource report.
 
 <metadata line>
 
-Current status: <one line>
+<optional current status, when it affects a decision>
 
 ## Key findings
 
@@ -267,8 +282,8 @@ Current status: <one line>
 
 | Remediation | What it addresses | Status |
 |---|---|---|
-| **P0 · <owner> applies the stopgap** | <symptom> | Observed once [E2](…) |
-| **P1 · <owner> tests the fix** | Candidate cause: <cause> | Proposed, pending <gate> [E3](…) |
+| <a id="remediation-apply-stopgap"></a> **P0 · <owner> applies the stopgap** | <symptom> | Observed once [E2](…) |
+| <a id="remediation-test-fix"></a> **P1 · <owner> tests the fix** | Candidate cause: <cause> | Proposed, pending <gate> [E3](…) |
 
 <current production change status>
 

@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "79cf89f5cb27f56c885cf91c31c66424f0d1fb3a",
+  "commit": "1d293743b2ff82ffcb4467fc3fb0d966e762a1ad",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -140,7 +140,7 @@
     },
     "skills/publish-it/SKILL.md": {
       "mode": 420,
-      "sha256": "a2286c3aef70c06dce2fbcac21c7185e876bb1f6049105f999ae2969e265bcea"
+      "sha256": "8225a7ef8d172ebb8f651b0f5424bc1ec4f1ba638fb5a83c1df25f226d24bfeb"
     },
     "skills/publish-it/assets/timeline.css": {
       "mode": 420,
@@ -156,7 +156,7 @@
     },
     "skills/publish-it/references/grafana-pages-publication.md": {
       "mode": 420,
-      "sha256": "73c13bad03dd37b14285d1b1c196a1353aec1e9e21c83bfaec548a799bb86b88"
+      "sha256": "ae8b76f6bbd8df220aee3f6ae471588774a687f28922ac015ef2d641a493d34b"
     },
     "skills/publish-it/references/graph-coverage.md": {
       "mode": 420,
@@ -168,7 +168,7 @@
     },
     "skills/publish-it/references/pdf-anchoring.md": {
       "mode": 420,
-      "sha256": "e89cbeefa35b29b6ec12a78e5915b2c6c84bf171ec0763286b17906d83920a91"
+      "sha256": "6423333e66d822cca10bf9906a153aaf3cf844d8aeecf5f46eb463af721b80d8"
     },
     "skills/publish-it/references/repository-publication.md": {
       "mode": 420,
@@ -192,7 +192,7 @@
     },
     "skills/publish-it/scripts/package_confluence_html.py": {
       "mode": 420,
-      "sha256": "c7b85c08bb88b73fc763932ebb02e537042a1d3ef16792442c379c4715a34969"
+      "sha256": "21745f52d6c3bff88fd66b8a88b7dc709109ec4250ba1dde45e8b5ecefef19fa"
     },
     "skills/publish-it/scripts/render_anchored_pdf.py": {
       "mode": 420,
@@ -348,5 +348,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.27"
+  "version": "0.1.30"
 }

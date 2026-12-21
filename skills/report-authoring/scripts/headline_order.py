@@ -33,8 +33,12 @@ class Outline(HTMLParser):
     def handle_starttag(self, tag, attrs):
         attr = dict(attrs)
         style = re.sub(r'\s+', '', attr.get('style') or '').lower()
+        classes = set((attr.get('class') or '').split())
+        report_disclosure = classes & {'report-content-section', 'report-disclosure'}
         hidden = ('hidden' in attr or 'display:none' in style or 'visibility:hidden' in style
-                  or tag in ('head', 'script', 'style', 'pre', 'template', 'details', 'noscript'))
+                  or 'report-section-menu' in classes
+                  or (tag == 'details' and not report_disclosure)
+                  or tag in ('head', 'script', 'style', 'pre', 'template', 'noscript'))
         if self.skip or hidden:
             self.skip += tag not in self.void
             return
@@ -43,8 +47,7 @@ class Outline(HTMLParser):
         if tag in self.blocks:
             self.flush()
             self.kind = tag
-        classes = (attr.get('class') or '').split()
-        if tag == 'nav' or attr.get('role') == 'navigation' or 'report-section-menu' in classes:
+        if tag == 'nav' or attr.get('role') == 'navigation':
             self.events.append(('nav', ''))
         if tag == 'table':
             self.events.append(('table', ''))
@@ -64,13 +67,31 @@ class Outline(HTMLParser):
 
 
 def pdf_outline(raw):
-    """Use page geometry, not text-stream order. Leave visual identity to render review."""
+    """Use page geometry and named destinations to distinguish printed contents from findings."""
     import pymupdf
+
     events = []
+    in_contents = False
+    before_findings = True
     with pymupdf.open(stream=raw, filetype='pdf') as document:
         for page in document:
-            blocks = [(y, x, 'pdf', clean(text))
-                      for x, y, _, _, text, *_ in page.get_text('blocks') if clean(text)]
+            links = [link['from'] for link in page.get_links() if link['kind'] == pymupdf.LINK_NAMED]
+            blocks = []
+            for x, y, right, bottom, text, *_ in sorted(page.get_text('blocks'), key=lambda row: (row[1], row[0])):
+                text = clean(text)
+                if not text:
+                    continue
+                if before_findings and text == 'In this report':
+                    in_contents = True
+                    continue
+                if in_contents:
+                    region = pymupdf.Rect(x, y, right, bottom)
+                    if text == 'Supporting sections' or any(region.intersects(link) for link in links):
+                        continue
+                    in_contents = False
+                if text == 'Key findings':
+                    before_findings = False
+                blocks.append((y, x, 'pdf', text))
             rectangles = [image['bbox'] for image in page.get_image_info()]
             rectangles.extend(page.cluster_drawings())
             for x, y, right, bottom in rectangles:
@@ -86,7 +107,18 @@ def outline(raw, suffix):
     text = raw.decode('utf-8')
     if suffix == '.md':
         from markdown_it import MarkdownIt
-        text = MarkdownIt('commonmark').enable('table').render(text)
+        markdown = MarkdownIt('commonmark').enable('table')
+        tokens = markdown.parse(text)
+        for index in range(len(tokens) - 5):
+            label, links = tokens[index + 1], tokens[index + 4]
+            if (tokens[index].type == 'paragraph_open' and tokens[index].level == 0
+                    and tokens[index + 3].type == 'paragraph_open'
+                    and label.content == '**In this report**'
+                    and any(part.type == 'link_open' and (part.attrGet('href') or '').startswith('#')
+                            for part in links.children or [])):
+                del tokens[index:index + 6]
+                break
+        text = markdown.renderer.render(tokens, markdown.options, {})
     parser = Outline()
     parser.feed(text)
     parser.close()

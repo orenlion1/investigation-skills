@@ -54,7 +54,29 @@ reviewed inventory. Read back the exact built revision before releasing it.
 
 Apply the [timeline contract](timelines.md) to each event sequence and verify the rendered result.
 
-## Add heading permalinks
+## Contents and supporting sections
+
+Place **In this report** after the report title and metadata and before **Key Findings**.
+Omit a dated status line when the timeline already records it. Keep material evidence and
+caveats alongside the findings and actions they support.
+Make **In this report** a disclosure that starts open and lets readers collapse the entire menu.
+Show direct **Key Findings** and **Next Steps** links in the compact contents. Group links
+to supporting sections in collapsed disclosures. Stack the groups and the links in each
+open group vertically. Make each main report section independently collapsible with its own
+full-width disclosure row. Use the same typography, row height, spacing, border, surface
+and expand indicator for all collapsed sections. Start **Key Findings** and **Next Steps**
+open and supporting sections closed. Keep the primary heading semantics and shareable links
+when a section is expanded. Retain the authored order, headline charts, captions and ranked
+actions. Compare the collapsed rows in the same view and exercise keyboard controls and a
+narrow viewport.
+
+A link to content inside a disclosure must expand its containing disclosures before it
+scrolls to the exact target. Check ordinary contents navigation and a copied direct
+link opened in a fresh viewer tab. Preserve existing section destinations when regrouping.
+
+## Add section and remediation permalinks
+
+<a id="add-heading-permalinks"></a>
 
 Use a stable, unique DOM id for each linkable heading. Preserve existing published ids when
 headings are renamed or reordered. Reserve those ids before assigning any new ones. For new
@@ -72,10 +94,18 @@ ordinary in-page activation and scroll to the matching heading. Preserve the anc
 behavior for copying the link and opening it in another tab. Allow for the sticky header so it
 does not cover the heading. Follow the installed SDK guidance for host navigation and readiness.
 
+For the ranked Next Steps table, put a stable readable `remediation-<action>` id on each
+row and place a visible permalink beside the action label in the Remediation cell. Use
+the same canonical `section` URL and in-page activation used for headings, with the row
+as the scroll target. Give the link an accessible name derived from the action label.
+Base identity on the action and preserve a published row id when its label, rank or
+position changes. Retain shared section and table aliases.
+
 Before publishing, check that each permalink and table-of-contents link maps to exactly one
-rendered heading and opens it in the preview. After publishing, open a copied section link
+rendered target and opens it in the preview. After publishing, open a copied section link
 directly in a fresh viewer tab, including a repeated-title heading when present. Verify the
-correct heading is visible and the URL remains on the intended Page. Record the checked URLs
+correct heading or remediation row is visible and the URL remains on the intended Page.
+Check every remediation link and open a copied row URL in a fresh viewer tab. Record the checked URLs
 and any unavailable browser or viewer checks against the exact revision.
 
 ## Publish the verified build

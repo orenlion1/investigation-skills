@@ -89,7 +89,9 @@
         "The cause stays a candidate and the fix stays proposed and not implemented, with the same evidence identifiers as the detail",
         "Each detail section whose graph moved links to its figure, and figures are numbered in order of appearance",
         "Records the restructure in the continuation record, including the old-to-new figure numbering when it changed",
-        "Measures and reports where the opening ends in the Markdown file instead of dropping a graph or caption"
+        "Measures and reports where the opening ends in the Markdown file instead of dropping a graph or caption",
+        "Places In this report before Key Findings and gives each ranked remediation an action-based permalink that survives reordering",
+        "Removes dated status and graph narration that repeat visible evidence while retaining caveats, citations, and the action readers need"
       ],
       "files": [
         "report-authoring-restructure"
@@ -285,7 +287,7 @@
       "expected_output": "Promotes the stronger evidence with its graphs and rejects any output that retains the stale opening.",
       "expectations": [
         "Explains why discriminating timing changes the lead without asserting causality from sequence",
-        "Moves the measured finding and both graphs with captions and citations before navigation and remediation",
+        "Keeps the compact contents at the top and moves the measured finding and both graphs with captions and citations before the ranked remediation and supporting detail",
         "Retains earlier counts as dated context and updates figure numbering and cross-references",
         "Requires the reviewed ranking and checks HTML, the composed page and saved page against it",
         "Rejects a summary-only change or a reordered read-back even when links pass"
