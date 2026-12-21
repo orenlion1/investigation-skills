@@ -51,11 +51,24 @@ includes an **In this report** paragraph followed by heading links retains its a
 Verify that the menu links resolve in both the local export and any portable HTML package.
 
 For [Report Authoring's Timeline](../../report-authoring/references/report-layout.md#timeline),
-the first top-level table under `## Timeline`, `## Incident timeline` or
-`## Remediation timeline` (also level three)
-gets row IDs if populated and its headers are `Time (UTC)` or `Time`, then `Event` or
-`Observation`, with an optional third column named `Chart`. The standalone HTML connects
-the timestamps with a vertical line and highlights the row reached by a direct link.
+use the [shared timeline style](../../publish-it/references/timelines.md). The renderer
+embeds [the shipped CSS](../../publish-it/assets/timeline.css) only for recognized
+chronologies. It checks the first top-level table under a level-two or level-three
+heading named Timeline or ending in “timeline” or “timeline and interpretation”.
+Use a populated table with these columns in order.
+
+1. `Time (UTC)`, `Time (zone)` with the actual zone, `Time`, `UTC` or `UTC in <period>`.
+   Retain the date and timezone beside the timeline if absent from the header.
+2. `Event`, `Observation` or `Observed event`. Start with the bold source label from
+   Report Authoring. Unclassified legacy observations keep their text and a slate
+   marker. The helper never infers an actor from a link or an action from prose.
+3. Optional `Chart` or `Limit`. Keep other details and citations in the event.
+
+The same markup works for a private print intermediate when PDF alone is selected.
+Check the time and event text, source colors, chronology caption and every linked
+row in each selected output. Verify the mobile layout and page breaks in print.
+
+The renderer highlights the row reached by a direct link.
 A chart cell with only a local Markdown image renders a keyboard-operable
 **Show chart** disclosure. A chart link stays visible. Use links for full-size or
 theme-paired figures and keep findings and citations in the event cell. The portable

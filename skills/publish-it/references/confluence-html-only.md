@@ -13,6 +13,8 @@ Point HTML report or other supporting file links to the [verified Doc Storage sn
 An explicit HTML-only choice concerns the available saved source and archive links. It does
 not request a Confluence attachment or a new file publication.
 
+Apply the [timeline contract](timelines.md) to each event sequence and verify the rendered result.
+
 ## Light/dark behavior on Confluence
 
 Confluence owns its page theme. Present figures in the page where the platform can use

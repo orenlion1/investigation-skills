@@ -368,6 +368,17 @@
         "Separates contradictory claims and hypotheses",
         "Does not rerun or publish the investigation"
       ]
+    },
+    {
+      "id": 28,
+      "kind": "dialogue",
+      "prompt": "Carry a verified review to a Grafana Page and a sanitized Confluence viewer. The PDF has a dense action ledger and shows a reported-at correction.",
+      "expected_output": "Adapts one linked chronology to each selected view and preserves evidence boundaries.",
+      "expectations": [
+        "Keeps the original and corrected claims, reported-at distinction, source labels and full ledger",
+        "Preserves the vertical spine on Pages and visible native markers and connectors in Confluence if rich styling is stripped",
+        "Checks both saved renderings, discloses degraded styling and does not initiate a new evidence search"
+      ]
     }
   ]
 }

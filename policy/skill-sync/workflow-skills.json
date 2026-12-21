@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "b710b4f39c70cebb0a8db5b84a55c8158810dbb0",
+  "commit": "b82156380dd9b840bcdf31584db189949cdb806c",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -140,23 +140,27 @@
     },
     "skills/publish-it/SKILL.md": {
       "mode": 420,
-      "sha256": "6d65f743748f1cdefe084d9479525cdd577c472952898d2ac625d9f024e074bc"
+      "sha256": "64b3de664bf16f294f185222b4462afc97d28c0225c51ef7602c92613102b89f"
+    },
+    "skills/publish-it/assets/timeline.css": {
+      "mode": 420,
+      "sha256": "c3cbdf27b0c1a10347c1f89b73917594d81fabc197c6a726b92f772e36daedfd"
     },
     "skills/publish-it/references/confluence-html-only.md": {
       "mode": 420,
-      "sha256": "4b17c6c1180cdfea3614e3e12397fa6742e02edee6b9c0621c16103197676c8c"
+      "sha256": "f8c10b280835afec58f1e45c96494a8e5a916064493eb58142a7e026f6907ccd"
     },
     "skills/publish-it/references/confluence-publication.md": {
       "mode": 420,
-      "sha256": "946cc8c2ec066d5b8bd490dc5cdd8e47e7a5d04ce2bb9221b88075f2867e1f37"
+      "sha256": "3c20ff712a6585932bc36625a034cd0e790d1fd83326a6545fef303e3f75b4a7"
     },
     "skills/publish-it/references/grafana-notebooks-publication.md": {
       "mode": 420,
-      "sha256": "37858a752fa34fe992136b7f234327036c0fbd64cfd812f32fef0074b63b03db"
+      "sha256": "9412e6b13cfe5d16904005110bf29e50ed3249fcfc29781525f0e7e9a98c69a6"
     },
     "skills/publish-it/references/grafana-pages-publication.md": {
       "mode": 420,
-      "sha256": "931790f120ca78eb7e5a2b0a332bf92123a6406d041ad49a403feb9c3bd7ed6d"
+      "sha256": "9da472ec509f1e59c85c573e781ee958aee018580e9d4e23dfd104ea54ff97f4"
     },
     "skills/publish-it/references/graph-coverage.md": {
       "mode": 420,
@@ -164,15 +168,19 @@
     },
     "skills/publish-it/references/html-packaging.md": {
       "mode": 420,
-      "sha256": "874ad152c351f3e2240b9a2d61953fc9304cea82fd1f86909720c63f13cf6a5b"
+      "sha256": "f3d5b26cc52fefc7615ce49c056cee6cbb05d63f288c523a1a0ec34598462a41"
     },
     "skills/publish-it/references/pdf-anchoring.md": {
       "mode": 420,
-      "sha256": "e639284b503475f14f69a02d4a9cbd2b11e45460eeeeb2df6468a7489e463371"
+      "sha256": "e89cbeefa35b29b6ec12a78e5915b2c6c84bf171ec0763286b17906d83920a91"
     },
     "skills/publish-it/references/repository-publication.md": {
       "mode": 420,
       "sha256": "0739d0c645347640201bc9c408ad17f80fbcf6977056fb0cafefa61a2d0008c8"
+    },
+    "skills/publish-it/references/timelines.md": {
+      "mode": 420,
+      "sha256": "f177d0e3e24132e38e2ccd3965cf31d91b62d6b7e4510bfc62db42faee9ba596"
     },
     "skills/publish-it/scripts/check_graph_coverage.py": {
       "mode": 420,
@@ -188,7 +196,7 @@
     },
     "skills/publish-it/scripts/package_confluence_html.py": {
       "mode": 420,
-      "sha256": "8aa744e612633050b40223b82c936e6e89dd65eaf457a7c3eaf7bcfa944cb4a1"
+      "sha256": "c7b85c08bb88b73fc763932ebb02e537042a1d3ef16792442c379c4715a34969"
     },
     "skills/publish-it/scripts/render_anchored_pdf.py": {
       "mode": 420,
@@ -311,12 +319,7 @@
       "sha256": "1ac76ec8edd4f364fc9b23627760e52a78d4ef1ecdfbc0b9088638c79d4e887e"
     }
   },
-  "local_adaptations": [
-    {
-      "path": "skills/publish-it/scripts/package_confluence_html.py",
-      "reason": "Accept the host renderer's reviewed timeline styles and chart disclosures in portable reports."
-    }
-  ],
+  "local_adaptations": [],
   "packages": [
     "aws-mcp",
     "doc-storage",
@@ -349,5 +352,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.24"
+  "version": "0.1.25"
 }

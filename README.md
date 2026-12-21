@@ -236,6 +236,11 @@ or Grafana folder selects a new page. An existing page URL selects an update. Ex
 destinations override the list on the TASK. A repository in an older `Publish:` entry is a
 legacy file-store destination. Use a separate Doc Storage request to save investigation files.
 
+Incident, infrastructure and remediation timelines use the same
+[vertical timeline style](skills/publish-it/references/timelines.md) in Grafana Pages,
+HTML and PDF. Grafana Notebooks and Confluence keep the sequence and evidence links
+in native text when the viewer limits styling.
+
 For a saved HTML report, see [HTML-only Confluence publication](skills/publish-it/references/confluence-html-only.md).
 
 ## Store working documents in a separate repository

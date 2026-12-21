@@ -327,6 +327,17 @@
         "Explains the overlapping worker windows, possible missing data, pool scope and affected series beside the graphs without inferring downtime or exact failure totals",
         "Uses the prior pass as a baseline and verifies the new order locally and before and after publication"
       ]
+    },
+    {
+      "id": 24,
+      "kind": "dialogue",
+      "prompt": "A saved report includes Incident timeline, Infrastructure timeline and a table of weekly totals. Restyle the event histories for publication. A Slack approval request was relayed by an app and a separate automated note proposes a cause.",
+      "expected_output": "Preserves separate event histories using the post-incident timeline style and leaves the totals table intact.",
+      "expectations": [
+        "Uses labeled blue human Slack and teal automated markers with a thin vertical spine and clear timezone",
+        "Retains the requested state, hypothesis attribution, result limits and source links without fabricating approval or execution",
+        "Checks timestamps, chronology and linked evidence for each supported view"
+      ]
     }
   ]
 }

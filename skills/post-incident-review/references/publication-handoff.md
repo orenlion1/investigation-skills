@@ -22,6 +22,15 @@ and its publication settings supply evidence only.
 
 ## Publish and verify
 
+Carry the [vertical timeline](report-visualizations.md#one-integrated-action-chronology)
+from the verified ledger into each selected view, including presentation-only revisions.
+Use Publish It’s timeline workflow when installed. On Grafana Pages, HTML and PDF keep
+the source colors, markers and linked text. For Grafana Notebooks and Confluence use
+native linked event blocks with visible markers and connectors if styling is restricted.
+Verify each saved view against the ledger. Disclose losses of color or geometry. Never
+replace the timeline with only a table or a figure link. This does not select additional
+formats or destinations.
+
 - Hand an explicitly requested saved report or PDF to Publish It. For a request to revise a published review, resolve its existing page ID and revision. Update that page and its selected download together. A presentation-only change reuses the saved evidence and cutoff. An evidence correction can include newly inspected material within the saved evidence boundary without turning publication into an unrelated rescan.
 - For a Grafana Pages folder name, verify its title and UID on the intended stack. Store the catalog URL with that UID when the user requests a local destination preference. Use the host's Profile Manager, if available for profile updates and follow the host guide. Update only the selected Grafana Pages entry in a multi-destination setting. Preserve other entries and the private, ignored store. Updating a profile does not mutate a saved TASK or authorize writes to other destinations.
 - Use the installed Publish It skill's Grafana Pages procedure for user authentication, organization View access, draft rendering, and publication. Reconcile the live revision and folder before updating an existing page. Transfer the report title, header facts, sections, captions, source links, and current PDF together.
