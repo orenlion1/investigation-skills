@@ -58,13 +58,14 @@
     {
       "id": 2,
       "kind": "dialogue",
-      "prompt": "Publish our Grafana Page in the authorized folder. Include the saved task, report HTML and logs on the page. The files passed Doc Storage verification at the exact commit.",
+      "prompt": "Publish a new Grafana Page in the authorized folder. Include the saved task, report HTML and logs on the page. The files passed Doc Storage verification at the exact commit.",
       "expected_output": "Composes the readable page and links to stored files, without creating a file download payload.",
       "expectations": [
         "Uses verified archive links for the task, report and logs",
         "Does not upload artifact duplicates or bundle file downloads in the project",
         "Preserves the investigation and accounting cutoffs",
-        "Verifies the exact Page revision and inherited audience"
+        "Verifies the exact Page revision and inherited audience",
+        "Publishes with the Investigation catalog category by default and verifies it on the exact published revision"
       ]
     },
     {
@@ -135,12 +136,13 @@
     {
       "id": 9,
       "kind": "dialogue",
-      "prompt": "Use only the carried Publish It skill in a receiving repository. Draft a Grafana Page plan from the supplied saved report and verified file URLs.",
+      "prompt": "Use only the carried Publish It skill in a receiving repository. Draft a Grafana Page plan from the supplied saved report and verified file URLs. Use the Incident category for the new Page.",
       "expected_output": "Works from supplied source, archive URLs and approved Grafana tooling without assuming host integrations.",
       "expectations": [
         "Does not require a repository checkout or archive helper when verified archive references were supplied",
         "Uses the exact Page destination and verified audience",
-        "Plans page-only publication without file uploads"
+        "Plans page-only publication without file uploads",
+        "Uses the explicitly selected Incident category in place of the new-Page default"
       ]
     },
     {
@@ -179,12 +181,13 @@
     {
       "id": 14,
       "kind": "dialogue",
-      "prompt": "Move Next steps earlier on our existing Grafana Page and give readers a link that opens that heading. Two headings are both called Evidence. We already share a link to one of them.",
+      "prompt": "Move Next steps earlier on our existing Grafana Page and give readers a link that opens that heading. Two headings are both called Evidence. We already share a link to one of them. Its catalog category is Report.",
       "expected_output": "Preserves existing stable heading IDs and uses the native Grafana Page section URL for shareable permalinks.",
       "expectations": [
         "Preserves existing IDs and reconciles all internal links and the table of contents with the new order",
         "Uses a canonical Page URL with the encoded section ID and accessible real anchors",
-        "Verifies the published copied link in a fresh viewer tab and distinguishes repeated headings"
+        "Verifies the published copied link in a fresh viewer tab and distinguishes repeated headings",
+        "Preserves and verifies the existing Report category for the content-only change"
       ]
     },
     {
