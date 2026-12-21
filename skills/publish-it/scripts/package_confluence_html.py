@@ -26,6 +26,10 @@ STYLESHEETS = {
     '134d4a2557dc8f53cedae8c8ac73f00a1bfc71ebec3a6a157d5e342ea717d15e',
     '189459410f28cd1706a5c70f83c0278ab0611013e66acb2d5ae116f62e22dff5',
     '1d7f4a5d0bf0196983735da21fe08acd736395d5452d9c83fba600d759cdcb08',
+    # Shared timeline stylesheet. Retain earlier exports above.
+    '175d975b5e802b0a96fa9f32e590c99920f86c1ef371065c788da2d011a54e0b',
+    'b423f207a4c4f28bc634d65e401b99041fcb55f1468217e1544f5a865cc9f49e',
+    '9e6f019e59e00756519a5040a529e422c1f7d9e7a211553a96a268694e65d151',
 }
 
 MAX_SOURCE_BYTES = 32 * 1024 * 1024
@@ -34,7 +38,7 @@ MAX_HTML_PARTS = 200_000
 MAX_IMAGE_BYTES = 20 * 1024 * 1024
 # Deliberately limited to semantic report markup and embedded raster pictures.
 REPORT_TAGS = set(('html head meta title style body main h1 h2 h3 h4 h5 h6 p a '
-                   'strong em s del code pre blockquote ul ol li table thead tbody '
+                   'strong em s del code pre blockquote ul ol li table caption thead tbody '
                    'tr th td colgroup col div picture source img details summary br hr').split())
 GLOBAL_ATTRIBUTES = {'id', 'class', 'title', 'lang'}
 TAG_ATTRIBUTES = {

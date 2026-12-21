@@ -52,6 +52,8 @@ Keep saved figures available even when a viewer cannot query the data source.
 Validate the composed HTML, reader-accessible archive references and anchors against the
 reviewed inventory. Read back the exact built revision before releasing it.
 
+Apply the [timeline contract](timelines.md) to each event sequence and verify the rendered result.
+
 ## Add heading permalinks
 
 Use a stable, unique DOM id for each linkable heading. Preserve existing published ids when

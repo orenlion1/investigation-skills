@@ -234,6 +234,29 @@
         "Preserves heading anchor and incident reference outside the title",
         "Reads back the title and links on the same published page and exact revision"
       ]
+    },
+    {
+      "id": 19,
+      "kind": "dialogue",
+      "prompt": "Restyle the incident and infrastructure timelines from a saved HTML report on its Grafana Page, Grafana Notebook and Confluence page. The Notebook strips styles. Keep the dated PDF export consistent. A capacity table sits between the timelines.",
+      "expected_output": "Uses the post-incident vertical timeline for both histories on each selected surface, with a linked native fallback and separate visual checks.",
+      "expectations": [
+        "Uses one saved ledger per chronology and preserves times, sources, caveats, links and anchors without changing the capacity table",
+        "Shows the pale-blue spine, circular markers, timestamps and visible source labels in Pages, HTML and PDF and checks wrapping and page breaks",
+        "Uses native linked blocks with markers and connectors in sanitized viewers, reports limitations and never adds attachments",
+        "Checks both timelines against saved events before writing and on exact read-back for every authorized destination"
+      ]
+    },
+    {
+      "id": 20,
+      "kind": "dialogue",
+      "prompt": "Review a proposed publication. All evidence links pass. A Slack request is marked executed in the PDF, an app-relayed human response has the same color as an automated investigation note, and Confluence shows only a table.",
+      "expected_output": "Rejects visual and event drift despite link coverage.",
+      "expectations": [
+        "Restores the requested state, blue human Slack marker and teal automated marker with printed labels, keeping orange lifecycle events and slate other records distinct",
+        "Requires a visible vertical chronology and linked transcript in Confluence, with disclosed native fallback if needed",
+        "Checks the revised PDF and actual hosted viewer separately from authored links"
+      ]
     }
   ]
 }

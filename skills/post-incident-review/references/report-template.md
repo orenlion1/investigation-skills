@@ -60,6 +60,11 @@ Include this executive overview alongside the technical investigation and servic
 
 Apply the [shared visualization contract](report-visualizations.md). Render an integrated vertical action timeline from a canonical ledger within the selected evidence mode; use the table below as a detailed companion when useful. Keep actor, scope, action state and observed outcome explicit, distinguish action time from report time, and retain linked corrections and failed interventions.
 
+When the HTML or PDF renderer accepts a two-column event table, project the same
+ledger into `Time (zone)` and `Event`. Begin each entry with the explicit source
+label in bold, then actor, scope, action state, result and evidence link. Keep the
+full ledger below the visual when needed. Do not substitute the ledger for the visual.
+
 | Time ([timezone]) / provenance | Actor / scope | Action / state | Observed result | Evidence |
 | --- | --- | --- | --- | --- |
 | [event time or reported-at] | [actor and environment] | [action; proposed, executed, verified, or unknown] | [outcome or unverified] | [source](https://example.invalid/source) |

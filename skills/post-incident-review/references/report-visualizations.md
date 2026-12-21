@@ -57,7 +57,12 @@ Render a vertical timeline with a thin pale-blue spine, circular markers,
 timestamps in a narrow left column, and actor, source/type, action and result on
 the right. Use blue for human Slack actions, orange for incident lifecycle/status,
 teal for automated investigation notes, and slate for other permitted records;
-always print source labels so color is not the only distinction. Label detected,
+always print source labels so color is not the only distinction. Apply the same
+style to any supporting infrastructure or remediation chronology. On narrow
+screens move the timestamp above the event and keep the spine on the left.
+In print, keep each marker with the event and repeat the time context after
+page breaks. Follow the [publication handoff](publication-handoff.md#publish-and-verify)
+for native viewer limits. Label detected,
 declared, mitigated, recovered, and resolved milestones only when supported.
 Space events for legibility and state that the spine is chronological, not an
 elapsed-time axis. Link each event to its evidence. For dense histories, show key

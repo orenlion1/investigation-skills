@@ -103,6 +103,15 @@ in Key findings. Use a dated UTC event table as in the skeleton. Keep the date
 beside the table for a single day and include dates in the time column across midnight.
 Preserve precision and intervals. For an existing `## Incident timeline`, retain its anchor.
 
+Apply the [post-incident timeline style](../../publish-it/references/timelines.md)
+to every event history, including infrastructure and remediation. Use the table as
+the source for a vertical visualization. Begin each event with an explicit bold label
+such as `**Slack**` for a human Slack action, `**Incident status**` for a lifecycle
+change, `**Automated investigation**` for a machine note or `**Record**` followed
+by the specific source name for other evidence. Preserve the actor, action state,
+result and source link. Mark unavailable evidence explicitly. Keep unclassified
+records neutral. Do not apply this layout to metrics, durations or ranked actions.
+
 - Select the turning points, typically five to eight. Put one observed event per row,
   ordered by time, with a short bold label, one consequence or measurement if known,
   and linked evidence. Show symptoms, alert transitions and measured recovery here.
@@ -249,8 +258,8 @@ Current status: <one line>
 
 | Time (UTC) | Event | Chart |
 |---|---|---|
-| <timestamp> | **<change observed>.** <measurement> [E4](…) | [<metric during onset>](#figure-1) |
-| <timestamp> | **<alert fired>.** <observed state> [E5](…) | |
+| <timestamp> | **Record** · <source> · **<change observed>.** <measurement> [E4](…) | [<metric during onset>](#figure-1) |
+| <timestamp> | **Record** · <alert source> · **<alert fired>.** <observed state> [E5](…) | |
 
 <remaining numbered headline findings with their figures and captions>
 
@@ -300,7 +309,7 @@ See the [Timeline](#timeline), [causal flow](#causal-flow), [alternatives](#alte
 
 | Time (UTC) | Event |
 |---|---|
-| <timestamp> | **Applied.** <observed action and target> [E8](…) |
+| <timestamp> | **Record** · <change log> · **Applied.** <observed action and target> [E8](…) |
 ```
 
 ## Graph coverage review

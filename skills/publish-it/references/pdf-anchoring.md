@@ -6,6 +6,8 @@ targets, and ordinary links such as `[Next steps](#next-steps)` rendered as HTML
 For PDF-only output, generate the print HTML in private scratch space with any required local
 assets. The HTML intermediate is outside the selected deliverables.
 
+Apply the [timeline contract](timelines.md) to each event sequence and verify the rendered result.
+
 Use [render_anchored_pdf.py](../scripts/render_anchored_pdf.py) with an installed Chromium
 browser that supports PDF document outlines and the pinned [PDF validation dependencies](../scripts/requirements.txt).
 Render only reviewed report HTML and assets in the authorized workspace. Run before visual QA,

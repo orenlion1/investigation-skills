@@ -4,6 +4,8 @@ Use the verified canonical Markdown or HTML source and the current selected form
 same evidence window, source heading IDs, timeline, figure captions and accounting cutoff.
 Read the source only within approved local roots and reject unrelated files and unsafe links.
 
+Apply the [timeline contract](timelines.md) to each event sequence and verify the rendered result.
+
 ## Package and verify each destination
 
 Compose page content for the destination's supported renderer. Resolve relative evidence links

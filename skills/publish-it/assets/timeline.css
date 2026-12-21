@@ -1,0 +1,43 @@
+.report-timeline {display: table; width: 100%; border-collapse: collapse; line-height: 1.6; font-variant-numeric: tabular-nums;
+  --spine: light-dark(#afcfea, #6593b9); --record: light-dark(#465b73, #b2c6dd);
+  --human: light-dark(#145dae, #83bdff); --status: light-dark(#a24402, #ffb16a);
+  --automated: light-dark(#006a67, #62ddd1)}
+.report-timeline caption {text-align: start; font-size: .92em; margin-bottom: .5rem}
+.report-timeline th, .report-timeline td {border: 0; vertical-align: top; padding: .55rem .75rem; overflow-wrap: anywhere}
+.report-timeline th:first-child, .report-timeline td:first-child {
+  text-align: end; width: min(11rem, 28%); padding-inline-end: 1.35rem}
+.report-timeline tbody tr {--ink: var(--record); break-inside: avoid}
+.report-timeline tr.timeline-human {--ink: var(--human)}
+.report-timeline tr.timeline-status {--ink: var(--status)}
+.report-timeline tr.timeline-automated {--ink: var(--automated)}
+.report-timeline .timeline-source {color: var(--ink)}
+.report-timeline tbody td:first-child {position: relative}
+.report-timeline tbody td:first-child::before, .report-timeline tbody td:first-child::after {
+  content: ""; position: absolute; inset-inline-end: .25rem; transform: translateX(50%)}
+.report-timeline tbody td:first-child::before {inset-block: 0; width: 2px; background: var(--spine)}
+.report-timeline tbody tr:first-child td:first-child::before {top: 1.35rem}
+.report-timeline tbody tr:last-child td:first-child::before {bottom: calc(100% - 1.35rem)}
+.report-timeline tbody td:first-child::after {top: 1rem; width: .7rem; height: .7rem;
+  background: var(--ink); border-radius: 50%}
+.report-timeline tr:target {outline: 2px solid currentColor; outline-offset: -2px}
+.report-timeline .timeline-chart summary {cursor: pointer; text-decoration: underline}
+.report-timeline .timeline-chart img {display: block; margin-block-start: .5rem; min-width: min(12rem, 35vw)}
+@media screen and (max-width: 42rem) {
+  .report-timeline, .report-timeline caption, .report-timeline tbody, .report-timeline td {display: block}
+  .report-timeline thead {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)}
+  .report-timeline td.timeline-limit::before {content: "Limit · "; font-weight: bold}
+  .report-timeline tbody tr {display: block; position: relative; padding: 0 0 .9rem 1.5rem}
+  .report-timeline tbody td, .report-timeline tbody td:first-child {
+    position: static; width: auto; text-align: start; padding: .15rem 0}
+  .report-timeline tbody td:first-child {padding-top: .55rem; font-weight: bold}
+  .report-timeline tbody td:first-child::before, .report-timeline tbody td:first-child::after {
+    left: .5rem; right: auto; transform: translateX(-50%)}
+}
+@media print {
+  html:has(.report-timeline) {color-scheme: light}
+  body:has(.report-timeline) a {color: #165caa}
+  .report-timeline {print-color-adjust: exact}
+  :is(h2, h3):has(+ .report-timeline), .report-timeline caption, .report-timeline thead {break-after: avoid}
+  .report-timeline tbody tr:first-child {break-before: avoid}
+  .timeline-chart::details-content {content-visibility: visible}
+}

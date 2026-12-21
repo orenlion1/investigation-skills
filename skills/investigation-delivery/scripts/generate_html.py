@@ -19,7 +19,15 @@ ANCHOR = re.compile(r'<a\s+(?:id|name)=[\"\']([\w.:-]+)[\"\']\s*>', re.I)
 EMPTY_ANCHOR = re.compile(r'<a\s+(?:id|name)=[\"\']([\w.:-]+)[\"\']\s*>\s*</a>', re.I)
 HTML_THEMES = ('light', 'dark', 'system')
 INCIDENT_TIMELINES = {'timeline', 'incident timeline'}
-TIMELINE_HEADINGS = INCIDENT_TIMELINES | {'remediation timeline'}
+TIMELINE_HEADING = re.compile(r'(?:.+ )?timeline(?: and interpretation)?')
+TIMELINE_TIME = re.compile(r'time(?: \([^)]+\))?|utc(?: in .+)?')
+SOURCE_KINDS = {
+    'slack': 'human',
+    'incident status': 'status',
+    'grafana incident': 'status',
+    'automated investigation': 'automated',
+    'record': 'record',
+}
 DIAGNOSTIC_HEADINGS = {'causal flow', 'alternatives checked', 'evidence gaps'}
 DARK_STYLE = 'body {color: #eaecf0; background: #101828} a {color: #84caff} pre {background: #1d2939}'
 STYLE = '''body {font: 1rem/1.6 system-ui, sans-serif; color: #182230;
@@ -31,20 +39,18 @@ th, td {border: 1px solid #98a2b3; padding: .5rem; text-align: left}
 blockquote {border-left: .25rem solid #98a2b3; margin-left: 0; padding-left: 1rem}
 '''
 PRINT_STYLE = '@media print {body {max-width: none; padding: 0; color: #182230; background: #fff} pre {white-space: pre-wrap}}'
-TIMELINE_STYLE = '''
-.report-timeline {display: table; width: 100%; font-variant-numeric: tabular-nums}
-.report-timeline th, .report-timeline td {border: 0; border-block-end: 1px solid #98a2b3; vertical-align: top}
-.report-timeline tbody td:first-child {position: relative; padding-inline-start: 1.25rem; min-width: 8ch}
-.report-timeline tbody td:first-child::before {content: ""; position: absolute;
-inset-block: 0; inset-inline-start: .35rem; border-inline-start: 1px solid currentColor; opacity: .4}
-.report-timeline tbody td:first-child::after {content: ""; position: absolute;
-inset-block-start: 1.05em; inset-inline-start: .15rem; width: .45rem; height: .45rem;
-background: currentColor; border-radius: 50%}
-.report-timeline tr:target {outline: 2px solid currentColor; outline-offset: -2px}
-.timeline-chart summary {cursor: pointer; text-decoration: underline}
-.timeline-chart img {display: block; margin-block-start: .5rem; min-width: min(12rem, 35vw)}
-@media print {.timeline-chart::details-content {content-visibility: visible}}
-'''
+TIMELINE_STYLE = Path(__file__).resolve().parents[2] / 'publish-it/assets/timeline.css'
+
+
+def mark_source(row, children):
+    """Only classify an explicit leading source label. Never infer from links or prose."""
+    visible = [t for t in children if t.type != 'text' or t.content.strip()]
+    if [t.type for t in visible[:3]] != ['strong_open', 'text', 'strong_close']:
+        return
+    kind = SOURCE_KINDS.get(visible[1].content.casefold())
+    if kind:
+        row.attrSet('class', 'timeline-' + kind)
+        visible[0].attrSet('class', 'timeline-source')
 
 
 class FigureHTML(HTMLParser):
@@ -118,7 +124,7 @@ def unique_id(slug, anchors):
     return identity
 
 
-def link_events(tokens, start, heading_id, anchors, has_chart):
+def link_events(tokens, start, heading_id, anchors, extra_column):
     """Give each timestamp a shareable row link without nesting authored links."""
     number = 0
     for index in range(start, len(tokens)):
@@ -130,14 +136,17 @@ def link_events(tokens, start, heading_id, anchors, has_chart):
         number += 1
         identity = unique_id(f'{heading_id}-event-{number}', anchors)
         token.attrSet('id', identity)
-        # MarkdownIt's table rows start with td_open and its inline content.
+        # Each table cell is an open/inline/close triple after tr_open.
+        mark_source(token, tokens[index + 5].children or [])
         timestamp = tokens[index + 2].children
         if timestamp and all(child.type in ('text', 'code_inline') for child in timestamp):
             link = Token('link_open', 'a', 1)
             link.attrSet('href', '#' + identity)
             timestamp.insert(0, link)
             timestamp.append(Token('link_close', 'a', -1))
-        if has_chart:
+        if extra_column == 'limit':
+            tokens[index + 7].attrSet('class', 'timeline-limit')
+        elif extra_column == 'chart':
             # The third cell follows two open/inline/close triples.
             chart = tokens[index + 8].children or []
             if len(chart) == 1 and chart[0].type == 'image':
@@ -146,7 +155,7 @@ def link_events(tokens, start, heading_id, anchors, has_chart):
 
 
 def mark_timelines(tokens, anchors):
-    """Recognize a timeline table with an optional authored chart column."""
+    """Style the first table in a named chronology only if its columns describe events."""
     headings = {}
     candidate = None
     for index, token in enumerate(tokens):
@@ -155,23 +164,25 @@ def mark_timelines(tokens, anchors):
         if token.type == 'heading_open':
             label = tokens[index + 1].content.strip().lower()
             candidate = (index if token.tag in ('h2', 'h3')
-                         and label in TIMELINE_HEADINGS else None)
+                         and TIMELINE_HEADING.fullmatch(label) else None)
         elif token.type == 'table_open' and candidate is not None:
-            headers = []
+            labels = []
             for offset in range(index + 1, len(tokens)):
                 child = tokens[offset]
                 if child.type in ('tbody_open', 'table_close'):
                     break
                 if child.type == 'inline':
-                    headers.append(child.content.strip().lower())
+                    labels.append(child.content.strip())
+            headers = [value.casefold() for value in labels]
             if (child.type == 'tbody_open' and len(headers) in (2, 3)
-                    and headers[0] in ('time', 'time (utc)')
-                    and headers[1] in ('event', 'observation')
-                    and headers[2:] in ([], ['chart'])):
+                    and TIMELINE_TIME.fullmatch(headers[0])
+                    and headers[1] in ('event', 'observation', 'observed event')
+                    and headers[2:] in ([], ['chart'], ['limit'])):
                 token.attrSet('class', 'report-timeline')
+                token.meta['time_header'] = labels[0]
                 headings[candidate] = label
                 link_events(tokens, offset + 1, tokens[candidate].attrGet('id'), anchors,
-                            has_chart=len(headers) == 3)
+                            extra_column=headers[2] if len(headers) == 3 else None)
             candidate = None
     return headings
 
@@ -247,6 +258,16 @@ def render(content, title, theme="system"):
                 sections.append((index, identity, label.strip()))
     timelines = mark_timelines(tokens, anchors)
     renderer = parser.renderer
+
+    def table_open(ts, i, options, env):
+        opening = renderer.renderToken(ts, i, options, env)
+        if 'time_header' not in ts[i].meta:
+            return opening
+        header = escape(ts[i].meta['time_header'])
+        return opening + (f'<caption>{header} · Markers show event order. '
+                          'Spacing does not represent elapsed time.</caption>\n')
+
+    renderer.rules['table_open'] = table_open
     renderer.rules['timeline_chart_open'] = lambda *_: (
         '<details class="timeline-chart"><summary>Show chart</summary>')
     renderer.rules['timeline_chart_close'] = lambda *_: '</details>'
@@ -281,7 +302,7 @@ def render(content, title, theme="system"):
         style += '@media (prefers-color-scheme: dark) {' + DARK_STYLE + '}'
     style += PRINT_STYLE
     if timelines:
-        style += TIMELINE_STYLE
+        style += TIMELINE_STYLE.read_text(encoding='utf-8')
     scheme = 'light dark' if theme == 'system' else theme
     return ('<!doctype html>\n<html lang="en" data-theme="' + theme + '"><head><meta charset="utf-8">\n'
             '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src \'self\' data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">'

@@ -22,8 +22,10 @@ class DistributionTests(unittest.TestCase):
             'release-it', 'token-usage', 'workflow-artifact-naming',
         }
         self.assertEqual(set(lock['packages']), ACCESS | workflow)
-        self.assertEqual([entry['path'] for entry in lock['local_adaptations']],
-                         ['skills/publish-it/scripts/package_confluence_html.py'])
+        self.assertEqual(lock['local_adaptations'], [])
+        for path in ('assets/timeline.css', 'references/timelines.md',
+                     'scripts/package_confluence_html.py'):
+            self.assertIn('skills/publish-it/' + path, lock['files'])
         catalog = json.loads((ROOT / 'skill-sync-catalog.json').read_text())
         self.assertFalse(set(lock['packages']) & set(catalog['packages']))
 

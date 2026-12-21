@@ -8,6 +8,8 @@ preserves the Notebook's access controls. Preserve the saved evidence cutoffs, a
 content, and use verified archive links for cited files. Check any live query against the
 saved evidence and [graph coverage](graph-coverage.md).
 
+Apply the [timeline contract](timelines.md) to each event sequence and verify the rendered result.
+
 ## Add heading links
 
 Use Markdown headings in rendered text cells. On versions supporting Markdown heading anchors,

@@ -26,12 +26,12 @@ Apply [graph coverage](graph-coverage.md) to dashboard evidence. Verify a suppor
 chart integration actually renders for readers before relying on it. Use the static
 figure when the destination cannot render a data-bound graph.
 
-### Incident timeline
+### Timelines
 
-Use the saved timeline and its supporting evidence. If a verified archived timeline image
-is accessible, display it via the existing media reference when supported or link it next
-to its caption. Preserve the readable, expandable event transcript and all event evidence
-links. Use a native timeline table when no figure is part of the saved report.
+Apply the [timeline contract](timelines.md) to each chronology, even when the saved
+source is a table. Keep the linked event transcript and any expandable detail.
+Use a verified archived timeline figure inline when supported or link its caption
+beside the native visualization. Verify the result in the saved page.
 
 ## Repository export links
 

@@ -153,6 +153,44 @@ class HtmlGeneratorTests(unittest.TestCase):
         self.assertNotIn('id="timeline"', html)
         self.assertNotIn('Alternatives checked', html)
 
+    def test_named_chronologies_share_the_source_palette_and_preserve_limits(self):
+        result = self.generate(
+            '## Infrastructure timeline and interpretation\n\n'
+            'UTC in March 2026 | Observed event | Limit\n---|---|---\n'
+            '12 · 09:15–09:20 | **Record** · Scaling [E1](#E1) | Unconfirmed\n\n'
+            '### Response timeline\n\nTime (EST) | Observation\n---|---\n'
+            '09:10:40.123 | **Slack** · Requested [E1](#E1)\n'
+            '09:10:40.123 | **Grafana incident** · Declared\n'
+            '09:11 | **Automated investigation** · Possible trigger\n'
+            '09:12 | **Incident status** · Resolved\n'
+            '09:13 | **Requested** · See **Slack** [log](https://example.org/log)\n\n'
+            '<a id="E1"></a>')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        html = self.output.read_text()
+        self.assertIn((ROOT / 'skills/publish-it/assets/timeline.css').read_text(), html)
+        self.assertEqual(html.count('<table class="report-timeline">'), 2)
+        self.assertEqual(html.count('Spacing does not represent elapsed time.'), 2)
+        self.assertIn('<caption>UTC in March 2026', html)
+        self.assertIn('<caption>Time (EST)', html)
+        self.assertIn('<td class="timeline-limit">Unconfirmed</td>', html)
+        self.assertIn('12 · 09:15–09:20', html)
+        self.assertEqual(html.count('09:10:40.123'), 2)
+        self.assertEqual(html.count('href="#E1"'), 2)
+        self.assertEqual(html.count('class="timeline-source"'), 5)
+        self.assertIn('id="infrastructure-timeline-and-interpretation-event-1" class="timeline-record"', html)
+        for i, role in enumerate(('human', 'status', 'automated', 'status'), 1):
+            self.assertIn(f'id="response-timeline-event-{i}" class="timeline-{role}"', html)
+        self.assertIn('<tr id="response-timeline-event-5">', html)
+        self.assertIn('<strong>Requested</strong> · See <strong>Slack</strong>', html)
+
+    def test_metrics_and_duration_tables_do_not_become_timelines(self):
+        result = self.generate(
+            '## Capacity\n\nTime | Event\n---|---\n10 | Sample\n\n'
+            '## Worker timeline\n\nTime (UTC) | Count\n---|---\n10 | 1\n\n'
+            '## Duration timeline\n\nDuration | Event\n---|---\n10m | Response')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn('report-timeline', self.output.read_text())
+
     def test_timeline_keeps_order_precision_citations_and_section_links(self):
         result = self.generate(
             '# Title\n\n<a id="timeline"></a>\n\n## Key findings\n\n'

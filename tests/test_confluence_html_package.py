@@ -123,7 +123,7 @@ class ConfluenceHtmlPackageTests(unittest.TestCase):
             with self.subTest(theme=theme):
                 self.generate(theme, before='## Key findings\n\n**Bottom line.** CPU rose.\n\n',
                               after='### Timeline\n\nTime (UTC) | Event\n---|---\n'
-                                    '12:00 | [Alert](#findings)\n\n### Proposed remediation\n\n'
+                                    '12:00 | **Incident status** · [Alert](#findings)\n\n### Proposed remediation\n\n'
                                     '## Findings\n\n### Causal flow\n\n'
                                     '<picture><source media="(prefers-color-scheme: dark)" '
                                     'srcset="assets/dark.png"><img src="assets/light.png" '
@@ -140,6 +140,9 @@ class ConfluenceHtmlPackageTests(unittest.TestCase):
                 self.assertLess(packaged.index('id="proposed-remediation"'),
                                 packaged.index('class="report-section-menu"'))
                 self.assertIn('<table class="report-timeline">', packaged)
+                self.assertIn('<caption>Time (UTC) · Markers show event order.', packaged)
+                self.assertIn('class="timeline-status"', packaged)
+                self.assertIn('<strong class="timeline-source">Incident status</strong>', packaged)
                 self.assertIn('href="#timeline"', packaged)
                 self.assertIn('id="timeline-event-1"', packaged)
                 self.assertIn('href="#timeline-event-1"', packaged)

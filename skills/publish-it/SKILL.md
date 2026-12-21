@@ -66,6 +66,12 @@ Use for authorized Confluence or Grafana Page creation or updates from saved con
    [PDF anchoring workflow](references/pdf-anchoring.md) for requested PDF rendering. Select
    only current artifacts. A disabled format creates no download or QA requirement.
 
+## Timelines
+
+Apply the [timeline contract](references/timelines.md) to every saved chronology
+on every selected surface, including layout-only updates. Verify the rendered
+sequence and its evidence links against the same saved events.
+
 ## Dashboard graphs
 
 Recheck [graph coverage](references/graph-coverage.md) on every revision. Use live,

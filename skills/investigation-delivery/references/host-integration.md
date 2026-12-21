@@ -159,6 +159,8 @@ A disabled Assistant submits zero prompts. Historical matching uses
 Profile operations never initiate those workflows.
 
 Publication consumes frozen report settings, source inventories and accounting cutoffs.
+Carry every named chronology through [Publish It’s timeline contract](../../publish-it/references/timelines.md).
+Check event and visual parity across the selected outputs, including layout-only updates.
 Apply [Report Authoring](../../report-authoring/SKILL.md) before handing an investigation
 report to the reusable publication workflow. The latter's bundled reference preflight remains
 mandatory. For Grafana Pages and Confluence investigation reports also run the
