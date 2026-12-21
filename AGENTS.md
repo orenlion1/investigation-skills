@@ -35,6 +35,8 @@ holds.
 | Multi-store, multi-repository or multi-channel fan-out: inspection briefs, launch, manifest, disabling fan-out | [Per-Store Fan-Out](skills/per-store-fan-out/SKILL.md) |
 | Any Grafana query: parallel Assistant and direct gcx sub-agents using relevant bundled skills | [Parallel Grafana Investigation](skills/parallel-grafana-investigation/SKILL.md) |
 | Auditing this repository against the skill ownership principle, running or changing the ownership checks, economizing a skill, and checking the carried copy against its Skill Sync lock | [Skill Ownership](skills/skill-ownership/SKILL.md) |
+| `get latest` alone | Git checkout synchronization (safe fast-forward only) |
+| `check upstream`, `get latest upstream`, `sync skills from upstream`, `get latest upstream; push and merge` | [Skill Sync on-demand refresh](https://github.com/orenlion1/skill-sync/blob/47d5741a2868924f9ce14d03710fe84cf3d25723/skills/skill-sync/references/on-demand.md) |
 | Adopt, verify or update carried packages and release pins | [Skill Sync](https://github.com/orenlion1/skill-sync) |
 | `run release-it`, repository releases | [Release It](skills/release-it/SKILL.md) with [VERSIONING.md](VERSIONING.md) |
 
