@@ -45,6 +45,12 @@ Use for authorized Confluence or Grafana Page creation or updates from saved con
    user requested for that page. For an existing page update, reconcile the saved source
    with its current published revision. Match page navigation to the resulting section
    order. Preserve heading anchors, findings, proposed actions, caveats and evidence links.
+   Use the saved or explicitly requested incident title as the display title and page heading.
+   Keep an incident ID available in its metadata or evidence link when the display title omits it.
+   When a saved report combines its ranked remediation and follow-up checks under **Next Steps**,
+   keep one section with the same title, ranked row order and follow-up placement. Put retired
+   section aliases on the combined section or ranked table where the destination supports them.
+   Verify both the canonical and previously shared landings and report any unavailable alias.
    Use labels, units, legends and controls to explain native visuals. For requested prose
    edits, remove narration that repeats the visual and retain material interpretation,
    scope limits, citations and accessible text alternatives. Native tables and charts may
@@ -56,8 +62,9 @@ Use for authorized Confluence or Grafana Page creation or updates from saved con
    as inline media, use its verified link and adjacent caption. A required missing or
    inaccessible artifact blocks the dependent page write. An explicitly requested storage
    operation runs separately through Doc Storage before the dependent page can publish.
-4. Use [HTML packaging](references/html-packaging.md) for saved HTML. Select only current
-   artifacts. A disabled format creates no download or QA requirement.
+4. Use [HTML packaging](references/html-packaging.md) for saved HTML and the
+   [PDF anchoring workflow](references/pdf-anchoring.md) for requested PDF rendering. Select
+   only current artifacts. A disabled format creates no download or QA requirement.
 
 ## Dashboard graphs
 

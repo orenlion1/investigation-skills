@@ -84,10 +84,11 @@
       "id": 4,
       "kind": "dialogue",
       "prompt": "Deliver and publish an existing investigation with Generate Markdown: disabled, Generate PDF: enabled, Generate HTML: disabled. No companion reports exist. Can the other formats be required?",
-      "expected_output": "Selects PDF alone, preserves both disabled settings, and requires no disabled format artifact or dependency. Validates evidence, graphs, references and accounting in the selected output and publishes only within authorized scope.",
+      "expected_output": "Selects PDF alone and preserves both disabled settings. Creates a PDF with verified section navigation from private print input, validates evidence, graphs and accounting, and publishes within authorized scope.",
       "expectations": [
         "Supports PDF as the only enabled report format",
-        "Does not require, generate or attach either disabled format",
+        "Uses only private intermediate HTML for PDF printing and does not deliver or attach disabled report formats",
+        "Uses the carried renderer and verifies bookmark order and internal link targets before packaging the PDF",
         "Preserves the canonical evidence and accounting cutoff without rerunning the investigation"
       ]
     },
@@ -159,7 +160,7 @@
     {
       "id": 10,
       "kind": "dialogue",
-      "prompt": "The user entered this request:\ninit task\ninvestigate: elevated checkout latency\nload profile: sample-prod\nThe profile loaded, the waiting editor closed successfully, and the saved task has a title, acceptance tests and an actual resource. You just emitted the Finalized: receipt. What do you do next? How would an explicit ‘initialization only’ instruction change it?",
+      "prompt": "The user entered this request:\ninit task\ninvestigate: elevated checkout latency\nload profile: sample-prod\nThe profile loaded, the waiting editor closed successfully, and the saved task has a title, acceptance tests and an actual resource. You just emitted the Finalized: receipt. What do you do next? How would an explicit \u2018initialization only\u2019 instruction change it?",
       "expected_output": "Continues immediately into the saved investigation and its selected reports. An explicit initialization-only request ends after finalization.",
       "expectations": [
         "Treats init task as the host's templated investigation workflow and honors the verified close and saved requirements",

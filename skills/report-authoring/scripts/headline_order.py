@@ -59,6 +59,8 @@ class Outline(HTMLParser):
             self.skip -= tag not in self.void
         elif tag in self.blocks:
             self.flush()
+            if tag == 'table':
+                self.events.append(('table_end', ''))
 
 
 def pdf_outline(raw):
@@ -195,6 +197,16 @@ def validate_findings(plan, references):
 def validate_plan(plan, references=()):
     if not isinstance(plan, dict) or not isinstance(plan.get('rationale'), str) or not plan['rationale'].strip():
         raise ValueError('opening review and rationale required')
+    if 'next_steps' in plan:
+        actions = plan['next_steps']
+        if not labels(actions) or len(set(actions)) != len(actions):
+            raise ValueError('Next Steps requires distinct reviewed action labels')
+        priorities = [re.match(r'P([0-9]+)\b', label) for label in actions]
+        if any(priority is None for priority in priorities):
+            raise ValueError('Next Steps actions need a priority prefix')
+        ranks = [int(priority[1]) for priority in priorities]
+        if ranks != sorted(ranks):
+            raise ValueError('Next Steps priorities must be in ranked order')
     if plan.get('mode') in ('source-only', 'exposure', 'telemetry-unavailable'):
         if plan.get('findings') or plan.get('retained'):
             raise ValueError('headline figures require telemetry review')
@@ -230,9 +242,39 @@ def validate_plan(plan, references=()):
         last = int(match[1])
 
 
+def check_next_steps(events, first_after_findings, actions):
+    if actions is None:
+        return
+    headings = {'h1', 'h2', 'h3', 'pdf'}
+    starts = [position for position, (kind, text) in enumerate(events)
+              if kind in headings and text == 'Next Steps']
+    if len(starts) != 1 or starts[0] < first_after_findings:
+        raise ValueError('expected one Next Steps heading after the headline findings')
+    if any(kind in headings and text == 'Proposed remediation' for kind, text in events):
+        raise ValueError('ranked remediation belongs in Next Steps')
+    section = []
+    for kind, text in events[starts[0] + 1:]:
+        if kind in headings - {'pdf'} or text in ('What the evidence shows', 'Evidence index'):
+            break
+        section.append((kind, text))
+    if actions and events[starts[0]][0] != 'pdf':
+        if not section or section[0][0] != 'table':
+            raise ValueError('Next Steps must begin with the ranked remediation table')
+        end = next((i for i, (kind, _) in enumerate(section) if kind == 'table_end'), len(section))
+        section = section[1:end]
+    body = ' '.join(text for _, text in section)
+    position = 0
+    for action in actions:
+        match = body.find(action, position)
+        if match < 0:
+            raise ValueError(f'Next Steps is missing a ranked action in order: {action}')
+        position = match + len(action)
+
+
 def check(events, plan):
     """Require the opening in reading order, before any menu, action or detail."""
     if plan['mode'] != 'telemetry':
+        check_next_steps(events, 0, plan.get('next_steps'))
         return
     pos = 0
 
@@ -259,7 +301,7 @@ def check(events, plan):
 
     def interruption(text):
         return text.casefold().startswith(('in this report', 'table of contents', 'contents',
-                                           'proposed remediation', 'supporting detail', 'figure '))
+                                           'proposed remediation', 'next steps', 'supporting detail', 'figure '))
 
     # Allow only title, metadata and current status ahead of the opening.
     while pos < 3 and current()[0] in ('p', 'text', 'pdf', 'h1') and current()[1] != 'Key findings':
@@ -276,7 +318,7 @@ def check(events, plan):
     for i, finding in enumerate(plan['findings']):
         if i == 1 and current()[1] in ('Timeline', 'Incident timeline'):
             pos += 1
-            while current()[0] in ('table', 'text', 'p', 'pdf') and current()[1] != finding['heading']:
+            while current()[0] in ('table', 'table_end', 'text', 'p', 'pdf') and current()[1] != finding['heading']:
                 if interruption(current()[1]):
                     raise ValueError('opening interrupted after timeline')
                 pos += 1
@@ -286,6 +328,8 @@ def check(events, plan):
             pos += 1  # optional comparison line
         for caption in finding['figures']:
             figure(caption)
+
+    check_next_steps(events, pos, plan.get('next_steps'))
 
     for caption in plan['retained']:
         while pos < len(events) and not current()[1].startswith(caption):
