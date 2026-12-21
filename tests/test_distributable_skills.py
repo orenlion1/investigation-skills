@@ -14,6 +14,22 @@ ACCESS = {'aws-mcp', 'gcx-cli', 'rovo-dev-mcp', 'slack-mcp', 'nexus-registry-aut
 
 
 class DistributionTests(unittest.TestCase):
+    def test_refresh_requests_route_to_the_same_skill_sync_guide_as_the_readme(self):
+        guide = re.compile(r'https://github\.com/orenlion1/skill-sync/blob/[0-9a-f]{40}/'
+                           r'skills/skill-sync/references/on-demand\.md')
+        readme = (ROOT / 'README.md').read_text()
+        owner, = guide.findall(readme)
+        for name in ('AGENTS.md', 'CLAUDE.md'):
+            routes = (ROOT / name).read_text().splitlines()
+            refresh, = [row for row in routes if owner in row]
+            checkout, = [row for row in routes if row.startswith('| `get latest` ')]
+            self.assertNotIn(owner, checkout)
+            self.assertIn('Git', checkout)
+            for command in ('check upstream', 'get latest upstream', 'sync skills from upstream',
+                            'get latest upstream; push and merge'):
+                self.assertIn(f'`{command}`', refresh)
+                self.assertIn(f'`{command}`', readme)
+
     def test_workflow_skills_are_carried_from_their_own_canonical_source(self):
         lock = json.loads((ROOT / 'policy/skill-sync/workflow-skills.json').read_text())
         self.assertEqual(lock['upstream'], 'https://github.com/orenlion1/workflow-skills')

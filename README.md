@@ -394,6 +394,31 @@ requested. This repository's templated investigation continuation stays in
 [Investigation Delivery's host integration](skills/investigation-delivery/references/host-integration.md);
 the independent editor and naming packages accept caller-selected continuations instead.
 
+## Shared workflow skill updates
+
+Use these requests in agent chat from this checkout. The agent follows the
+[Skill Sync refresh instructions](https://github.com/orenlion1/skill-sync/blob/47d5741a2868924f9ce14d03710fe84cf3d25723/skills/skill-sync/references/on-demand.md)
+with a verified stable release of the Skill Sync CLI.
+
+| Agent request | Result |
+| --- | --- |
+| `get latest` | Fetch and safely fast-forward the current Git checkout only. |
+| `check upstream` | Report available releases and drift across all locked catalogs. Leave files unchanged. |
+| `get latest upstream` | Preview, apply and validate compatible updates locally. Leave the changes uncommitted. |
+| `get latest upstream; push and merge` | Refresh on a task branch, run the repository checks and deliver through a protected PR. |
+
+`sync skills from upstream` is an alias for the local refresh. Drift or an unverifiable
+publisher blocks the refresh before writes. If the selected packages are current, the
+agent leaves the locks alone and skips PR creation. None of these requests starts a
+release or schedules future updates.
+
+The check covers every catalog in [policy/skill-sync](policy/skill-sync), including
+[Workflow Skills](policy/skill-sync/workflow-skills.json) and
+[Skill Ownership](policy/skill-sync/skill-ownership.json). Each lock records the selected
+packages, released version, source commit, file checksums and declared local adaptations.
+Updates preserve those adaptations, host templates and private settings. CI checks file
+integrity offline. Use `check upstream` to compare with published releases.
+
 ## Contributing
 
 `bash scripts/check.sh` uses the repository's `.venv/bin/python3` when available.
@@ -442,11 +467,3 @@ A dry run verifies the plan only.
 ## License
 
 [MIT License](LICENSE). External tools retain their own licenses.
-
-## Shared workflow skill updates
-
-The shared workflow skills are carried from `orenlion1/workflow-skills`.
-`policy/skill-sync/workflow-skills.json` records the selected packages, released version,
-source commit, file checksums and declared local adaptations. Host workflows, templates and
-private settings stay outside the carried folders. Use Skill Sync to preview and apply released
-updates. CI verifies the local locks offline.
