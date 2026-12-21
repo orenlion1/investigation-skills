@@ -40,15 +40,23 @@ in the shared source. HTML stacks the graph, caption and Timeline in authored or
 in portable packages. The renderer preserves section order and never guesses a signal or
 moves existing evidence.
 
-The renderer gives Markdown headings stable fragment IDs. When the first section is
-`## Key findings` with an image before any table, it inserts the **In this report** menu
-after the opening and any adjoining incident Timeline. A level-two Remediation timeline
-starts supporting detail. Otherwise it inserts the menu before the
-first top-level level-two or level-three heading. The menu links to those headings in
-report order and uses the same IDs as direct section links. Repeated headings get
-unique suffixes, and explicit evidence anchors keep their original IDs. A report that already
-includes an **In this report** paragraph followed by heading links retains its authored menu.
-Verify that the menu links resolve in both the local export and any portable HTML package.
+The renderer gives Markdown headings stable fragment IDs and inserts **In this report** after
+the title and introductory metadata, before the first top-level level-two or level-three section.
+The contents disclosure starts open and can be collapsed as a whole. Each main report section
+also has a disclosure. Key Findings and Next Steps start open and supporting sections start
+closed. All collapsed controls share the same appearance. If the report has no matching
+primary heading, its first main section starts open.
+Verify copied links to headings and actions inside closed sections. Print shows all section content. It links Key Findings and
+Next Steps directly and lists remaining sections vertically in a nested native disclosure. When the primary headings are absent, it links the first section directly. Print exposes
+the supporting links. Repeated headings get unique suffixes, and explicit evidence anchors retain
+their IDs. An authored **In this report** paragraph followed by heading links is preserved and
+moved to the opening if necessary. Verify the contents in both the local and portable exports.
+
+The ranked Next Steps table renders one shareable link per remediation row. Put an explicit
+`<a id="remediation-apply-stopgap"></a>` in the first cell of a saved action to give that row a
+stable identity across edits. The renderer puts the ID on the row and respects an existing
+self-link. For legacy Markdown without explicit row anchors it derives a fallback from the action
+label rather than the row number or rank. Verify each row link in the delivered HTML and PDF.
 
 For [Report Authoring's Timeline](../../report-authoring/references/report-layout.md#timeline),
 use the [shared timeline style](../../publish-it/references/timelines.md). The renderer
@@ -76,12 +84,9 @@ HTML download preserves these controls and embeds supported images. For a native
 Confluence page, keep the chart link or native media next to the event.
 Plain timestamps link to their rows in this export. Formatted content and
 authored links stay intact. Row IDs follow event order, so use evidence IDs for citations.
-With a recognized timeline and more than eight menu entries, the generated menu keeps
-level-two sections, recognized timelines, `Causal flow`, `Alternatives checked` and
-`Evidence gaps`. All heading fragments remain addressable. Each timeline has separate
-row IDs, even for matching times. Check both sets of links, timestamp wrapping, causal
-figure captions, verdict cells and gap lists at narrow and full widths. Use ordinary
-themed figures, Markdown tables and lists for the supporting sections. The renderer
+Check the timeline links, timestamp wrapping, causal figure captions, verdict cells and gap
+lists at narrow and full widths. Use ordinary themed figures, Markdown tables and lists for
+the supporting sections. The renderer
 does not derive causes, verdicts or actions from text.
 
 Use Python 3.10+ with [pinned Markdown rendering dependencies](../scripts/requirements.txt),

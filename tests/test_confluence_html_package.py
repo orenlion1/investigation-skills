@@ -108,7 +108,7 @@ class ConfluenceHtmlPackageTests(unittest.TestCase):
                 self.assertIn('Figure 1. Caption', self.output.read_text())
                 self.assertIn('href="https://example.com/evidence"', self.output.read_text())
                 packaged = self.output.read_text()
-                self.assertIn('<div class="report-section-menu">', packaged)
+                self.assertIn('<nav class="report-section-menu" aria-label="In this report">', packaged)
                 for section in ('findings', 'recommendations'):
                     self.assertIn(f'href="#{section}"', packaged)
                     self.assertIn(f'id="{section}"', packaged)
@@ -137,8 +137,8 @@ class ConfluenceHtmlPackageTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 packaged = self.output.read_text()
                 self.assertLess(packaged.index('<picture>'), packaged.index('id="timeline"'))
-                self.assertLess(packaged.index('id="proposed-remediation"'),
-                                packaged.index('class="report-section-menu"'))
+                self.assertLess(packaged.index('class="report-section-menu"'),
+                                packaged.index('id="key-findings"'))
                 self.assertIn('<table class="report-timeline">', packaged)
                 self.assertIn('<caption>Time (UTC) · Markers show event order.', packaged)
                 self.assertIn('class="timeline-status"', packaged)

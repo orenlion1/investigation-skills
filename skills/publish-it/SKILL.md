@@ -43,17 +43,23 @@ Use for authorized Confluence or Grafana Page creation or updates from saved con
 2. Compose the page in the saved report's section order or apply the layout change the
    user requested for that page. For an existing page update, reconcile the saved source
    with its current published revision. Match page navigation to the resulting section
-   order. Preserve heading anchors, findings, proposed actions, caveats and evidence links.
+   order. Put the compact contents after the title and metadata and before Key Findings.
+   Use a short status line only when it adds current, decision-relevant information. Leave
+   dated status history with the evidence that establishes it.
+   Preserve heading and remediation row anchors, findings, proposed actions, caveats and evidence links.
    Use the saved or explicitly requested incident title as the display title and page heading.
    Keep an incident ID available in its metadata or evidence link when the display title omits it.
    When a saved report combines its ranked remediation and follow-up checks under **Next Steps**,
    keep one section with the same title, ranked row order and follow-up placement. Put retired
    section aliases on the combined section or ranked table where the destination supports them.
-   Verify both the canonical and previously shared landings and report any unavailable alias.
-   Use labels, units, legends and controls to explain native visuals. For requested prose
-   edits, remove narration that repeats the visual and retain material interpretation,
-   scope limits, citations and accessible text alternatives. Native tables and charts may
-   present the frozen evidence directly; they do not serve as file storage.
+   Preserve a stable, unique permalink for each remediation in the ranked table. Verify the row,
+   canonical section and previously shared links. Report any unavailable destination.
+   Use labels, units, legends and controls to explain native visuals. Before publishing,
+   remove dated status lines already recorded in the timeline, prose that restates a
+   heading, chart, caption or table, and routine process narration. Keep current status
+   that changes an action, and preserve material interpretation, scope limits, citations
+   and accessible text alternatives. Put a repeated claim's evidence link with the
+   surviving claim. Native tables and charts may present frozen evidence directly.
 3. For a cited local file or a file link presented to readers, use a verified existing
    [Doc Storage link](references/repository-publication.md). Link to its actual accessible
    version and verify the reader audience independently. Do not invent links from a

@@ -81,36 +81,42 @@ class HtmlGeneratorTests(unittest.TestCase):
             '## Findings\n\n#### Appendix\n')
         self.assertEqual(result.returncode, 0, result.stderr)
         html = self.output.read_text()
-        marker = '<div class="report-section-menu">'
+        marker = '<nav class="report-section-menu"'
         menu_start = html.index(marker)
-        menu = html[menu_start:].split('</div>', 1)[0]
+        menu = html[menu_start:].split('</nav>', 1)[0]
         self.assertLess(html.index('Preamble.'), menu_start)
-        self.assertLess(menu_start + len(menu), html.index('<h2'))
-        self.assertIn(
-            '<a href="#findings-1">Findings</a> · '
-            '<a href="#details--examples">Details &amp; examples</a> · '
-            '<a href="#findings-2">Findings</a>', menu)
+        self.assertLess(menu_start + len(menu), html.index('id="findings"'))
+        first_section = html.split('<details class="report-content-section" open>', 1)[1].split('</details>', 1)[0]
+        self.assertIn('id="findings"', first_section)
+        self.assertIn('<a href="#findings-1">Findings</a>', menu)
+        self.assertIn('<details open><summary>In this report</summary>', menu)
+        self.assertIn('<summary>Supporting sections</summary>', menu)
+        self.assertLess(menu.index('#details--examples'), menu.index('#findings-2'))
         for name in ('findings', 'findings-1', 'details--examples', 'findings-2', 'appendix'):
             self.assertEqual(html.count(f'id="{name}"'), 1)
         self.assertNotIn('#appendix', menu)
 
-    def test_telemetry_first_keeps_generated_navigation_after_key_findings(self):
+    def test_generated_navigation_precedes_key_findings_and_keeps_charts_in_order(self):
         result = self.generate(
             '# Title\n\n## Key findings\n\n**Bottom line.** Latency rose.\n\n'
             '### 1. Latency peaked\n\n![Latency](assets/latency.png)\n\n'
             'Figure 1. Observed latency.\n\n### Timeline\n\n'
             'Time (UTC) | Event\n---|---\n12:00 | Peak\n\n'
             '### Proposed remediation\n\n### What the evidence shows\n\n'
-            '### Before validation\n\n## Supporting detail\n')
+            '### Before validation\n\n## Next Steps\n\n## Supporting detail\n')
         self.assertEqual(result.returncode, 0, result.stderr)
         html = self.output.read_text()
-        markers = ('Bottom line.', 'src="assets/latency.png"', 'Figure 1.',
-                   'id="timeline"', 'id="timeline-event-1"', 'id="proposed-remediation"',
-                   'id="what-the-evidence-shows"', 'id="before-validation"',
-                   'class="report-section-menu"', 'id="supporting-detail"')
+        markers = ('class="report-section-menu"', 'id="key-findings"', 'Bottom line.',
+                   'src="assets/latency.png"', 'Figure 1.', 'id="timeline"', 'id="timeline-event-1"',
+                   'id="proposed-remediation"', 'id="what-the-evidence-shows"', 'id="before-validation"',
+                   'id="next-steps"', 'id="supporting-detail"')
         positions = [html.index(marker) for marker in markers]
         self.assertEqual(positions, sorted(positions))
-        self.assertIn('href="#timeline"', html)
+        menu = html.split('<nav class="report-section-menu"', 1)[1].split('</nav>', 1)[0]
+        quick, supporting = menu.split('<details>', 1)
+        self.assertIn('href="#key-findings"', quick)
+        self.assertIn('href="#next-steps"', quick)
+        self.assertIn('href="#timeline"', supporting)
 
     def test_compact_menu_retains_diagnostic_sections_and_distinct_timelines(self):
         result = self.generate(
@@ -127,12 +133,12 @@ class HtmlGeneratorTests(unittest.TestCase):
             '### Details\n\n## Evidence index\n\n<a id="E1"></a>')
         self.assertEqual(result.returncode, 0, result.stderr)
         html = self.output.read_text()
-        menu = html.split('class="report-section-menu">')[1].split('</div>')[0]
+        menu = html.split('<nav class="report-section-menu"', 1)[1].split('</nav>', 1)[0]
         for slug in ('timeline', 'causal-flow', 'alternatives-checked', 'evidence-gaps',
                      'remediation-timeline'):
             self.assertIn(f'href="#{slug}"', menu)
             self.assertEqual(html.count(f'id="{slug}"'), 1)
-        self.assertNotIn('href="#details"', menu)
+        self.assertIn('href="#details"', menu.split('<details>', 1)[1])
         for slug in ('timeline', 'remediation-timeline'):
             self.assertIn(f'<tr id="{slug}-event-1">', html)
             self.assertIn(f'<a href="#{slug}-event-1">12:00</a>', html)
@@ -201,9 +207,9 @@ class HtmlGeneratorTests(unittest.TestCase):
             '| 04:51:30 | CPU & backlog |\n\n## Evidence index\n\n<a id="E1"></a>')
         self.assertEqual(result.returncode, 0, result.stderr)
         html = self.output.read_text()
-        menu = html.split('</div>', 1)[0]
+        menu = html.split('</nav>', 1)[0]
         self.assertIn('href="#timeline-1"', menu)
-        self.assertNotIn('href="#detail-0"', menu)
+        self.assertIn('href="#detail-0"', menu.split('<details>', 1)[1])
         self.assertIn('id="detail-0"', html)
         self.assertIn('<table class="report-timeline">', html)
         self.assertIn('<tr id="timeline-1-event-1">', html)
@@ -261,6 +267,51 @@ class HtmlGeneratorTests(unittest.TestCase):
         html = self.output.read_text()
         self.assertEqual(html.count('In this report'), 1)
         self.assertIn('<a href="#findings">Read findings</a>', html)
+
+    def test_primary_sections_open_and_supporting_sections_collapse_with_anchors(self):
+        result = self.generate(
+            '# Report\n\n## Key findings\n\nCurrent observations.\n\n## Next Steps\n\n'
+            '<a id="supporting-alias"></a>\n\n## Evidence index\n\n### Sources\n\nSource notes.')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        html = self.output.read_text()
+        for heading in ('key-findings', 'next-steps'):
+            self.assertIn(f'</summary>\n<div id="{heading}">', html)
+        self.assertEqual(html.count('<details class="report-content-section" open>'), 2)
+        self.assertIn(
+            '<details class="report-content-section"><summary><h2>Evidence index</h2>', html)
+        evidence = html.split('id="evidence-index">', 1)[1].split('</details>', 1)[0]
+        self.assertIn('id="supporting-alias"', evidence)
+        self.assertIn('id="sources"', evidence)
+        self.assertIn('.report-content-section::details-content {content-visibility: visible}', html)
+
+    def test_late_authored_contents_move_above_findings_once(self):
+        result = self.generate('# Title\n\n## Findings\n\n**In this report**\n\n'
+                               '[Read findings](#findings)\n\n## Evidence')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        html = self.output.read_text()
+        self.assertEqual(html.count('In this report'), 1)
+        self.assertLess(html.index('In this report'), html.index('id="findings"'))
+
+    def test_remediation_links_preserve_authored_ids_and_ranked_rows(self):
+        result = self.generate(
+            '# Incident\n\n## Next Steps\n\n'
+            '| Remediation | What it addresses | Status |\n| --- | --- | --- |\n'
+            '| <a id="remediation-enable-alb-logging"></a> **P0 · Enable logs** | [Evidence](#E1) | Proposed |\n'
+            '| P1 · [Verify trace](https://example.com/check) | Missing data | Pending |\n'
+            '| P1 · Verify trace | Separate probe | Pending |\n\n'
+            '## Evidence index\n\n<a id="E1"></a>')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        html = self.output.read_text()
+        first, second, third = ('remediation-enable-alb-logging', 'remediation-verify-trace',
+                                'remediation-verify-trace-1')
+        positions = [html.index(f'<tr id="{ident}">') for ident in (first, second, third)]
+        self.assertEqual(positions, sorted(positions))
+        for ident in (first, second, third):
+            self.assertEqual(html.count(f'id="{ident}"'), 1)
+            self.assertIn(f'href="#{ident}" class="remediation-permalink"', html)
+        self.assertIn('aria-label="Link to P0 · Enable logs"', html)
+        self.assertIn('<a href="https://example.com/check">Verify trace</a>', html)
+        self.assertIn('<a href="#E1">Evidence</a>', html)
 
     def test_raw_figure_urls_and_attributes_cannot_execute_code(self):
         for raw in ('<img src="javascript:alert(1)">',

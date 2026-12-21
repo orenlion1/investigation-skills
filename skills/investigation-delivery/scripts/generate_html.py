@@ -18,7 +18,6 @@ from markdown_it.token import Token
 ANCHOR = re.compile(r'<a\s+(?:id|name)=[\"\']([\w.:-]+)[\"\']\s*>', re.I)
 EMPTY_ANCHOR = re.compile(r'<a\s+(?:id|name)=[\"\']([\w.:-]+)[\"\']\s*>\s*</a>', re.I)
 HTML_THEMES = ('light', 'dark', 'system')
-INCIDENT_TIMELINES = {'timeline', 'incident timeline'}
 TIMELINE_HEADING = re.compile(r'(?:.+ )?timeline(?: and interpretation)?')
 TIMELINE_TIME = re.compile(r'time(?: \([^)]+\))?|utc(?: in .+)?')
 SOURCE_KINDS = {
@@ -28,7 +27,7 @@ SOURCE_KINDS = {
     'automated investigation': 'automated',
     'record': 'record',
 }
-DIAGNOSTIC_HEADINGS = {'causal flow', 'alternatives checked', 'evidence gaps'}
+REMEDIATION_COLUMNS = ('remediation', 'what it addresses', 'status')
 DARK_STYLE = 'body {color: #eaecf0; background: #101828} a {color: #84caff} pre {background: #1d2939}'
 STYLE = '''body {font: 1rem/1.6 system-ui, sans-serif; color: #182230;
 background: #fff; max-width: 72rem; margin: auto; padding: 2rem; overflow-wrap: anywhere}
@@ -37,8 +36,19 @@ pre {overflow: auto; padding: 1rem; background: #f2f4f7}
 table {border-collapse: collapse; display: block; overflow-x: auto}
 th, td {border: 1px solid #98a2b3; padding: .5rem; text-align: left}
 blockquote {border-left: .25rem solid #98a2b3; margin-left: 0; padding-left: 1rem}
+.report-section-menu {border: 1px solid #98a2b3; border-radius: .4rem; padding: .65rem 1rem; margin-block: 1rem}
+.report-section-menu p, .report-section-menu ul {margin-block: .3rem}
+.report-section-menu summary {cursor: pointer}
+.report-section-menu details > ul {padding-inline-start: 1.3rem}
+.remediation-permalink {margin-inline-start: .4em}
+tr[id^="remediation-"]:target {outline: 2px solid currentColor; outline-offset: -2px}
+.report-content-section {margin-block: 1rem}
+.report-content-section > summary {cursor: pointer}
+.report-content-section > summary > :is(h2, h3) {display: inline}
 '''
-PRINT_STYLE = '@media print {body {max-width: none; padding: 0; color: #182230; background: #fff} pre {white-space: pre-wrap}}'
+PRINT_STYLE = ('@media print {body {max-width: none; padding: 0; color: #182230; background: #fff} '
+               'pre {white-space: pre-wrap} .report-section-menu details::details-content, '
+               '.report-content-section::details-content {content-visibility: visible}}')
 TIMELINE_STYLE = Path(__file__).resolve().parents[2] / 'publish-it/assets/timeline.css'
 
 
@@ -187,21 +197,147 @@ def mark_timelines(tokens, anchors):
     return headings
 
 
-def menu_position(tokens, sections, timelines):
-    """Keep the generated index out of a chart-led opening and its timeline."""
-    first, _, label = sections[0]
-    if tokens[first].tag != 'h2' or label.lower() != 'key findings':
-        return first
-    end = next((i for i, _, _ in sections[1:]
-                if tokens[i].tag == 'h2' and timelines.get(i) not in INCIDENT_TIMELINES),
-               len(tokens))
-    for token in tokens[first:end]:
-        if token.type == 'table_open':
+def mark_remediations(tokens, anchors):
+    """Add permalinks to the ranked action table under Next Steps."""
+    in_next_steps = False
+    for index, token in enumerate(tokens):
+        if token.level != 0:
+            continue
+        if token.type == 'heading_open' and token.tag == 'h2':
+            in_next_steps = tokens[index + 1].content.strip().casefold() == 'next steps'
+        if token.type != 'table_open' or not in_next_steps:
+            continue
+        headers = []
+        for offset in range(index + 1, len(tokens)):
+            child = tokens[offset]
+            if child.type in ('tbody_open', 'table_close'):
+                break
+            if child.type == 'inline':
+                headers.append(child.content.strip().casefold())
+        if child.type != 'tbody_open' or tuple(headers) != REMEDIATION_COLUMNS:
+            continue
+        for row_index in range(offset + 1, len(tokens)):
+            row = tokens[row_index]
+            if row.type == 'tbody_close':
+                break
+            if row.type != 'tr_open':
+                continue
+            cell = tokens[row_index + 2].children or []
+            explicit = next(((part, match[1]) for part in cell
+                             if (match := EMPTY_ANCHOR.fullmatch(part.meta.get('safe_html', '')))
+                             and match[1].startswith('remediation-')), None)
+            label = ' '.join(''.join(part.content for part in cell if part.type in
+                                     ('text', 'code_inline', 'image')).split())
+            if explicit:
+                anchor, identity = explicit
+                cell.remove(anchor)
+            else:
+                action = re.sub(r'^p[0-9]+[ .:·—–-]+', '', label.casefold())
+                slug = re.sub(r'[^\w]+', '-', action).strip('-') or 'action'
+                identity = unique_id('remediation-' + slug, anchors)
+            row.attrSet('id', identity)
+            if not any(part.type == 'link_open' and part.attrGet('href') == '#' + identity
+                       for part in cell):
+                link = Token('link_open', 'a', 1)
+                link.attrSet('href', '#' + identity)
+                link.attrSet('class', 'remediation-permalink')
+                link.attrSet('aria-label', 'Link to ' + (label or 'remediation action'))
+                mark = Token('text', '', 0)
+                mark.content = '#'
+                cell.extend((link, mark, Token('link_close', 'a', -1)))
+            tokens[row_index + 2].children = cell
+        in_next_steps = False
+
+
+def section_start(tokens, first_section):
+    """Keep standalone heading anchors attached to the section they precede."""
+    while first_section:
+        preceding = tokens[first_section - 1]
+        if preceding.type == 'html_block' and EMPTY_ANCHOR.fullmatch(preceding.meta.get('safe_html', '')):
+            first_section -= 1
+        elif (first_section >= 3 and preceding.type == 'paragraph_close'
+              and EMPTY_ANCHOR.fullmatch(tokens[first_section - 2].content)):
+            first_section -= 3
+        else:
             break
-        for child in [token] + (token.children or []):
-            if child.type == 'image' or '<img ' in child.meta.get('safe_html', ''):
-                return end
-    return first
+    return first_section
+
+
+def place_section_menu(tokens, sections):
+    first_section = section_start(tokens, sections[0][0])
+    section_links = {'#' + identity for _, identity, _ in sections}
+    for index in range(len(tokens) - 5):
+        label, links = tokens[index + 1], tokens[index + 4]
+        if (tokens[index].type == 'paragraph_open' and tokens[index].level == 0
+                and tokens[index + 3].type == 'paragraph_open'
+                and label.content == '**In this report**'
+                and any(part.type == 'link_open' and part.attrGet('href') in section_links
+                        for part in links.children or [])):
+            authored = tokens[index:index + 6]
+            del tokens[index:index + 6]
+            index = min(index, first_section)
+            start = Token('html_block', '', 0)
+            start.meta['safe_html'] = '<nav class="report-section-menu">'
+            end = Token('html_block', '', 0)
+            end.meta['safe_html'] = '</nav>\n'
+            tokens[index:index] = [start, *authored, end]
+            return
+
+    primary = []
+    supporting = []
+    remaining_primary = {'key findings', 'next steps'}
+    for _, identity, label in sections:
+        item = '<li><a href="#' + escape(identity, quote=True) + '">' + escape(label) + '</a></li>'
+        if label.casefold() in remaining_primary:
+            primary.append(item)
+            remaining_primary.remove(label.casefold())
+        else:
+            supporting.append(item)
+    if not primary:
+        primary.append(supporting.pop(0))
+    menu = ('<nav class="report-section-menu" aria-label="In this report">'
+            '<details open><summary>In this report</summary><ul>' + ''.join(primary) + '</ul>')
+    if supporting:
+        menu += '<details><summary>Supporting sections</summary><ul>' + ''.join(supporting) + '</ul></details>'
+    navigation = Token('html_block', '', 0)
+    navigation.meta['safe_html'] = menu + '</details></nav>\n'
+    tokens.insert(first_section, navigation)
+
+
+def collapsible_sections(tokens):
+    """Wrap the report's main sections while retaining their semantic headings."""
+    headings = [index for index, token in enumerate(tokens)
+                if token.type == 'heading_open' and token.level == 0 and token.tag == 'h2']
+    if not headings:
+        headings = [index for index, token in enumerate(tokens)
+                    if token.type == 'heading_open' and token.level == 0 and token.tag == 'h3']
+    if not headings:
+        return tokens
+    starts = [section_start(tokens, index) for index in headings] + [len(tokens)]
+    primary = {'key findings', 'next steps'}
+    labels = [tokens[index + 1].content.strip().casefold() for index in headings]
+    has_primary = any(label in primary for label in labels)
+    result = tokens[:starts[0]]
+
+    def markup(value):
+        token = Token('html_block', '', 0)
+        token.meta['safe_html'] = value
+        return token
+
+    for offset, index in enumerate(headings):
+        start, end = starts[offset:offset + 2]
+        open_section = labels[offset] in primary or (offset == 0 and not has_primary)
+        expanded = ' open' if open_section else ''
+        heading = tokens[index]
+        identity = heading.attrs.pop('id')
+        result.append(markup(f'<details class="report-content-section"{expanded}><summary>'))
+        result.extend(tokens[index:index + 3])
+        # Target the content so browser fragment navigation opens its disclosure.
+        result.append(markup('</summary>\n<div id="' + escape(identity, quote=True) + '">\n'))
+        result.extend(tokens[start:index])
+        result.extend(tokens[index + 3:end])
+        result.append(markup('</div></details>\n'))
+    return result
 
 
 def render(content, title, theme="system"):
@@ -257,6 +393,7 @@ def render(content, title, theme="system"):
             if token.level == 0 and token.tag in ('h2', 'h3') and label.strip():
                 sections.append((index, identity, label.strip()))
     timelines = mark_timelines(tokens, anchors)
+    mark_remediations(tokens, anchors)
     renderer = parser.renderer
 
     def table_open(ts, i, options, env):
@@ -272,29 +409,8 @@ def render(content, title, theme="system"):
         '<details class="timeline-chart"><summary>Show chart</summary>')
     renderer.rules['timeline_chart_close'] = lambda *_: '</details>'
     if sections:
-        first_section = sections[0][0]
-        intro = [token for token in tokens[:first_section] if token.type == 'inline']
-        section_links = {'#' + identity for _, identity, _ in sections}
-        authored_menu = any(
-            label.content == '**In this report**'
-            and any(child.type == 'link_open' and child.attrGet('href') in section_links
-                    for child in links.children or [])
-            for label, links in zip(intro, intro[1:]))
-        if not authored_menu:
-            position = menu_position(tokens, sections, timelines)
-            if timelines and len(sections) > 8:
-                sections = [(i, identity, label) for i, identity, label in sections
-                            if tokens[i].tag == 'h2' or i in timelines
-                            or label.lower() in DIAGNOSTIC_HEADINGS]
-            items = ' · '.join('<a href="#' + escape(identity, quote=True) + '">' +
-                               escape(label) + '</a>' for _, identity, label in sections)
-            menu = ('<div class="report-section-menu"><p><strong>In this report</strong></p>\n'
-                    '<p>' + items + '</p></div>\n')
-
-            navigation = Token('html_block', '', 0)
-            navigation.meta['safe_html'] = menu
-            tokens.insert(position, navigation)
-    body = renderer.render(tokens, parser.options, {})
+        place_section_menu(tokens, sections)
+    body = renderer.render(collapsible_sections(tokens), parser.options, {})
     style = STYLE
     if theme == 'dark':
         style += DARK_STYLE
