@@ -98,6 +98,10 @@ or PDF. An internal Markdown representation may be passed in memory, on stdin or
 working file; it is not a selected deliverable and must not be linked, attached or retained as a report
 when Generate Markdown is `disabled`. HTML-only, PDF-only and Markdown-only are supported.
 Use the [HTML generation workflow](html-generation.md) for selected HTML.
+For selected PDF, follow the [PDF anchoring workflow](../../publish-it/references/pdf-anchoring.md)
+and use its renderer on the canonical content before running the final PDF checks. In a PDF-only
+run, use the HTML generator to prepare private print input from the canonical body. Deliver the
+PDF alone and record its bookmark and internal-link verification.
 
 Record all three effective settings, a hash of the canonical content, the source revision and the
 produced/skipped formats in each selected report's delivery metadata and the same-source inventory.

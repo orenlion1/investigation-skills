@@ -69,6 +69,24 @@ class HeadlineOrder(unittest.TestCase):
         if not passes:
             self.assertTrue(report['opening_errors'])
 
+    def test_combined_next_steps_preserves_the_reviewed_ranked_table(self):
+        first = 'P0 · Support verifies recovery'
+        second = 'P1 · Engineering tests the fix'
+        self.plan['next_steps'] = [first, second]
+        report = self.root / 'report.md'
+        table = '## Next Steps\n\n| Remediation | Status |\n| --- | --- |\n'
+        actions = f'{table}| {first} | Proposed |\n| {second} | Proposed |\n\n- Check logs.\n\n'
+        report.write_text(INTRO + CURRENT + actions + HISTORY)
+        self.check(report.name)
+        report.write_text(INTRO + CURRENT + actions + ACTIONS + HISTORY)
+        self.check(report.name, passes=False)
+        report.write_text(INTRO + CURRENT + f'{table}| {second} | Proposed |\n'
+                          f'| {first} | Proposed |\n\n' + HISTORY)
+        self.check(report.name, passes=False)
+        report.write_text(INTRO + CURRENT + f'{table}| {first} | Proposed |\n\n'
+                          f'- {second}\n\n' + HISTORY)
+        self.check(report.name, passes=False)
+
     def test_passing_opening_is_a_baseline_and_can_be_replaced_or_retained(self):
         path = self.root / 'report.md'
         path.write_text(INTRO + CURRENT + HISTORY)

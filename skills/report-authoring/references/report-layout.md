@@ -27,7 +27,9 @@ When the lead changes, move its measured finding, comparison, graphs, captions, 
 citations together. Move displaced observations below the current findings with their
 original windows and corrected links. Check for a stale lead in every rendered output.
 
-1. **Title, metadata line and current-status line.** [Token Usage](../../token-usage/SKILL.md)
+1. **Title, metadata line and current-status line.** Use the incident title alone in the report
+   title and first heading. Put the incident ID and its link in the metadata or status line.
+   Preserve existing heading IDs on editorial revisions. [Token Usage](../../token-usage/SKILL.md)
    owns the metadata line.
 2. **`## Key findings`, starting with a `**Bottom line.**` paragraph.** State what happened,
    what the evidence shows, what is still unproven, and the state of remediation, with
@@ -39,17 +41,20 @@ original windows and corrected links. Check for a stale lead in every rendered o
 4. **[Timeline](#timeline)** when chronology matters. Pair it with the first graph, beside
    it where supported or directly below the caption in a stacked layout. Follow with
    remaining numbered headline figures, including measured mechanisms and profile evidence.
-5. **`### Proposed remediation` table** with the columns `Remediation`, `What it addresses`
-   and `Status`. Give one row per proposal, stopgaps first and labeled as stopgaps. `Status`
-   says whether the item is observed, proposed, implemented or validated, and what gates it.
-   Follow the table with one line stating what has and has not been changed. When the
-   investigation proposes no remediation, say so in that line instead of omitting the heading.
+5. **`## Next Steps`.** Keep one linkable section in the opening after the headline evidence.
+   Put the ranked table first with the columns `Remediation`, `What it addresses` and `Status`.
+   Give each proposal one row with its priority and owner. Preserve reviewed priority and
+   within-priority order. Label stopgaps and record action status and the verification gate
+   in the relevant row. Follow the table with the production change status and any distinct
+   investigation follow-up checks in dependency order. Fold repeated actions into their ranked
+   rows. Keep the
+   heading when there are no proposals and state the status. Use `next-steps` for a new
+   section ID. When consolidating existing sections, preserve the current Next Steps ID
+   and keep the retired remediation ID on the ranked table where supported.
 6. **`### What the evidence shows` table** with the columns `Question`, `What the evidence
    shows` and `Status`. `Status` uses the evidence labels from the skill entrypoint (verified,
    observed, supported, candidate, unverified) and names the limit that applies.
-7. **Validation gate.** A `### Before <the fix> is treated as the fix` list of the checks
-   that would confirm or refute the leading candidate, in dependency order.
-8. **One closing paragraph** linking each supporting section. Include a direct link to
+7. **One closing paragraph** linking each supporting section. Include a direct link to
    [Timeline](#timeline) when present.
 
 For a source-only investigation without telemetry, lead with the strongest supported finding
@@ -173,7 +178,7 @@ and citation rules as the [incident timeline](#timeline). Label each action by i
 evidenced stage, such as **Requested**, **Applied**, **Rolled back** or **Validated**.
 Separate requests, deployment, execution and verification. Link to the measured outcome
 and the validation gate. An alert closing or a recovery after a restart cannot establish
-a durable fix. Keep undated proposals in Proposed remediation and investigator activity
+a durable fix. Keep undated proposals in Next Steps and investigator activity
 in the continuation record. Retain intervention markers on relevant graphs.
 
 ## Rules
@@ -249,24 +254,22 @@ Current status: <one line>
 
 <remaining numbered headline findings with their figures and captions>
 
-### Proposed remediation
+## Next Steps
 
 | Remediation | What it addresses | Status |
 |---|---|---|
-| **Stopgap: <action>** | <symptom> | Observed once; does not remove the cause [E2](…) |
-| **<fix>** | Candidate cause: <cause> | Proposed, not implemented; needs <gate> [E3](…) |
+| **P0 · <owner> applies the stopgap** | <symptom> | Observed once [E2](…) |
+| **P1 · <owner> tests the fix** | Candidate cause: <cause> | Proposed, pending <gate> [E3](…) |
 
-Nothing has been changed in production. Detail: [proposed remediation](#…).
+<current production change status>
+
+- <Distinct check and evidence that would confirm or refute it> [E4](…)
 
 ### What the evidence shows
 
 | Question | What the evidence shows | Status |
 |---|---|---|
 | What caused it? | <measured fact> [E4](…) | Verified for <scope>; not <limit> |
-
-### Before <the fix> is treated as the fix
-
-1. **<check>:** <evidence that would confirm or refute>
 
 See the [Timeline](#timeline), [causal flow](#causal-flow), [alternatives](#alternatives-checked),
 [gaps](#evidence-gaps) and [response actions](#remediation-timeline).

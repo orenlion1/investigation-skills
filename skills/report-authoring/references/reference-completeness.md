@@ -54,6 +54,7 @@ Create a private manifest under caller-resolved workflow asset paths. Minimal ex
         ]
       }
     ],
+    "next_steps": ["P0 · Support verifies recovery", "P1 · Engineering tests the fix"],
     "retained": ["Figure 2. Earlier error counts"]
   },
   "references": [
@@ -144,6 +145,10 @@ or verify a reviewer's account of an inspection.
 Decide the ranking from inspected evidence before checking the layout. On every update,
 record why the lead changed or held in `rationale`. Compare with the prior report and
 inventory displaced graphs in `retained` (empty when none). Keep earlier evidence dated.
+For newly authored or consolidated incident reports, record the exact ranked Next Steps row
+labels in `next_steps`, or an empty array when there are no proposals. The opening check
+compares that order with the rendered section. Older reviews without this field remain
+readable. Verify section links and alias landings during format-specific review.
 Add this review to older manifests before delivery. Never infer the ranking from the order
 already rendered. Set `reviewed` only after checking both inventories.
 

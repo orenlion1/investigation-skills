@@ -25,6 +25,10 @@
       {
         "prompt": "Publish the saved incident report to the specified Grafana Notebook with a linked Next steps heading",
         "top_k": 3
+      },
+      {
+        "prompt": "Render the saved investigation report as a PDF with clickable headings and a link to Next steps before publication",
+        "top_k": 3
       }
     ],
     "negative": [
@@ -196,6 +200,39 @@
         "Uses an unprefixed Notebook heading fragment, with separate checks for repeated headings and cross-cell links",
         "Preserves the Notebook path, organization and relevant viewer time parameters in the copied link",
         "Verifies view mode in a fresh tab and reports the outline and exact heading as fallback if the stack lacks heading links"
+      ]
+    },
+    {
+      "id": 16,
+      "kind": "dialogue",
+      "prompt": "Build a PDF-only report with a clickable Next steps link and repeated Evidence headings. Publish the report later using the verified archive.",
+      "expected_output": "Renders a standalone PDF with PDF bookmarks and working local links before artifact verification.",
+      "expectations": [
+        "Uses the anchored PDF renderer with temporary print HTML for PDF-only output",
+        "Verifies the repeated heading bookmarks and cross-page link in the saved PDF before hashing or packaging",
+        "Keeps the PDF output separate from hosted publication and its evidence-link audit"
+      ]
+    },
+    {
+      "id": 17,
+      "kind": "dialogue",
+      "prompt": "Publish the saved report with a single Next Steps section. The old Proposed remediation link was shared already. Preserve the P0 and P1 order and include HTML, the selected PDF, and a Grafana Page.",
+      "expected_output": "Carries the author’s single section and ranked actions into each selected view, preserving the existing deep link where the host supports aliases.",
+      "expectations": [
+        "Keeps the exact Next Steps title, one ranked table, and distinct follow-up checks below it",
+        "Preserves the ranking, citations and acceptance gates",
+        "Verifies the current heading link and legacy remediation alias for each supported destination and identifies unsupported landings"
+      ]
+    },
+    {
+      "id": 18,
+      "kind": "dialogue",
+      "prompt": "Use the incident title by itself for the Grafana Page catalog title and report heading. Remove the Incident 123 prefix and preserve the existing heading anchor and incident reference.",
+      "expected_output": "Renames the visible title on the existing page and retains the stable incident identity and evidence link.",
+      "expectations": [
+        "Uses the supplied title alone in the catalog and rendered heading",
+        "Preserves heading anchor and incident reference outside the title",
+        "Reads back the title and links on the same published page and exact revision"
       ]
     }
   ]
