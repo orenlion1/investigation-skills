@@ -25,7 +25,7 @@ and its publication settings supply evidence only.
 Carry the [vertical timeline](report-visualizations.md#one-integrated-action-chronology)
 from the verified ledger into each selected view, including presentation-only revisions.
 Use Publish It’s timeline workflow when installed. On Grafana Pages, HTML and PDF keep
-the source colors, markers and linked text. For Grafana Notebooks and Confluence use
+the source colors, markers and linked text. In Confluence use
 native linked event blocks with visible markers and connectors if styling is restricted.
 Verify each saved view against the ledger. Disclose losses of color or geometry. Never
 replace the timeline with only a table or a figure link. This does not select additional
