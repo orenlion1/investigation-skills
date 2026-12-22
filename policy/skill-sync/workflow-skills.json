@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "025781090aedb3e2041b505b464bd1418ad53b0e",
+  "commit": "e91ec20a89b8eac51db09accfdc5f8e01137117c",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -180,7 +180,7 @@
     },
     "skills/publish-it/references/visible-content.md": {
       "mode": 420,
-      "sha256": "38db0bb1b223af311faaa9def9fd9f7d9f3e7412bc1726294fee1efef28ae853"
+      "sha256": "6cc9b04c5fccfe7aa9adf18e23a487be9313ac765778d6bc0a82581b9ea33378"
     },
     "skills/publish-it/scripts/check_graph_coverage.py": {
       "mode": 420,
@@ -192,7 +192,7 @@
     },
     "skills/publish-it/scripts/check_report_visibility.mjs": {
       "mode": 420,
-      "sha256": "572b83397e7283a44a943faab5a5adcd1ae10a05c8bf9962cfceb0d568039890"
+      "sha256": "475e23fae0bbec2ae2f9aa6e05422569ea90a53eb202e3595eae6465a93af851"
     },
     "skills/publish-it/scripts/confluence_figures.py": {
       "mode": 420,
@@ -200,7 +200,7 @@
     },
     "skills/publish-it/scripts/package_confluence_html.py": {
       "mode": 420,
-      "sha256": "5f711e42d0aabb1fd03b6e500da93c0deeab009ac268d99646fb30067103c6a6"
+      "sha256": "bd5c026b89c9a1e053f8257fd6f777f40ab9c844f28a137a3ee20362afe81caf"
     },
     "skills/publish-it/scripts/render_anchored_pdf.py": {
       "mode": 420,
@@ -356,5 +356,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.34"
+  "version": "0.1.35"
 }

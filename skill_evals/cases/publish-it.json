@@ -187,6 +187,7 @@
       "expectations": [
         "Preserves existing IDs and reconciles all internal links and tab destinations with the new order",
         "Verifies visible body content on first expansion and reopening of every subsection before publication",
+        "Checks 8px from the last line of every subsection title to its link in each disclosure state before and after publication",
         "Gives every subsection including nested disclosures a visible, accessible permalink separate from the toggle, using the canonical Page URL with encoded stable section ID",
         "Verifies the published copied link in a fresh viewer tab and distinguishes repeated headings",
         "Preserves and verifies the existing Report category for the content-only change",

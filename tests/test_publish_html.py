@@ -274,16 +274,21 @@ class HtmlGeneratorTests(unittest.TestCase):
     def test_nested_subsections_have_unique_permalinks_across_tabs(self):
         result = self.generate('# Title\n\n## Key Findings\n\n### Signal\n\nOne\n\n'
                                '## Next Steps\n\n### Signal\n\nTwo\n\n## Evidence\n\n'
-                               '### Signal\n\n#### Detail\n\nEntry')
+                               '### Signal\n\n#### Detail\n\nEntry\n\n##### More\n\nNote\n\n###### Last\n\nEnd')
         self.assertEqual(result.returncode, 0, result.stderr)
         html = self.output.read_text()
         for slug in ('signal', 'signal-1', 'signal-2', 'detail'):
             self.assertEqual(html.count(f'class="section-permalink" href="#{slug}"'), 1)
             self.assertEqual(html.count(f'id="{slug}"'), 1)
-        self.assertEqual(html.count('class="report-content-section" open'), 5)
+        self.assertEqual(html.count('class="report-content-section" open'), 7)
+        for level in range(2, 7):
+            self.assertIn(f'</h{level}><a class="section-permalink"', html)
+        self.assertEqual(html.count('&#8288;#</a>'), 8)
+        self.assertIn('padding-inline-start: 8px', html)
+        self.assertIn(':is(h2, h3, h4, h5, h6) {display: inline}', html)
         self.assertEqual(html.count('class="report-content-section"><summary>'), 1)
         self.assertIn('<details class="report-content-section" open><summary><h4', html)
-        self.assertIn('Entry</p>\n</div></details>\n</div></details>', html)
+        self.assertIn('End</p>\n</div></details>\n</div></details>', html)
 
     def test_legacy_menu_is_removed(self):
         result = self.generate('# Title\n\n**In this report**\n\n'

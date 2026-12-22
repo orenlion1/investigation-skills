@@ -48,6 +48,9 @@ cross-panel citations, unique anchors and full print visibility without scripts.
 Use independent native disclosures with visible fragment permalinks throughout all
 three panels, nesting by heading level. Start nested disclosures open. Check real body
 content after one click and again after reopening each section at wide and narrow widths.
+Use the [visible content gate](../../publish-it/references/visible-content.md) on local and
+portable reports. Keep the # link on the final title line with 8px inline-start padding
+and no intervening whitespace. Measure open and closed sections at 320, 390 and 1280px.
 Verify duplicate labels resolve separately,
 links reveal closed ancestors, toggling one sibling leaves others unchanged, and print
 shows every section in local and portable exports.

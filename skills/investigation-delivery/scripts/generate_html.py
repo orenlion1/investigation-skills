@@ -54,7 +54,8 @@ blockquote {border-left: .25rem solid #98a2b3; margin-left: 0; padding-left: 1re
 tr[id^="remediation-"]:target {outline: 2px solid currentColor; outline-offset: -2px}
 .report-content-section {margin-block: 1rem}
 .report-content-section > summary {cursor: pointer}
-.report-content-section > summary > :is(h2, h3) {display: inline}
+.report-content-section > summary > :is(h2, h3, h4, h5, h6) {display: inline}
+.report-content-section > summary > .section-permalink {display: inline; margin: 0; padding-inline-start: 8px; white-space: nowrap}
 '''
 PRINT_STYLE = ('@media print {body {max-width: none; padding: 0; color: #182230; background: #fff} '
                'pre {white-space: pre-wrap} .report-tabs {display: none} '
@@ -356,10 +357,12 @@ def collapsible_sections(tokens, supporting=False, expanded=None):
         state = ' open' if is_open else ''
         target = escape(tokens[index].attrs.pop('id'), quote=True)
         result.append(markup(f'<details class="report-content-section"{state}><summary>'))
+        # Keep the heading close and permalink adjacent without a rendered space.
+        tokens[index + 2].block = False
         result.extend(tokens[index:index + 3])
         # Fragments inside the content reveal every enclosing disclosure in the browser.
-        result.append(markup(f' <a class="section-permalink" href="#{target}" '
-                             f'aria-label="Link to {escape(label, quote=True)}">#</a>'
+        result.append(markup(f'<a class="section-permalink" href="#{target}" '
+                             f'aria-label="Link to {escape(label, quote=True)}">&#8288;#</a>'
                              f'</summary>\n<div id="{target}">\n'))
         result.extend(tokens[start:index])
         cursor = index + 3
