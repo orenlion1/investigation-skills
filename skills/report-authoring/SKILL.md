@@ -22,7 +22,7 @@ results. It owns styling, themes, captions and rendering. Check evidence fit and
 Use [the report layout](references/report-layout.md) and its checklist for every report.
 Use the [exposure report flow](references/report-layout.md#affected-resource-inventories)
 to prioritize mitigation and locate affected resources. For incident
-diagnosis, lead with the measured symptom and its Timeline when supported. Preserve citations
+diagnosis, lead with the measured symptom and link its Timeline. Preserve citations
 and qualifications from the supporting detail. Reassess the ranking on every revision.
 
 **Rank findings before graphs on every revision**, even after a pass. Review the full
@@ -48,7 +48,7 @@ prior pass only as a baseline. Apply these steps even when explaining a review p
 Passing link checks cannot override either failure.**
 
 - Reject a summary-only update that leaves stronger evidence buried. Block delivery and
-  publication until the finding and all its headline graphs precede navigation and remediation.
+  publication until the finding and all its headline graphs precede actions and detail.
 - Check local outputs, the composed page and the saved page against the same approved order.
   Block a reordered draft before writing. Reject a reordered read-back and fail
   publication verification. Identify the first mismatch, correct it within scope and recheck the read-back.

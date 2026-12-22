@@ -8,7 +8,8 @@ does not require those formats or regenerate them. Preserve the evidence cutoff.
 
 ## Readable page and portable download
 
-Publish a native readable Confluence page, using the saved report for its content.
+Apply the [native report layout](confluence-publication.md#compose-the-report),
+using the saved report for its content.
 Point HTML report or other supporting file links to the [verified Doc Storage snapshot](repository-publication.md).
 An explicit HTML-only choice concerns the available saved source and archive links. It does
 not request a Confluence attachment or a new file publication.

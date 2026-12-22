@@ -43,7 +43,16 @@ Use for authorized Confluence or Grafana Page creation or updates from saved con
 2. Compose the page in the saved report's section order or apply the layout change the
    user requested for that page. For an existing page update, reconcile the saved source
    with its current published revision. Match page navigation to the resulting section
-   order. Put the compact contents after the title and metadata and before Key Findings.
+   order. For all investigation reports, replace any source contents menu with
+   **Key Findings**, **Next Steps**, **Evidence** in that order. Keep charts with findings,
+   ranked actions with checks, and supporting sections including usage details in Evidence.
+   Use [Grafana tabs](references/grafana-pages-publication.md#report-tabs) or the
+   [Confluence layout](references/confluence-publication.md#compose-the-report).
+   Refresh **Last Updated Month D, YYYY** in the header for each publication, replacing
+   unavailable token placeholders. Verify against the saved version date in the report
+   timezone (default UTC). Retain verified counts, original dates and evidence cutoffs.
+   Remove legacy “Original report took” and “Report processing duration” fields from
+   reports and templates. Preserve incident durations and source timestamps.
    Use a short status line only when it adds current, decision-relevant information. Leave
    dated status history with the evidence that establishes it.
    Preserve heading and remediation row anchors, findings, proposed actions, caveats and evidence links.

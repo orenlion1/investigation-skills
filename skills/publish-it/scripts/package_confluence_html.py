@@ -20,6 +20,13 @@ RENDERER_CSP = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inli
 PORTABLE_CSP = RENDERER_CSP.replace("img-src 'self' data:", "img-src data:")
 # SHA-256 of the reviewed light, dark and system stylesheets, with and without timelines.
 STYLESHEETS = {
+    # Fragment tabs, with and without timeline styles.
+    '57f4722f182d70056e133c835e39d6dddfde5d327cd22cb262ce2028a2208b8c',
+    '6b5a6f667d1f51f41e444d5564552f9a52da9d53e4e3b421f1ee36b8cdd20db8',
+    '182d743d69c4caac3327efc8e9ad6c22cef0ac6396f20d2101ed8feaec0b615c',
+    'be770a12bf363ed00032d8558ecf6a38605b8724dd5859253c693f7a65565b37',
+    '2634dc3e3c2d6c838c4a2dae52cd125a1028181b64aec7e11ba143c527a37808',
+    '6b82a0e16f4d4191eeae821d445051ccb8e6110542f7d9fc31c7bb29e77529d1',
     'c60b6abc40df06f3021d5c2d1359ffb5fee09d07d74d66bd410c57ebae0c41bd',
     'd935a7465105ddcb0fa065516503149abc2671c9b586811acf23023126fafd14',
     '4ed32002510d9a12f511f94a52b4089a328176b9a49e5cd2b713edc448ec299e',

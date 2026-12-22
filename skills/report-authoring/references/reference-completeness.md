@@ -185,7 +185,7 @@ For telemetry use the [layout skeleton](report-layout.md#skeleton). List exact n
 finding headings in rank order and the distinctive opening words of each numbered caption,
 including citations when needed to disambiguate. Use plain visible text with spaces normalized.
 Each graphic needs an adjacent caption paragraph or HTML figcaption. List both graphs in
-a pair. A Timeline can follow the first complete finding. Keep menus and actions after all
+a pair. Link the Timeline in Evidence. Keep actions after all
 headline graphs. Review retained captions in reading order after the headlines.
 For source-only investigations, affected-resource inventories or unavailable telemetry,
 use `source-only`, `exposure` or `telemetry-unavailable` respectively with a specific

@@ -14,7 +14,22 @@ The page contains readable findings, proposed actions, timeline and supporting r
 File snapshots belong in Doc Storage. Page writes don't upload TASK, REPORT, LOG, HTML, PDF,
 images, source files, or evidence as attachments.
 
+Apply the [visible content gate](visible-content.md) before and after publication.
+
 ## Compose the report
+
+For new pages and revisions, including HTML-only sources, use the three report groups
+and Last Updated metadata from [Publish It](../SKILL.md). Use reader-accessible native tabs
+when available, with Key Findings selected initially. Otherwise use three ordered top-level
+headings and nest supporting headings under Evidence. Omit the “In this report” menu.
+Use native expand controls for subsections in all three groups where supported.
+Start findings and actions open and evidence collapsed when configurable. Confirm that
+links reveal nested targets and verify each group by closing and reopening a subsection.
+Where expansion would hide a link target permanently, retain visible headings and report
+the platform limitation. Give each subsection, including nested expand panels, a unique stable heading anchor
+and a visible link beside the heading. Preserve old destinations, distinguish repeated
+titles and verify copied links in a fresh reader view across all three groups. Verify all three groups, links into Evidence,
+ranked actions and the version date in the published reader view.
 
 Compose native Confluence paragraphs, headings, tables and links using a supported content
 representation. Preserve headings and required anchor landings from the source. Keep diagrams,

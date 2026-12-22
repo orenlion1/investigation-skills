@@ -148,23 +148,22 @@ an authentic original boundary source can be supported. Publication preserves th
 
 ## Render the limited token usage report
 
-Apply this presentation to every investigation report that uses this skill. Unless the user
-explicitly requests another format, put a subheading directly below the report title in
-each delivered format:
+Unless requested otherwise, put this line below every investigation title:
 
-`{resource or subject} | {verified environment or source scope} | Investigation completed {Month D, YYYY} | Report processing duration: {duration or unavailable} | Total recorded tokens: {total or unavailable}`
+`{resource or subject} | {verified environment or source scope} | Investigation initiated {Month D, YYYY} | Total recorded tokens: {verified total} | Last Updated {Month D, YYYY}`
 
-Use verified identities and the investigation completion date. For source-only work, name
-the actual source scope without inventing an environment. **Total recorded tokens** names
-the observed population; do not relabel an incomplete subtotal as complete usage or billing.
+Use verified identities, source scope and the observed investigation start (window.from, UTC).
+Never substitute completion, revision, or evidence dates for initiation. Omit missing totals here.
+Last Updated uses the hosted revision date or export date (UTC default, override with
+`--updated YYYY-MM-DD`). Keep cutoffs fixed. Never present a subtotal as complete or billed.
 
-End the report with **Token usage details**, containing only these elements in this order:
+End Evidence with **Token usage details**, containing only these elements in this order:
 
 1. **Total recorded tokens**, identical to the subheading when one is rendered; input and
    output totals, plus cached input and reasoning output when available. Label cached input as an input subset
    and reasoning output as an output subset. Use `unavailable` when no defensible total exists.
-2. **Report processing duration**, observed start, report-generation cutoff, and timezone.
-   Keep the exact endpoints and resulting elapsed duration consistent.
+2. Observed start, report-generation cutoff and timezone. Keep elapsed time in private
+   accounting only. Omit report generation duration from every rendered surface.
 3. When captured, **Context usage**: per-session peak used %, minimum free %, and observed
    completed compactions, through `--context-manifest`.
 4. A **session/model breakdown table** for the recorded population, with recorded tokens
@@ -191,7 +190,7 @@ python3 -B skills/token-usage/scripts/render_token_usage.py \
   --subject "$REPORT_SUBJECT" --scope "$VERIFIED_SCOPE" --completed "$COMPLETION_DATE"
 ```
 
-The date is the verified investigation completion date in `YYYY-MM-DD` form. With metadata
+The legacy --completed date remains a validated input. The header uses the observed start. With metadata
 arguments, JSON contains `subheading` and `details`; put the former directly under the title and
 the latter at the end of the canonical report. Without metadata arguments the helper renders only
 details (`subheading: null`). Markdown output is also available. Reuse these same sections when
@@ -226,8 +225,7 @@ Read back every selected format using the [deliverable checks](references/accoun
 - Evidence identifiers resolve and contain no credentials or private payloads.
 
 Delivery elapsed time and observed waits follow the single investigation timing contract (when supplied by the host). Keep the accounting cutoff distinct from verified handoff; never infer processing time from elapsed wall time.
-**Report processing duration** is wall time from request to accounting cutoff, not
-agent-controlled time; describe it as wall time. With partial wait coverage, report only the observed
+With partial wait coverage, report only the observed
 waits and leave non-wait (processing) time and unmeasured phase timings `unavailable`.
 
 When declining or planning accounting, say what reaches the report: the subheading and

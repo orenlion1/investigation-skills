@@ -90,7 +90,8 @@ class ConfluenceHtmlPackageTests(unittest.TestCase):
     def test_html_only_packaging_preserves_all_three_themes_and_embeds_both_variants(self):
         for theme in ('light', 'dark', 'system'):
             with self.subTest(theme=theme):
-                self.generate(theme)
+                self.generate(theme, before='## Key Findings\n\n',
+                              after='## Next Steps\n\nCheck.\n\n## Evidence\n\n### Sources')
                 original = self.source.read_bytes()
                 result = self.run_package()
                 self.assertEqual(result.returncode, 0, result.stderr)
@@ -108,8 +109,8 @@ class ConfluenceHtmlPackageTests(unittest.TestCase):
                 self.assertIn('Figure 1. Caption', self.output.read_text())
                 self.assertIn('href="https://example.com/evidence"', self.output.read_text())
                 packaged = self.output.read_text()
-                self.assertIn('<nav class="report-section-menu" aria-label="In this report">', packaged)
-                for section in ('findings', 'recommendations'):
+                self.assertIn('<nav class="report-tabs" aria-label="Report sections">', packaged)
+                for section in ('key-findings', 'next-steps', 'evidence'):
                     self.assertIn(f'href="#{section}"', packaged)
                     self.assertIn(f'id="{section}"', packaged)
                 self.assertEqual(self.source.read_bytes(), original)
@@ -122,7 +123,7 @@ class ConfluenceHtmlPackageTests(unittest.TestCase):
         for theme in ('light', 'dark', 'system'):
             with self.subTest(theme=theme):
                 self.generate(theme, before='## Key findings\n\n**Bottom line.** CPU rose.\n\n',
-                              after='### Timeline\n\nTime (UTC) | Event\n---|---\n'
+                              after='## Next Steps\n\n[Review](#timeline)\n\n## Evidence\n\n### Timeline\n\nTime (UTC) | Event\n---|---\n'
                                     '12:00 | **Incident status** · [Alert](#findings)\n\n### Proposed remediation\n\n'
                                     '## Findings\n\n### Causal flow\n\n'
                                     '<picture><source media="(prefers-color-scheme: dark)" '
@@ -137,8 +138,7 @@ class ConfluenceHtmlPackageTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 packaged = self.output.read_text()
                 self.assertLess(packaged.index('<picture>'), packaged.index('id="timeline"'))
-                self.assertLess(packaged.index('class="report-section-menu"'),
-                                packaged.index('id="key-findings"'))
+                self.assertNotIn('In this report', packaged)
                 self.assertIn('<table class="report-timeline">', packaged)
                 self.assertIn('<caption>Time (UTC) · Markers show event order.', packaged)
                 self.assertIn('class="timeline-status"', packaged)

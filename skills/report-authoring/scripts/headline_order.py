@@ -36,7 +36,8 @@ class Outline(HTMLParser):
         classes = set((attr.get('class') or '').split())
         report_disclosure = classes & {'report-content-section', 'report-disclosure'}
         hidden = ('hidden' in attr or 'display:none' in style or 'visibility:hidden' in style
-                  or 'report-section-menu' in classes
+                  or classes & {'report-section-menu', 'report-tabs'}
+                  or (tag == 'a' and 'section-permalink' in classes and attr.get('href', '').startswith('#'))
                   or (tag == 'details' and not report_disclosure)
                   or tag in ('head', 'script', 'style', 'pre', 'template', 'noscript'))
         if self.skip or hidden:
@@ -89,7 +90,7 @@ def pdf_outline(raw):
                     if text == 'Supporting sections' or any(region.intersects(link) for link in links):
                         continue
                     in_contents = False
-                if text == 'Key findings':
+                if text.casefold() == 'key findings':
                     before_findings = False
                 blocks.append((y, x, 'pdf', text))
             rectangles = [image['bbox'] for image in page.get_image_info()]
@@ -336,11 +337,11 @@ def check(events, plan):
                                            'proposed remediation', 'next steps', 'supporting detail', 'figure '))
 
     # Allow only title, metadata and current status ahead of the opening.
-    while pos < 3 and current()[0] in ('p', 'text', 'pdf', 'h1') and current()[1] != 'Key findings':
+    while pos < 3 and current()[0] in ('p', 'text', 'pdf', 'h1') and current()[1].casefold() != 'key findings':
         if interruption(current()[1]):
             raise ValueError('navigation or detail precedes key findings')
         pos += 1
-    expect({'h2', 'pdf'}, 'Key findings')
+    expect({'h2', 'pdf'}, 'Key Findings' if current()[1] == 'Key Findings' else 'Key findings')
     expect({'p', 'pdf'}, 'Bottom line.', prefix=True)
     summary = events[pos - 1][1]
     for key, claim in plan['claims'].items():
