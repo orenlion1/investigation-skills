@@ -8,15 +8,17 @@ supporting detail a reader can reach by link.
 
 Use **Telemetry first** by default for incident diagnosis. For a CVE or other
 affected-resource investigation, follow the [exposure report flow](#affected-resource-inventories).
-Keep the title first. Put **In this report** after the title and metadata, with any material
-current-status line above it, and before
-Key Findings. Link Key Findings and Next Steps directly. Put supporting links into a short
-secondary list for Markdown or a vertical disclosure where the destination supports it.
-Let readers collapse the whole contents block in interactive views and start it open.
-Make each main section independently collapsible. Start Key Findings and Next Steps open
-and supporting sections closed. Use the same collapsed control for every section.
-Keep deep links usable when a section is closed.
-Use the same section order in every selected format and keep process history in supporting detail.
+Use exactly three top-level report groups after the title and metadata, in order:
+**Key Findings**, **Next Steps**, **Evidence**. Omit the “In this report” menu.
+Use tabs in interactive HTML and Grafana, initially showing Key Findings. In Markdown,
+PDF and print, show all three as ordered headings. Nest remaining supporting sections
+under Evidence, preserving IDs, references and the source order within each group.
+Apply the same grouping to exposure reports, with Proposed mitigation in Next Steps
+and resource inventories in Evidence. Follow [Publish It](../../publish-it/SKILL.md)
+for hosted layouts. Refresh Last Updated for each revision without changing the
+investigation date or cutoff. Omit unavailable token totals from the header and
+retain the limitation in Evidence. Preserve verified totals including zero. Omit report
+generation duration throughout, including legacy “Original report took” fields.
 
 Before drafting or revising, rank candidate findings across sources, including explanations
 absent from the current report. Attribute source confidence separately from verified findings.
@@ -39,16 +41,15 @@ original windows and corrected links. Check for a stale lead in every rendered o
    when it changes what the reader should do. Leave dated status updates in their timeline.
    Preserve existing heading IDs on editorial revisions. [Token Usage](../../token-usage/SKILL.md)
    owns the metadata line.
-2. **`## Key findings`, starting with a `**Bottom line.**` paragraph.** State what happened,
+2. **`## Key Findings`, starting with a `**Bottom line.**` paragraph.** State what happened,
    what the evidence shows, what is still unproven, and the state of remediation, with
    evidence identifiers.
 3. **Headline telemetry.** Lead with the measured symptom. Use a numbered `###` finding
    heading, at most one comparison line, then each figure immediately with its complete caption. When comparable data exists, summarize
    baseline, incident and recovery values in one short line with units, windows and
    citations. Label missing intervals. Keep paired graphs together.
-4. **[Timeline](#timeline)** when chronology matters. Pair it with the first graph, beside
-   it where supported or directly below the caption in a stacked layout. Follow with
-   remaining numbered headline figures, including measured mechanisms and profile evidence.
+4. Link the headline graph to the [Timeline](#timeline) in Evidence when chronology
+   matters. Follow the graph with the remaining numbered headline findings.
 5. **`## Next Steps`.** Keep one linkable section in the opening after the headline evidence.
    Put the ranked table first with the columns `Remediation`, `What it addresses` and `Status`.
    Give each proposal one row with its priority and owner. Preserve reviewed priority and
@@ -63,7 +64,7 @@ original windows and corrected links. Check for a stale lead in every rendered o
    and use an ordinary link to that ID if readers receive the Markdown directly. Keep the ID when
    you edit the wording or reprioritize or reorder the row. Verify each selected output lands on
    the intended action.
-6. **`### What the evidence shows` table** with the columns `Question`, `What the evidence
+6. **`## Evidence`**, starting with the **`### What the evidence shows` table** with the columns `Question`, `What the evidence
    shows` and `Status`. `Status` uses the evidence labels from the skill entrypoint (verified,
    observed, supported, candidate, unverified) and names the limit that applies.
 7. **One closing paragraph** linking each supporting section. Include a direct link to
@@ -111,7 +112,7 @@ interactive controls.
 ## Timeline
 
 When the evidence establishes a sequence of material incident events, include one `### Timeline`
-in Key findings. Use a dated UTC event table as in the skeleton. Keep the date
+in Evidence. Use a dated UTC event table as in the skeleton. Keep the date
 beside the table for a single day and include dates in the time column across midnight.
 Preserve precision and intervals. For an existing `## Incident timeline`, retain its anchor.
 
@@ -251,11 +252,11 @@ for the corresponding section order in a CVE or affected-resource report.
 ```markdown
 # <Report title>
 
-<metadata line>
+<verified metadata including Last Updated Month D, YYYY, without report generation duration>
 
 <optional current status, when it affects a decision>
 
-## Key findings
+## Key Findings
 
 **Bottom line.** <what happened; what the evidence shows; what is unproven; remediation state> [E1](…)
 
@@ -266,15 +267,6 @@ for the corresponding section order in a CVE or affected-resource report.
 <a id="figure-1"></a>
 
 <figure or required pair and complete caption>
-
-### Timeline
-
-<UTC date> · [<measured signal>](#figure-1)
-
-| Time (UTC) | Event | Chart |
-|---|---|---|
-| <timestamp> | **Record** · <source> · **<change observed>.** <measurement> [E4](…) | [<metric during onset>](#figure-1) |
-| <timestamp> | **Record** · <alert source> · **<alert fired>.** <observed state> [E5](…) | |
 
 <remaining numbered headline findings with their figures and captions>
 
@@ -289,6 +281,8 @@ for the corresponding section order in a CVE or affected-resource report.
 
 - <Distinct check and evidence that would confirm or refute it> [E4](…)
 
+## Evidence
+
 ### What the evidence shows
 
 | Question | What the evidence shows | Status |
@@ -298,7 +292,16 @@ for the corresponding section order in a CVE or affected-resource report.
 See the [Timeline](#timeline), [causal flow](#causal-flow), [alternatives](#alternatives-checked),
 [gaps](#evidence-gaps) and [response actions](#remediation-timeline).
 
-## Supporting detail
+### Timeline
+
+<UTC date> · [<measured signal>](#figure-1)
+
+| Time (UTC) | Event | Chart |
+|---|---|---|
+| <timestamp> | **Record** · <source> · **<change observed>.** <measurement> [E4](…) | [<metric during onset>](#figure-1) |
+| <timestamp> | **Record** · <alert source> · **<alert fired>.** <observed state> [E5](…) | |
+
+### Supporting detail
 
 <full finding with linked evidence and headline figure references>
 
@@ -373,8 +376,11 @@ render explicitly.
 ## Checklist
 
 - [ ] The report opens with its title; no preamble sits above it in any format or publication.
-- [ ] Where telemetry exists, the symptom graph and applicable Timeline follow the bottom
-      line, ahead of other headline figures, remediation, evidence status and validation.
+- [ ] Where telemetry exists, the symptom graph follows the bottom line and links to
+      the applicable Timeline under Evidence. Headline figures precede Next Steps.
+- [ ] Key Findings, Next Steps and Evidence appear in order. Verify Last Updated and
+      remove legacy contents menus, report generation time and missing token placeholders
+      from the header. Check the printed output includes every group.
 - [ ] Every opening claim and table row matches the detail in wording strength and citation.
 - [ ] Each causal arrow is supported within the stated scope. All graph themes and captions
       pass Diagramming Style checks.

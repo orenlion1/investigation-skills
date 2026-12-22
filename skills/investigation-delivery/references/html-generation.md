@@ -40,17 +40,12 @@ in the shared source. HTML stacks the graph, caption and Timeline in authored or
 in portable packages. The renderer preserves section order and never guesses a signal or
 moves existing evidence.
 
-The renderer gives Markdown headings stable fragment IDs and inserts **In this report** after
-the title and introductory metadata, before the first top-level level-two or level-three section.
-The contents disclosure starts open and can be collapsed as a whole. Each main report section
-also has a disclosure. Key Findings and Next Steps start open and supporting sections start
-closed. All collapsed controls share the same appearance. If the report has no matching
-primary heading, its first main section starts open.
-Verify copied links to headings and actions inside closed sections. Print shows all section content. It links Key Findings and
-Next Steps directly and lists remaining sections vertically in a nested native disclosure. When the primary headings are absent, it links the first section directly. Print exposes
-the supporting links. Repeated headings get unique suffixes, and explicit evidence anchors retain
-their IDs. An authored **In this report** paragraph followed by heading links is preserved and
-moved to the opening if necessary. Verify the contents in both the local and portable exports.
+Author Key Findings, Next Steps and Evidence as level-two headings, with supporting
+sections under Evidence. Use the Token Usage metadata line with Last Updated, omitting
+unavailable token totals from the header. The renderer replaces legacy contents navigation
+with three fragment links styled as tabs. Key Findings opens first. Verify keyboard access,
+cross-panel citations, unique anchors and full print visibility without scripts.
+Verify the contents in both the local and portable exports.
 
 The ranked Next Steps table renders one shareable link per remediation row. Put an explicit
 `<a id="remediation-apply-stopgap"></a>` in the first cell of a saved action to give that row a

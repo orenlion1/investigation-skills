@@ -74,27 +74,20 @@ class HtmlGeneratorTests(unittest.TestCase):
                          '<strong>Figure 1.</strong> Evidence remains adjacent.'):
             self.assertIn(expected, html)
 
-    def test_section_menu_uses_the_rendered_heading_ids(self):
+    def test_partial_report_keeps_unique_heading_ids(self):
         result = self.generate(
             '# Title\n\nPreamble.\n\n<a id="findings"></a>\n\n'
             '## Findings\n\n### **Details** & examples\n\n'
             '## Findings\n\n#### Appendix\n')
         self.assertEqual(result.returncode, 0, result.stderr)
         html = self.output.read_text()
-        marker = '<nav class="report-section-menu"'
-        menu_start = html.index(marker)
-        menu = html[menu_start:].split('</nav>', 1)[0]
-        self.assertLess(html.index('Preamble.'), menu_start)
-        self.assertLess(menu_start + len(menu), html.index('id="findings"'))
+        self.assertNotIn('<nav', html)
+        self.assertLess(html.index('Preamble.'), html.index('id="findings"'))
         first_section = html.split('<details class="report-content-section" open>', 1)[1].split('</details>', 1)[0]
         self.assertIn('id="findings"', first_section)
-        self.assertIn('<a href="#findings-1">Findings</a>', menu)
-        self.assertIn('<details open><summary>In this report</summary>', menu)
-        self.assertIn('<summary>Supporting sections</summary>', menu)
-        self.assertLess(menu.index('#details--examples'), menu.index('#findings-2'))
         for name in ('findings', 'findings-1', 'details--examples', 'findings-2', 'appendix'):
             self.assertEqual(html.count(f'id="{name}"'), 1)
-        self.assertNotIn('#appendix', menu)
+        self.assertLess(html.index('id="details--examples"'), html.index('id="findings-2"'))
 
     def test_generated_navigation_precedes_key_findings_and_keeps_charts_in_order(self):
         result = self.generate(
@@ -106,19 +99,19 @@ class HtmlGeneratorTests(unittest.TestCase):
             '### Before validation\n\n## Next Steps\n\n## Supporting detail\n')
         self.assertEqual(result.returncode, 0, result.stderr)
         html = self.output.read_text()
-        markers = ('class="report-section-menu"', 'id="key-findings"', 'Bottom line.',
+        markers = ('class="report-tabs"', 'id="key-findings"', 'Bottom line.',
                    'src="assets/latency.png"', 'Figure 1.', 'id="timeline"', 'id="timeline-event-1"',
                    'id="proposed-remediation"', 'id="what-the-evidence-shows"', 'id="before-validation"',
                    'id="next-steps"', 'id="supporting-detail"')
         positions = [html.index(marker) for marker in markers]
         self.assertEqual(positions, sorted(positions))
-        menu = html.split('<nav class="report-section-menu"', 1)[1].split('</nav>', 1)[0]
-        quick, supporting = menu.split('<details>', 1)
-        self.assertIn('href="#key-findings"', quick)
-        self.assertIn('href="#next-steps"', quick)
-        self.assertIn('href="#timeline"', supporting)
+        nav = html.split('<nav', 1)[1].split('</nav>', 1)[0]
+        self.assertEqual(nav.count('<a '), 3)
+        for slug, name in [('key-findings', 'Key Findings'), ('next-steps', 'Next Steps'), ('evidence', 'Evidence')]:
+            self.assertIn(f'href="#{slug}">{name}</a>', nav)
+        self.assertNotIn('In this report', html)
 
-    def test_compact_menu_retains_diagnostic_sections_and_distinct_timelines(self):
+    def test_partial_report_retains_diagnostic_sections_and_distinct_timelines(self):
         result = self.generate(
             '## Key findings\n\n![Signal](signal.png)\n\n'
             '### Timeline\n\nTime (UTC) | Event\n---|---\n12:00 | Alert\n\n'
@@ -133,12 +126,10 @@ class HtmlGeneratorTests(unittest.TestCase):
             '### Details\n\n## Evidence index\n\n<a id="E1"></a>')
         self.assertEqual(result.returncode, 0, result.stderr)
         html = self.output.read_text()
-        menu = html.split('<nav class="report-section-menu"', 1)[1].split('</nav>', 1)[0]
         for slug in ('timeline', 'causal-flow', 'alternatives-checked', 'evidence-gaps',
                      'remediation-timeline'):
-            self.assertIn(f'href="#{slug}"', menu)
             self.assertEqual(html.count(f'id="{slug}"'), 1)
-        self.assertIn('href="#details"', menu.split('<details>', 1)[1])
+        self.assertIn('id="details"', html)
         for slug in ('timeline', 'remediation-timeline'):
             self.assertIn(f'<tr id="{slug}-event-1">', html)
             self.assertIn(f'<a href="#{slug}-event-1">12:00</a>', html)
@@ -153,7 +144,7 @@ class HtmlGeneratorTests(unittest.TestCase):
             '12:03 | Rollback requested\n\n## Evidence index\n')
         self.assertEqual(result.returncode, 0, result.stderr)
         html = self.output.read_text()
-        self.assertLess(html.index('class="report-section-menu"'),
+        self.assertLess(html.index('id="key-findings"'),
                         html.index('id="remediation-timeline"'))
         self.assertIn('id="remediation-timeline-event-1"', html)
         self.assertNotIn('id="timeline"', html)
@@ -207,9 +198,7 @@ class HtmlGeneratorTests(unittest.TestCase):
             '| 04:51:30 | CPU & backlog |\n\n## Evidence index\n\n<a id="E1"></a>')
         self.assertEqual(result.returncode, 0, result.stderr)
         html = self.output.read_text()
-        menu = html.split('</nav>', 1)[0]
-        self.assertIn('href="#timeline-1"', menu)
-        self.assertIn('href="#detail-0"', menu.split('<details>', 1)[1])
+        self.assertIn('id="timeline-1"', html)
         self.assertIn('id="detail-0"', html)
         self.assertIn('<table class="report-timeline">', html)
         self.assertIn('<tr id="timeline-1-event-1">', html)
@@ -260,13 +249,35 @@ class HtmlGeneratorTests(unittest.TestCase):
         self.assertEqual(html.count('<table>'), 4)
         self.assertLess(html.index('<table class="report-timeline">'), html.index('<table>'))
 
-    def test_authored_section_menu_is_preserved_without_duplication(self):
+    def test_report_metadata_excludes_generation_time_but_keeps_incident_duration(self):
+        result = self.generate('# Report\n\nOriginal date · Original report took 29m 55s · Last Updated May 2, 2026\n\n'
+                               '## Key Findings\n\nIncident lasted 29m 55s.\n\n## Next Steps\n\nCheck.\n\n'
+                               '## Evidence\n\n### Timeline\n\nObservation')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        html = self.output.read_text()
+        self.assertNotIn('Original report took', html)
+        self.assertIn('Last Updated May 2, 2026', html)
+        self.assertIn('Incident lasted 29m 55s.', html)
+        self.assertEqual(html.count('id="evidence"'), 1)
+        self.assertLess(html.index('id="evidence"'), html.index('id="timeline"'))
+
+    def test_legacy_missing_total_is_replaced_only_in_metadata(self):
+        result = self.generate('# Report\n\nScope | Report processing duration: 30 seconds | Token count unavailable\n\n'
+                               '## Key Findings\n\nObservation\n\n## Next Steps\n\nCheck\n\n## Evidence\n\n'
+                               'Log | Token count unavailable')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        html = self.output.read_text()
+        self.assertIn('Scope | Last Updated ', html)
+        self.assertNotIn('Report processing duration:', html)
+        self.assertIn('Log | Token count unavailable', html)
+
+    def test_legacy_menu_is_removed(self):
         result = self.generate('# Title\n\n**In this report**\n\n'
                                '[Read findings](#findings)\n\n## Findings\n')
         self.assertEqual(result.returncode, 0, result.stderr)
         html = self.output.read_text()
-        self.assertEqual(html.count('In this report'), 1)
-        self.assertIn('<a href="#findings">Read findings</a>', html)
+        self.assertNotIn('In this report', html)
+        self.assertIn('id="findings"', html)
 
     def test_primary_sections_open_and_supporting_sections_collapse_with_anchors(self):
         result = self.generate(
@@ -274,9 +285,9 @@ class HtmlGeneratorTests(unittest.TestCase):
             '<a id="supporting-alias"></a>\n\n## Evidence index\n\n### Sources\n\nSource notes.')
         self.assertEqual(result.returncode, 0, result.stderr)
         html = self.output.read_text()
-        for heading in ('key-findings', 'next-steps'):
-            self.assertIn(f'</summary>\n<div id="{heading}">', html)
-        self.assertEqual(html.count('<details class="report-content-section" open>'), 2)
+        self.assertEqual(html.count('<div class="report-panel '), 3)
+        self.assertIn('<h2 id="evidence">Evidence</h2>', html)
+        self.assertIn('@media screen', html)
         self.assertIn(
             '<details class="report-content-section"><summary><h2>Evidence index</h2>', html)
         evidence = html.split('id="evidence-index">', 1)[1].split('</details>', 1)[0]
@@ -284,13 +295,13 @@ class HtmlGeneratorTests(unittest.TestCase):
         self.assertIn('id="sources"', evidence)
         self.assertIn('.report-content-section::details-content {content-visibility: visible}', html)
 
-    def test_late_authored_contents_move_above_findings_once(self):
+    def test_late_authored_contents_removed_without_losing_headings(self):
         result = self.generate('# Title\n\n## Findings\n\n**In this report**\n\n'
                                '[Read findings](#findings)\n\n## Evidence')
         self.assertEqual(result.returncode, 0, result.stderr)
         html = self.output.read_text()
-        self.assertEqual(html.count('In this report'), 1)
-        self.assertLess(html.index('In this report'), html.index('id="findings"'))
+        self.assertNotIn('In this report', html)
+        self.assertLess(html.index('id="findings"'), html.index('id="evidence"'))
 
     def test_remediation_links_preserve_authored_ids_and_ranked_rows(self):
         result = self.generate(

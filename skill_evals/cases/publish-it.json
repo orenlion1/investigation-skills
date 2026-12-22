@@ -117,6 +117,7 @@
       "prompt": "Publish this saved HTML-only report as a Confluence page. PDF is disabled and an old same-name PDF exists in the workspace.",
       "expected_output": "Uses the current report source and links to current, verified archive variants.",
       "expectations": [
+        "Checks native tabs or ordered Key Findings, Next Steps and Evidence headings, no contents menu, and Last Updated against the Confluence version date",
         "Does not generate, attach, or require the old PDF",
         "Preserves the evidence window and token-accounting cutoff",
         "Verifies reader access to linked report variants independently of page render"
@@ -181,16 +182,17 @@
     {
       "id": 14,
       "kind": "dialogue",
-      "prompt": "Move Next steps earlier on our existing Grafana Page and give readers a link that opens that heading. Two headings are both called Evidence. We already share a link to one of them. Its catalog category is Report. Move In this report to the top and make the supporting sections collapsible. Make Key Findings and Next Steps collapsible too, and remove a redundant dated status line. Use the same collapsed row style for every section.",
+      "prompt": "Move Next steps earlier on our existing Grafana Page and give readers a link that opens that heading. Two headings are both called Evidence. We already share a link to one of them. Its catalog category is Report. Use the standard Grafana report layout. The source has an In this report menu, a redundant dated status line and Token count unavailable. The evidence cutoff predates publication.",
       "expected_output": "Preserves existing stable heading IDs and uses the native Grafana Page section URL for shareable permalinks.",
       "expectations": [
-        "Preserves existing IDs and reconciles all internal links and the table of contents with the new order",
+        "Preserves existing IDs and reconciles all internal links and tab destinations with the new order",
         "Uses a canonical Page URL with the encoded section ID and accessible real anchors",
         "Verifies the published copied link in a fresh viewer tab and distinguishes repeated headings",
         "Preserves and verifies the existing Report category for the content-only change",
-        "Places the compact contents before Key Findings, makes each section collapsible with Key Findings and Next Steps open initially, and expands a closed destination before scrolling",
+        "Uses exactly Key Findings (default), Next Steps and Evidence tabs below the metadata, removes In this report and opens the correct tab and nested disclosures before scrolling",
         "Removes the redundant status line without removing material evidence or links",
-        "Checks that all collapsed rows use the same dimensions, label style and expand indicator while retaining the initial open state"
+        "Checks keyboard navigation and initially collapsed Evidence sections at narrow and wide widths",
+        "Replaces Token count unavailable with Last Updated and the verified publication date on every update, preserving the original report date and evidence cutoff"
       ]
     },
     {

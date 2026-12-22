@@ -16,6 +16,13 @@ images, source files, or evidence as attachments.
 
 ## Compose the report
 
+For new pages and revisions, including HTML-only sources, use the three report groups
+and Last Updated metadata from [Publish It](../SKILL.md). Use reader-accessible native tabs
+when available, with Key Findings selected initially. Otherwise use three ordered top-level
+headings and nest supporting headings under Evidence. Omit the “In this report” menu.
+Preserve deep links when nesting sections. Verify all three groups, links into Evidence,
+ranked actions and the version date in the published reader view.
+
 Compose native Confluence paragraphs, headings, tables and links using a supported content
 representation. Preserve headings and required anchor landings from the source. Keep diagrams,
 captions and the evidence cross-references in their original narrative order. Use verified

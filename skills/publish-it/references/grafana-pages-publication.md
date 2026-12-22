@@ -54,25 +54,32 @@ reviewed inventory. Read back the exact built revision before releasing it.
 
 Apply the [timeline contract](timelines.md) to each event sequence and verify the rendered result.
 
-## Contents and supporting sections
+## Report tabs
 
-Place **In this report** after the report title and metadata and before **Key Findings**.
-Omit a dated status line when the timeline already records it. Keep material evidence and
-caveats alongside the findings and actions they support.
-Make **In this report** a disclosure that starts open and lets readers collapse the entire menu.
-Show direct **Key Findings** and **Next Steps** links in the compact contents. Group links
-to supporting sections in collapsed disclosures. Stack the groups and the links in each
-open group vertically. Make each main report section independently collapsible with its own
-full-width disclosure row. Use the same typography, row height, spacing, border, surface
-and expand indicator for all collapsed sections. Start **Key Findings** and **Next Steps**
-open and supporting sections closed. Keep the primary heading semantics and shareable links
-when a section is expanded. Retain the authored order, headline charts, captions and ranked
-actions. Compare the collapsed rows in the same view and exercise keyboard controls and a
-narrow viewport.
+For new and updated investigation reports, keep the title and metadata above exactly three
+tabs. Remove the “In this report” menu from the Page, including any copy imported from HTML.
+Preserve the original report date and verified token counts. Omit “Token count
+unavailable” from the header. Show **Last Updated Month D, YYYY** using the publication date
+in the report timezone (UTC if unspecified). Refresh it on every publication and verify it
+against the hosted revision timestamp. Keep the evidence window and accounting cutoff fixed.
+Omit redundant dated status lines.
 
-A link to content inside a disclosure must expand its containing disclosures before it
-scrolls to the exact target. Check ordinary contents navigation and a copied direct
-link opened in a fresh viewer tab. Preserve existing section destinations when regrouping.
+1. **Key Findings** opens by default. Lead with the conclusion, headline charts, captions,
+   citations and material caveats.
+2. **Next Steps** keeps ranked remediation rows, their permalinks and follow-up checks together.
+3. **Evidence** groups the remaining sections in source order, including timelines, supporting
+   analysis, live graphs, checks, evidence index and token usage details where present.
+   Give each a consistent full-width disclosure, initially closed and independently operable.
+
+Show one panel at a time without another disclosure around either primary section. Use a
+labelled tablist, linked tabs and tabpanels, visible focus and selected state, arrow keys,
+Home and End. Preserve existing heading and row IDs. For internal links and incoming section
+URLs, select the target tab and expand its ancestor disclosures before scrolling to the target.
+A direct link takes precedence over the default tab.
+
+Inspect all three tabs at narrow and wide widths. Test keyboard switching, a cross-tab citation,
+a copied link into collapsed evidence and a ranked row link in a fresh viewer. Confirm the
+header date, absence of duplicate navigation and preservation of charts, links and caveats.
 
 ## Add section and remediation permalinks
 
@@ -82,7 +89,7 @@ Use a stable, unique DOM id for each linkable heading. Preserve existing publish
 headings are renamed or reordered. Reserve those ids before assigning any new ones. For new
 headings, use readable slugs and deterministic suffixes for collisions, including headings
 with the same title. Keep a mapping from source fragments to rendered ids and update the
-table of contents and internal links together.
+tab destinations and internal links together.
 
 Add a real heading permalink beside the heading with an accessible name such as “Link to Next
 steps”. Its href is the canonical published Page URL with `section=<heading-id>` set using
@@ -101,7 +108,7 @@ as the scroll target. Give the link an accessible name derived from the action l
 Base identity on the action and preserve a published row id when its label, rank or
 position changes. Retain shared section and table aliases.
 
-Before publishing, check that each permalink and table-of-contents link maps to exactly one
+Before publishing, check that each permalink and internal link maps to exactly one
 rendered target and opens it in the preview. After publishing, open a copied section link
 directly in a fresh viewer tab, including a repeated-title heading when present. Verify the
 correct heading or remediation row is visible and the URL remains on the intended Page.

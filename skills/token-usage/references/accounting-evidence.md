@@ -135,7 +135,7 @@ conversation endpoints. It does not invoke the Agent Tasks lifecycle or alter fr
 ## Deliverable read-back
 
 Read each selected report format back: the final section and any subheading must agree across
-formats on totals, duration, start/cutoff, and the recorded population. Compare displayed values and the
+formats on totals, start/cutoff, and the recorded population. Compare displayed values and the
 session/model table with the supporting evidence. Verify that the section ends at that table
 and that omitted diagnostics have not reappeared elsewhere. When PDF is selected, check the rendered PDF for
 readable labels and tables. A presentation change does not change historical accounting data.

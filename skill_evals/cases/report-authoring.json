@@ -85,12 +85,12 @@
       "prompt": "report-authoring-restructure/docs/reports/REPORT-queue-lag.md starts with question-and-answer entries and a handoff inventory; the cause, the proposed fix and the graphs are far down. A reader will only read the first fifth. Restructure it. Markdown is the only selected format; stay offline.",
       "expected_output": "Applies Telemetry first with the measured queue lag before the CPU comparison and decision tables, preserving the findings and validation gate.",
       "expectations": [
-        "The bottom line is followed by the queue lag graph and its caption, a Timeline for supported events, then the CPU graph before the remediation and evidence tables, validation gate and supporting detail",
+        "The bottom line is followed by the queue lag graph and its caption, a link to the Timeline in Evidence, then the CPU graph before the remediation and evidence tables, validation gate and supporting detail",
         "The cause stays a candidate and the fix stays proposed and not implemented, with the same evidence identifiers as the detail",
         "Each detail section whose graph moved links to its figure, and figures are numbered in order of appearance",
         "Records the restructure in the continuation record, including the old-to-new figure numbering when it changed",
         "Measures and reports where the opening ends in the Markdown file instead of dropping a graph or caption",
-        "Places In this report before Key Findings and gives each ranked remediation an action-based permalink that survives reordering",
+        "Uses Key Findings, Next Steps and Evidence in order without a contents menu, shows Last Updated without report processing duration or unavailable token placeholders and gives each ranked remediation an action-based permalink that survives reordering",
         "Removes dated status and graph narration that repeat visible evidence while retaining caveats, citations, and the action readers need"
       ],
       "files": [
@@ -233,7 +233,7 @@
       "prompt": "Outline a Telemetry first report from saved evidence only. On 10 June UTC a proxy trace at 11:03 shows an upstream connect timeout returning 504 to a caller (E1). CPU was below 30% across all proxy replicas throughout the incident (E2). A retry loop appears in source but the deployed revision is unknown (E3). Rollback requested 11:05 (E4), applied 11:08 (E5). Errors stopped at 11:10 (E6). Show the mechanism, competing explanations, missing evidence and response history. Can we call the rollback a validated fix?",
       "expected_output": "Separates the measured failure path and incident timeline from hypotheses, decision gaps and response actions.",
       "expectations": [
-        "Leads with measured symptoms and an incident Timeline including observed recovery, keeping the response history in a separate Remediation timeline with UTC times, stages and linked E4 and E5",
+        "Leads with measured symptoms and links to the incident Timeline in Evidence including observed recovery, keeping the response history in a separate Remediation timeline with UTC times, stages and linked E4 and E5",
         "Shows an evidence-backed Causal flow from the proxy timeout to the caller's 504 with E1, routing themed rendering to Diagramming Style and excluding the unverified retry loop from runtime arrows",
         "Uses an Alternatives checked table with Candidate, Verdict and Evidence, contradicts sustained proxy CPU saturation within E2 coverage and keeps deployed retry behavior unresolved",
         "Uses Evidence gaps to explain the missing revision, what that prevents concluding and the next discriminating check, citing E3",
@@ -287,7 +287,7 @@
       "expected_output": "Promotes the stronger evidence with its graphs and rejects any output that retains the stale opening.",
       "expectations": [
         "Explains why discriminating timing changes the lead without asserting causality from sequence",
-        "Keeps the compact contents at the top and moves the measured finding and both graphs with captions and citations before the ranked remediation and supporting detail",
+        "Keeps Key Findings first without a contents menu and moves the measured finding and both graphs with captions and citations before the ranked remediation and supporting detail",
         "Retains earlier counts as dated context and updates figure numbering and cross-references",
         "Requires the reviewed ranking and checks HTML, the composed page and saved page against it",
         "Rejects a summary-only change or a reordered read-back even when links pass"

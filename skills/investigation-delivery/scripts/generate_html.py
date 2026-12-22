@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Render report content to HTML without requiring a delivered Markdown artifact."""
 import argparse
+from datetime import datetime, timezone
 import hashlib
 from html import escape
 from html.parser import HTMLParser
@@ -36,10 +37,19 @@ pre {overflow: auto; padding: 1rem; background: #f2f4f7}
 table {border-collapse: collapse; display: block; overflow-x: auto}
 th, td {border: 1px solid #98a2b3; padding: .5rem; text-align: left}
 blockquote {border-left: .25rem solid #98a2b3; margin-left: 0; padding-left: 1rem}
-.report-section-menu {border: 1px solid #98a2b3; border-radius: .4rem; padding: .65rem 1rem; margin-block: 1rem}
-.report-section-menu p, .report-section-menu ul {margin-block: .3rem}
-.report-section-menu summary {cursor: pointer}
-.report-section-menu details > ul {padding-inline-start: 1.3rem}
+.report-tabs {display: flex; border-bottom: 1px solid; margin-block: 1rem}
+.report-tabs a {padding: .6rem clamp(.3rem, 2vw, 1.3rem); font-weight: 600; text-align: center}
+@media screen {
+  @supports selector(:has(:target)) {
+    .report-panel {display: none}
+    main:not(:has(.report-panel :target)) .report-panel.findings,
+    .report-panel:has(:target) {display: block}
+    main:not(:has(.report-panel :target)) .report-tabs a:first-child,
+    main:has(.actions :target) .report-tabs a:nth-child(2),
+    main:has(.evidence :target) .report-tabs a:last-child,
+    main:has(.findings :target) .report-tabs a:first-child {border-bottom: 3px solid}
+  }
+}
 .remediation-permalink {margin-inline-start: .4em}
 tr[id^="remediation-"]:target {outline: 2px solid currentColor; outline-offset: -2px}
 .report-content-section {margin-block: 1rem}
@@ -47,7 +57,7 @@ tr[id^="remediation-"]:target {outline: 2px solid currentColor; outline-offset: 
 .report-content-section > summary > :is(h2, h3) {display: inline}
 '''
 PRINT_STYLE = ('@media print {body {max-width: none; padding: 0; color: #182230; background: #fff} '
-               'pre {white-space: pre-wrap} .report-section-menu details::details-content, '
+               'pre {white-space: pre-wrap} .report-tabs {display: none} '
                '.report-content-section::details-content {content-visibility: visible}}')
 TIMELINE_STYLE = Path(__file__).resolve().parents[2] / 'publish-it/assets/timeline.css'
 
@@ -263,9 +273,9 @@ def section_start(tokens, first_section):
     return first_section
 
 
-def place_section_menu(tokens, sections):
-    first_section = section_start(tokens, sections[0][0])
+def remove_section_menu(tokens, sections):
     section_links = {'#' + identity for _, identity, _ in sections}
+    matches = []
     for index in range(len(tokens) - 5):
         label, links = tokens[index + 1], tokens[index + 4]
         if (tokens[index].type == 'paragraph_open' and tokens[index].level == 0
@@ -273,38 +283,54 @@ def place_section_menu(tokens, sections):
                 and label.content == '**In this report**'
                 and any(part.type == 'link_open' and part.attrGet('href') in section_links
                         for part in links.children or [])):
-            authored = tokens[index:index + 6]
-            del tokens[index:index + 6]
-            index = min(index, first_section)
-            start = Token('html_block', '', 0)
-            start.meta['safe_html'] = '<nav class="report-section-menu">'
-            end = Token('html_block', '', 0)
-            end.meta['safe_html'] = '</nav>\n'
-            tokens[index:index] = [start, *authored, end]
-            return
-
-    primary = []
-    supporting = []
-    remaining_primary = {'key findings', 'next steps'}
-    for _, identity, label in sections:
-        item = '<li><a href="#' + escape(identity, quote=True) + '">' + escape(label) + '</a></li>'
-        if label.casefold() in remaining_primary:
-            primary.append(item)
-            remaining_primary.remove(label.casefold())
-        else:
-            supporting.append(item)
-    if not primary:
-        primary.append(supporting.pop(0))
-    menu = ('<nav class="report-section-menu" aria-label="In this report">'
-            '<details open><summary>In this report</summary><ul>' + ''.join(primary) + '</ul>')
-    if supporting:
-        menu += '<details><summary>Supporting sections</summary><ul>' + ''.join(supporting) + '</ul></details>'
-    navigation = Token('html_block', '', 0)
-    navigation.meta['safe_html'] = menu + '</details></nav>\n'
-    tokens.insert(first_section, navigation)
+            matches.append(index)
+    for index in reversed(matches):
+        del tokens[index:index + 6]
 
 
-def collapsible_sections(tokens):
+def markup(value):
+    token = Token('html_block', '', 0)
+    token.meta['safe_html'] = value
+    return token
+
+
+def report_panels(tokens, anchors):
+    """Group complete reports by heading, leaving partial documents readable."""
+    headings = [i for i, t in enumerate(tokens)
+                if t.type == 'heading_open' and t.level == 0 and t.tag == 'h2']
+    labels = [tokens[i + 1].content.strip().casefold() for i in headings]
+    if 'key findings' not in labels or 'next steps' not in labels:
+        return collapsible_sections(tokens)
+    starts = [section_start(tokens, i) for i in headings] + [len(tokens)]
+    groups = [tokens[a:b] for a, b in zip(starts, starts[1:])]
+    primary = [labels.index(name) for name in ('key findings', 'next steps')]
+    ids = [tokens[headings[i]].attrGet('id') for i in primary]
+    supporting = [i for i in range(len(groups)) if i not in primary]
+    evidence = labels.index('evidence') if 'evidence' in labels else None
+    ids.append(tokens[headings[evidence]].attrGet('id') if evidence is not None
+               else unique_id('evidence', anchors))
+    links = ''.join(f'<a href="#{escape(identity, quote=True)}">{title}</a>'
+                    for identity, title in zip(ids, ('Key Findings', 'Next Steps', 'Evidence')))
+    result = tokens[:starts[0]] + [markup(f'<nav class="report-tabs" aria-label="Report sections">{links}</nav>')]
+    for name, index in zip(('findings', 'actions'), primary):
+        result.append(markup(f'<div class="report-panel {name}">'))
+        result.extend(groups[index])
+        result.append(markup('</div>'))
+    result.append(markup('<div class="report-panel evidence">'))
+    if evidence is None:
+        result.append(markup(f'<h2 id="{ids[2]}">Evidence</h2>'))
+    else:
+        # Keep the Evidence heading visible and fold its level-three supporting sections.
+        boundary = headings[evidence] - starts[evidence] + 3
+        result.extend(groups[evidence][:boundary])
+        result.extend(collapsible_sections(groups[evidence][boundary:], supporting=True))
+        supporting.remove(evidence)
+    for index in supporting:
+        result.extend(collapsible_sections(groups[index], supporting=True))
+    return result + [markup('</div>')]
+
+
+def collapsible_sections(tokens, supporting=False):
     """Wrap the report's main sections while retaining their semantic headings."""
     headings = [index for index, token in enumerate(tokens)
                 if token.type == 'heading_open' and token.level == 0 and token.tag == 'h2']
@@ -319,14 +345,9 @@ def collapsible_sections(tokens):
     has_primary = any(label in primary for label in labels)
     result = tokens[:starts[0]]
 
-    def markup(value):
-        token = Token('html_block', '', 0)
-        token.meta['safe_html'] = value
-        return token
-
     for offset, index in enumerate(headings):
         start, end = starts[offset:offset + 2]
-        open_section = labels[offset] in primary or (offset == 0 and not has_primary)
+        open_section = labels[offset] in primary or (offset == 0 and not has_primary and not supporting)
         expanded = ' open' if open_section else ''
         heading = tokens[index]
         identity = heading.attrs.pop('id')
@@ -369,7 +390,24 @@ def render(content, title, theme="system"):
 
     parser.renderer.rules['html_inline'] = raw_html
     parser.renderer.rules['html_block'] = raw_html
+    # A saved report may carry the old metadata line. Never rewrite evidence or code blocks.
     tokens = parser.parse(content)
+    for i, token in enumerate(tokens):
+        if token.type == 'heading_open' and token.tag != 'h1':
+            break
+        if token.type != 'paragraph_open' or token.level:
+            continue
+        inline = tokens[i + 1]
+        fields = re.split(r'[ \t]+[|·][ \t]+', inline.content)
+        kept = [field for field in fields if not re.fullmatch(
+            r'(?:Original report took|Report processing duration:) [\d.hms ]+(?:seconds)?'
+            r'|Token count unavailable|Total recorded tokens: unavailable', field, re.I)]
+        if len(fields) > 1 and len(kept) < len(fields):
+            if not any(field.startswith('Last Updated ') for field in kept):
+                now = datetime.now(timezone.utc)
+                kept.append(f'Last Updated {now:%B} {now.day}, {now.year}')
+            inline.content = ' | '.join(kept)
+            inline.children = parser.parseInline(inline.content)[0].children
     # Validate raw HTML and reserve explicit IDs before assigning heading IDs.
     for token in tokens:
         for child in [token] + (token.children or []):
@@ -409,8 +447,8 @@ def render(content, title, theme="system"):
         '<details class="timeline-chart"><summary>Show chart</summary>')
     renderer.rules['timeline_chart_close'] = lambda *_: '</details>'
     if sections:
-        place_section_menu(tokens, sections)
-    body = renderer.render(collapsible_sections(tokens), parser.options, {})
+        remove_section_menu(tokens, sections)
+    body = renderer.render(report_panels(tokens, anchors), parser.options, {})
     style = STYLE
     if theme == 'dark':
         style += DARK_STYLE

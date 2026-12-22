@@ -277,6 +277,16 @@ class HeadlineOrder(unittest.TestCase):
         self.check('light.html', page.name, passes=False)
         self.check(page.name, passes=False)
 
+    def test_tabs_and_title_case_preserve_the_reviewed_opening(self):
+        # Use a specific citation label distinct from the Evidence navigation link.
+        self.data['references'][0]['labels'] = ['Trace record']
+        intro = INTRO.replace('[Evidence]', '[Trace record]').replace('Key findings', 'Key Findings')
+        content = intro + CURRENT + '## Next Steps\n\nVerify.\n\n' + HISTORY
+        path = self.root / 'tabs.html'
+        subprocess.run([sys.executable, str(GENERATOR), '--title', 'Example', '--output', str(path)],
+                       input=content, text=True, capture_output=True, check=True)
+        self.check(path.name)
+
     def test_compact_markdown_contents_do_not_replace_the_opening(self):
         report = self.root / 'report.md'
         content = INTRO.replace('## Key findings', '**In this report**\n\n'
