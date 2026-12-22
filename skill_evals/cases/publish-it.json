@@ -186,7 +186,8 @@
       "expected_output": "Preserves existing stable heading IDs and uses the native Grafana Page section URL for shareable permalinks.",
       "expectations": [
         "Preserves existing IDs and reconciles all internal links and tab destinations with the new order",
-        "Uses a canonical Page URL with the encoded section ID and accessible real anchors",
+        "Verifies visible body content on first expansion and reopening of every subsection before publication",
+        "Gives every subsection including nested disclosures a visible, accessible permalink separate from the toggle, using the canonical Page URL with encoded stable section ID",
         "Verifies the published copied link in a fresh viewer tab and distinguishes repeated headings",
         "Preserves and verifies the existing Report category for the content-only change",
         "Uses exactly Key Findings (default), Next Steps and Evidence tabs below the metadata, removes In this report and opens the correct tab and nested disclosures before scrolling",

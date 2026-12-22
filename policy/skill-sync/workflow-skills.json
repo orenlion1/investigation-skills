@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "46558f696b23b5303c2106a3969fd103e0eeb1d5",
+  "commit": "025781090aedb3e2041b505b464bd1418ad53b0e",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -152,11 +152,11 @@
     },
     "skills/publish-it/references/confluence-publication.md": {
       "mode": 420,
-      "sha256": "15d6474c1319a86c56dc1111c439423483259014fadb2cf823092052c011e77d"
+      "sha256": "2da1dadd3e08c8eaeed14fb5b2450cecff45666744bb97e97125b9671924c13a"
     },
     "skills/publish-it/references/grafana-pages-publication.md": {
       "mode": 420,
-      "sha256": "8257578f4efd63bb9cf13590a2c06b577720dbaad80498a8e94fb7b46eeee090"
+      "sha256": "86014f6e0df5274630d77c9a1eb0b35f02fe13823f6b29674f6a5d985e877e72"
     },
     "skills/publish-it/references/graph-coverage.md": {
       "mode": 420,
@@ -178,6 +178,10 @@
       "mode": 420,
       "sha256": "dbec4e512c7a9ca6de7c78951de483ca348a7c01e21db3e15c117daee14c87ef"
     },
+    "skills/publish-it/references/visible-content.md": {
+      "mode": 420,
+      "sha256": "38db0bb1b223af311faaa9def9fd9f7d9f3e7412bc1726294fee1efef28ae853"
+    },
     "skills/publish-it/scripts/check_graph_coverage.py": {
       "mode": 420,
       "sha256": "326f7e4b928b34ab8e07a2e556fcdeef7d11ee81357dc62dc8df14645bdddf12"
@@ -185,6 +189,10 @@
     "skills/publish-it/scripts/check_reference_links.py": {
       "mode": 420,
       "sha256": "8176f17d581c1befca439d8b2db497c8d3719bbf6d031191ee18c795419beccb"
+    },
+    "skills/publish-it/scripts/check_report_visibility.mjs": {
+      "mode": 420,
+      "sha256": "572b83397e7283a44a943faab5a5adcd1ae10a05c8bf9962cfceb0d568039890"
     },
     "skills/publish-it/scripts/confluence_figures.py": {
       "mode": 420,
@@ -268,7 +276,7 @@
     },
     "skills/token-usage/SKILL.md": {
       "mode": 420,
-      "sha256": "b1d472e9935db463a1a82cfb26ddc23cfed4d26c36a286e271d5410284a26f2c"
+      "sha256": "9931b578e5f66e898b9eae263c8ea7f633910d5d82e2f7b76f08e0df2fb29d96"
     },
     "skills/token-usage/references/accounting-evidence.md": {
       "mode": 420,
@@ -292,7 +300,7 @@
     },
     "skills/token-usage/scripts/render_token_usage.py": {
       "mode": 420,
-      "sha256": "062ab3c5441b6b2beb1fd3334a14017f518d2285b68e47eacdc88334bdab92b4"
+      "sha256": "e948354c124d405cf3be533f3eeaba6fc62bbbaeef5d903e95a77fa19dc0c55f"
     },
     "skills/workflow-artifact-naming/LICENSE": {
       "mode": 420,
@@ -348,5 +356,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.31"
+  "version": "0.1.34"
 }

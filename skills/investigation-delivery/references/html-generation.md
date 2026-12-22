@@ -45,7 +45,12 @@ sections under Evidence. Use the Token Usage metadata line with Last Updated, om
 unavailable token totals from the header. The renderer replaces legacy contents navigation
 with three fragment links styled as tabs. Key Findings opens first. Verify keyboard access,
 cross-panel citations, unique anchors and full print visibility without scripts.
-Verify the contents in both the local and portable exports.
+Use independent native disclosures with visible fragment permalinks throughout all
+three panels, nesting by heading level. Start nested disclosures open. Check real body
+content after one click and again after reopening each section at wide and narrow widths.
+Verify duplicate labels resolve separately,
+links reveal closed ancestors, toggling one sibling leaves others unchanged, and print
+shows every section in local and portable exports.
 
 The ranked Next Steps table renders one shareable link per remediation row. Put an explicit
 `<a id="remediation-apply-stopgap"></a>` in the first cell of a saved action to give that row a

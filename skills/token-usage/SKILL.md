@@ -150,9 +150,10 @@ an authentic original boundary source can be supported. Publication preserves th
 
 Unless requested otherwise, put this line below every investigation title:
 
-`{resource or subject} | {verified environment or source scope} | Investigation completed {Month D, YYYY} | Total recorded tokens: {verified total} | Last Updated {Month D, YYYY}`
+`{resource or subject} | {verified environment or source scope} | Investigation initiated {Month D, YYYY} | Total recorded tokens: {verified total} | Last Updated {Month D, YYYY}`
 
-Use verified identities, source scope and completion date. Omit missing totals here.
+Use verified identities, source scope and the observed investigation start (window.from, UTC).
+Never substitute completion, revision, or evidence dates for initiation. Omit missing totals here.
 Last Updated uses the hosted revision date or export date (UTC default, override with
 `--updated YYYY-MM-DD`). Keep cutoffs fixed. Never present a subtotal as complete or billed.
 
@@ -189,7 +190,7 @@ python3 -B skills/token-usage/scripts/render_token_usage.py \
   --subject "$REPORT_SUBJECT" --scope "$VERIFIED_SCOPE" --completed "$COMPLETION_DATE"
 ```
 
-The date is the verified investigation completion date in `YYYY-MM-DD` form. With metadata
+The legacy --completed date remains a validated input. The header uses the observed start. With metadata
 arguments, JSON contains `subheading` and `details`; put the former directly under the title and
 the latter at the end of the canonical report. Without metadata arguments the helper renders only
 details (`subheading: null`). Markdown output is also available. Reuse these same sections when

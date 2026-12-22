@@ -69,7 +69,15 @@ Omit redundant dated status lines.
 2. **Next Steps** keeps ranked remediation rows, their permalinks and follow-up checks together.
 3. **Evidence** groups the remaining sections in source order, including timelines, supporting
    analysis, live graphs, checks, evidence index and token usage details where present.
-   Give each a consistent full-width disclosure, initially closed and independently operable.
+
+Under **every tab**, make each subsection heading an independently operable disclosure.
+Use consistent full-width rows, a visible expand indicator, heading semantics and native
+keyboard controls. Group the heading with its content through the next peer or higher
+heading. Nest lower-level groups, keeping captions, charts, filters and tables with their
+section. Keep unheaded introductions visible. Start findings and actions expanded and
+outer evidence sections collapsed. Preserve the reader’s choices across tab switches.
+Do not double-wrap existing disclosures or put interactive links inside a toggle button.
+Expand all content for print.
 
 Show one panel at a time without another disclosure around either primary section. Use a
 labelled tablist, linked tabs and tabpanels, visible focus and selected state, arrow keys,
@@ -77,15 +85,23 @@ Home and End. Preserve existing heading and row IDs. For internal links and inco
 URLs, select the target tab and expand its ancestor disclosures before scrolling to the target.
 A direct link takes precedence over the default tab.
 
-Inspect all three tabs at narrow and wide widths. Test keyboard switching, a cross-tab citation,
+Inspect all three tabs at narrow and wide widths. Collapse and reopen a subsection under each tab with keyboard and pointer. Check that sibling states and interactive controls survive. Test keyboard switching, a cross-tab citation,
 a copied link into collapsed evidence and a ranked row link in a fresh viewer. Confirm the
 header date, absence of duplicate navigation and preservation of charts, links and caveats.
+
+Apply the [visible content gate](visible-content.md) before and after publication.
 
 ## Add section and remediation permalinks
 
 <a id="add-heading-permalinks"></a>
 
-Use a stable, unique DOM id for each linkable heading. Preserve existing published ids when
+Give every subsection in all three tabs a stable unique DOM ID and a visible permalink,
+including nested headings, expandable summaries and headings without existing IDs. Place
+the link beside the label, separate from the toggle. Activating or copying it must not
+collapse the section. On direct load expand the target itself and every containing group.
+Inventory all subsection links and verify a one-to-one mapping to their targets. Test a
+copied nested link from each tab in a fresh viewer, including after a tab switch.
+ Preserve existing published ids when
 headings are renamed or reordered. Reserve those ids before assigning any new ones. For new
 headings, use readable slugs and deterministic suffixes for collisions, including headings
 with the same title. Keep a mapping from source fragments to rendered ids and update the

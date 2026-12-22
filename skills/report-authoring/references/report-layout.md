@@ -20,6 +20,17 @@ investigation date or cutoff. Omit unavailable token totals from the header and
 retain the limitation in Evidence. Preserve verified totals including zero. Omit report
 generation duration throughout, including legacy “Original report took” fields.
 
+Give every subsection a unique, stable destination and a visible permalink, including
+nested subsections. Preserve existing IDs and aliases on edits. Use deterministic suffixes
+for repeated titles. In every interactive group, let readers open and close each subsection
+independently. Keep findings and actions expanded initially and collapse only outer Evidence
+subsections. Keep nested content open. Verify visible body content on first expansion
+and reopening using the [visibility checks](../../publish-it/references/visible-content.md). Keep the link separate from the toggle. Opening a link selects the tab and
+reveals the target and ancestors. Verify keyboard and pointer operation in each group.
+For Markdown use linked headings and matching explicit anchors where supported. For
+PDF preserve internal links and named destinations. Print every section expanded.
+Verify the saved destination for each link, including repeated and nested headings.
+
 Before drafting or revising, rank candidate findings across sources, including explanations
 absent from the current report. Attribute source confidence separately from verified findings.
 Split the observed symptom, failure mechanism and initiating trigger. A weak link to one

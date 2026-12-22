@@ -314,7 +314,7 @@ def report_panels(tokens, anchors):
     result = tokens[:starts[0]] + [markup(f'<nav class="report-tabs" aria-label="Report sections">{links}</nav>')]
     for name, index in zip(('findings', 'actions'), primary):
         result.append(markup(f'<div class="report-panel {name}">'))
-        result.extend(groups[index])
+        result.extend(collapsible_sections(groups[index], expanded=True))
         result.append(markup('</div>'))
     result.append(markup('<div class="report-panel evidence">'))
     if evidence is None:
@@ -330,34 +330,41 @@ def report_panels(tokens, anchors):
     return result + [markup('</div>')]
 
 
-def collapsible_sections(tokens, supporting=False):
-    """Wrap the report's main sections while retaining their semantic headings."""
-    headings = [index for index, token in enumerate(tokens)
-                if token.type == 'heading_open' and token.level == 0 and token.tag == 'h2']
-    if not headings:
-        headings = [index for index, token in enumerate(tokens)
-                    if token.type == 'heading_open' and token.level == 0 and token.tag == 'h3']
+def collapsible_sections(tokens, supporting=False, expanded=None):
+    """Nest native disclosures by heading depth without moving explicit anchor aliases."""
+    headings = [i for i, t in enumerate(tokens)
+                if t.type == 'heading_open' and t.level == 0 and t.tag in ('h2', 'h3', 'h4', 'h5', 'h6')]
     if not headings:
         return tokens
-    starts = [section_start(tokens, index) for index in headings] + [len(tokens)]
+    labels = [tokens[i + 1].content.strip() for i in headings]
     primary = {'key findings', 'next steps'}
-    labels = [tokens[index + 1].content.strip().casefold() for index in headings]
-    has_primary = any(label in primary for label in labels)
-    result = tokens[:starts[0]]
-
+    fallback = not supporting and not any(label.casefold() in primary for label in labels)
+    result = []
+    stack = []
+    cursor = 0
     for offset, index in enumerate(headings):
-        start, end = starts[offset:offset + 2]
-        open_section = labels[offset] in primary or (offset == 0 and not has_primary and not supporting)
-        expanded = ' open' if open_section else ''
-        heading = tokens[index]
-        identity = heading.attrs.pop('id')
-        result.append(markup(f'<details class="report-content-section"{expanded}><summary>'))
+        start = section_start(tokens, index)
+        result.extend(tokens[cursor:start])
+        depth = int(tokens[index].tag[1])
+        while stack and stack[-1] >= depth:
+            result.append(markup('</div></details>\n'))
+            stack.pop()
+        stack.append(depth)
+        label = labels[offset]
+        is_open = expanded if expanded is not None else (
+            len(stack) > 1 or (not supporting and (label.casefold() in primary or (fallback and offset == 0))))
+        state = ' open' if is_open else ''
+        target = escape(tokens[index].attrs.pop('id'), quote=True)
+        result.append(markup(f'<details class="report-content-section"{state}><summary>'))
         result.extend(tokens[index:index + 3])
-        # Target the content so browser fragment navigation opens its disclosure.
-        result.append(markup('</summary>\n<div id="' + escape(identity, quote=True) + '">\n'))
+        # Fragments inside the content reveal every enclosing disclosure in the browser.
+        result.append(markup(f' <a class="section-permalink" href="#{target}" '
+                             f'aria-label="Link to {escape(label, quote=True)}">#</a>'
+                             f'</summary>\n<div id="{target}">\n'))
         result.extend(tokens[start:index])
-        result.extend(tokens[index + 3:end])
-        result.append(markup('</div></details>\n'))
+        cursor = index + 3
+    result.extend(tokens[cursor:])
+    result.append(markup('</div></details>\n' * len(stack)))
     return result
 
 

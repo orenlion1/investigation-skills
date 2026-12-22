@@ -37,6 +37,7 @@ class Outline(HTMLParser):
         report_disclosure = classes & {'report-content-section', 'report-disclosure'}
         hidden = ('hidden' in attr or 'display:none' in style or 'visibility:hidden' in style
                   or classes & {'report-section-menu', 'report-tabs'}
+                  or (tag == 'a' and 'section-permalink' in classes and attr.get('href', '').startswith('#'))
                   or (tag == 'details' and not report_disclosure)
                   or tag in ('head', 'script', 'style', 'pre', 'template', 'noscript'))
         if self.skip or hidden:

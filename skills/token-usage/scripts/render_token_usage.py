@@ -88,8 +88,9 @@ def render(accounting, subject=None, scope=None, completed=None, context=None, u
         require(completed is not None, "report_metadata_incomplete")
     if any(item is not None for item in (subject, scope, completed)):
         require(all(item is not None for item in (subject, scope, completed)), 'report_metadata_incomplete')
-        day = date.fromisoformat(completed)
-        subheading = (label(subject) + ' | ' + label(scope) + ' | Investigation completed '
+        date.fromisoformat(completed)  # Validate legacy metadata without using it as the start.
+        day = timestamp(window['from']).date()
+        subheading = (label(subject) + ' | ' + label(scope) + ' | Investigation initiated '
                       + day.strftime('%B') + ' ' + str(day.day) + ', ' + str(day.year))
         if tokens['total_tokens'] is not None:
             subheading += ' | Total recorded tokens: ' + total
