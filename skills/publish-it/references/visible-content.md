@@ -7,6 +7,19 @@ start closed. Their first expansion must expose the underlying content immediate
 Keep child groups initially open, then remember independent user choices across toggles
 and tab switches. A disclosure with only closed child headings fails this check.
 
+For Grafana and interactive HTML, place each # permalink immediately after the last
+title word. Use an inline link with no preceding whitespace or margin, 8px inline-start
+padding and a word joiner before # to prevent wrapping on its own. Use section-link,
+heading-permalink or section-permalink as the link class. Keep the chevron at the edge
+independently. Never distribute the title and link with space-between.
+
+Check 1280, 390 and 320 CSS pixels, including long titles. The gate measures the last
+line to the link content edge (8px ±0.5px) initially, expanded, collapsed and reopened.
+Only a standalone timeline chart switch needs no heading link. Check the exact draft
+and repeat on the saved revision. Missing, wrapped or misplaced links block publication
+or verification. Preserve the last verified revision and report any failed read-back.
+Native Confluence controls retain platform spacing.
+
 Use [the browser check](../scripts/check_report_visibility.mjs) for interactive HTML and
 Grafana. Import checkReportVisibility and run it with frame.evaluate(checkReportVisibility,
 plan) in the report frame after data settles. Use a fresh frame for each independent initial

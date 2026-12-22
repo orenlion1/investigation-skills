@@ -18,6 +18,29 @@ export async function checkReportVisibility(plan) {
         actual.some(node => !planned.has(node))) throw new Error('Incomplete disclosure coverage');
   };
   inventory();
+  // Keep this inside the exported function: frame.evaluate serializes only its body.
+  const checkSpacing = (button, toggle) => {
+    const heading = button.closest('summary,h1,h2,h3,h4,h5,h6,[role="heading"]') || button.parentElement;
+    const links = heading.querySelectorAll('a.section-link, a.heading-permalink, a.section-permalink');
+    // A chart switch without a title is a control, not a report subsection.
+    if (!links.length && heading.matches('details.timeline-chart > summary')) return;
+    if (links.length !== 1 || !visible(links[0])) throw new Error('Missing or ambiguous permalink: ' + toggle);
+    const link = links[0];
+    const range = document.createRange();
+    range.selectNodeContents(heading);
+    range.setEndBefore(link);
+    const title = [...range.getClientRects()].filter(rect => rect.width > 0).at(-1);
+    const anchor = link.getClientRects()[0];
+    const style = getComputedStyle(link);
+    const gap = title && anchor && (style.direction === 'rtl'
+      ? title.left - anchor.right + parseFloat(style.paddingRight)
+      : anchor.left - title.right + parseFloat(style.paddingLeft));
+    if (!Number.isFinite(gap) || Math.abs(gap - 8) > 0.5 ||
+        anchor.top >= title.bottom || anchor.bottom <= title.top) {
+      throw new Error('Expected 8px permalink gap on final title line: ' + toggle + ' (got ' + gap + ')');
+    }
+  };
+  if (document.fonts) await document.fonts.ready;
   const results = [];
   for (const {tab, toggle, content} of plan) {
     if (!content?.length || !toggle) throw new Error('Expected a subsection and source content');
@@ -26,7 +49,11 @@ export async function checkReportVisibility(plan) {
       if (!visible(control)) throw new Error('Hidden tab: ' + tab);
       control.click();
       await settle();
-      if (control.getAttribute('aria-selected') !== 'true') throw new Error('Inactive tab: ' + tab);
+      // Script-free HTML exports select their panel through a fragment link.
+      const active = control.matches('a[href^="#"]')
+        ? control.hash && control.hash === location.hash
+        : control.getAttribute('aria-selected') === 'true';
+      if (!active) throw new Error('Inactive tab: ' + tab);
     }
     const button = single(toggle);
     if (!visible(button)) throw new Error('Hidden control: ' + toggle);
@@ -45,17 +72,21 @@ export async function checkReportVisibility(plan) {
       }
       return nodes.length;
     });
+    checkSpacing(button, toggle);
     if (!expanded()) { button.click(); await settle(); }
     if (!expanded()) throw new Error('Did not expand: ' + toggle);
+    checkSpacing(button, toggle);
     const counts = inspect();
     button.click();
     await settle();
+    checkSpacing(button, toggle);
     if (expanded() || content.some(({selector}) => [...document.querySelectorAll(selector)].some(visible))) {
       throw new Error('Did not collapse: ' + toggle);
     }
     button.click();
     await settle();
     if (!expanded()) throw new Error('Did not reopen: ' + toggle);
+    checkSpacing(button, toggle);
     inspect();
     inventory();
     results.push({toggle, counts});
