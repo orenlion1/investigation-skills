@@ -15,63 +15,6 @@ are illustrative.
 ([source](diagrams/DIAGRAM-investigation-overview.dot) ·
 [notes](diagrams/DIAGRAM-investigation-overview.md))
 
-## The problem
-
-A root cause is rarely visible in one place. The latency spike is in Grafana, the throttled
-resource is in AWS, the deploy that preceded it is in a pull request, and the first customer
-symptom is a Slack thread. Reading each store is easy; relating them is the work. Done in a
-chat session, the conclusion survives and the reasoning behind it does not.
-
-## How it works
-
-You write a short task file. Saving and closing it starts the run:
-
-1. **Gather.** Each store the task names is queried through its own read-only skill, with
-   account, context, Region and time window resolved first rather than guessed.
-2. **Relate.** Signals line up on one explicit time window and timezone. Human reports count
-   as data: a Slack message timestamps the first user-visible symptom.
-3. **Narrow.** A finding in one store becomes the next query in another, until one cause
-   survives the evidence.
-4. **Report.** Verified findings, inferences and open questions stay apart, and every material
-   claim links to a pinned evidence index.
-5. **Publish** — only when you ask — to a Confluence or Grafana Page the team can read.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="diagrams/DIAGRAM-investigation-timeline-dark.png">
-  <img alt="The Figure 1 incident as one lane per store on a shared UTC axis from 13:55 to 14:10. Slack: 14:07, E4, first customer report. Grafana: 14:05, E1, p99 alert fires. AWS: 14:02, E2, orders reads throttled. Code: 13:58, E3, PR 412 deployed, outlined as the cause, one read per cart item. Dashed arrows walk back in time across the lanes: 1, when did it start, from the Slack report to the alert; 2, what else changed then, from the alert to the throttling; 3, what changed the reads, from the throttling to the deploy." src="diagrams/DIAGRAM-investigation-timeline-light.png">
-</picture>
-
-**Figure 2 — Relate and narrow.** One lane per store on one clock. Each numbered arrow is a
-finding that sets the next query in another store, walking back in time until one cause
-survives. The lifecycle around it — open, close to run, report, publish — is in
-[Figure 3](#skills) and its [lifecycle view](diagrams/DIAGRAM-investigation-workflow.dot).
-([source](diagrams/DIAGRAM-investigation-timeline.dot) ·
-[notes](diagrams/DIAGRAM-investigation-timeline.md))
-
-Four behaviors are on by default when the task includes their resources:
-
-| Behavior | What happens | Details |
-| --- | --- | --- |
-| Per-store fan-out | Several stores, repositories or channels: one read-only sub-agent inspects each in parallel; the main session alone relates, verifies and reports. | [Skill](skills/per-store-fan-out/SKILL.md) · [diagram](diagrams/DIAGRAM-per-store-fan-out.svg) · [notes](diagrams/DIAGRAM-per-store-fan-out.md) |
-| Parallel Grafana queries | Every Grafana query runs through Grafana Assistant and direct `gcx` at once; Assistant conclusions are leads until verified. | [Skill](skills/parallel-grafana-investigation/SKILL.md) · [diagram](diagrams/DIAGRAM-parallel-alert-investigation.svg) · [notes](diagrams/DIAGRAM-parallel-alert-investigation.md) |
-| AWS Ops Agent | AWS investigations prompt Ops Agent with the current question alongside direct AWS reads. The AWS branch owns the prompt when fan-out is active. An explicit opt-out skips it. | [Workflow](skills/investigation-delivery/references/aws-ops-agent.md) · [diagram](diagrams/DIAGRAM-per-store-fan-out.svg) |
-| Rhyming issue search | With rhyming endpoints configured, one read-only sub-agent per endpoint looks for similar past issues. | [Skill](skills/rhyming-issue-search/SKILL.md) · [diagram](diagrams/DIAGRAM-rhyming-issue-search.svg) · [notes](diagrams/DIAGRAM-rhyming-issue-search.md) |
-
-Sub-agents only read: they never mutate, acknowledge, message or publish. Long runs pause at a
-ten-minute soft checkpoint to surface findings and gaps before continuing.
-
-## Why use it
-
-| Benefit | Because |
-| --- | --- |
-| **One entry point** | `open task` drafts the task; closing the editor runs it. No per-investigation prompt engineering. |
-| **Correlation, not collection** | Metrics, logs, traces, AWS state, code, tickets and conversation share one timeline. |
-| **Your existing systems** | AWS, Grafana, Slack, Bitbucket, GitHub, Jira and Confluence, through read-only skills — only those your task names. |
-| **No stalls on access** | Each skill owns its sign-in and diagnoses its own failures. |
-| **Evidence you can audit** | Inspected source, observed behavior, inference and proposal stay separate, linked to pinned evidence. |
-| **Work that compounds** | A published report is a record a teammate extends, not a transcript that expires. |
-| **You keep authorization** | A task describes work; it never grants permission to commit, update a ticket, deploy or publish. |
-
 ## Quick start
 
 **You talk to the agent; the agent runs the tools.** Text shown as `text` below is a request
@@ -83,33 +26,65 @@ integration's tooling itself when first needed
 ([Required Dependencies](AGENTS.md#required-dependencies)). An IDE with the agent in its
 terminal works best: the draft opens in a tab beside the session.
 
-1. **Open a draft.**
+1. **Save your resources once** *(optional, and worth it).* A
+   [profile](skills/profile-manager/templates/.env.example) names the systems an
+   investigation reads, so you never retype them:
+
+   ```text
+   add profile prod-us
+   add profile app-alpha
+   ```
+
+   Here `prod-us` is an environment and `app-alpha` an application; use your own names.
+   [Profile Manager](skills/profile-manager/SKILL.md) keeps them in a local, untracked `.env`.
+
+2. **Open a draft.** Say what is wrong and which profiles apply:
 
    ```text
    open task
+   investigate: elevated checkout latency
+   load profile: prod-us, app-alpha
    ```
 
-   `init task` starts the same workflow. On subsequent lines you can supply
-   `investigate: <problem>` and [one or more saved profiles](#reuse-resources-with-profiles) to prefill the draft.
-   The agent creates `docs/tasks/TASK.md` from the [template](templates/TASK.md) and opens it.
-   An existing draft is kept, not replaced.
+   The agent creates `docs/tasks/TASK.md` from the [template](templates/TASK.md), prefills the
+   problem and Resources, and opens it. One profile is enough (`load profile: prod-us`), and
+   so is a bare `open task` with nothing prefilled. `init task` starts the same workflow. An
+   existing draft is kept, not replaced.
 
-2. **Fill in four things.**
+3. **Check four things.** Fill in whatever the profiles did not.
 
    | Section | What to write |
    | --- | --- |
    | Title | A short name; the task and report files are named from it. |
    | Problem | What is wrong; pasting the alert text or thread is fine. |
    | Acceptance Tests | At least one observable outcome, such as *identify the root cause*. |
-   | Resources | At least one real resource: a repository, Slack channel, AWS profile and Region, Grafana context or alert. Delete lines that do not apply. |
+   | Resources | At least one real resource: a repository, Slack channel, AWS profile and Region, Grafana context or alert. Loaded profiles fill these in; values you type win. Delete lines that do not apply. |
 
-3. **Save and close the editor tab.** That starts the investigation. Saving without closing
+4. **Save and close the editor tab.** That starts the investigation. Saving without closing
    does not.
 
-4. **Read the report.** The agent writes `docs/reports/REPORT-{slug}.md` and a PDF, and renames
+5. **Read the report.** The agent writes `docs/reports/REPORT-{slug}.md` and a PDF, and renames
    the task to `docs/tasks/TASK-{slug}.md`.
 
-5. **Publish it** when the team should have it — see [Publish the report](#publish-the-report).
+6. **Publish it** when the team should have it — see [Publish the report](#publish-the-report).
+
+Profiles are read from [`.env`](skills/profile-manager/templates/.env.example), with shared
+defaults from [`.settings`](skills/profile-manager/templates/.settings.example), each time a
+task opens; no combined profile is saved.
+
+**`.settings` is where you set workflow defaults once** — which report formats to generate,
+whether sub-agents fan out, whether Grafana Assistant may be prompted — instead of repeating
+them in every task. A line in a task's Resources still overrides a default for that run; see
+[Task settings](#task-settings).
+
+For app-specific Slack channels and historical searches, see
+[routing by environment](skills/profile-manager/references/profile-store.md#live-selection).
+To preview the combined Resources without opening a task, run this in a shell:
+
+```sh
+python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . \
+  render --profile prod-us --profile app-alpha
+```
 
 To revisit an investigation, name its file: `edit task docs/tasks/TASK-example.md`. To stop
 before execution, ask for **edit only** (or **initialization only** for a new draft).
@@ -136,31 +111,78 @@ run's duration and token cost. A flapping alert is often a symptom — say, a du
 collection path double-counting a series. Widening the threshold hides it; the report names it,
 and the next person who sees the alert flap starts there.
 
+## Why use it
+
+A root cause is rarely visible in one place. The latency spike is in Grafana, the throttled
+resource is in AWS, the deploy that preceded it is in a pull request, and the first customer
+symptom is a Slack thread. Reading each store is easy; relating them is the work. Done in a
+chat session, the conclusion survives and the reasoning behind it does not.
+
+Investigation Skills keeps both. You describe the problem in one task file; the agent reads
+every store you name, puts the signals on one timeline, and leaves a report whose claims link
+to evidence.
+
+| Benefit | Because |
+| --- | --- |
+| **One entry point** | `open task` drafts the task; closing the editor runs it. No per-investigation prompt engineering. |
+| **Correlation, not collection** | Metrics, logs, traces, AWS state, code, tickets and conversation share one timeline. |
+| **Your existing systems** | AWS, Grafana, Slack, Bitbucket, GitHub, Jira and Confluence, through read-only skills — only those your task names. |
+| **No stalls on access** | Each skill owns its sign-in and diagnoses its own failures. |
+| **Evidence you can audit** | Inspected source, observed behavior, inference and proposal stay separate, linked to pinned evidence. |
+| **Work that compounds** | A published report is a record a teammate extends, not a transcript that expires. |
+| **You keep authorization** | A task describes work; it never grants permission to commit, update a ticket, deploy or publish. |
+
+## How it works
+
+You write a short task file. Saving and closing it starts the run:
+
+1. **Gather.** Each store the task names is queried through its own read-only skill, with
+   account, context, Region and time window resolved first rather than guessed.
+2. **Relate.** Signals line up on one explicit time window and timezone. Human reports count
+   as data: a Slack message timestamps the first user-visible symptom.
+3. **Narrow.** A finding in one store becomes the next query in another, until one cause
+   survives the evidence.
+4. **Report.** Verified findings, inferences and open questions stay apart, and every material
+   claim links to a pinned evidence index.
+5. **Publish** — only when you ask — to a Confluence or Grafana Page the team can read.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/DIAGRAM-investigation-skill-routing-dark.png">
+  <img alt="Four lifecycle phases, left to right, each listing the skills that own it. 1, Initialize, in Open and Edit mode: Open/Edit/Close/Execute, Workflow Artifact Naming and Profile Manager. 2, Investigate, in Close and Execute mode: the orchestration skills Investigation Reasoning, Investigation Delivery, Per-Store Fan-Out, Parallel Grafana Investigation and Rhyming Issue Search invoke the read-only resource skills Grafana CLI, AWS MCP, Slack MCP, Rovo Dev MCP and Source Investigation. The AWS investigation path includes the Ops Agent prompt. 3, Report: Report Continuation, Report Authoring, Diagramming Style, AWS Architecture Diagrams, Token Usage and Workflow Artifact Naming. 4, Publish, only when asked: Publish It, Release It and Rovo Dev MCP, which handle page publication and repository releases." src="diagrams/DIAGRAM-investigation-skill-routing-light.png">
+</picture>
+
+**Figure 2 — Who does what.** The same run as four phases, each listing the skills that own
+it: Initialize is the task file, Investigate covers Gather, Relate and Narrow, then Report and
+Publish. Grey arrows are the phase handoffs, the dashed arrow is invocation and the blue arrow
+is delivery. Skills in one box are peers, not an order; each is linked under [Skills](#skills).
+([source](diagrams/DIAGRAM-investigation-skill-routing.dot) ·
+[notes](diagrams/DIAGRAM-investigation-workflow.md))
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/DIAGRAM-investigation-timeline-dark.png">
+  <img alt="The Figure 1 incident as one lane per store on a shared UTC axis from 13:55 to 14:10. Slack: 14:07, E4, first customer report. Grafana: 14:05, E1, p99 alert fires. AWS: 14:02, E2, orders reads throttled. Code: 13:58, E3, PR 412 deployed, outlined as the cause, one read per cart item. Dashed arrows walk back in time across the lanes: 1, when did it start, from the Slack report to the alert; 2, what else changed then, from the alert to the throttling; 3, what changed the reads, from the throttling to the deploy." src="diagrams/DIAGRAM-investigation-timeline-light.png">
+</picture>
+
+**Figure 3 — Relate and narrow.** The Investigate phase on the Figure 1 incident: one lane per
+store on one clock. Each numbered arrow is a finding that sets the next query in another
+store, walking back in time until one cause survives.
+([source](diagrams/DIAGRAM-investigation-timeline.dot) ·
+[notes](diagrams/DIAGRAM-investigation-timeline.md) ·
+[lifecycle view](diagrams/DIAGRAM-investigation-workflow.dot))
+
+Four behaviors are on by default when the task includes their resources:
+
+| Behavior | What happens | Details |
+| --- | --- | --- |
+| Per-store fan-out | Several stores, repositories or channels: one read-only sub-agent inspects each in parallel; the main session alone relates, verifies and reports. | [Skill](skills/per-store-fan-out/SKILL.md) · [diagram](diagrams/DIAGRAM-per-store-fan-out.svg) · [notes](diagrams/DIAGRAM-per-store-fan-out.md) |
+| Parallel Grafana queries | Every Grafana query runs through Grafana Assistant and direct `gcx` at once; Assistant conclusions are leads until verified. | [Skill](skills/parallel-grafana-investigation/SKILL.md) · [diagram](diagrams/DIAGRAM-parallel-alert-investigation.svg) · [notes](diagrams/DIAGRAM-parallel-alert-investigation.md) |
+| AWS Ops Agent | AWS investigations prompt Ops Agent with the current question alongside direct AWS reads. The AWS branch owns the prompt when fan-out is active. An explicit opt-out skips it. | [Workflow](skills/investigation-delivery/references/aws-ops-agent.md) · [diagram](diagrams/DIAGRAM-per-store-fan-out.svg) |
+| Rhyming issue search | With rhyming endpoints configured, one read-only sub-agent per endpoint looks for similar past issues. | [Skill](skills/rhyming-issue-search/SKILL.md) · [diagram](diagrams/DIAGRAM-rhyming-issue-search.svg) · [notes](diagrams/DIAGRAM-rhyming-issue-search.md) |
+
+Sub-agents only read: they never mutate, acknowledge, message or publish. Long runs pause at a
+ten-minute soft checkpoint to surface findings and gaps before continuing.
+
 ## Configure
-
-### Reuse resources with profiles
-
-Save an environment with `add profile prod-us` and an application with
-`add profile app-alpha`. Select both when opening a task.
-
-```text
-open task
-investigate: elevated checkout latency
-load profile: prod-us, app-alpha
-```
-
-Replace the example names with your saved profiles, or use just `load profile: prod-us`.
-[Profile Manager](skills/profile-manager/SKILL.md) reads both profiles from `.env` and
-shared defaults from `.settings` each time. No combined profile is saved. Explicit task
-values win. For app-specific Slack channels and historical searches, see
-[routing by environment](skills/profile-manager/references/profile-store.md#live-selection).
-
-Preview the combined Resources without opening a task.
-
-```sh
-python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . \
-  render --profile prod-us --profile app-alpha
-```
 
 ### Discover local configuration
 
@@ -344,16 +366,7 @@ The profile selects a destination, and each transfer starts when you ask for it.
 | [Skill Ownership](skills/skill-ownership/SKILL.md) | Audit this repository against the ownership principle, run its checks, and sync the carried copy. |
 | [Release It](skills/release-it/SKILL.md) | Release this repository. |
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="diagrams/DIAGRAM-investigation-skill-routing-dark.png">
-  <img alt="Four lifecycle phases, left to right, each listing the skills that own it. 1, Initialize, in Open and Edit mode: Open/Edit/Close/Execute, Workflow Artifact Naming and Profile Manager. 2, Investigate, in Close and Execute mode: the orchestration skills Investigation Reasoning, Investigation Delivery, Per-Store Fan-Out, Parallel Grafana Investigation and Rhyming Issue Search invoke the read-only resource skills Grafana CLI, AWS MCP, Slack MCP, Rovo Dev MCP and Source Investigation. The AWS investigation path includes the Ops Agent prompt. 3, Report: Report Continuation, Report Authoring, Diagramming Style, AWS Architecture Diagrams, Token Usage and Workflow Artifact Naming. 4, Publish, only when asked: Publish It, Release It and Rovo Dev MCP, which handle page publication and repository releases." src="diagrams/DIAGRAM-investigation-skill-routing-light.png">
-</picture>
-
-**Figure 3 — Skill routing.** The core execution lifecycle. Grey arrows are
-the phase handoffs, the dashed arrow is invocation and the blue arrow is delivery. Skills in
-one box are peers, not an order.
-([source](diagrams/DIAGRAM-investigation-skill-routing.dot) ·
-[notes](diagrams/DIAGRAM-investigation-workflow.md))
+[Figure 2](#how-it-works) shows where each skill sits in the lifecycle.
 
 ## Skill philosophy
 
