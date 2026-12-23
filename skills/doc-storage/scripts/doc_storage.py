@@ -270,16 +270,19 @@ def checkout_remote(target, remote):
     return fetch[0]
 
 
-def archive_prefix(info, task_name):
+def archive_prefix(info, task_name=None):
+    """Archive under the source name, or under one dated task folder inside it."""
+    name = info['source_name']
+    if not name or name.startswith('.') or any(c in '/\\' or ord(c) < 32 for c in name):
+        raise DocsError('source repository name must be one visible directory component')
+    if task_name is None:
+        return Path(name)
     if not isinstance(task_name, str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*', task_name):
         raise DocsError('task name must be YYYY-MM-DD followed by a lowercase task slug')
     try:
         date.fromisoformat(task_name[:10])
     except ValueError as error:
         raise DocsError('task name must contain a valid calendar date') from error
-    name = info['source_name']
-    if not name or name.startswith('.') or any(c in '/\\' or ord(c) < 32 for c in name):
-        raise DocsError('source repository name must be one visible directory component')
     return Path(name) / task_name
 
 
@@ -336,7 +339,7 @@ def validate_manifest(info, manifest, *, historical=False):
     elif schema == LEGACY_MANIFEST_SCHEMA and historical:
         pass
     else:
-        raise DocsError('prepare a new manifest with a dated task name before writing or merging')
+        raise DocsError('prepare a new manifest before writing or merging')
     if (set(manifest) != required
             or any(manifest[k] != info[k] for k in identity)
             or not isinstance(manifest['files'], list) or not manifest['files']):
@@ -346,7 +349,8 @@ def validate_manifest(info, manifest, *, historical=False):
         selected = manifest['archive_prefix']
         if not isinstance(selected, str):
             raise DocsError('snapshot archive prefix is invalid')
-        prefix = archive_prefix(info, selected.rsplit('/', 1)[-1])
+        _, separator, task_name = selected.partition('/')
+        prefix = archive_prefix(info, task_name if separator else None)
         if selected != prefix.as_posix():
             raise DocsError('snapshot archive does not match the source repository and task name')
     relative_file(manifest['log_directory'])
@@ -621,7 +625,7 @@ def main():
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('resolve')
     prepare = commands.add_parser('prepare')
-    prepare.add_argument('--task-name', required=True, help='Stable archive name in YYYY-MM-DD-task-slug form')
+    prepare.add_argument('--task-name', help='Use a dated YYYY-MM-DD-task-slug folder for this task')
     prepare.add_argument('--file', action='append', default=[])
     prepare.add_argument('--slug', help='Include the selected task’s logs and log assets')
     prepare.add_argument('--log-directory', default='logs')

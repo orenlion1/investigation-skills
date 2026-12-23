@@ -58,7 +58,7 @@ of saving the setting. GitHub CLI is only needed for hosted repository checks an
 ```bash
 storage=(python3 -B skills/doc-storage/scripts/doc_storage.py --repository-root .)
 "${storage[@]}" resolve
-"${storage[@]}" prepare --task-name 2026-12-14-example --file docs/tasks/TASK-example.md \
+"${storage[@]}" prepare --file docs/tasks/TASK-example.md \
   --file docs/reports/REPORT-example.md \
   --file docs/reports/assets/example.svg > "$snapshot"
 "${storage[@]}" stage --manifest "$snapshot"
@@ -68,30 +68,33 @@ Add `--profile NAME` to `storage` when a saved profile selects the destination. 
 `storage` when needed. Only pass `--slug` for a task whose parent log is part of the authorized
 snapshot. With that flag the helper also selects matching per-ticket logs and task log assets
 from `--log-directory` (default `logs`). All paths are source-relative, including the log directory.
-The manifest records an archive prefix of `<source-repository>/<YYYY-MM-DD-task-slug>`.
+The manifest records an archive prefix, which is `<source-repository>` by default.
 The source name comes from the Git origin, or the only configured remote when there is no
 origin. For a local-only repository or a checkout with several remotes and no origin, use
 the name of the primary checkout. The destination provider does not determine the source name.
 
-Use the task's original date and slug when available. For an undated task, use a stable date
-and name chosen for its first archive. A later revision uses the same `--task-name` so it
-updates the same folder. Review ownership if two sources share a repository name.
+Review ownership if two sources share a repository name. Two tasks with the same artifact
+name use the same path, and preparation stops rather than replace a different file.
 
 For a source called `source-repo` and the example above, the selected files go under:
 
 ```text
 delivery-docs/
   source-repo/
-    2026-12-14-example/
-      docs/
-      logs/
-      README.md
+    docs/
+    logs/
+    README.md
 ```
 
+Follow the layout the destination already uses. For one that keeps a dated folder per task,
+add `--task-name 2026-12-14-example` to `prepare`. Files then go under
+`source-repo/2026-12-14-example/`. Use the task's original date and slug when available, or a
+stable date and name chosen for its first archive. A later revision reuses the same name;
+a different one creates a second copy.
+
 A log directory or README is included when the selected snapshot contains it. Relative links
-between selected files stay valid. A manifest prepared before dated folders were introduced
-can still verify previously delivered bytes. Prepare a new dated manifest to stage or merge
-a new snapshot.
+between selected files stay valid. A manifest without an archive prefix can still verify
+previously delivered bytes. Prepare a new manifest to stage or merge a new snapshot.
 
 ## Deliver and verify
 
