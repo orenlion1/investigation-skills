@@ -26,6 +26,10 @@ jobs:
           python-version: '3.14'
       - name: Check skill ownership contracts
         run: python3 skills/skill-ownership/scripts/ownership.py check --repository .
+      # Show suggested corrections even when the contract check fails.
+      - name: Fail on skill ownership audit findings
+        if: always()
+        run: python3 skills/skill-ownership/scripts/ownership.py audit --repository . --fail-on-findings
       - name: Install diagram test dependency
         shell: bash
         run: |
