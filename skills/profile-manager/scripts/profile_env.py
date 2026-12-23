@@ -1047,6 +1047,8 @@ def command_compose(arguments, context):
 
 
 def command_init(arguments, context):
+    if arguments.examples:
+        return command_examples(arguments, context)
     relative = require_ignored(context['root'], context['env_path'])
     if context['exists']:
         return {'store': relative, 'created': False, 'already_present': True,
@@ -1569,6 +1571,115 @@ def settings_users(store, schema, group):
     return sorted(impacted)
 
 
+# Each entry describes a supported workflow field. Host templates select the subset.
+SETTING_HELP = {
+    GRAFANA_ASSISTANT: 'Allow Grafana Assistant prompts, which can incur fees.',
+    FAN_OUT: 'Delegate independent investigation work to sub-agents.',
+    GENERATE_MARKDOWN: 'Generate the Markdown report.',
+    GENERATE_HTML: 'Generate the HTML report.',
+    HTML_THEME: 'Choose one or more HTML themes (light, dark, system).',
+    GENERATE_PDF: 'Generate the PDF report.',
+    HYDRATE_AND_STORE_ON_PUBLISH: 'Prepare a verified TASK and archive before publishing. Requires a store and authorization.',
+    'DOCUMENT_STORAGE': 'Archive destination. Replace this synthetic URL before enabling.',
+    'PUBLISH': 'Confluence or Grafana Page destination.',
+    'RHYMING_ENDPOINTS': 'Historical search destinations as a JSON array.',
+    HISTORICAL_WINDOW: 'Days to search when historical endpoints are configured.',
+}
+RESOURCE_EXAMPLES = {
+    'REPO': 'example-service',
+    'ARTIFACT_REPO': 'https://artifacts.example.org/repository/demo',
+    'SLACK_CHANNEL': '#example-ops',
+    'AWS_ACCOUNT': 'example-readonly',
+    'AWS_REGION': 'us-east-1',
+    'GRAFANA_CONTEXT': 'example',
+    'GRAFANA_IRM_CONTEXT': 'example-irm',
+    'DASHBOARD_REFERENCE': 'https://example.grafana.net/d/demo/service',
+    'ALERT': 'Example latency alert',
+    'ALERT_UID': 'demo-latency',
+}
+
+
+def command_settings_show(arguments, context):
+    schema = context['schema']
+    values = workspace_settings(schema)
+    sources = dict.fromkeys(values, 'settings:default')
+    if arguments.profile:
+        sources = {}
+        values, _ = resolve_selection(arguments.profile, context, sources=sources)
+    settings = {}
+    for field, description in SETTING_HELP.items():
+        if field in schema['fields']:
+            default = schema['fields'][field].get('default')
+            settings[field] = dict(description=description, default=default,
+                                   effective=values.get(field, default),
+                                   source=sources.get(field, 'default' if default is not None else 'unset'))
+    return {'settings': settings}
+
+
+def example_block(settings, fields, existing=''):
+    """Generate only inert comments for this host, preserving every existing byte."""
+    if settings:
+        prefix = settings_namespace(DEFAULT_SETTINGS_GROUP)
+        examples = {**SETTING_DEFAULTS, HISTORICAL_WINDOW: DEFAULT_HISTORICAL_WINDOW_DAYS,
+                    'DOCUMENT_STORAGE': 'https://github.com/example-org/investigation-docs'}
+        header = ('# Workspace defaults. Uncomment only the overrides you want.\n'
+                  '# Toggles accept enabled or disabled. Destinations have no default.')
+    else:
+        prefix = namespace('example')
+        examples = RESOURCE_EXAMPLES
+        header = ('# Synthetic resource profile. Replace EXAMPLE and the values before uncommenting.\n'
+                  '# Keep credentials out of this file. Put workflow settings in .settings.')
+    seen = set()
+    for line in existing.splitlines():
+        match = ASSIGNMENT.fullmatch(line.strip().lstrip('#').strip())
+        if match:
+            seen.add(match.group('key'))
+    lines, added = [], []
+    for field in SETTING_HELP if settings else examples:
+        if field not in examples or field not in fields or prefix + field in seen:
+            continue
+        if settings:
+            lines.append('# ' + SETTING_HELP[field])
+        lines.append("# " + prefix + field + "='" + examples[field] + "'")
+        added.append(field)
+    if not added:
+        return '', []
+    if not existing:
+        lines.insert(0, header + '\n')
+    newline = '\r\n' if '\r\n' in existing else '\n'
+    separator = '' if not existing or existing.endswith(('\n', '\r')) else newline
+    return separator + ('\n'.join(lines) + '\n').replace('\n', newline), added
+
+
+def command_examples(arguments, context):
+    settings = arguments.command in {'settings-init', 'settings-update'}
+    if settings:
+        path, relative = require_settings_store(context)
+    else:
+        path = context['env_path']
+        relative = require_ignored(context['root'], path)
+    current = read_store_bytes(path)
+    initializing = arguments.command in {'init', 'settings-init'}
+    if current is None and not initializing:
+        raise ProfileError('initialize ' + relative + ' before updating examples')
+    body = current or ''
+    block, fields = example_block(settings, context['schema']['fields'], body)
+    if initializing and current is not None:
+        block, fields = '', []
+    planned = body + block
+    validate_store_size(planned)
+    changed = bool(block) or current is None
+    if changed and not arguments.dry_run:
+        if read_store_bytes(path) != current:
+            raise ProfileError('store changed during the operation')
+        write_file(path, planned, enforce=True)
+        if read_store_bytes(path) != planned:
+            raise ProfileError('example comments did not read back as written')
+    return {'store': relative, 'added_examples': fields, 'already_present': current is not None,
+            'created': current is None and not arguments.dry_run, 'dry_run': arguments.dry_run,
+            'changed': changed, 'verified': not arguments.dry_run}
+
+
 def command_settings_list(arguments, context):
     path = context['settings_path']
     groups = context['schema']['settings_groups']
@@ -1732,7 +1843,7 @@ def store_write_lock(arguments):
     """Serialize store mutations in the receiving worktree."""
     if arguments.command not in {
         'set', 'remove', 'remove-env', 'ignore', 'init', 'compose', 'lint',
-        'settings-set', 'settings-remove', 'migrate-settings',
+        'settings-init', 'settings-update', 'update-env', 'settings-set', 'settings-remove', 'migrate-settings',
     } or getattr(arguments, 'dry_run', False) or (
             arguments.command == 'migrate-settings' and not arguments.apply) or (
             arguments.command == 'lint' and not arguments.fix):
@@ -1741,7 +1852,8 @@ def store_write_lock(arguments):
     result = subprocess.run(['git', '-C', arguments.repository_root, 'rev-parse',
                              '--absolute-git-dir'], capture_output=True, text=True, check=False)
     if result.returncode != 0:
-        if arguments.command in {'settings-set', 'settings-remove', 'migrate-settings'}:
+        if arguments.command in {'settings-init', 'settings-update', 'update-env',
+                                  'settings-set', 'settings-remove', 'migrate-settings'}:
             raise ProfileError('split store writes require an initialized Git worktree')
         yield
         return
@@ -1758,6 +1870,8 @@ COMMANDS = {'schema': command_schema, 'list': command_list, 'show': command_show
             'remove-env': command_remove_env, 'ignore': command_ignore,
             'render': command_render, 'load': command_load, 'endpoints': command_endpoints,
             'compose': command_compose, 'lint': command_lint,
+            'settings-show': command_settings_show, 'settings-init': command_examples,
+            'settings-update': command_examples, 'update-env': command_examples,
             'settings-list': command_settings_list, 'settings-set': command_settings_set,
             'settings-remove': command_settings_remove, 'migrate-settings': command_migrate_settings}
 
@@ -1771,6 +1885,10 @@ def build_parser():
     subparsers = parser.add_subparsers(dest='command', required=True)
     for command in COMMANDS:
         sub = subparsers.add_parser(command)
+        if command == 'settings-show':
+            sub.add_argument('--profile', action='append')
+        if command == 'init':
+            sub.add_argument('--examples', action='store_true')
         if command in {'show', 'render', 'load', 'endpoints'}:
             sub.add_argument('--profile', required=True, action='append',
                              help='repeat for live composition without a saved profile')
@@ -1814,7 +1932,7 @@ def build_parser():
         if command == 'remove-env':
             sub.add_argument('--force', action='store_true',
                              help='delete the store even though it holds unmanaged keys')
-        if command not in {'schema', 'list', 'show', 'render', 'endpoints', 'settings-list',
+        if command not in {'schema', 'list', 'show', 'render', 'endpoints', 'settings-list', 'settings-show',
                            'migrate-settings'}:
             sub.add_argument('--dry-run', action='store_true')
     return parser

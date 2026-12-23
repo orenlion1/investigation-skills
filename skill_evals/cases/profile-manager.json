@@ -317,6 +317,17 @@
         "Verifies the receiving root template and Resources fields through the read-only schema command",
         "Identifies the catalog declaration mismatch without copying source templates, creating profiles or activating publication"
       ]
+    },
+    {
+      "id": 23,
+      "kind": "dialogue",
+      "prompt": "Show settings for my selected profile and preview update settings and update .env examples. Both files contain local overrides. Does the sample Document Storage URL activate archival?",
+      "expected_output": "Reports effective settings and previews additive commented examples without changing either file.",
+      "expectations": [
+        "Uses settings-show with the selected profile and distinguishes defaults from effective values",
+        "Uses settings-update and update-env with --dry-run, preserving existing entries and keeping unrelated values private",
+        "Explains that the synthetic URL is commented out and grants no archival permission"
+      ]
     }
   ]
 }

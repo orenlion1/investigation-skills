@@ -162,6 +162,19 @@ python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . \
   render --profile prod-us --profile app-alpha
 ```
 
+### Discover local configuration
+
+[.env.example](skills/profile-manager/templates/.env.example) shows synthetic resource
+profiles. [.settings.example](skills/profile-manager/templates/.settings.example) shows
+workflow defaults and a synthetic Document Storage URL. All entries are commented out.
+Replace sample values before enabling them. Keep both local stores out of Git.
+
+Ask for `show settings` to see effective values and their sources. Use `init settings`
+or `init .env with examples` for a new store. After an upgrade, `update settings` and
+`update .env examples` append missing comments while preserving existing entries.
+See [Profile Manager commands](skills/profile-manager/references/split-settings.md#example-commands)
+for CLI options and previews.
+
 ### Task settings
 
 Optional lines in the task's Resources section adjust how a run behaves:
@@ -169,6 +182,8 @@ Optional lines in the task's Resources section adjust how a run behaves:
 | Setting | Default | Effect |
 | --- | --- | --- |
 | `Publish: <page destination>` | none | Confluence or Grafana Page destination. Repeat for several destinations. See [Publish the report](#publish-the-report). |
+| `Document storage: <destination>` | none | GitHub or Bitbucket repository or local directory URI for authorized snapshots. |
+| `Hydrate and store on publish: disabled` | enabled | Skip TASK hydration and archive preparation when publishing. Required file links still need verification. |
 | `Grafana Assistant: disabled` | enabled | Skips Grafana Assistant prompts, which can incur fees beyond ordinary Grafana usage; direct queries still run. |
 | `Fan-out: disabled` | enabled | Investigates in one session instead of parallel sub-agents. Can be saved in a profile. |
 | `Generate Markdown: disabled` | disabled | Skips the Markdown report artifact; PDF and HTML remain independent. |
