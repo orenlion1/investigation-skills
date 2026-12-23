@@ -1006,7 +1006,8 @@ def command_compose(arguments, context):
             snapshot = allocate_group(groups, selected, 'snapshot-' + target)
             if snapshot not in groups:
                 groups[snapshot] = selected
-                settings_body = settings_body_with_group(settings_body, snapshot, selected)
+                settings_body = settings_body_with_group(settings_body, snapshot, selected,
+                                                         keep=unsupported_settings(settings_body, schema))
             values[SETTINGS_LINK] = snapshot
             schema = dict(schema, settings_groups=groups)
     verify_profile_change(store, schema, target, values)
@@ -1510,19 +1511,29 @@ def parse_settings(body, schema):
         group = raw_group.lower().replace('_', '-')
         if not NAME.fullmatch(group) or key != settings_namespace(group) + field:
             raise ProfileError('invalid settings key: ' + key)
-        if field not in SETTINGS_FIELDS or field not in schema['fields']:
+        if field not in SETTINGS_FIELDS:
             raise ProfileError('field is not allowed in the settings store: ' + field)
         values = groups.setdefault(group, {})
+        if field not in schema['fields']:
+            continue  # Reported by unsupported_settings and preserved by every write.
         if field in values:
             raise ProfileError('duplicate settings field ' + field + ' in group ' + group)
         values[field] = check_field(field, value)
     return groups
 
 
-def settings_body_with_group(body, group, values):
+def unsupported_settings(body, schema):
+    """Name known settings that this host's template does not offer."""
+    _, managed = parse_store(body, SETTINGS_PREFIX)
+    fields = {key.rsplit(SEPARATOR, 1)[1] for key, _ in managed.values()}
+    return sorted((fields & SETTINGS_FIELDS) - set(schema['fields']))
+
+
+def settings_body_with_group(body, group, values, keep=()):
     prefix = settings_namespace(group)
     _, managed = parse_store(body, SETTINGS_PREFIX)
-    owned = {index for index, (key, _) in managed.items() if key.startswith(prefix)}
+    owned = {index for index, (key, _) in managed.items()
+             if key.startswith(prefix) and key[len(prefix):] not in keep}
     lines = body.splitlines(keepends=True)
     if not owned and lines and not lines[-1].endswith(('\n', '\r')):
         lines[-1] += '\n'
@@ -1717,7 +1728,8 @@ def command_settings_set(arguments, context):
     for name in affected:
         known, _ = resolve_profile(store, proposed, name)
         render_section(proposed, known)
-    body = settings_body_with_group(context['settings_body'], group, values)
+    body = settings_body_with_group(context['settings_body'], group, values,
+                                    keep=unsupported_settings(context['settings_body'], schema))
     relative = publish_settings(context, proposed, body, arguments.dry_run)
     return {'group': group, 'store': relative, 'fields': sorted(values),
             'affected_profiles': affected, 'dry_run': arguments.dry_run}
@@ -1788,7 +1800,7 @@ def command_migrate_settings(arguments, context):
             group = allocate_group(groups, values, 'migrated')
         if group not in groups:
             groups[group] = values
-            body = settings_body_with_group(body, group, values)
+            body = settings_body_with_group(body, group, values, keep=unsupported_settings(body, schema))
         prospective[name] = {field: value for field, value in original.items() if field not in moved}
         prospective[name][SETTINGS_LINK] = group
         replacements[name] = moved
@@ -1983,11 +1995,17 @@ def store_path(root, value):
     return parent / env_path.name
 
 
+def workspace_only(arguments):
+    """Settings commands that never depend on the profile store."""
+    return (arguments.command in {'settings-list', 'settings-init', 'settings-update'}
+            or arguments.command == 'settings-show' and not arguments.profile)
+
+
 def build_context(arguments):
     root = repository_root(arguments.repository_root)
     env_path = store_path(root, arguments.env)
     template = host_template(root, arguments.template)
-    lines, managed, exists = load_store(env_path)
+    lines, managed, exists = ([], {}, False) if workspace_only(arguments) else load_store(env_path)
     settings_value = arguments.settings_file or ('.settings' if env_path == root / '.env' else None)
     settings_path = store_path(root, settings_value) if settings_value else None
     if settings_path == env_path or (settings_path is not None and settings_path.exists()
@@ -2015,7 +2033,14 @@ def main():
             result = COMMANDS[arguments.command](arguments, context)
         status = result.pop('exit_status', 0) if isinstance(result, dict) else 0
         # Every other command reports, but never repairs, a store that needs linting.
-        notice = lint_notice(context) if arguments.command != 'lint' else None
+        notice = (lint_notice(context) if arguments.command != 'lint' and not workspace_only(arguments)
+                  else None)
+        unsupported = unsupported_settings(context['settings_body'], context['schema'])
+        if unsupported and isinstance(result, dict):
+            result['unsupported_settings'] = unsupported
+        elif unsupported:
+            print('profile_env.py: settings not offered by the TASK template were ignored: '
+                  + ', '.join(unsupported), file=sys.stderr)
         if notice and isinstance(result, dict):
             result['lint_notice'] = notice
         elif notice:

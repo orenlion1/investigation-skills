@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "581971aee37b9db4a8137544ec74053ad631d7fd",
+  "commit": "f4df93fe22b7a01366b4001720948136871ee2f7",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -32,15 +32,15 @@
     },
     "skills/doc-storage/SKILL.md": {
       "mode": 420,
-      "sha256": "fbeea49d763d089abfff1311364e454590a2e637afe30f0fe3aaae899301841d"
+      "sha256": "843c513e1773ad0117787734f50cb842116f39a4144bcd921e6a49b919d5ff66"
     },
     "skills/doc-storage/references/storage.md": {
       "mode": 420,
-      "sha256": "75d7b0dc7b7180b7bba4851572f0da11fdbbd5fdf51f17c34cbce9f3340ed5b2"
+      "sha256": "cedb37db19ebc39d0737f933def34a3b03d66b366684ca47e6596ac176edab43"
     },
     "skills/doc-storage/scripts/doc_storage.py": {
       "mode": 420,
-      "sha256": "73620c3ef7d2aea870d7fb3a14f361af2242f5ee31469e21dc24bb1405bf5e57"
+      "sha256": "1ac86dfda89d6623bb084f39665b96a482306c9e0025833d47a7d43742d5c381"
     },
     "skills/gcx-cli/LICENSE": {
       "mode": 420,
@@ -128,11 +128,11 @@
     },
     "skills/profile-manager/references/split-settings.md": {
       "mode": 420,
-      "sha256": "a5c9924d2b4123db5bb20e654ffa403a39e72d5493e72c24f50dc3d520e40c81"
+      "sha256": "5d6dc0a2cdd772131fcfa3a0df4be7760a0d429f3f78597aea2703cd1faee0ed"
     },
     "skills/profile-manager/scripts/profile_env.py": {
       "mode": 420,
-      "sha256": "9b9b1d0252b70cd8177cdb7c961e9ae7dbffb3116cb48c297bd9fae139e85384"
+      "sha256": "7494e74edeec2ea1bb6d7114614d411643eb7ea1b6032cbef8ed63a54e8eb8e5"
     },
     "skills/profile-manager/templates/.env.example": {
       "mode": 420,
@@ -364,5 +364,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.37"
+  "version": "0.1.39"
 }

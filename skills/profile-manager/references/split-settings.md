@@ -15,6 +15,15 @@ cover the default path before its first write. When using a separate `--env` pat
 `--settings-file PATH` to select an independent settings file and arrange Git ignore
 coverage for that path. Real credentials still belong to their integration's credential store.
 
+`.settings` works without `.env`. `settings-list`, `settings-init`, `settings-update` and
+`settings-show` without `--profile` never read the profile store. A consumer that needs one
+workspace value, such as Doc Storage, reads it from `settings-show`.
+
+A known setting that the host's template does not offer has no effect there. Commands ignore it,
+name it in `unsupported_settings` and keep its line when they write the file, so one file can be
+shared by repositories with different templates. `settings-remove` deletes the whole group. An
+unknown setting name is still an error.
+
 ## Example commands
 
 Use the helper with the receiving repository root and TASK template. Preview writes with

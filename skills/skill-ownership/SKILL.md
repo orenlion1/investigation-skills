@@ -2,7 +2,7 @@
 name: skill-ownership
 description: "Audit a repository against skill ownership and refactor it toward a routing table with one skill per capability. Use when adopting, checking, or carrying the ownership contract."
 metadata:
-  version: "0.1.20"
+  version: "0.1.22"
 ---
 
 # Skill Ownership
@@ -81,8 +81,8 @@ and `preserve` proves a rewrite lost no command, flag, path or bound.
 
 ## CI
 
-Follow [continuous integration](references/ci.md) to add `audit --fail-on-findings` to the
-target repository's required checks, and optionally the agent that applies its corrections.
+Before editing CI, [compare the host with the adoption checklist](references/ci.md).
+Report the required gate and optional agent fix separately, then implement the authorized scope.
 
 ## Carry
 

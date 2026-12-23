@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare, stage and verify documented snapshots in a profile-selected store."""
+"""Prepare, stage and verify documented snapshots in a configured store."""
 import argparse
 import base64
 from datetime import date
@@ -212,13 +212,22 @@ def independent(source, target):
 
 def resolve_storage(root, profile, profile_helper, checkout):
     source, source_remote, name = source_repository(root)
+    selection = ['show', '--profile', profile] if profile is not None else ['settings-show']
     result = subprocess.run(
-        [sys.executable, '-B', str(profile_helper), '--repository-root', str(source),
-         'show', '--profile', profile], capture_output=True, text=True)
+        [sys.executable, '-B', str(profile_helper), '--repository-root', str(source), *selection],
+        capture_output=True, text=True)
     if result.returncode:
-        raise DocsError('Profile Manager could not read the selected profile; run its show command')
-    fields = json.loads(result.stdout)['fields']
-    info = storage_info(source, source_remote, fields.get('DOCUMENT_STORAGE'), checkout)
+        raise DocsError('Profile Manager could not read the selected profile; run its show command'
+                        if profile is not None else
+                        'Profile Manager could not read the workspace settings; run its settings-show command')
+    shown = json.loads(result.stdout)
+    if profile is not None:
+        value = shown['fields'].get('DOCUMENT_STORAGE')
+    else:
+        value = shown['settings'].get('DOCUMENT_STORAGE', {}).get('effective')
+        if not value:
+            raise DocsError('set Document storage in the default settings group or select a profile')
+    info = storage_info(source, source_remote, value, checkout)
     return source, dict(info, source_name=name)
 
 
@@ -605,7 +614,7 @@ def read_manifest(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repository-root', type=Path, required=True)
-    parser.add_argument('--profile', required=True)
+    parser.add_argument('--profile', help='saved profile; omit to use the workspace settings')
     parser.add_argument('--profile-helper', type=Path, default=Path(__file__).resolve().parents[2]
                         / 'profile-manager/scripts/profile_env.py')
     parser.add_argument('--checkout', type=Path, help='Exact storage worktree root')
