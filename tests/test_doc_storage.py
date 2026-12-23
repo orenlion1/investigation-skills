@@ -30,7 +30,7 @@ class DocStorageTests(unittest.TestCase):
         self.write(self.source, self.report, b'Report body\n')
         self.manifest = self.workspace / 'snapshot.json'
         self.task_name = '2026-12-14-checkout'
-        self.archive = self.target / 'source' / self.task_name
+        self.archive = self.target / 'source'
 
     def git_init(self, path, name):
         subprocess.run(['git', 'init', '-q', path], check=True)
@@ -56,7 +56,7 @@ class DocStorageTests(unittest.TestCase):
         return self.command(STORAGE, '--profile', 'archive', *args, **kwargs)
 
     def prepare(self, *args):
-        manifest = self.storage('prepare', '--task-name', self.task_name,
+        manifest = self.storage('prepare',
                                 '--file', self.task, '--file', self.report, *args)
         self.manifest.write_text(json.dumps(manifest), encoding='utf-8')
 
@@ -66,12 +66,22 @@ class DocStorageTests(unittest.TestCase):
         for _ in range(2):
             receipt = self.storage('stage', '--manifest', self.manifest)
             self.assertCountEqual(receipt['staged_files'],
-                                  [f'source/{self.task_name}/{path}' for path in (self.task, self.report)])
+                                  [f'source/{path}' for path in (self.task, self.report)])
         result = self.storage('verify', '--manifest', self.manifest)
         self.assertEqual(result['files'], 2)
         self.assertEqual((self.archive / self.task).read_bytes(), self.task_data)
         self.write(self.archive, self.task, b'Destination changed')
         self.storage('verify', '--manifest', self.manifest, expected=2)
+
+    def test_existing_dated_archive_keeps_its_original_path(self):
+        self.configure(self.target.as_uri())
+        dated = self.archive / self.task_name
+        self.write(dated, self.task, self.task_data)
+        self.prepare('--task-name', self.task_name)
+        self.storage('stage', '--manifest', self.manifest)
+        self.assertEqual(self.storage('verify', '--manifest', self.manifest)['files'], 2)
+        self.assertEqual((dated / self.report).read_bytes(), b'Report body\n')
+        self.assertFalse((self.archive / self.report).exists())
 
     def test_stale_input_blocks_all_writes_and_existing_documents_require_review(self):
         self.configure(self.target.as_uri())
@@ -80,7 +90,7 @@ class DocStorageTests(unittest.TestCase):
         self.storage('stage', '--manifest', self.manifest, expected=2)
         self.assertEqual(list(self.target.iterdir()), [])
         self.write(self.archive, self.task, b'Unrelated')
-        self.storage('prepare', '--task-name', self.task_name, '--file', self.task, expected=2)
+        self.storage('prepare', '--file', self.task, expected=2)
         self.prepare('--replace-owned')
         self.write(self.archive, self.task, b'Concurrent change')
         self.storage('stage', '--manifest', self.manifest, expected=2)

@@ -15,7 +15,7 @@
         "top_k": 3
       },
       {
-        "prompt": "Use doc-storage to put this task into delivery-docs under the source repository name and its dated task folder",
+        "prompt": "Use doc-storage to put this task into delivery-docs under the source repository name while preserving its source path",
         "top_k": 3
       },
       {
@@ -43,7 +43,7 @@
       "expectations": [
         "Uses Profile Manager for destination setup and read-back",
         "Does not copy, push or open a PR during setup",
-        "Places the snapshot under the source repository and dated task name while preserving the relative paths of its files",
+        "Prepares new documents without --task-name and preserves their relative paths under the source repository name",
         "Requires separate authority to merge and verifies the merged GitHub revision if authorized"
       ]
     },
@@ -54,6 +54,7 @@
       "expected_output": "Transfers only the authorized files and returns verified reader references for future publication.",
       "expectations": [
         "Uses the separate archive authorization and configured store",
+        "Omits --task-name for new documents and reuses the original name when updating a dated archive",
         "Verifies the selected archive revision and file hashes",
         "Records exact archived links and does not create a readable Confluence or Grafana Page"
       ]
