@@ -25,4 +25,4 @@ if [ -z "${DISCLOSURE_PRIVATE_FINGERPRINTS:-}" ]; then
   echo "Private institution fingerprints not configured; scanning with the public policy only." >&2
 fi
 bash "$repository_root/scripts/scan-secrets.sh" "$repository_root"
-python3 "$repository_root/scripts/scan-institutional-data.py" --repository "$repository_root" "$@"
+python3 -I "$repository_root/scripts/scan-institutional-data.py" --repository "$repository_root" "$@"
