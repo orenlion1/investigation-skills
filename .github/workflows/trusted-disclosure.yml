@@ -12,6 +12,7 @@ jobs:
     name: Scan candidate as Git data
     if: >-
       github.repository_id == '1446115044' &&
+      github.ref == 'refs/heads/main' &&
       github.event.workflow_run.path == '.github/workflows/security.yml' &&
       github.event.workflow_run.head_repository.id == github.repository_id &&
       github.event.workflow_run.event != 'pull_request'
@@ -46,6 +47,7 @@ jobs:
           git -C "$candidate" fetch --quiet --no-tags --no-recurse-submodules \
             "https://github.com/$GITHUB_REPOSITORY.git" "$CANDIDATE_SHA" \
             '+refs/tags/*:refs/tags/*' >/dev/null 2>&1
+          test "$(git -C "$candidate" cat-file -t "$CANDIDATE_SHA")" = commit
           git -C "$candidate" update-ref --no-deref HEAD "$CANDIDATE_SHA"
           if [ -n "$CANDIDATE_BRANCH" ]; then
             git -C "$candidate" update-ref "refs/candidate/$CANDIDATE_BRANCH" "$CANDIDATE_SHA" 2>/dev/null
@@ -74,7 +76,7 @@ jobs:
         env:
           DISCLOSURE_PRIVATE_FINGERPRINTS: ${{ secrets.DISCLOSURE_PRIVATE_FINGERPRINTS }}
         run: |
-          python3 scripts/scan-institutional-data.py --require-private-fingerprints --summary-only \
+          python3 -I scripts/scan-institutional-data.py --require-private-fingerprints --summary-only \
             --repository "$RUNNER_TEMP/disclosure-candidate.git"
 
       - name: Report the outcome on the candidate commit

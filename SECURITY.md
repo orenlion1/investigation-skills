@@ -176,3 +176,16 @@ Install the hook from a reviewed checkout and refresh it after scanner or policy
 It keeps a versioned scanner outside the checkout and inspects the outgoing ref names and objects.
 Before posting a PR, scan its title and description from a private local file with the
 installed helper `"$(git config --get core.hooksPath)/check-public-text" PATH`.
+
+## GitHub text and code scanning
+
+[GitHub text](.github/workflows/github-text.yml) scans pull request, issue and comment text
+from the owner and collaborators, plus a daily sweep that adds reviews and releases. It runs
+`main`'s scanner in the protected `disclosure-scan` environment, never checks out pull request
+code and never logs what matched. Text from anyone else is skipped, so nobody can test guesses
+against the private fingerprints. GitHub publishes text before this scan runs, so treat it as
+detection, not prevention. To locate a finding, run
+`scripts/scan-github-text.py --repository OWNER/REPO --show-locations` locally.
+
+CodeQL default setup scans the workflows and code. Replacement refs, local secret files and any
+Gitleaks version other than 8.30.1 fail the scans.
