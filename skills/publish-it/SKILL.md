@@ -7,11 +7,9 @@ description: "Publish an existing task or investigation report as a readable Con
 
 ## Overview
 
-Publish a readable page from a saved TASK, report, or both. Doc Storage
-owns the file archive. A Publish It request authorizes publication to the selected destination only. It cannot start a
-storage run, upload investigation files as attachments, add file downloads to a page project, or
-create repository commits and pull requests. This applies to original files and derivatives,
-including task files, reports, logs, transcripts, evidence exports, diagrams and theme variants.
+Publish a readable page from a saved TASK, report, or both. Use Doc Storage for any
+authorized archive. Never upload investigation files or derivatives as attachments or
+page-project downloads, or use the page publisher to write to a repository.
 
 ## When to Use
 
@@ -34,6 +32,31 @@ Use for authorized Confluence or Grafana Page creation or updates from saved con
   [Grafana Pages](references/grafana-pages-publication.md). Use approved provider access and
   verify the intended audience and placement. If an explicitly requested destination is unsupported,
   report it and obtain authorization before selecting another destination.
+
+## Hydrate and store on publish
+
+For hosts exposing `Hydrate and store on publish` in their TASK template, resolve
+`HYDRATE_AND_STORE_ON_PUBLISH` through Profile Manager. Use the current instruction,
+then the saved TASK, then effective settings (including workspace and named groups).
+Default to `enabled` when omitted. Reject invalid or duplicate values before writes.
+For `disabled`, page-only requests or hosts without the field, skip this preparation.
+Standalone hydration and storage requests remain independent.
+
+Before writing any selected page, prepare once for all destinations:
+
+1. Verify the saved TASK, current outputs, page targets, Document storage destination,
+   editor closure and disclosure scope. Require Hydrate Task and Doc Storage. Resolve
+   missing inputs or authority before editing. The default and saved settings grant
+   no permission. If needed, ask once for the TASK edit and separate archive transfer
+   alongside page confirmation. Honor existing grants and separate Git merge gates.
+2. Use Hydrate Task to update and reread the TASK. Preserve the evidence and accounting
+   cutoffs. Reuse a current verified handoff without rewriting it on retry.
+3. Use Doc Storage to prepare, store and verify that TASK with selected current REPORT
+   formats, required assets and authorized logs under the same task identity. Reuse
+   a verified identical snapshot after checking destination, manifest and bytes.
+4. Stop before page writes on failure. Preserve completed work and resume at the first
+   incomplete step after revalidation. Use the verified archive for links below.
+   Report hydration, storage revision or path, and each page outcome separately.
 
 ## Resolve saved content and evidence
 

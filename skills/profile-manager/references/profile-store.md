@@ -273,6 +273,7 @@ Template bullets are either **resources** (what to investigate, where to publish
 | `GENERATE_HTML` | `Generate HTML` | `enabled` | none | `effective_generate_html` | No standalone HTML artifact |
 | `GENERATE_PDF` | `Generate PDF` | `disabled` | `T` = `enabled`, `F` = `disabled` | `effective_generate_pdf` | No PDF artifact |
 | `GRAFANA_ASSISTANT` | `Grafana Assistant` | `enabled` | none | `effective_grafana_assistant` | No Assistant prompts |
+| `HYDRATE_AND_STORE_ON_PUBLISH` | `Hydrate and store on publish` | `enabled` | none | `effective_hydrate_and_store_on_publish` | Skip automatic TASK hydration and archival |
 | `FAN_OUT` | `Fan-out` | `enabled` | none | `effective_fan_out` | Inline investigation |
 
 - **Values.** `enabled` or `disabled`. Input is case-insensitive and ignores surrounding

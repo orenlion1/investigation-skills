@@ -102,9 +102,15 @@ class DistributionTests(unittest.TestCase):
 
     def test_standalone_publication_and_provider_contracts_have_no_mandatory_siblings(self):
         publication = (ROOT / 'skills/publish-it/SKILL.md').read_text()
-        self.assertIn('A Publish It request authorizes publication to the selected destination only.', publication)
+        contract = ' '.join(publication.split())
+        self.assertIn('hosts without the field, skip this preparation', contract)
+        self.assertIn('The default and saved settings grant no permission', contract)
+        self.assertIn('TASK edit and separate archive transfer', contract)
+        self.assertIn('Honor existing grants and separate Git merge gates', contract)
+        self.assertIn('Stop before page writes on failure', contract)
         self.assertIn('obtain authorization before selecting another destination.', publication)
-        self.assertIn('storage run, upload investigation files as attachments', publication)
+        self.assertIn('Never upload investigation files or derivatives as attachments', contract)
+        self.assertIn('or use the page publisher to write to a repository', contract)
         self.assertIn('verified existing', publication)
         self.assertIn('[check_reference_links.py](scripts/check_reference_links.py)', publication)
         for old in ('Read effective settings and legacy-input validation through Profile Manager',

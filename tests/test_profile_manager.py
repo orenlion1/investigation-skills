@@ -655,7 +655,7 @@ class ProfileStoreTests(unittest.TestCase):
                                        'ALERT', 'ALERT_UID', 'PUBLISH',
                                        'DOCUMENT_STORAGE', 'RHYMING_ENDPOINTS', 'RHYMING_HISTORICAL_WINDOW_DAYS',
                                        'GENERATE_HTML', 'GENERATE_MARKDOWN', 'GENERATE_PDF',
-                                       'GRAFANA_ASSISTANT', 'FAN_OUT', 'HTML_THEME'})
+                                       'GRAFANA_ASSISTANT', 'FAN_OUT', 'HTML_THEME', 'HYDRATE_AND_STORE_ON_PUBLISH'})
         self.assertEqual(fields['REPO']['label'], 'Repo (Bitbucket/Github)')
         self.assertEqual(fields['ARTIFACT_REPO']['label'], 'Artifact repo')
         self.assertEqual(fields['DOCUMENT_STORAGE']['label'], 'Document storage')
@@ -704,18 +704,18 @@ class ProfileStoreTests(unittest.TestCase):
         self.ok('set', '--profile', 'example', '--field', 'REPO=example-service')
         merged = self.ok('set', '--profile', 'example', '--field', 'GRAFANA_CONTEXT=example')
         self.assertEqual(merged['fields'], {'REPO': 'example-service',
-                                            'GRAFANA_CONTEXT': 'example', 'RHYMING_HISTORICAL_WINDOW_DAYS': '7', 'GENERATE_MARKDOWN': DISABLED, 'GENERATE_HTML': ENABLED, 'HTML_THEME': 'light, dark', 'GENERATE_PDF': DISABLED, 'GRAFANA_ASSISTANT': ENABLED, 'FAN_OUT': ENABLED})
+                                            'GRAFANA_CONTEXT': 'example', 'RHYMING_HISTORICAL_WINDOW_DAYS': '7', 'GENERATE_MARKDOWN': DISABLED, 'GENERATE_HTML': ENABLED, 'HTML_THEME': 'light, dark', 'GENERATE_PDF': DISABLED, 'GRAFANA_ASSISTANT': ENABLED, 'FAN_OUT': ENABLED, 'HYDRATE_AND_STORE_ON_PUBLISH': ENABLED})
         self.assertEqual(merged['added'], ['GRAFANA_CONTEXT'])
         contents = self.store.read_text(encoding='utf-8')
         self.assertIn('# local only\nUNRELATED_TOKEN="keep me"\n', contents)
         self.assertIn("PROFILE__EXAMPLE__REPO='example-service'", contents)
         replaced = self.ok('set', '--profile', 'example', '--replace',
                            '--field', 'REPO=example-service')
-        self.assertEqual(replaced['fields'], {'REPO': 'example-service', 'GENERATE_MARKDOWN': DISABLED, 'GENERATE_HTML': ENABLED, 'HTML_THEME': 'light, dark', 'GENERATE_PDF': DISABLED, 'GRAFANA_ASSISTANT': ENABLED, 'FAN_OUT': ENABLED})
+        self.assertEqual(replaced['fields'], {'REPO': 'example-service', 'GENERATE_MARKDOWN': DISABLED, 'GENERATE_HTML': ENABLED, 'HTML_THEME': 'light, dark', 'GENERATE_PDF': DISABLED, 'GRAFANA_ASSISTANT': ENABLED, 'FAN_OUT': ENABLED, 'HYDRATE_AND_STORE_ON_PUBLISH': ENABLED})
         self.assertEqual(replaced['cleared'], ['GRAFANA_CONTEXT', 'RHYMING_HISTORICAL_WINDOW_DAYS'])
         cleared = self.ok('set', '--profile', 'example', '--field', 'REPO=other-service',
                           '--field', 'GRAFANA_CONTEXT=')
-        self.assertEqual(cleared['fields'], {'REPO': 'other-service', 'GENERATE_MARKDOWN': DISABLED, 'GENERATE_HTML': ENABLED, 'HTML_THEME': 'light, dark', 'GENERATE_PDF': DISABLED, 'GRAFANA_ASSISTANT': ENABLED, 'FAN_OUT': ENABLED})
+        self.assertEqual(cleared['fields'], {'REPO': 'other-service', 'GENERATE_MARKDOWN': DISABLED, 'GENERATE_HTML': ENABLED, 'HTML_THEME': 'light, dark', 'GENERATE_PDF': DISABLED, 'GRAFANA_ASSISTANT': ENABLED, 'FAN_OUT': ENABLED, 'HYDRATE_AND_STORE_ON_PUBLISH': ENABLED})
         self.assertIn('UNRELATED_TOKEN="keep me"', self.store.read_text(encoding='utf-8'))
 
     def test_dependent_field_requires_its_primary_field(self):
@@ -751,7 +751,7 @@ class ProfileStoreTests(unittest.TestCase):
         self.assertNotIn('keep me', json.dumps(listed))
         shown = self.ok('show', '--profile', 'example')
         self.assertEqual(shown['fields'], {'REPO': 'example-service',
-                                           'RHYMING_HISTORICAL_WINDOW_DAYS': '7', 'GENERATE_MARKDOWN': DISABLED, 'GENERATE_HTML': ENABLED, 'HTML_THEME': 'light, dark', 'GENERATE_PDF': DISABLED, 'GRAFANA_ASSISTANT': ENABLED, 'FAN_OUT': ENABLED})
+                                           'RHYMING_HISTORICAL_WINDOW_DAYS': '7', 'GENERATE_MARKDOWN': DISABLED, 'GENERATE_HTML': ENABLED, 'HTML_THEME': 'light, dark', 'GENERATE_PDF': DISABLED, 'GRAFANA_ASSISTANT': ENABLED, 'FAN_OUT': ENABLED, 'HYDRATE_AND_STORE_ON_PUBLISH': ENABLED})
         self.assertIn('PUBLISH', shown['missing_fields'])
         self.assertEqual(shown['unknown_fields'], [])
         self.assertNotIn('keep me', json.dumps(shown))
@@ -814,7 +814,7 @@ class ProfileStoreTests(unittest.TestCase):
                          ['- Repo (Bitbucket/Github): `example-service`',
                           '- Slack channel: `#example-support`', '- Grafana Assistant: `enabled`',
                           '- Generate Markdown: `disabled`', '- Generate HTML: `enabled`', '- HTML theme: `light, dark`', '- Generate PDF: `disabled`',
-                          '- Fan-out: `enabled`'])
+                          '- Fan-out: `enabled`', '- Hydrate and store on publish: `enabled`'])
         self.assertFalse(preview['replaced'])
         self.assertEqual(task.read_text(encoding='utf-8'), original)
         loaded = self.ok('load', '--profile', 'example', '--task', 'docs/tasks/TASK.md')
@@ -878,7 +878,7 @@ class ProfileStoreTests(unittest.TestCase):
                                  '- Alert', '- Rhyming endpoints',
                                  '- Rhyming historical window days', '- Grafana Assistant',
                                  '- Generate Markdown', '- Generate HTML', '- HTML theme',
-                                 '- Generate PDF', '- Fan-out'])
+                                 '- Generate PDF', '- Fan-out', '- Hydrate and store on publish'])
         self.assertIn('- Alert: `CPU pressure`; UID `cpu-rule`', bullets)
         self.assertLess(bullets.index('- Repo (Bitbucket/Github): `service-a`'),
                         bullets.index('- Repo (Bitbucket/Github): `service-b`'))
@@ -891,7 +891,7 @@ class ProfileStoreTests(unittest.TestCase):
             'Grafana context', 'Grafana IRM context', 'Dashboard reference', 'Alert', 'Publish',
             'Document storage',
             'Rhyming endpoints', 'Rhyming historical window days', 'Grafana Assistant',
-            'Generate Markdown', 'Generate HTML', 'HTML theme', 'Generate PDF', 'Fan-out'])
+            'Generate Markdown', 'Generate HTML', 'HTML theme', 'Generate PDF', 'Fan-out', 'Hydrate and store on publish'])
 
     def test_load_reorders_interleaved_settings_without_losing_task_content(self):
         self.ignore_and_init()

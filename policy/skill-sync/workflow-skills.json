@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "e91ec20a89b8eac51db09accfdc5f8e01137117c",
+  "commit": "c391376b886bdf3c273a97cd38f1ee5e47d5ec13",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -112,7 +112,7 @@
     },
     "skills/profile-manager/SKILL.md": {
       "mode": 420,
-      "sha256": "9d1dc8045ecf041b19565bc89d24dfe9d298a61ea7019dd351e5e1b020e49baf"
+      "sha256": "28af6acb0aa527fde95f311d503860976c41c4f4126729f136be645111a0dfe2"
     },
     "skills/profile-manager/agents/openai.yaml": {
       "mode": 420,
@@ -124,7 +124,7 @@
     },
     "skills/profile-manager/references/profile-store.md": {
       "mode": 420,
-      "sha256": "6ea32a0fc17303c551e00948903f53ba36d720853ba387c2f806224068d74c82"
+      "sha256": "026c330ba3989c9676cd9372166f13bfc9c4690a1402c71b13b41f4d1d68777b"
     },
     "skills/profile-manager/references/split-settings.md": {
       "mode": 420,
@@ -132,7 +132,7 @@
     },
     "skills/profile-manager/scripts/profile_env.py": {
       "mode": 420,
-      "sha256": "7799472d5a41f2d5b5e3de5eb14a0076651090a1ef059f7a76399cbd4ee9f669"
+      "sha256": "20b7547b3ee1b7fae6fadeb996561a9cc35af167293f029644e497b5a0e427a9"
     },
     "skills/publish-it/LICENSE": {
       "mode": 420,
@@ -140,7 +140,7 @@
     },
     "skills/publish-it/SKILL.md": {
       "mode": 420,
-      "sha256": "ee27461f308b883c4487f414841b95c451ee83d499d30701e1a7fd7d8305071e"
+      "sha256": "ba95c7fbd101574ec995a9f03ed47ed6e43be223bede0d8b137fe19a7c7f0309"
     },
     "skills/publish-it/assets/timeline.css": {
       "mode": 420,
@@ -356,5 +356,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.35"
+  "version": "0.1.36"
 }

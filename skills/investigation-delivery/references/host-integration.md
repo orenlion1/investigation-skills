@@ -52,6 +52,9 @@ This skill owns the workflow for this repository's templated tasks (template
 - Before renderer or dependency setup, use [Investigation Delivery](../../investigation-delivery/SKILL.md) to obtain and report the effective format decisions from [Profile Manager](../../profile-manager/SKILL.md). That owner holds format defaults and precedence; this editor workflow does not restate them. Record production/skips without authorizing publication.
 - Delivering or publishing an existing investigation reuses its frozen evidence window and
   token-accounting cutoff; say so, and never rerun the investigation to deliver it.
+- On a publication request, pass the canonical TASK, selected reports and effective
+  `Hydrate and store on publish` setting to [Publish It](../../publish-it/SKILL.md#hydrate-and-store-on-publish).
+  Check separate archive authorization before the handoff. Never trigger it on report generation.
 - An explicit TASK path or `edit task` edits that task in place, preserving its filename,
   with the same continuation.
 

@@ -234,7 +234,23 @@ publish it --task docs/tasks/TASK-example.md
 Confirm the selected page destinations and audiences before delivery. A Confluence parent
 or Grafana folder selects a new page. An existing page URL selects an update. Explicit
 destinations override the list on the TASK. A repository in an older `Publish:` entry is a
-legacy file-store destination. Use a separate Doc Storage request to save investigation files.
+legacy file-store destination. It cannot select a page.
+
+By default, `publish it` prepares one handoff for all selected pages. It checks the TASK
+and store, hydrates the saved TASK, then archives and verifies the selected files through
+[Doc Storage](skills/doc-storage/SKILL.md) before writing pages. Authorize the TASK edit
+and archive transfer alongside publication or when prompted. Git merges still require
+separate authority. If preparation fails, fix the missing input or access and retry.
+Identical verified snapshots can be reused.
+
+To skip both steps across the workspace, set this in `.settings`:
+
+```dotenv
+SETTINGS__DEFAULT__HYDRATE_AND_STORE_ON_PUBLISH='disabled'
+```
+
+Use `Hydrate and store on publish: disabled` in TASK Resources for one investigation.
+Page-only delivery still requires verified links for cited files.
 
 Incident, infrastructure and remediation timelines use the same
 [vertical timeline style](skills/publish-it/references/timelines.md) in Grafana Pages,

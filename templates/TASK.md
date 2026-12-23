@@ -36,3 +36,4 @@ the settings that do not apply. Placeholders and examples do not count as resour
 - HTML theme: `<one or more: light, dark, system>`
 - Generate PDF: `<enabled or disabled>`
 - Fan-out: `<enabled or disabled>`
+- Hydrate and store on publish: `<enabled or disabled>`

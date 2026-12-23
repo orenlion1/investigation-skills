@@ -104,7 +104,7 @@ class EndToEndChainTests(unittest.TestCase):
                                       'ALERT', 'ALERT_UID', 'PUBLISH',
                                       'DOCUMENT_STORAGE', 'RHYMING_ENDPOINTS', 'RHYMING_HISTORICAL_WINDOW_DAYS',
                                       'GENERATE_HTML', 'GENERATE_MARKDOWN', 'GENERATE_PDF',
-                                      'GRAFANA_ASSISTANT', 'FAN_OUT', 'HTML_THEME'})
+                                      'GRAFANA_ASSISTANT', 'FAN_OUT', 'HTML_THEME', 'HYDRATE_AND_STORE_ON_PUBLISH'})
 
         with self.subTest('no store is written while Git does not ignore it'):
             self.assertIn('not ignored by Git',
@@ -135,7 +135,7 @@ class EndToEndChainTests(unittest.TestCase):
                             '--field', 'ALERT=Checkout latency',
                             '--field', 'ALERT_UID=ab12cd34')
             self.assertEqual(added['added'],
-                             ['ALERT', 'ALERT_UID', 'FAN_OUT', 'GENERATE_HTML', 'GENERATE_MARKDOWN', 'GENERATE_PDF', 'GRAFANA_ASSISTANT', 'HTML_THEME', 'REPO', 'RHYMING_HISTORICAL_WINDOW_DAYS', 'SLACK_CHANNEL'])
+                             ['ALERT', 'ALERT_UID', 'FAN_OUT', 'GENERATE_HTML', 'GENERATE_MARKDOWN', 'GENERATE_PDF', 'GRAFANA_ASSISTANT', 'HTML_THEME', 'HYDRATE_AND_STORE_ON_PUBLISH', 'REPO', 'RHYMING_HISTORICAL_WINDOW_DAYS', 'SLACK_CHANNEL'])
             contents = self.store.read_text(encoding='utf-8')
             self.assertIn("PROFILE__PAYMENTS__REPO='payments-service'", contents)
             self.assertIn(UNMANAGED, contents)
@@ -254,6 +254,8 @@ class EndToEndChainTests(unittest.TestCase):
         expected = readme.split('The effective task Resources are:')[1].split('```markdown\n')[1].split('```')[0]
         loaded = self.task.read_text().split('## Resources')[1]
         expected_bullets = [line for line in expected.splitlines() if line.startswith('- ')]
+        # This host opts into publication handoff beyond the generic composition example.
+        expected_bullets.append('- Hydrate and store on publish: `enabled`')
         self.assertEqual([line for line in loaded.splitlines() if line.startswith('- ')], expected_bullets)
         self.assertEqual(self.git('ls-files', '.env').stdout, '')
 
