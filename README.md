@@ -279,11 +279,13 @@ and archive transfer alongside publication or when prompted. Git merges still re
 separate authority. If preparation fails, fix the missing input or access and retry.
 Identical verified snapshots can be reused.
 
-To skip both steps across the workspace, set this in `.settings`:
+To skip both steps across the workspace, ask the agent:
 
-```dotenv
-SETTINGS__DEFAULT__HYDRATE_AND_STORE_ON_PUBLISH='disabled'
+```text
+set Hydrate and store on publish to disabled in the workspace settings
 ```
+
+The agent saves the default in `.settings`; `show settings` confirms it.
 
 Use `Hydrate and store on publish: disabled` in TASK Resources for one investigation.
 Page-only delivery still requires verified links for cited files.
@@ -461,24 +463,6 @@ Updates preserve those adaptations, host templates and private settings. CI chec
 integrity offline. Use `check upstream` to compare with published releases.
 
 ## Contributing
-
-`bash scripts/check.sh` uses the repository's `.venv/bin/python3` when available.
-Otherwise it uses `python3` on `PATH`, as CI does. To set up the validation dependencies
-from the repository root, create the environment once and install the pinned packages.
-
-```sh
-python3.14 -m venv .venv
-.venv/bin/python3 -m pip install --require-hashes --only-binary=:all: -r .github/validation-requirements.txt
-```
-
-Run the checks from the repository root. The test script needs no manual activation.
-
-```sh
-bash scripts/check.sh                    # tests and the carried ownership checks
-bash scripts/run-skill-quality-gate.sh   # also required after changing a skill or eval case
-bash scripts/render-workflow-diagram.sh  # regenerate diagrams after editing a .dot source
-bash scripts/check-disclosure.sh         # public policy locally; CI runs the private scan
-```
 
 - [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) are byte-identical; change policy in both.
 - Submit only scoped changes through a protected squash pull request. Keep unrelated work
