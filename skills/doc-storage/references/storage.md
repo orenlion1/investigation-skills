@@ -1,4 +1,4 @@
-# Profile-backed document storage
+# Document storage
 
 ## Setup
 
@@ -8,10 +8,18 @@ Add the following bullet to the Resources section of the host’s Profile Manage
 - Document storage: `<GitHub or Bitbucket repository URL or file URI>`
 ```
 Profile Manager derives the scalar field
-`DOCUMENT_STORAGE` from the label and keeps the selected profile in its private store.
-This package reads the named profile with Profile Manager's `show` command. It does not read
-a legacy Agent Tasks mapping, shell variables or a saved task's Publish entries. A profile
-does not have to be loaded into a task for this workflow. A host with Profile Manager in a
+`DOCUMENT_STORAGE` from the label and keeps its value in a private store. Without `--profile`,
+this package reads the `default` group in `.settings` with Profile Manager's `settings-show`
+command, and no `.env` file or profile is needed:
+
+```bash
+python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . \
+  settings-set --group default --field DOCUMENT_STORAGE=https://github.com/OWNER/delivery-docs
+```
+
+With `--profile NAME`, it reads that profile with the `show` command, where the `default` group
+still takes precedence. It does not read a legacy Agent Tasks mapping, shell variables or a
+saved task's Publish entries. A profile does not have to be loaded into a task for this workflow. A host with Profile Manager in a
 different location may pass its script with `--profile-helper`.
 
 Choose a GitHub repository URL such as `https://github.com/OWNER/delivery-docs`, a Bitbucket
@@ -22,11 +30,11 @@ such as `file:///Volumes/TeamArchive/delivery-docs`. On Bitbucket, a URL ending 
 default. URL-encode spaces in a file URI. The path must exist outside Git worktrees and outside the source tree. A mounted
 store uses filesystem semantics, including support for advisory locks, atomic rename and
 hard links. A repository store needs an existing independent checkout with both origin URLs
-matching the profile. Doc Storage recognizes the Bitbucket Cloud SSH hostname
+matching the configured destination. Doc Storage recognizes the Bitbucket Cloud SSH hostname
 `ssh.bitbucket.org` used in Ignition clones. The default checkout is the source's sibling named for that repository.
 Supply `--checkout /absolute/path` for another checkout or worktree. Use Git to clone the repo
 when needed, after verifying the remote and access. No checkout or network operation is part
-of saving a profile. GitHub CLI is only needed for hosted repository checks and delivery.
+of saving the setting. GitHub CLI is only needed for hosted repository checks and delivery.
 
 ## Select and stage a snapshot
 
@@ -48,7 +56,7 @@ of saving a profile. GitHub CLI is only needed for hosted repository checks and 
    serialize their writes. Coordinate outside writers before replacing shared files.
 
 ```bash
-storage=(python3 -B skills/doc-storage/scripts/doc_storage.py --repository-root . --profile delivery-docs)
+storage=(python3 -B skills/doc-storage/scripts/doc_storage.py --repository-root .)
 "${storage[@]}" resolve
 "${storage[@]}" prepare --task-name 2026-12-14-example --file docs/tasks/TASK-example.md \
   --file docs/reports/REPORT-example.md \
@@ -56,7 +64,7 @@ storage=(python3 -B skills/doc-storage/scripts/doc_storage.py --repository-root 
 "${storage[@]}" stage --manifest "$snapshot"
 ```
 
-Set `snapshot` to a private temporary file before the example and add the verified checkout to
+Add `--profile NAME` to `storage` when a saved profile selects the destination. Set `snapshot` to a private temporary file before the example and add the verified checkout to
 `storage` when needed. Only pass `--slug` for a task whose parent log is part of the authorized
 snapshot. With that flag the helper also selects matching per-ticket logs and task log assets
 from `--log-directory` (default `logs`). All paths are source-relative, including the log directory.

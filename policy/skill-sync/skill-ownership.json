@@ -1,6 +1,6 @@
 {
   "catalog": "skill-ownership",
-  "commit": "cd458bb66e6280698b6f157876450024460c2400",
+  "commit": "8ecd9e6ac505f08d19a3c6b29c3ff484e7d4fd97",
   "files": {
     "skills/skill-ownership/LICENSE": {
       "mode": 420,
@@ -8,7 +8,7 @@
     },
     "skills/skill-ownership/SKILL.md": {
       "mode": 420,
-      "sha256": "1bcc38bcdfe61bd1b8975f963bdd687aa039dd277b99c51368a7fd812aa29dbc"
+      "sha256": "eba40521a39ba8efbc091cb2247dd662d30a0e550d2a0b2eaf5822f749e22c68"
     },
     "skills/skill-ownership/references/carrying.md": {
       "mode": 420,
@@ -16,7 +16,7 @@
     },
     "skills/skill-ownership/references/ci.md": {
       "mode": 420,
-      "sha256": "5b1929344cb0fae8f8390985178991d85594ff24e867572f65e4008174470820"
+      "sha256": "b8b7386fd80d4a585f0a2e206fc3c74daf441d532837da7f28b66f996f5a9235"
     },
     "skills/skill-ownership/references/economization.md": {
       "mode": 420,
@@ -32,7 +32,7 @@
     },
     "skills/skill-ownership/references/policy-schemas.md": {
       "mode": 420,
-      "sha256": "0af00784bf52ca20930db96e9172bc376608cce890277f0e3a12ddf082727b45"
+      "sha256": "1d69a0a4a5d5af41178c4a374477c10db5e02ba51ce1f914ae2afbbdfa1c4906"
     },
     "skills/skill-ownership/references/principle.md": {
       "mode": 420,
@@ -44,7 +44,7 @@
     },
     "skills/skill-ownership/scripts/audit.py": {
       "mode": 420,
-      "sha256": "81619eb967a96b7e8774202de4f6f777a0f345252a3dba09faf321841b232301"
+      "sha256": "dbd1028f0f7052393b1e8f3afe4ebcc693bfc0c88098a7b8863d0f4500a6cc19"
     },
     "skills/skill-ownership/scripts/delegation_contract.py": {
       "mode": 493,
@@ -60,7 +60,7 @@
     },
     "skills/skill-ownership/scripts/ownership.py": {
       "mode": 420,
-      "sha256": "89293d71e61877205e80ba05195967731a21f75ccebf23a98915aabeb5489be3"
+      "sha256": "9b7170e67198fad061699f3fe8a4cd6da7257ccbb1453601cf4da55759ad298d"
     },
     "skills/skill-ownership/scripts/root_contract.py": {
       "mode": 420,
@@ -120,5 +120,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/skill-ownership",
-  "version": "0.1.20"
+  "version": "0.1.22"
 }

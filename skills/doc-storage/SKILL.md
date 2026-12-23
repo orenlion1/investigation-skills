@@ -1,6 +1,6 @@
 ---
 name: doc-storage
-description: 'Configure profile-backed document storage and store selected workflow TASK, REPORT, log and asset snapshots in a separate GitHub or Bitbucket repository or filesystem data store. Use when setting up doc-storage, archiving snapshots, or verifying stored files.'
+description: 'Configure document storage and store selected workflow TASK, REPORT, log and asset snapshots in a separate GitHub or Bitbucket repository or filesystem data store. Use when setting up doc-storage, archiving snapshots, or verifying stored files.'
 metadata:
   version: "0.1.10"
 ---
@@ -9,7 +9,7 @@ metadata:
 
 ## Overview
 
-Store selected working documents and their supporting files in a profile-selected destination.
+Store selected working documents and their supporting files in a configured destination.
 Place each snapshot under the source repository name and the dated task name. Preserve
 source-relative paths inside that folder so links between artifacts still work. Workflow Artifact Naming
 owns working locations. Use the host's page publisher for audience-facing content.
@@ -20,16 +20,16 @@ Use for a storage setup, a requested archive transfer, or verification of a stor
 
 ## Setup
 
-For setup, use Profile Manager to set `DOCUMENT_STORAGE` in the named profile. The receiving
-repository exposes `Document storage` in its Profile Manager template. Read the schema first,
-preview the profile update and read it back. Accept a GitHub or Bitbucket repository URL or a
+For setup, use Profile Manager to set `DOCUMENT_STORAGE` in the `default` settings group, which
+needs no `.env`, or in a named profile. The host's template must offer `Document storage`.
+Preview the update and read it back. Accept a GitHub or Bitbucket repository URL or a
 `file:///absolute/path` URI for an existing filesystem store. Use the
 [storage procedure](references/storage.md) for host integration and examples.
 
 ## Store a Snapshot
 
-For an explicit request to store documents, resolve the profile using the
-[helper](scripts/doc_storage.py). A saved destination supplies configuration; the current request
+For an explicit request to store documents, resolve the destination using the
+[helper](scripts/doc_storage.py). Pass `--profile` only for a saved profile. A saved destination supplies configuration; the current request
 must authorize the transfer. Select exact source-relative files and related assets from the
 same saved snapshot. Supply the stable `--task-name YYYY-MM-DD-task-slug` when preparing it.
 Use the task’s recorded date and slug. For an undated task, use the date of its first archive.
@@ -45,14 +45,14 @@ incomplete steps. Local working files stay available throughout.
 
 ## Common Rationalizations
 
-- “The profile already names the store, so copy every old report.” Select the files the
+- “The settings already name the store, so copy every old report.” Select the files the
   current transfer request authorizes.
 - “The branch was pushed, so the eventual merge has the same bytes.” Verify the exact
   revision and report whether verification covered the PR head or its merge revision.
 
 ## Red Flags
 
-- A destination URL with embedded credentials, or a checkout whose origin differs from the profile.
+- A destination URL with embedded credentials, or a checkout whose origin differs from the configured destination.
 - An unrelated destination file at a selected path, or a manifest that no longer matches its source.
 
 ## Verification
