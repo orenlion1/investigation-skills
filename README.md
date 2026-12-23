@@ -79,11 +79,10 @@ them in every task. A line in a task's Resources still overrides a default for t
 
 For app-specific Slack channels and historical searches, see
 [routing by environment](skills/profile-manager/references/profile-store.md#live-selection).
-To preview the combined Resources without opening a task, run this in a shell:
+To preview the combined Resources without opening a task, ask the agent:
 
-```sh
-python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . \
-  render --profile prod-us --profile app-alpha
+```text
+show the combined Resources for profiles prod-us and app-alpha
 ```
 
 To revisit an investigation, name its file: `edit task docs/tasks/TASK-example.md`. To stop
@@ -299,19 +298,17 @@ For a saved HTML report, see [HTML-only Confluence publication](skills/publish-i
 ## Store working documents in a separate repository
 
 Use [Doc Storage](skills/doc-storage/SKILL.md) to keep selected task and report snapshots
-in a repository such as `delivery-docs`. Create or choose a repository you can write to,
-then clone it beside this checkout. Substitute your GitHub organization in this example.
+in a repository such as `delivery-docs`. Create or choose a repository you can write to and
+have a checkout of it beside this one. Then ask the agent to save the destination in a
+profile, substituting your GitHub organization:
 
-```bash
-git clone https://github.com/OWNER/delivery-docs.git ../delivery-docs
-profile=(python3 -B skills/profile-manager/scripts/profile_env.py --repository-root .)
-"${profile[@]}" schema
-"${profile[@]}" set --profile delivery-docs \
-  --field 'DOCUMENT_STORAGE=https://github.com/OWNER/delivery-docs' --dry-run
-"${profile[@]}" set --profile delivery-docs \
-  --field 'DOCUMENT_STORAGE=https://github.com/OWNER/delivery-docs'
-"${profile[@]}" show --profile delivery-docs
+```text
+add profile delivery-docs with Document storage: https://github.com/OWNER/delivery-docs
 ```
+
+The agent runs [Profile Manager](skills/profile-manager/SKILL.md) for you, previews the
+change and reads the saved profile back. If the checkout is missing, ask it to clone the
+repository beside this one.
 
 Then ask for a transfer using your saved artifact paths:
 
@@ -329,7 +326,7 @@ A separate merge instruction authorizes merging that PR.
 
 For Bitbucket Cloud, set `DOCUMENT_STORAGE` to the repository URL or a branch URL such as
 `https://bitbucket.org/example-org/observability-config/src/master/`. If Ignition cloned the
-destination elsewhere, pass its absolute path with `--checkout`. Doc Storage verifies the
+destination elsewhere, tell the agent its absolute path. Doc Storage verifies the
 origin and reads back the selected branch over Git.
 
 For a directory store, save a profile with
