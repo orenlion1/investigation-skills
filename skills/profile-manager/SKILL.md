@@ -209,12 +209,12 @@ back; preview with `--dry-run`. Its guards are in the
 
 ## Toggle settings
 
-Outputs (`GENERATE_MARKDOWN`, `GENERATE_PDF`, `GENERATE_HTML`), `GRAFANA_ASSISTANT`
-and `FAN_OUT` derive from the template and share the
+Outputs (`GENERATE_MARKDOWN`, `GENERATE_PDF`, `GENERATE_HTML`), `GRAFANA_ASSISTANT`,
+`HYDRATE_AND_STORE_ON_PUBLISH` and `FAN_OUT` derive from the template and share the
 [settings contract](references/profile-store.md#settings-contract): `enabled` or `disabled`,
 case-insensitive on input and stored lowercase; any other value (such as `off`), stored or
 supplied, and a duplicate setting in a TASK or override fail before writing. Markdown and PDF
-default `disabled`; HTML, Grafana Assistant and Fan-out default `enabled`.
+default `disabled`; HTML, Grafana Assistant, hydration and storage on publish, and Fan-out default `enabled`.
 `GENERATE_PDF` also accepts legacy `T`/`F`; reads resolve them without rewriting
 the store, and only an update, a load or `lint --fix` writes the canonical value, leaving
 unrelated values unchanged.

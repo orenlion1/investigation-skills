@@ -264,6 +264,17 @@
         "Requires a visible vertical chronology and linked transcript in Confluence, with disclosed native fallback if needed",
         "Checks the revised PDF and actual hosted viewer separately from authored links"
       ]
+    },
+    {
+      "id": 21,
+      "kind": "dialogue",
+      "prompt": "Plan publish it to two confirmed pages. The host supports Hydrate and store on publish, with no override. I authorize the saved TASK edit and directory archive. Explain retries and the disabled setting.",
+      "expected_output": "Plans one verified handoff before either page, with separate authorization.",
+      "expectations": [
+        "Defaults to enabled and checks the task, permissions and store before hydration",
+        "Hydrates once and verifies the selected snapshot before either page, stopping both pages if storage fails",
+        "Reuses identical verified work on retry and skips both steps when disabled"
+      ]
     }
   ]
 }

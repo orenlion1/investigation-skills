@@ -52,7 +52,10 @@ DEFAULT_GENERATE_PDF = DISABLED
 DEFAULT_GRAFANA_ASSISTANT = ENABLED
 FAN_OUT = 'FAN_OUT'
 DEFAULT_FAN_OUT = ENABLED
-CONTROL_DEFAULTS = {GENERATE_MARKDOWN: DEFAULT_GENERATE_MARKDOWN,
+HYDRATE_AND_STORE_ON_PUBLISH = 'HYDRATE_AND_STORE_ON_PUBLISH'
+DEFAULT_HYDRATE_AND_STORE_ON_PUBLISH = ENABLED
+CONTROL_DEFAULTS = {HYDRATE_AND_STORE_ON_PUBLISH: DEFAULT_HYDRATE_AND_STORE_ON_PUBLISH,
+                    GENERATE_MARKDOWN: DEFAULT_GENERATE_MARKDOWN,
                     GENERATE_HTML: DEFAULT_GENERATE_HTML,
                     GENERATE_PDF: DEFAULT_GENERATE_PDF,
                     GRAFANA_ASSISTANT: DEFAULT_GRAFANA_ASSISTANT,
@@ -856,6 +859,9 @@ def command_show(arguments, context):
             'effective_grafana_assistant': known.get(GRAFANA_ASSISTANT,
                                                     DEFAULT_GRAFANA_ASSISTANT)
             if GRAFANA_ASSISTANT in context['schema']['fields'] else None,
+            'effective_hydrate_and_store_on_publish': known.get(
+                HYDRATE_AND_STORE_ON_PUBLISH, DEFAULT_HYDRATE_AND_STORE_ON_PUBLISH)
+            if HYDRATE_AND_STORE_ON_PUBLISH in context['schema']['fields'] else None,
             'effective_fan_out': known.get(FAN_OUT, DEFAULT_FAN_OUT)
             if FAN_OUT in context['schema']['fields'] else None}
 
