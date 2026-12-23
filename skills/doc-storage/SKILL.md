@@ -10,8 +10,8 @@ metadata:
 ## Overview
 
 Store selected working documents and their supporting files in a configured destination.
-Place each snapshot under the source repository name and the dated task name. Preserve
-source-relative paths inside that folder so links between artifacts still work. Workflow Artifact Naming
+Place each snapshot under the source repository name. Preserve source-relative paths inside
+that folder so links between artifacts still work. Workflow Artifact Naming
 owns working locations. Use the host's page publisher for audience-facing content.
 
 ## When to Use
@@ -31,9 +31,8 @@ Preview the update and read it back. Accept a GitHub or Bitbucket repository URL
 For an explicit request to store documents, resolve the destination using the
 [helper](scripts/doc_storage.py). Pass `--profile` only for a saved profile. A saved destination supplies configuration; the current request
 must authorize the transfer. Select exact source-relative files and related assets from the
-same saved snapshot. Supply the stable `--task-name YYYY-MM-DD-task-slug` when preparing it.
-Use the task’s recorded date and slug. For an undated task, use the date of its first archive.
-Reuse that name for subsequent snapshots. Honor the host's editor barrier, disclosure checks and asset selections.
+same saved snapshot. Pass `--task-name YYYY-MM-DD-task-slug` only when the destination keeps
+a dated folder per task, and reuse that name for later snapshots. Honor the host's editor barrier, disclosure checks and asset selections.
 Keep credentials, raw transcripts and unrelated files outside the snapshot.
 
 Use `prepare` to review the file set, destination and baselines, `stage` to copy those bytes,
