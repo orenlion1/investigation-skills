@@ -1,6 +1,6 @@
 ---
 name: profile-manager
-description: "Maintain the local, untracked .env store of named resource profiles. Create, inspect, compose, lint and remove profiles, derive the profile schema from the TASK template, and load a profile into a task's Resources. Use when managing .env profiles or their ignore rules, storing repositories, Slack channels, publish destinations or settings, composing environment and application profiles, or loading task Resources. Credentials stay in their own stores."
+description: "Manage local .env profiles and .settings. Show, init or update settings. Create, inspect, compose, lint and remove profiles, derive the profile schema from the TASK template, and load a profile into a task's Resources. Use when managing .env profiles or their ignore rules, storing repositories, Slack channels, publish destinations or settings, composing environment and application profiles, or loading task Resources. Credentials stay in their own stores."
 ---
 
 # Profile Manager
@@ -15,7 +15,7 @@ end-to-end run is in [profile-composition-example.md](references/profile-composi
 
 - **Stores.** Keep `.env` and optional `.settings` local, untracked and owner-only. Read stores
   through the helper. See the [store format](references/profile-store.md#store-format) and
-  [split settings](references/split-settings.md) for linking, editing or migrating groups.
+  [split settings](references/split-settings.md) for groups and example commands.
 - **Schema.** Derived, never hardcoded: each labeled bullet in the `## Resources` section of
   the receiving repository's selected task template is one field, and a trailing labeled segment on
   the same bullet is a dependent field that cannot be stored or rendered without its primary.
@@ -34,7 +34,7 @@ end-to-end run is in [profile-composition-example.md](references/profile-composi
 ## When to Use
 
 - Adding, updating, inspecting, composing, or removing a named profile in the local `.env` store.
-- Creating or deleting that `.env` store, or making sure Git ignores it.
+- `show settings`, `init settings`, `update settings`, or `.env` examples. Follow [examples](references/split-settings.md#example-commands).
 - Filling a task's Resources section from a saved profile instead of retyping identifiers.
 - Checking which profile fields exist, because the TASK template's Resources section changed.
 - `lint profiles` or `lint task <path>`: updating hand-edited or legacy settings.
@@ -51,8 +51,12 @@ python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . sch
 
 ```text
 schema
-ignore [--dry-run]
-init
+ignore [--settings] [--dry-run]
+init [--examples]
+update-env [--dry-run]
+settings-show [--profile example]
+settings-init [--dry-run]
+settings-update [--dry-run]
 set --profile example --field REPO=example-service --field GRAFANA_CONTEXT=example [--replace]
 list
 show --profile example

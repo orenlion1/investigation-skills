@@ -1,0 +1,21 @@
+# Workspace defaults. Uncomment only the overrides you want.
+# Toggles accept enabled or disabled. Destinations have no default.
+
+# Allow Grafana Assistant prompts, which can incur fees.
+# SETTINGS__DEFAULT__GRAFANA_ASSISTANT='enabled'
+# Delegate independent investigation work to sub-agents.
+# SETTINGS__DEFAULT__FAN_OUT='enabled'
+# Generate the Markdown report.
+# SETTINGS__DEFAULT__GENERATE_MARKDOWN='disabled'
+# Generate the HTML report.
+# SETTINGS__DEFAULT__GENERATE_HTML='enabled'
+# Choose one or more HTML themes (light, dark, system).
+# SETTINGS__DEFAULT__HTML_THEME='light, dark'
+# Generate the PDF report.
+# SETTINGS__DEFAULT__GENERATE_PDF='disabled'
+# Prepare a verified TASK and archive before publishing. Requires a store and authorization.
+# SETTINGS__DEFAULT__HYDRATE_AND_STORE_ON_PUBLISH='enabled'
+# Archive destination. Replace this synthetic URL before enabling.
+# SETTINGS__DEFAULT__DOCUMENT_STORAGE='https://github.com/example-org/investigation-docs'
+# Days to search when historical endpoints are configured.
+# SETTINGS__DEFAULT__RHYMING_HISTORICAL_WINDOW_DAYS='7'

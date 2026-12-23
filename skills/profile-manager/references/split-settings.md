@@ -15,6 +15,32 @@ cover the default path before its first write. When using a separate `--env` pat
 `--settings-file PATH` to select an independent settings file and arrange Git ignore
 coverage for that path. Real credentials still belong to their integration's credential store.
 
+## Example commands
+
+Use the helper with the receiving repository root and TASK template. Preview writes with
+`--dry-run`. Ensure the stores are ignored first. Keep the shipped
+[.env.example](../templates/.env.example) and [.settings.example](../templates/.settings.example)
+inside the skill. Both contain only comments. Generated examples include only supported
+fields from the selected host template.
+
+| User request | Helper command | Behavior |
+| --- | --- | --- |
+| `show settings` | `settings-show` | Show each supported setting, description, built-in default, effective value and source. Repeat `--profile NAME` for a live selection. Without profiles show workspace defaults. |
+| `init settings` | `settings-init` | Create a private, commented `.settings` if missing. |
+| `update settings` | `settings-update` | Append missing commented workspace examples to an existing file. |
+| `show .env` | `schema`, `list`, then `show --profile NAME` for a requested profile | Show available fields, profile names or the selected profile. Never dump raw files. |
+| `init .env with examples` | `init --examples` | Create a private, commented `.env` if missing. Plain `init` still creates an empty store. |
+| `update .env examples` | `update-env` | Append missing commented entries for the synthetic EXAMPLE profile. |
+
+An explicit value change uses `settings-set` or `set`. Updates above leave existing
+values, examples, comments and unknown lines intact. They never refresh a previous
+default in place. Use `settings-show` to check current defaults. A null destination
+means none is configured. The historical window applies only with endpoints.
+
+The synthetic Document Storage URL is illustrative. Replace it with an approved store
+before uncommenting it. Publication and historical search destinations are omitted
+from the starter file. Creating examples never authorizes a transfer, query or publication.
+
 ## Apply settings across the workspace
 
 Use the reserved `default` group for fields that should apply to every profile without

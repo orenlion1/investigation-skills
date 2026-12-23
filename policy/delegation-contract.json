@@ -39,6 +39,10 @@
   "required_caller_sentinel": "Delegating skills in this catalog share one delegation contract: copying any of them means copying the `per-store-fan-out` package too.",
   "exemptions": [
     {
+      "path": "skills/profile-manager",
+      "reason": "The FAN_OUT help text and commented settings example describe delegation. Profile Manager only resolves and displays this setting. It never launches or directs agents."
+    },
+    {
       "path": "skills/gcx-cli",
       "reason": "The host routes Grafana query requests to parallel-grafana-investigation, which owns the two-branch workflow and its authorization rule; the carried gcx-cli supplies only portable gcx mechanics and neither launches nor briefs delegated agents, so it owns no delegation machinery."
     },

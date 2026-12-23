@@ -385,6 +385,34 @@ class ProfileStoreTests(unittest.TestCase):
         self.assertIn('duplicate Generate PDF', self.fails('load', '--profile', 'example',
                                                         '--task', str(task), '--replace'))
 
+    def test_profile_manager_delegation_mentions_are_only_fan_out_help(self):
+        import re
+        registry = json.loads((ROOT / 'policy/delegation-contract.json').read_text())
+        pattern = re.compile(registry['delegation_signature'], re.IGNORECASE)
+        for path in HELPER.parents[1].rglob('*'):
+            if path.is_file() and path.suffix in {'.py', '.md', '.example'}:
+                for line in path.read_text().splitlines():
+                    if pattern.search(line):
+                        self.assertIn(PROFILE_ENV.SETTING_HELP['FAN_OUT'], line, str(path))
+
+    def test_local_examples_match_host_schema_without_activating_destinations(self):
+        self.ok('ignore', '--settings')
+        self.ok('init', '--examples')
+        self.ok('settings-init')
+        fields = self.ok('schema')['fields']
+        settings = self.ok('settings-show')['settings']
+        self.assertEqual(set(settings), {f['field'] for f in fields if f['storage'] == '.settings'})
+        self.assertIsNone(settings['DOCUMENT_STORAGE']['effective'])
+        self.assertEqual(settings['HYDRATE_AND_STORE_ON_PUBLISH']['effective'], ENABLED)
+        self.assertEqual(self.ok('list')['profiles'], [])
+        self.assertEqual(self.ok('settings-list')['groups'], {})
+        for name in ('.env', '.settings'):
+            example = HELPER.parents[1] / 'templates' / (name + '.example')
+            self.assertEqual((self.root / name).read_bytes(), example.read_bytes())
+        for field in fields:
+            if field['storage'] == '.env':
+                self.assertIn('PROFILE__EXAMPLE__' + field['field'] + '=', self.store.read_text())
+
     def test_toggle_settings_share_one_enabled_disabled_contract(self):
         self.ignore_and_init()
         schema = {field['field']: field for field in self.ok('schema')['fields']}
