@@ -471,6 +471,9 @@ integrity offline. Use `check upstream` to compare with published releases.
 - Verify required checks, approvals, resolved threads and mergeability on the current head.
   Recheck after a head or base change. Merge the reviewed head through branch protection,
   then fetch the default branch and verify the merge and the changed files.
+- After editing a diagram's `.dot` source, ask the agent to regenerate the diagrams. It runs
+  [render-workflow-diagram.sh](scripts/render-workflow-diagram.sh), which renders the light,
+  dark and adaptive variants the README and the diagram notes reference.
 - [SECURITY.md](SECURITY.md) covers what may be committed and the local pre-push hook.
 - [VERSION](VERSION) holds the release version. Ask the agent to `run release-it`;
   [VERSIONING.md](VERSIONING.md) holds the contract.
