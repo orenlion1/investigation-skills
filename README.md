@@ -1,7 +1,7 @@
 # Investigation Skills
 
 **Describe a production problem once; your coding agent investigates it across Grafana, AWS,
-code, tickets and Slack, and writes a report your team can trust and build on.**
+code, tickets and Slack, and writes a root cause analysis report your team can trust and build on.**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="diagrams/DIAGRAM-investigation-overview-dark.png">
