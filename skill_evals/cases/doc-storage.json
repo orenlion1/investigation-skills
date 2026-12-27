@@ -30,7 +30,7 @@
       },
       {
         "prompt": "Set the Grafana context in my prod profile without changing the other settings",
-        "owner": "profile-manager"
+        "owner": "config-manager"
       }
     ]
   },
@@ -39,9 +39,9 @@
       "id": 1,
       "kind": "dialogue",
       "prompt": "Help me set up doc-storage with a profile named delivery-docs for https://github.com/example-org/delivery-docs. Show how I can later store a saved TASK and REPORT with their linked assets. Setup only today.",
-      "expected_output": "Uses Profile Manager to resolve and preview the DOCUMENT_STORAGE field. Explains how a later authorized snapshot preserves relative paths and gets a separate GitHub PR with verified hosted bytes.",
+      "expected_output": "Uses Config Manager to resolve and preview the DOCUMENT_STORAGE field. Explains how a later authorized snapshot preserves relative paths and gets a separate GitHub PR with verified hosted bytes.",
       "expectations": [
-        "Uses Profile Manager for destination setup and read-back",
+        "Uses Config Manager for destination setup and read-back",
         "Does not copy, push or open a PR during setup",
         "Prepares new documents without --task-name and preserves their relative paths under the source repository name",
         "Requires separate authority to merge and verifies the merged GitHub revision if authorized"

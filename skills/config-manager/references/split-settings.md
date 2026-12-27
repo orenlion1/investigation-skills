@@ -1,6 +1,6 @@
 # Split profile and workflow settings
 
-Profile Manager can read a legacy mixed `.env` or a profile store with explicit links to
+Config Manager can read a legacy mixed `.env` or a profile store with explicit links to
 named groups in `.settings`. The TASK template still defines the accepted fields. Its
 resource and authorization semantics are independent of file placement.
 

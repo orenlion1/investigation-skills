@@ -19,7 +19,7 @@ History reads send no new Grafana Assistant prompts. No child mutates, acknowled
 or publishes. This is the documented skill workflow, not evidence of a live investigation.
 
 Source: [Rhyming Issue Search](../skills/rhyming-issue-search/SKILL.md),
-[endpoint schema](../skills/profile-manager/references/profile-store.md#rhyming-endpoints).
+[endpoint schema](../skills/config-manager/references/profile-store.md#rhyming-endpoints).
 Visual reference: [Per-store fan-out](DIAGRAM-per-store-fan-out.dot).
 
 Editable [Graphviz source](DIAGRAM-rhyming-issue-search.dot),

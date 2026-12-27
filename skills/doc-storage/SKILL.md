@@ -20,7 +20,7 @@ Use for a storage setup, a requested archive transfer, or verification of a stor
 
 ## Setup
 
-For setup, use Profile Manager to set `DOCUMENT_STORAGE` in the `default` settings group, which
+For setup, use Config Manager to set `DOCUMENT_STORAGE` in the `default` settings group, which
 needs no `.env`, or in a named profile. The host's template must offer `Document storage`.
 Preview the update and read it back. Accept a GitHub or Bitbucket repository URL or a
 `file:///absolute/path` URI for an existing filesystem store. Use the

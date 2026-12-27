@@ -217,9 +217,9 @@ def resolve_storage(root, profile, profile_helper, checkout):
         [sys.executable, '-B', str(profile_helper), '--repository-root', str(source), *selection],
         capture_output=True, text=True)
     if result.returncode:
-        raise DocsError('Profile Manager could not read the selected profile; run its show command'
+        raise DocsError('Config Manager could not read the selected profile; run its show command'
                         if profile is not None else
-                        'Profile Manager could not read the workspace settings; run its settings-show command')
+                        'Config Manager could not read the workspace settings; run its settings-show command')
     shown = json.loads(result.stdout)
     if profile is not None:
         value = shown['fields'].get('DOCUMENT_STORAGE')
@@ -620,7 +620,7 @@ def main():
     parser.add_argument('--repository-root', type=Path, required=True)
     parser.add_argument('--profile', help='saved profile; omit to use the workspace settings')
     parser.add_argument('--profile-helper', type=Path, default=Path(__file__).resolve().parents[2]
-                        / 'profile-manager/scripts/profile_env.py')
+                        / 'config-manager/scripts/profile_env.py')
     parser.add_argument('--checkout', type=Path, help='Exact storage worktree root')
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('resolve')

@@ -1,6 +1,6 @@
 # Endpoint probes and output contract
 
-The authoritative endpoint schema is [Profile Manager's endpoint contract](../../profile-manager/references/profile-store.md#rhyming-endpoints),
+The authoritative endpoint schema is [Config Manager's endpoint contract](../../config-manager/references/profile-store.md#rhyming-endpoints),
 and the delegation machinery is the [shared delegation contract](../../per-store-fan-out/references/delegation-contract.md).
 This file owns the provider probes, the endpoint brief and the endpoint result contract.
 Consume `profile_env.py endpoints --profile NAME` output, including `historical_window_days`;

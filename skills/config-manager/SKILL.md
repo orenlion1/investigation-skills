@@ -1,9 +1,9 @@
 ---
-name: profile-manager
+name: config-manager
 description: "Manage local .env profiles and .settings. Show, init or update settings. Create, inspect, compose, lint and remove profiles, derive the profile schema from the TASK template, and load a profile into a task's Resources. Use when managing .env profiles or their ignore rules, storing repositories, Slack channels, publish destinations or settings, composing environment and application profiles, or loading task Resources. Credentials stay in their own stores."
 ---
 
-# Profile Manager
+# Config Manager
 
 ## Overview
 
@@ -46,7 +46,7 @@ For template selection, see [host setup](references/profile-store.md#receiving-r
 guards and scope are in the [command reference](references/profile-store.md#commands).
 
 ```sh
-python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . schema
+python3 -B skills/config-manager/scripts/profile_env.py --repository-root . schema
 ```
 
 ```text

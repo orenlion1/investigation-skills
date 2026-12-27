@@ -30,7 +30,7 @@
     "negative": [
       {
         "prompt": "Add a resource profile to the local .env store",
-        "owner": "profile-manager"
+        "owner": "config-manager"
       },
       {
         "prompt": "Authenticate gcx against the selected Grafana context",

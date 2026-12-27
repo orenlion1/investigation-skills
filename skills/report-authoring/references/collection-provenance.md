@@ -51,6 +51,6 @@ Report confidence consistently; graph coverage does not itself establish causati
 Before delivery, verify owner-versus-collector attribution, event coverage and citations in
 every selected format. Regenerate affected graphs and outputs through their owners while
 preserving canonical report identity and recording changes through Report Continuation.
-Resolve formats through Investigation Delivery and Profile Manager; disabled outputs and
+Resolve formats through Investigation Delivery and Config Manager; disabled outputs and
 their checks remain disabled. No provider refresh is needed for a label-only correction
 when saved records already establish the event.

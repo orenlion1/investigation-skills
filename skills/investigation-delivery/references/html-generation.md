@@ -2,7 +2,7 @@
 
 Investigation Delivery owns local HTML generation and its verification, including reports
 that are never published. Resolve effective output choices and themes through
-[Profile Manager](../../profile-manager/references/profile-store.md#report-formats) and the
+[Config Manager](../../config-manager/references/profile-store.md#report-formats) and the
 [delivery contract](delivery-contract.md#report-formats) before dependency setup. Do not
 copy setting defaults here. A selected format does not authorize publication.
 
@@ -16,7 +16,7 @@ with suitable PDF tooling; disclose conversion limitations and verify the deriva
 ## Appearance
 
 Resolve `HTML theme` from the saved task/profile under
-[Profile Manager's contract](../../profile-manager/references/profile-store.md#html-theme).
+[Config Manager's contract](../../config-manager/references/profile-store.md#html-theme).
 Generate and validate one separate export per owner-resolved theme.
 Pass each individual theme to the helper with `--theme`; never pass the whole list to a
 single invocation. Resolve a theme suffix for each output and keep each receipt with its

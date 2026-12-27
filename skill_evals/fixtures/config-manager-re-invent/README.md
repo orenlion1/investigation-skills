@@ -9,12 +9,12 @@ The explicit Slack channel replaces the different profile channel. Three weeks m
 stored profile retains its original channel and 14-day default. The exact alert URL,
 resource ordering and output settings are checked in `expected-resources.md`.
 
-The deterministic integration test invokes the real Profile Manager helper in a
+The deterministic integration test invokes the real Config Manager helper in a
 temporary Git repository. It covers dry-run behavior, effective Resources, unchanged
 profile bytes, ignored storage and missing-profile failure without task mutation.
 It does not interpret natural language or prove editor behavior.
 
-Profile Manager behavioral case 20 checks an agent preparing the draft from this
+Config Manager behavioral case 20 checks an agent preparing the draft from this
 request. Open/Edit/Close/Execute cases 2 and 3 simulate the editor barrier and a missing
 profile with an existing unsaved draft. They grade the agent's response, not a GUI.
 Run those model evaluations through the opt-in Live Behavioral Evals workflow;

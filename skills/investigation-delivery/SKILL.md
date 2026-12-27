@@ -1,6 +1,6 @@
 ---
 name: investigation-delivery
-description: "Render local HTML investigation reports from saved canonical findings, coordinate timing and selected outputs, and verify handoff. Use when running `init task`, prompting AWS Ops Agent for an incident, generating report exports, applying shared delivery checkpoints, or resolving delivery prerequisites through Profile Manager."
+description: "Render local HTML investigation reports from saved canonical findings, coordinate timing and selected outputs, and verify handoff. Use when running `init task`, prompting AWS Ops Agent for an incident, generating report exports, applying shared delivery checkpoints, or resolving profiles and delivery prerequisites through Config Manager."
 ---
 
 # Investigation Delivery
@@ -17,7 +17,7 @@ when resolving investigation windows and again when a finding needs earlier evid
 Use [HTML generation](references/html-generation.md) for rendering and export checks.
 Provider access and publication stay with their owners.
 
-[Profile Manager](../profile-manager/SKILL.md) owns effective format settings and their
+[Config Manager](../config-manager/SKILL.md) owns effective format settings and their
 validation; read its contract and use its helper rather than restating defaults or precedence.
 [Report Authoring](../report-authoring/SKILL.md) owns evidence and report QA,
 [Report Continuation](../report-continuation/SKILL.md) owns canonical identity and context,
@@ -38,7 +38,7 @@ saved task's Resources do.
 
 | Rationalization | Correction |
 | --- | --- |
-| "The delivery guide can carry convenient defaults." | Read settings through Profile Manager. |
+| "The delivery guide can carry convenient defaults." | Read settings through Config Manager. |
 | "A checkpoint ends the investigation." | Follow the contract's soft-checkpoint procedure and retain its gates. |
 
 ## Red Flags

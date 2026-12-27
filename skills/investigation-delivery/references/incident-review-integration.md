@@ -27,12 +27,12 @@ Read only the supplied package or files and material references needed for the P
 - **Post-incident review.** Apply the [incident publication handoff](../../post-incident-review/references/publication-handoff.md).
   For a new publication with neither an explicit nor a saved PIR destination,
   use endpoint B from `PROFILE__POST_INCIDENT_REVIEW__PUBLISH`. Resolve the
-  ordered list via [Profile Manager](../../profile-manager/SKILL.md):
+  ordered list via [Config Manager](../../config-manager/SKILL.md):
 
   ```bash
   (
     set -o pipefail
-    python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . \
+    python3 -B skills/config-manager/scripts/profile_env.py --repository-root . \
       render --profile post-incident-review | awk '/^- Publish: /'
   )
   ```

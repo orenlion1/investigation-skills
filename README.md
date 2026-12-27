@@ -27,7 +27,7 @@ integration's tooling itself when first needed
 terminal works best: the draft opens in a tab beside the session.
 
 1. **Save your resources once** *(optional, and worth it).* A
-   [profile](skills/profile-manager/templates/.env.example) names the systems an
+   [profile](skills/config-manager/templates/.env.example) names the systems an
    investigation reads, so you never retype them:
 
    ```text
@@ -36,7 +36,7 @@ terminal works best: the draft opens in a tab beside the session.
    ```
 
    Here `prod-us` is an environment and `app-alpha` an application; use your own names.
-   [Profile Manager](skills/profile-manager/SKILL.md) keeps them in a local, untracked `.env`.
+   [Config Manager](skills/config-manager/SKILL.md) keeps them in a local, untracked `.env`.
 
 2. **Open a draft.** Say what is wrong and which profiles apply:
 
@@ -68,8 +68,8 @@ terminal works best: the draft opens in a tab beside the session.
 
 6. **Publish it** when the team should have it — see [Publish the report](#publish-the-report).
 
-Profiles are read from [`.env`](skills/profile-manager/templates/.env.example), with shared
-defaults from [`.settings`](skills/profile-manager/templates/.settings.example), each time a
+Profiles are read from [`.env`](skills/config-manager/templates/.env.example), with shared
+defaults from [`.settings`](skills/config-manager/templates/.settings.example), each time a
 task opens; no combined profile is saved.
 
 **`.settings` is where you set workflow defaults once** — which report formats to generate,
@@ -78,7 +78,7 @@ them in every task. A line in a task's Resources still overrides a default for t
 [Task settings](#task-settings).
 
 For app-specific Slack channels and historical searches, see
-[routing by environment](skills/profile-manager/references/profile-store.md#live-selection).
+[routing by environment](skills/config-manager/references/profile-store.md#live-selection).
 To preview the combined Resources without opening a task, ask the agent:
 
 ```text
@@ -147,7 +147,7 @@ You write a short task file. Saving and closing it starts the run:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="diagrams/DIAGRAM-investigation-skill-routing-dark.png">
-  <img alt="Four lifecycle phases, left to right, each listing the skills that own it. 1, Initialize, in Open and Edit mode: Open/Edit/Close/Execute, Workflow Artifact Naming and Profile Manager. 2, Investigate, in Close and Execute mode: the orchestration skills Investigation Reasoning, Investigation Delivery, Per-Store Fan-Out, Parallel Grafana Investigation and Rhyming Issue Search invoke the read-only resource skills Grafana CLI, AWS MCP, Slack MCP, Rovo Dev MCP and Source Investigation. The AWS investigation path includes the Ops Agent prompt. 3, Report: Report Continuation, Report Authoring, Diagramming Style, AWS Architecture Diagrams, Token Usage and Workflow Artifact Naming. 4, Publish, only when asked: Publish It, Release It and Rovo Dev MCP, which handle page publication and repository releases." src="diagrams/DIAGRAM-investigation-skill-routing-light.png">
+  <img alt="Four lifecycle phases, left to right, each listing the skills that own it. 1, Initialize, in Open and Edit mode: Open/Edit/Close/Execute, Workflow Artifact Naming and Config Manager. 2, Investigate, in Close and Execute mode: the orchestration skills Investigation Reasoning, Investigation Delivery, Per-Store Fan-Out, Parallel Grafana Investigation and Rhyming Issue Search invoke the read-only resource skills Grafana CLI, AWS MCP, Slack MCP, Rovo Dev MCP and Source Investigation. The AWS investigation path includes the Ops Agent prompt. 3, Report: Report Continuation, Report Authoring, Diagramming Style, AWS Architecture Diagrams, Token Usage and Workflow Artifact Naming. 4, Publish, only when asked: Publish It, Release It and Rovo Dev MCP, which handle page publication and repository releases." src="diagrams/DIAGRAM-investigation-skill-routing-light.png">
 </picture>
 
 **Figure 2 — Who does what.** The same run as four phases, each listing the skills that own
@@ -185,15 +185,15 @@ ten-minute soft checkpoint to surface findings and gaps before continuing.
 
 ### Discover local configuration
 
-[.env.example](skills/profile-manager/templates/.env.example) shows synthetic resource
-profiles. [.settings.example](skills/profile-manager/templates/.settings.example) shows
+[.env.example](skills/config-manager/templates/.env.example) shows synthetic resource
+profiles. [.settings.example](skills/config-manager/templates/.settings.example) shows
 workflow defaults and a synthetic Document Storage URL. All entries are commented out.
 Replace sample values before enabling them. Keep both local stores out of Git.
 
 Ask for `show settings` to see effective values and their sources. Use `init settings`
 or `init .env with examples` for a new store. After an upgrade, `update settings` and
 `update .env examples` append missing comments while preserving existing entries.
-See [Profile Manager commands](skills/profile-manager/references/split-settings.md#example-commands)
+See [Config Manager commands](skills/config-manager/references/split-settings.md#example-commands)
 for CLI options and previews.
 
 ### Task settings
@@ -308,7 +308,7 @@ profile, substituting your GitHub organization:
 add profile delivery-docs with Document storage: https://github.com/OWNER/delivery-docs
 ```
 
-The agent runs [Profile Manager](skills/profile-manager/SKILL.md) for you, previews the
+The agent runs [Config Manager](skills/config-manager/SKILL.md) for you, previews the
 change and reads the saved profile back. If the checkout is missing, ask it to clone the
 repository beside this one.
 
@@ -345,7 +345,7 @@ The profile selects a destination, and each transfer starts when you ask for it.
 | --- | --- |
 | [Open/Edit/Close/Execute](skills/open-edit-close-execute/SKILL.md) | Open a task in the editor, wait for it to close, then execute it. |
 | [Workflow Artifact Naming](skills/workflow-artifact-naming/SKILL.md) | Name and place tasks, reports, logs, and assets. |
-| [Profile Manager](skills/profile-manager/SKILL.md) | Maintain local resource profiles and load them into a task. |
+| [Config Manager](skills/config-manager/SKILL.md) | Maintain local resource profiles and load them into a task. |
 | [Per-Store Fan-Out](skills/per-store-fan-out/SKILL.md) | Inspect multiple stores, repositories, or channels in parallel. |
 | [Parallel Grafana Investigation](skills/parallel-grafana-investigation/SKILL.md) | Answer Grafana queries with Assistant and direct `gcx` agents, then reconcile. |
 | [Rhyming Issue Search](skills/rhyming-issue-search/SKILL.md) | Find related prior issues. |
@@ -423,7 +423,7 @@ their immutable older release; moving them to Workflow Skills requires a reviewe
 migration, since Skill Sync does not change a lock's publisher through `update`. Preserve any
 remaining native packages and their existing provenance during that migration.
 
-The seven workflow skills (`hydrate-task`, `open-edit-close-execute`, `profile-manager`,
+The seven workflow skills (`hydrate-task`, `open-edit-close-execute`, `config-manager`,
 `publish-it`, `release-it`, `token-usage` and `workflow-artifact-naming`) are maintained in
 [Workflow Skills](https://github.com/orenlion1/workflow-skills). Investigation Skills carries
 the released packages, including [Nexus Registry Auth](skills/nexus-registry-auth/SKILL.md),
@@ -432,7 +432,7 @@ under `skills/` from the release pinned in
 investigation templates and execution.
 
 Packages read their host inputs from the receiving repository rather than inventing them:
-Profile Manager uses the host's template (`--template`, `profile-manager.json` or
+Config Manager uses the host's template (`--template`, `config-manager.json` or
 `templates/TASK.md`), and Release It requires the host's release contract and verified remote.
 Publish It bundles its reference validation; renderer dependencies apply only to the formats
 requested. This repository's templated investigation continuation stays in
@@ -481,7 +481,7 @@ integrity offline. Use `check upstream` to compare with published releases.
   [VERSIONING.md](VERSIONING.md) holds the contract.
 - The opt-in Live Behavioral Evals workflow runs one skill or the whole catalog against a model,
   optionally limited with `case_ids`, for example
-  `gh workflow run live-behavioral-evals.yml --ref main -f skill=profile-manager -f case_ids=12`.
+  `gh workflow run live-behavioral-evals.yml --ref main -f skill=config-manager -f case_ids=12`.
   Unknown or duplicate IDs fail before any model call. On protected `main`, the workflow runs
   the quality gate first, then runs the same pinned harness through the metered,
   [isolated runner](SECURITY.md#live-behavioral-evaluations). Check the execution step for

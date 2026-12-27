@@ -42,7 +42,7 @@
       },
       {
         "prompt": "Load the saved example profile into the Resources section of my task draft",
-        "owner": "profile-manager"
+        "owner": "config-manager"
       },
       {
         "prompt": "Publish the finished investigation report and its parent task to the configured Confluence parent page",

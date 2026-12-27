@@ -34,7 +34,7 @@ class DistributionTests(unittest.TestCase):
         lock = json.loads((ROOT / 'policy/skill-sync/workflow-skills.json').read_text())
         self.assertEqual(lock['upstream'], 'https://github.com/orenlion1/workflow-skills')
         workflow = {
-            'doc-storage', 'hydrate-task', 'open-edit-close-execute', 'profile-manager', 'publish-it',
+            'doc-storage', 'hydrate-task', 'open-edit-close-execute', 'config-manager', 'publish-it',
             'release-it', 'token-usage', 'workflow-artifact-naming',
         }
         self.assertEqual(set(lock['packages']), ACCESS | workflow)
@@ -45,18 +45,18 @@ class DistributionTests(unittest.TestCase):
         catalog = json.loads((ROOT / 'skill-sync-catalog.json').read_text())
         self.assertFalse(set(lock['packages']) & set(catalog['packages']))
 
-    def test_carried_profile_manager_resolves_host_templates_without_source_files(self):
+    def test_carried_config_manager_resolves_host_templates_without_source_files(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            shutil.copytree(ROOT / 'skills/profile-manager', root / 'skills/profile-manager',
+            shutil.copytree(ROOT / 'skills/config-manager', root / 'skills/config-manager',
                             ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
             default = root / 'templates/TASK.md'
             default.parent.mkdir()
             default.write_text('## Resources\n- Repo: `<repository>`\n')
             alternate = root / 'templates/INPUT.md'
             alternate.write_text('## Resources\n- Slack channel: `<channel>`\n')
-            config = root / 'profile-manager.json'
-            cli = [sys.executable, str(root / 'skills/profile-manager/scripts/profile_env.py'),
+            config = root / 'config-manager.json'
+            cli = [sys.executable, str(root / 'skills/config-manager/scripts/profile_env.py'),
                    '--repository-root', str(root)]
 
             def schema(*options, code=0):
@@ -68,13 +68,13 @@ class DistributionTests(unittest.TestCase):
             self.assertFalse(config.exists())
             self.assertEqual(schema('--template', 'templates/INPUT.md')['template'],
                              'templates/INPUT.md')
-            config.write_text(json.dumps({'schema': 'profile-manager-host/v1',
+            config.write_text(json.dumps({'schema': 'config-manager-host/v1',
                                           'template': 'templates/INPUT.md'}))
             self.assertEqual(schema()['template'], 'templates/INPUT.md')
             self.assertEqual(schema('--template', 'templates/TASK.md')['template'],
                              'templates/TASK.md')
             config.write_text('{"schema":"unknown","template":"templates/INPUT.md"}')
-            self.assertIn('invalid profile-manager configuration', schema(code=2))
+            self.assertIn('invalid config-manager configuration', schema(code=2))
             config.unlink()
             default.unlink()
             self.assertIn('TASK template does not exist', schema(code=2))
@@ -113,8 +113,8 @@ class DistributionTests(unittest.TestCase):
         self.assertIn('or use the page publisher to write to a repository', contract)
         self.assertIn('verified existing', publication)
         self.assertIn('[check_reference_links.py](scripts/check_reference_links.py)', publication)
-        for old in ('Read effective settings and legacy-input validation through Profile Manager',
-                    'Resolve themes through Profile Manager', 'Workflow Artifact Naming before writes'):
+        for old in ('Read effective settings and legacy-input validation through Config Manager',
+                    'Resolve themes through Config Manager', 'Workflow Artifact Naming before writes'):
             self.assertNotIn(old, publication)
         html = (ROOT / 'skills/publish-it/references/confluence-html-only.md').read_text()
         self.assertIn('[verified Doc Storage snapshot](repository-publication.md)', html)
@@ -164,7 +164,7 @@ class DistributionTests(unittest.TestCase):
         self.assertIn('templated investigation continuation', root)
         self.assertIn('references/host-integration.md', delivery)
         for gate in ('Before execution, at least one actual', 'Before opening a templated-task editor',
-                     'saved-and-closed', 'Parallel Grafana Investigation', 'Profile Manager',
+                     'saved-and-closed', 'Parallel Grafana Investigation', 'Config Manager',
                      'Report Authoring', 'Token Usage'):
             self.assertIn(gate, host)
         editor = (ROOT / 'skills/open-edit-close-execute/SKILL.md').read_text()
