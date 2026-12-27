@@ -90,7 +90,7 @@ pass. Final delivery distinguishes completed findings from outstanding evidence/
 
 ## Report formats
 
-Before rendering or dependency setup, read [Profile Manager's report-format contract](../../profile-manager/references/profile-store.md#report-formats) and use its helper/schema to resolve and validate the saved task's effective output choices. Profile Manager owns defaults, precedence, legal values, duplicate/conflict handling, legacy inputs, and the requirement for a usable output selection. Do not copy those values or implement a second resolver here. Record the resolved result and its source before selecting tools.
+Before rendering or dependency setup, read [Config Manager's report-format contract](../../config-manager/references/profile-store.md#report-formats) and use its helper/schema to resolve and validate the saved task's effective output choices. Config Manager owns defaults, precedence, legal values, duplicate/conflict handling, legacy inputs, and the requirement for a usable output selection. Do not copy those values or implement a second resolver here. Record the resolved result and its source before selecting tools.
 
 Build one canonical body of findings, evidence, graphs and accounting metadata. Render each selected
 format independently from that content; a delivered Markdown file is never a prerequisite for HTML
@@ -105,7 +105,7 @@ PDF alone and record its bookmark and internal-link verification.
 
 Record all three effective settings, a hash of the canonical content, the source revision and the
 produced/skipped formats in each selected report's delivery metadata and the same-source inventory.
-Use Profile Manager to interpret legacy inputs. Validate evidence and required graphs in
+Use Config Manager to interpret legacy inputs. Validate evidence and required graphs in
 every selected output, with format-specific reference and visual checks. Disabled formats require
 no renderer, dependency, attachment, preview, download card or format-only check. Preserve older
 files as historical outside the current inventory; never infer freshness from a filename.

@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 
-import test_profile_manager as profiles
+import test_config_manager as profiles
 
 ROOT = Path(__file__).resolve().parents[1]
 GENERATOR = ROOT / 'skills/investigation-delivery/scripts/generate_html.py'

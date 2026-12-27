@@ -15,7 +15,7 @@ import sys
 import tempfile
 from urllib.parse import unquote, urlsplit
 
-SCHEMA = 'profile-manager/v1'
+SCHEMA = 'config-manager/v1'
 PREFIX = 'PROFILE__'
 SEPARATOR = '__'
 HEADING = '## Resources'
@@ -1869,7 +1869,7 @@ def store_write_lock(arguments):
             raise ProfileError('split store writes require an initialized Git worktree')
         yield
         return
-    lock = Path(result.stdout.strip()) / 'profile-manager.lock'
+    lock = Path(result.stdout.strip()) / 'config-manager.lock'
     descriptor = os.open(lock, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
     with os.fdopen(descriptor, 'rb') as stream:
         fcntl.flock(stream, fcntl.LOCK_EX)
@@ -1952,25 +1952,31 @@ def build_parser():
 
 def host_template(root, explicit):
     """Select host-owned schema without copying an upstream investigation template."""
-    config_path = root / 'profile-manager.json'
+    config_path, schema = root / 'config-manager.json', 'config-manager-host/v1'
+    # Receiving repositories own this file, so an update cannot rename it: read the former name too.
+    legacy_path = root / 'profile-manager.json'
+    if os.path.lexists(legacy_path):
+        if os.path.lexists(config_path):
+            raise ProfileError('both config-manager.json and the former profile-manager.json exist; keep one')
+        config_path, schema = legacy_path, 'profile-manager-host/v1'
     config = None
     if os.path.lexists(config_path):
         def unique(pairs):
             result = {}
             for key, value in pairs:
                 if key in result:
-                    raise ProfileError('duplicate profile-manager configuration key')
+                    raise ProfileError('duplicate config-manager configuration key')
                 result[key] = value
             return result
         try:
-            config = json.loads(read_text(config_path, 'profile-manager configuration', MAX_TEMPLATE_BYTES),
+            config = json.loads(read_text(config_path, 'config-manager configuration', MAX_TEMPLATE_BYTES),
                                 object_pairs_hook=unique)
         except (ValueError, OSError) as error:
-            raise ProfileError('invalid profile-manager configuration') from error
+            raise ProfileError('invalid config-manager configuration') from error
         if (not isinstance(config, dict) or set(config) != {'schema', 'template'}
-                or config['schema'] != 'profile-manager-host/v1'
+                or config['schema'] != schema
                 or not isinstance(config['template'], str) or not config['template'].strip()):
-            raise ProfileError('invalid profile-manager configuration')
+            raise ProfileError('invalid config-manager configuration')
     selected = explicit or (config['template'] if config else 'templates/TASK.md')
     template = Path(selected)
     if not template.is_absolute():

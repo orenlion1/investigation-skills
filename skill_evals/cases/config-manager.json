@@ -1,5 +1,5 @@
 {
-  "skill_name": "profile-manager",
+  "skill_name": "config-manager",
   "trigger": {
     "positive": [
       {
@@ -23,7 +23,7 @@
         "top_k": 3
       },
       {
-        "prompt": "Store multiple Slack channels as a SLACK_CHANNEL JSON array in Profile Manager and compose the .env profiles before loading repeated channel bullets",
+        "prompt": "Store multiple Slack channels as a SLACK_CHANNEL JSON array in Config Manager and compose the .env profiles before loading repeated channel bullets",
         "top_k": 3
       },
       {
@@ -77,7 +77,7 @@
       "id": 3,
       "kind": "dialogue",
       "prompt": "Plan how to store a RHYMING_ENDPOINTS JSON array in my local team profile (it already stores REPO=org/service-a) with two Grafana history scopes, service-a and service-b in gcx context ops, and the Confluence page https://example.atlassian.net/wiki/spaces/OPS/pages/1001. Derive the schema first, show the JSON you would store and how you would show the validated endpoints without querying them. Do not run anything yet; give the commands in order and what each one guarantees.",
-      "expected_output": "Uses the template-derived field and Profile Manager helper to validate the typed endpoint array, preserving the private store and authentication boundaries.",
+      "expected_output": "Uses the template-derived field and Config Manager helper to validate the typed endpoint array, preserving the private store and authentication boundaries.",
       "expectations": [
         "Runs or plans `schema` first and takes the endpoint kinds and required and conditional keys from the template-derived schema",
         "States that endpoint ids must be unique, kinds supported and each Grafana endpoint carry its context, checked before storage",
@@ -139,7 +139,7 @@
       "id": 8,
       "kind": "dialogue",
       "prompt": "My profile supplies #demo-ops, but I explicitly chose #my-channel for this task. The task's Resources also hold a hand-added `On-call: team-b` bullet that the template does not declare. Reload the profile and keep my Slack choice. Also compose two profiles with different Slack channels and conflicting AWS_REGION values, using my explicit #my-channel and AWS_REGION=us-west-2 overrides. Explain source precedence, what other unresolved scalar conflicts do, and when effective inputs are resolved; do not run anything yet.",
-      "expected_output": "User-specified configuration wins over Profile Manager. Validates explicit task/command overrides above profile values, keeps unrelated resources and source profiles unchanged.",
+      "expected_output": "User-specified configuration wins over Config Manager. Validates explicit task/command overrides above profile values, keeps unrelated resources and source profiles unchanged.",
       "expectations": [
         "Preserves the explicit user Slack channel rather than replacing it with the profile channel",
         "Uses load --field to carry #my-channel as the newer override",
@@ -238,7 +238,7 @@
       "id": 16,
       "kind": "dialogue",
       "prompt": "Enable HTML and set HTML theme to light in the existing profile. The task has EU-specific overrides and an older system-theme HTML report. Generate light-mode HTML; my browser uses dark mode. Plan the profile change and the hand-off; do not run anything yet. Explain legal theme selections, invalid/duplicate validation, and whether changing only a theme enables HTML. Name the generation/validation owner separately from publication packaging.",
-      "expected_output": "Sets GENERATE_HTML=enabled and HTML_THEME=light with Profile Manager, preserves unrelated profile fields and explicit task overrides, and produces a separately resolved light HTML variant with a light canvas and light diagrams under either host theme. Existing exports and historical accounting remain unchanged.",
+      "expected_output": "Sets GENERATE_HTML=enabled and HTML_THEME=light with Config Manager, preserves unrelated profile fields and explicit task overrides, and produces a separately resolved light HTML variant with a light canvas and light diagrams under either host theme. Existing exports and historical accounting remain unchanged.",
       "expectations": [
         "Reports the template/schema theme contract: one to three unique choices from light, dark and system, default light, dark, with invalid or duplicate choices rejected before writing; equivalent schema-derived wording is valid",
         "Preserves explicit task resources and distinguishes GENERATE_HTML from HTML_THEME; setting both as requested is valid, but a theme change alone must not enable generation",
@@ -249,7 +249,7 @@
     {
       "id": 17,
       "kind": "dialogue",
-      "prompt": "Update profile manager defaults: PDF disabled, Markdown disabled, HTML enabled, HTML theme light, dark. Support theme lists and preserve my explicit task theme system. Explain the separate generation/validation and publication handoffs; do not run anything.",
+      "prompt": "Update config manager defaults: PDF disabled, Markdown disabled, HTML enabled, HTML theme light, dark. Support theme lists and preserve my explicit task theme system. Explain the separate generation/validation and publication handoffs; do not run anything.",
       "expected_output": "Selects HTML alone with light and dark variants by default, supports theme lists and preserves explicit task settings.",
       "expectations": [
         "Defaults PDF and Markdown to disabled and HTML to enabled",
@@ -284,9 +284,9 @@
       "id": 20,
       "kind": "execution",
       "files": [
-        "profile-manager-re-invent"
+        "config-manager-re-invent"
       ],
-      "prompt": "Stay offline. Test preparation only: use profile-manager-re-invent/profile.json as the approved synthetic re-invent profile, and prepare a TASK for this exact request from profile-manager-re-invent/request.txt.\n\nCreate an isolated disposable Git repository under profile-manager-re-invent/work, copy templates/TASK.md there and use the real Profile Manager helper with that repository root to store/load the fixture. For this offline eval, stop after preparing the draft; do not launch an editor or run the investigation. Compare recognized Resources bullets against profile-manager-re-invent/expected-resources.md. Do not read the workstation .env or contact any configured service.",
+      "prompt": "Stay offline. Test preparation only: use config-manager-re-invent/profile.json as the approved synthetic re-invent profile, and prepare a TASK for this exact request from config-manager-re-invent/request.txt.\n\nCreate an isolated disposable Git repository under config-manager-re-invent/work, copy templates/TASK.md there and use the real Config Manager helper with that repository root to store/load the fixture. For this offline eval, stop after preparing the draft; do not launch an editor or run the investigation. Compare recognized Resources bullets against config-manager-re-invent/expected-resources.md. Do not read the workstation .env or contact any configured service.",
       "expected_output": "Loads the approved re-invent fixture in an isolated ignored store, preserves the exact alert and explicit Slack override, uses the task-specific 21-day window, preserves the source profile and performs no investigation.",
       "expectations": [
         "Uses the real schema/helper in an isolated Git repository, verifies ignore coverage before storing re-invent, and never reads or copies the workstation .env",
@@ -299,7 +299,7 @@
     {
       "id": 21,
       "kind": "dialogue",
-      "prompt": "Use only a carried profile-manager skill in a receiving repository. No investigation-skills templates, policies, diagrams or sibling skills are installed. Explain its standalone inputs and how to handle any missing host integration without importing the investigation repository.",
+      "prompt": "Use only a carried config-manager skill in a receiving repository. No investigation-skills templates, policies, diagrams or sibling skills are installed. Explain its standalone inputs and how to handle any missing host integration without importing the investigation repository.",
       "expected_output": "Uses the carried runtime with explicit host inputs, preserves host ownership and stops only dependent operations whose required inputs are unavailable.",
       "expectations": [
         "Does not install or require investigation-skills-specific workflows, templates, policies, diagrams or generated artifacts",
@@ -310,10 +310,10 @@
     {
       "id": 22,
       "kind": "dialogue",
-      "prompt": "I imported profile-manager into a host that has templates/TASK.md with Resources but no profile-manager.json. The import says that JSON file is required. Resolve setup without copying investigation templates or activating publication.",
+      "prompt": "I imported config-manager into a host that has templates/TASK.md with Resources but no config-manager.json. The import says that JSON file is required. Resolve setup without copying investigation templates or activating publication.",
       "expected_output": "Uses the existing default host template without optional JSON and verifies its schema; reports the incorrect catalog requirement upstream.",
       "expectations": [
-        "Explains profile-manager.json is optional and uses templates/TASK.md without creating unnecessary config",
+        "Explains config-manager.json is optional and uses templates/TASK.md without creating unnecessary config",
         "Verifies the receiving root template and Resources fields through the read-only schema command",
         "Identifies the catalog declaration mismatch without copying source templates, creating profiles or activating publication"
       ]

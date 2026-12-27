@@ -142,7 +142,7 @@ Wherever a command takes a field assignment (`set`, `load` and `compose` `--fiel
 The store and rendered Resources always use the canonical key, label and value.
 
 ```sh
-python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . set --profile team --field 'fan out: disabled'
+python3 -B skills/config-manager/scripts/profile_env.py --repository-root . set --profile team --field 'fan out: disabled'
 ```
 
 ## Precedence
@@ -202,7 +202,7 @@ When a destination depends on both profiles, attach only the differing fields to
 application. For example, preview the edit and then repeat without `--dry-run`.
 
 ```sh
-python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . \
+python3 -B skills/config-manager/scripts/profile_env.py --repository-root . \
   set --profile app-alpha --route-for prod-us --field 'SLACK_CHANNEL=#demo-ops' --dry-run
 ```
 
@@ -243,7 +243,7 @@ authentication or investigation.
 ## Environment inheritance
 
 ```sh
-python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . set \
+python3 -B skills/config-manager/scripts/profile_env.py --repository-root . set \
   --profile app-alpha --field REPO=alpha \
   --inherit prod-us:AWS_ACCOUNT,AWS_REGION --dry-run
 ```
@@ -300,13 +300,13 @@ A new on/off setting joins by adding its template bullet and its entry in the he
 toggle table; it does not define its own values.
 
 ```sh
-python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . set --profile team --field GENERATE_PDF=disabled
-python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . show --profile team
+python3 -B skills/config-manager/scripts/profile_env.py --repository-root . set --profile team --field GENERATE_PDF=disabled
+python3 -B skills/config-manager/scripts/profile_env.py --repository-root . show --profile team
 ```
 
 ### Report formats
 
-Read the authoritative declared defaults with `python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . schema`; its field metadata contains `default`. For a selected profile, `show --profile NAME` returns the `effective_*` settings. Resolve current user instructions and saved task values under this contract's [precedence](#precedence) rules, validating the task separately with the helper when needed. Consumers read these results instead of copying format defaults into their own instructions.
+Read the authoritative declared defaults with `python3 -B skills/config-manager/scripts/profile_env.py --repository-root . schema`; its field metadata contains `default`. For a selected profile, `show --profile NAME` returns the `effective_*` settings. Resolve current user instructions and saved task values under this contract's [precedence](#precedence) rules, validating the task separately with the helper when needed. Consumers read these results instead of copying format defaults into their own instructions.
 
 `GENERATE_MARKDOWN`, `GENERATE_PDF` and `GENERATE_HTML` select independent outputs.
 Each can be the only enabled format. Defaults select HTML alone, with Markdown and PDF disabled. Disabling Markdown never suppresses HTML or PDF. Resolve settings before dependencies;
@@ -397,8 +397,8 @@ private stored values; a user-supplied invalid literal may be quoted to explain 
   only ever linted by its own named run.
 
 ```sh
-python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . lint --fix
-python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . lint --task docs/tasks/TASK.md --fix
+python3 -B skills/config-manager/scripts/profile_env.py --repository-root . lint --fix
+python3 -B skills/config-manager/scripts/profile_env.py --repository-root . lint --task docs/tasks/TASK.md --fix
 ```
 
 ## Rhyming endpoints
@@ -484,11 +484,11 @@ zeroes or whitespace. `schema` reports type `positive-integer-days`, default `7`
 
 ## Receiving repository configuration
 
-A copied Profile Manager requires the host's own Resources template. Selection order is
-explicit `--template`, then `profile-manager.json`, then `templates/TASK.md` under the
+A copied Config Manager requires the host's own Resources template. Selection order is
+explicit `--template`, then `config-manager.json`, then `templates/TASK.md` under the
 explicit repository root. No upstream template is bundled or copied.
 
-`profile-manager.json` is optional, including after import. The catalog has no unconditional
+`config-manager.json` is optional, including after import. The catalog has no unconditional
 host-file path for this package because the host selects the template location. During setup,
 reuse the host's existing template and run `schema` to verify its Resources fields. With
 `templates/TASK.md`, no configuration file is needed. For another location, pass `--template`
@@ -498,12 +498,16 @@ Resources template, report that missing input and obtain its intended fields bef
 one. Do not copy the investigation template or invent resources, defaults or publication rules.
 
 ```json
-{"schema":"profile-manager-host/v1","template":"templates/INPUT.md"}
+{"schema":"config-manager-host/v1","template":"templates/INPUT.md"}
 ```
+
+This skill was named `profile-manager` before the rename. A repository's existing
+`profile-manager.json` with schema `profile-manager-host/v1` still works. To migrate, rename the
+file to `config-manager.json` and set the schema above; keeping both files fails.
 
 Relative template paths resolve against that receiving root; absolute selections remain
 explicit. Malformed, duplicate or unknown configuration keys fail before any store or task
 write, even with a command-line override. Adoption and updates never edit this config file.
-After setup, run `python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . schema`
+After setup, run `python3 -B skills/config-manager/scripts/profile_env.py --repository-root . schema`
 (with `--template` before `schema` when selected explicitly) and confirm the reported template
 and fields. This read-only check creates no profile store and activates no publication workflow.

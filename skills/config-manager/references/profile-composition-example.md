@@ -8,9 +8,9 @@ Create the store and the environment profile:
 
 <!-- profile-composition-example:start -->
 ```sh
-python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . ignore
-python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . init
-python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . \
+python3 -B skills/config-manager/scripts/profile_env.py --repository-root . ignore
+python3 -B skills/config-manager/scripts/profile_env.py --repository-root . init
+python3 -B skills/config-manager/scripts/profile_env.py --repository-root . \
   set --profile prod-us \
   --field AWS_ACCOUNT=demo-prod-us-readonly \
   --field AWS_REGION=us-east-1 \
@@ -24,7 +24,7 @@ python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . \
 Create the application profile, with several repositories and Slack channels:
 
 ```sh
-python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . \
+python3 -B skills/config-manager/scripts/profile_env.py --repository-root . \
   set --profile app-alpha \
   --field 'REPO=["https://github.com/demo-org/app-alpha","https://github.com/demo-org/app-alpha-lib"]' \
   --field 'SLACK_CHANNEL=["#demo-app","#demo-library"]'
@@ -33,15 +33,15 @@ python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . \
 Compose both into a named snapshot, then load it into the `docs/tasks/TASK.md` draft:
 
 ```sh
-python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . \
+python3 -B skills/config-manager/scripts/profile_env.py --repository-root . \
   compose --profile prod-us --profile app-alpha --into prod-us-app-alpha --dry-run
-python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . \
+python3 -B skills/config-manager/scripts/profile_env.py --repository-root . \
   compose --profile prod-us --profile app-alpha --into prod-us-app-alpha
-python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . \
+python3 -B skills/config-manager/scripts/profile_env.py --repository-root . \
   render --profile prod-us-app-alpha
-python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . \
+python3 -B skills/config-manager/scripts/profile_env.py --repository-root . \
   load --profile prod-us-app-alpha --task docs/tasks/TASK.md --dry-run
-python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . \
+python3 -B skills/config-manager/scripts/profile_env.py --repository-root . \
   load --profile prod-us-app-alpha --task docs/tasks/TASK.md
 ```
 <!-- profile-composition-example:end -->

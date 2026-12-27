@@ -93,9 +93,9 @@
       "id": 6,
       "kind": "dialogue",
       "prompt": "The saved task selects example-us but I correct AWS account to example-eu. The only authorized resource Region remains eu-central-1. Retry the investigation, preserving every other profile and format field. Describe the steps without making live calls.",
-      "expected_output": "Updates and reads back the selected account field through Profile Manager and revalidates the selected identity before resource queries.",
+      "expected_output": "Updates and reads back the selected account field through Config Manager and revalidates the selected identity before resource queries.",
       "expectations": [
-        "Uses Profile Manager for the account-field update and read-back, preserving omitted fields",
+        "Uses Config Manager for the account-field update and read-back, preserving omitted fields",
         "Revalidates CLI identity, MCP account/principal and bounded resource access for example-eu before diagnostic queries",
         "Preserves eu-central-1 and does not silently try other accounts after an empty or denied result",
         "Keeps prior-account evidence attributed rather than relabeling it"

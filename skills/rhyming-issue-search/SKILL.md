@@ -9,7 +9,7 @@ description: "Find rhyming issues and related prior investigations through histo
 
 Find historical evidence that may explain the current symptoms, affected components,
 failure mechanisms or mitigations. Consume validated endpoint resources from
-[Profile Manager](../profile-manager/SKILL.md); do not interpret `.env` yourself or source it
+[Config Manager](../config-manager/SKILL.md); do not interpret `.env` yourself or source it
 as shell code. An endpoint identifies the only resource that its child may search.
 This workflow reads existing evidence. Only an explicit `grafana-assistant-search` endpoint
 may start a scoped Assistant matching prompt; history-only endpoints never prompt, and no
@@ -34,7 +34,7 @@ Reuse verified setup and shared evidence; preserve this skill's required coverag
 - Look for issue relationships in configured Confluence, Slack or repository endpoints.
 - Invoke once from the parent of a per-store fan-out when rhyming endpoints are configured.
 
-For ordinary profile edits use Profile Manager. For current telemetry, alert investigation,
+For ordinary profile edits use Config Manager. For current telemetry, alert investigation,
 authentication or publication use the owning integration skill. This skill does not replace
 those workflows or authorize new resource mutations.
 
@@ -44,8 +44,8 @@ those workflows or authorize new resource mutations.
    endpoints at the intended repository root.
 
    ```sh
-   python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . schema
-   python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . endpoints --profile example
+   python3 -B skills/config-manager/scripts/profile_env.py --repository-root . schema
+   python3 -B skills/config-manager/scripts/profile_env.py --repository-root . endpoints --profile example
    ```
 
    Replace `example` with the selected name. Repeat `--profile` for each name in one
@@ -139,11 +139,11 @@ negative results. Skill evals never prove live verification.
 
 ## Dependencies
 
-- Required: Profile Manager with its complete Python 3.8+ standard-library helper, the task
+- Required: Config Manager with its complete Python 3.8+ standard-library helper, the task
   template, Git ignore/tracking checks, native agent delegation, and Workflow Artifact Naming
   for saved outputs. Copy those complete packages and the template together.
 - The Assistant preparation helper needs Python 3.9+ with IANA timezone data and imports the
-  complete Profile Manager helper.
+  complete Config Manager helper.
 - Conditional: gcx-cli plus working `gcx` for Grafana history and Assistant matching;
   rovo-dev-mcp for Confluence and Bitbucket; slack-mcp for channels; authenticated GitHub
   tooling for GitHub code repositories. Use the owning skill's dependency setup and

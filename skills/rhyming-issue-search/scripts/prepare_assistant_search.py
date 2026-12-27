@@ -24,7 +24,7 @@ def window(value):
 
 def prepare(data):
     # The profile package owns endpoint validation, including error redaction.
-    helper = Path(__file__).resolve().parents[2] / 'profile-manager/scripts/profile_env.py'
+    helper = Path(__file__).resolve().parents[2] / 'config-manager/scripts/profile_env.py'
     spec = importlib.util.spec_from_file_location('profile_env', helper)
     profile = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(profile)

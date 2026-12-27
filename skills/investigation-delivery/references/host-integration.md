@@ -27,7 +27,7 @@ This skill owns the workflow for this repository's templated tasks (template
   draft and clarify whether to resume it.
 - Before execution, at least one actual supplied or verified resource is required in the
   task's Resources section; placeholders and examples do not count. Resources may be filled
-  from one or more named local profiles through [Profile Manager](../../profile-manager/SKILL.md) before
+  from one or more named local profiles through [Config Manager](../../config-manager/SKILL.md) before
   the editor opens, and a loaded value counts only when it is an actual resource. If none
   exists, ask for one and preserve the task. Do not fail a task over an omitted field: skip
   unneeded integrations, resolve missing identity only before a dependent operation, and
@@ -49,7 +49,7 @@ This skill owns the workflow for this repository's templated tasks (template
   observed results in the selected formats: Markdown, PDF or HTML, with `REPORT` paths via
   Workflow Artifact Naming. Validate evidence and required graphs in every selected output. Resolve formats before tooling using the [delivery contract](../../investigation-delivery/references/delivery-contract.md). Report completion from verified outcomes, never from readiness or a filename's
   existence.
-- Before renderer or dependency setup, use [Investigation Delivery](../../investigation-delivery/SKILL.md) to obtain and report the effective format decisions from [Profile Manager](../../profile-manager/SKILL.md). That owner holds format defaults and precedence; this editor workflow does not restate them. Record production/skips without authorizing publication.
+- Before renderer or dependency setup, use [Investigation Delivery](../../investigation-delivery/SKILL.md) to obtain and report the effective format decisions from [Config Manager](../../config-manager/SKILL.md). That owner holds format defaults and precedence; this editor workflow does not restate them. Record production/skips without authorizing publication.
 - Delivering or publishing an existing investigation reuses its frozen evidence window and
   token-accounting cutoff; say so, and never rerun the investigation to deliver it.
 - On a publication request, pass the canonical TASK, selected reports and effective
@@ -152,7 +152,7 @@ switching context. Changes, acknowledgments, messages and publication need separ
 
 Before using generic AWS, Grafana, Atlassian or Slack access within an investigation, load the
 [delivery contract](delivery-contract.md), retain its original request boundary and enforce
-its soft checkpoint. Before renderer setup, resolve settings through Profile Manager; authoring,
+its soft checkpoint. Before renderer setup, resolve settings through Config Manager; authoring,
 continuation, source tracing, fan-out and token accounting retain their existing owners.
 Every Grafana query in this repository still routes to
 [Parallel Grafana Investigation](../../parallel-grafana-investigation/SKILL.md).

@@ -60,7 +60,7 @@ Do not promote an agent hypothesis, suggested fix or unaccepted proposal into a 
 Keep completed work distinct from remaining requirements; preserve original acceptance wording
 and explain changed or superseded criteria instead of silently dropping them.
 
-Use [Profile Manager](../../profile-manager/SKILL.md) for resource/profile changes and preserve
+Use [Config Manager](../../config-manager/SKILL.md) for resource/profile changes and preserve
 effective explicit overrides. Read back task/report agreement on scope, resources, acceptance
 status and open work. If a newer instruction conflicts with saved state, reconcile an explicit
 user correction and record it; surface an unresolved conflict before the dependent action.

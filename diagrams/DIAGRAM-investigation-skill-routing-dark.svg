@@ -39,7 +39,7 @@
 <path fill="none" stroke="#56b4e9" d="M32,-327.5C32,-327.5 244,-327.5 244,-327.5 250,-327.5 256,-333.5 256,-339.5 256,-339.5 256,-394.5 256,-394.5 256,-400.5 250,-406.5 244,-406.5 244,-406.5 32,-406.5 32,-406.5 26,-406.5 20,-400.5 20,-394.5 20,-394.5 20,-339.5 20,-339.5 20,-333.5 26,-327.5 32,-327.5"/>
 <text xml:space="preserve" text-anchor="start" x="27" y="-387.5" font-family="Trebuchet MS" font-size="12.00" fill="#e6edf3">Open/Edit/Close/Execute</text>
 <text xml:space="preserve" text-anchor="start" x="27" y="-362.5" font-family="Trebuchet MS" font-size="12.00" fill="#e6edf3">Workflow Artifact Naming</text>
-<text xml:space="preserve" text-anchor="start" x="27" y="-337.5" font-family="Trebuchet MS" font-size="12.00" fill="#e6edf3">Profile Manager</text>
+<text xml:space="preserve" text-anchor="start" x="27" y="-337.5" font-family="Trebuchet MS" font-size="12.00" fill="#e6edf3">Config Manager</text>
 </g>
 <!-- orchestration -->
 <g id="node2" class="node">

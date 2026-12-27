@@ -1,6 +1,6 @@
 // Skill routing: the four lifecycle phases, each expanded into the skills that own it.
 // Coverage manifest, checked by the carried docs-contract check against the root routing table:
-// workflow-artifact-naming, open-edit-close-execute, profile-manager, token-usage,
+// workflow-artifact-naming, open-edit-close-execute, config-manager, token-usage,
 // investigation-reasoning, investigation-delivery, report-continuation, diagramming-style, report-authoring, source-investigation, publish-it, rovo-dev-mcp,
 // aws-mcp, aws-architecture-diagrams, gcx-cli, slack-mcp, nexus-registry-auth, rhyming-issue-search,
 // per-store-fan-out, parallel-grafana-investigation, release-it, skill-ownership, post-incident-review.
@@ -25,7 +25,7 @@ digraph InvestigationSkillRouting {
       <TABLE BORDER="1" COLOR="#0072b2" BGCOLOR="#e6f1fa" CELLBORDER="0" CELLSPACING="2" CELLPADDING="4" STYLE="ROUNDED" WIDTH="236">
         <TR><TD ALIGN="LEFT">Open/Edit/Close/Execute</TD></TR>
         <TR><TD ALIGN="LEFT">Workflow Artifact Naming</TD></TR>
-        <TR><TD ALIGN="LEFT">Profile Manager</TD></TR>
+        <TR><TD ALIGN="LEFT">Config Manager</TD></TR>
       </TABLE>>];
   }
 

@@ -22,7 +22,7 @@
       },
       {
         "prompt": "Load the production resource profile into the existing TASK and lint its Resources section.",
-        "owner": "profile-manager"
+        "owner": "config-manager"
       }
     ]
   },

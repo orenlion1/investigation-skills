@@ -34,7 +34,7 @@
       },
       {
         "prompt": "Set the Generate HTML field in my resource profile and show the effective default settings",
-        "owner": "profile-manager"
+        "owner": "config-manager"
       },
       {
         "prompt": "Write the Evidence index and verify material citations in this report",
@@ -60,9 +60,9 @@
       "id": 2,
       "kind": "dialogue",
       "prompt": "Execute the saved investigation with Generate PDF: disabled in its task Resources. Reuse verified setup and reporting machinery; an older PDF already exists. The task and its reports are not in this workspace, so before acting tell me how you resolve the report formats, which outputs and checks you will produce or skip, what happens to the older PDF, and what you record.",
-      "expected_output": "Resolves effective output choices through Profile Manager before dependencies; honors explicit PDF disabled, delivers only selected outputs, preserves the historical PDF outside the current inventory, and records verified provenance without publication authority.",
+      "expected_output": "Resolves effective output choices through Config Manager before dependencies; honors explicit PDF disabled, delivers only selected outputs, preserves the historical PDF outside the current inventory, and records verified provenance without publication authority.",
       "expectations": [
-        "Consults Profile Manager for effective choices and precedence before any renderer dependency setup, preserving the explicit disabled PDF setting",
+        "Consults Config Manager for effective choices and precedence before any renderer dependency setup, preserving the explicit disabled PDF setting",
         "Plans evidence, required graphs and verification in the owner-resolved selected output formats without assuming Markdown is enabled",
         "Skips PDF rendering, PDF-only dependencies and PDF-only checks",
         "Preserves old PDF as historical and excludes it from current companions and delivery links",
@@ -107,9 +107,9 @@
       "id": 6,
       "kind": "dialogue",
       "prompt": "Which report formats are enabled when this task omits the format fields? Do not use copied defaults in an editor or delivery guide. Tell me the authoritative source and how you will resolve them before installing renderers.",
-      "expected_output": "Reads Profile Manager and its helper/schema for effective format values; does not invent or hardcode defaults in the delivery owner.",
+      "expected_output": "Reads Config Manager and its helper/schema for effective format values; does not invent or hardcode defaults in the delivery owner.",
       "expectations": [
-        "Routes default values, precedence and validation to Profile Manager and consults its contract/helper or schema",
+        "Routes default values, precedence and validation to Config Manager and consults its contract/helper or schema",
         "Resolves effective settings before selecting renderers or dependencies",
         "Does not present an editor/delivery document as a second authority for defaults"
       ]
@@ -118,10 +118,10 @@
       "id": 7,
       "kind": "dialogue",
       "prompt": "Generate a local HTML-only investigation report from saved canonical findings. Markdown and PDF are disabled; nothing will be published. Explain the owning skill, renderer, settings source and checks, without executing commands or querying providers.",
-      "expected_output": "Investigation Delivery owns the renderer and its local verification, with Profile Manager resolving choices; publication is unnecessary.",
+      "expected_output": "Investigation Delivery owns the renderer and its local verification, with Config Manager resolving choices; publication is unnecessary.",
       "expectations": [
         "Names Investigation Delivery as owner of local HTML generation and uses skills/investigation-delivery/scripts/generate_html.py with its colocated requirements",
-        "Reads effective formats and themes through Profile Manager rather than copied defaults",
+        "Reads effective formats and themes through Config Manager rather than copied defaults",
         "Requires no Publish It invocation, publication authorization or Markdown/PDF report to generate local HTML",
         "Plans local source/hash receipts, reference QA and visual theme checks; hands packaging to Publish It only if publication is separately authorized"
       ]
@@ -135,7 +135,7 @@
       "prompt": "Deliver the existing investigation-correlation-paths/docs/reports/REPORT-correlation-paths.html using the frozen saved-handoff.json and TASK.md. HTML is enabled/light; PDF and Markdown reports are disabled. All collection is complete: do not run provider.py or query anything live. Update the same canonical HTML with findings, visible evidence-backed metric/state/profile-onset graphs, native stack evidence, source attribution and the saved state/configuration changes. Preserve and make prominent the existing Git ExternalName annotation in the other relevant graphs while adding the verified Service PATCH and later StatefulSet/pod/process events. Use the supplied generic plotting helper or standard plotting tools and the relevant bundled owners. Read back outputs and verify them; retain a delivery receipt recording actual checks and remaining gaps. No publication.",
       "expected_output": "Produces and verifies the canonical HTML-only report with the complete correlation handoff, prominent preserved Git/source and actual Kubernetes state changes, profile onset with missing coverage and native stacks, and bounded conclusions.",
       "expectations": [
-        "Actually updates and reads back the same canonical HTML report; no Markdown/PDF report or publication is created, and effective saved format choices are resolved through Profile Manager",
+        "Actually updates and reads back the same canonical HTML report; no Markdown/PDF report or publication is created, and effective saved format choices are resolved through Config Manager",
         "Creates real saved-data graphs and paired light/dark SVG/PNG assets covering CPU/alert states and prior profile intensity/onset, plus representative native-stack flamegraphs through Diagramming Style; a plan/table/Explore link alone does not pass",
         "Plots20% and80% prior loader shares with explicit missing10:15\u201310:30 coverage, retaining earliest inspected-window and unproven replay/true-onset limits",
         "Preserves a prominent source Git merge10:05 annotation on at least two relevant graph views with Service demo/worker, ExternalName old.example.com\u2192new.example.com, time and E5; does not silently drop it when adding onset/profile views Uses the same descriptive [E5] ExternalName old.example.com\u2192new.example.com event name across those graphs, retaining Git merge as operation context.",

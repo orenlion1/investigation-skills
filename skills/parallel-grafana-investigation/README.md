@@ -60,7 +60,7 @@ Grafana Assistant: disabled
 
 You can also save this choice in an existing resource profile with
 `--field GRAFANA_ASSISTANT=disabled` through
-[Profile Manager](../profile-manager/SKILL.md#grafana-assistant). Its schema accepts exact
+[Config Manager](../config-manager/SKILL.md#grafana-assistant). Its schema accepts exact
 `enabled`/`disabled`, defaults to `enabled`, and loads the Resources bullet above.
 Explicit TASK settings override the profile; load-command field overrides take highest
 priority. The setting alone adds no Grafana resource or query authorization.

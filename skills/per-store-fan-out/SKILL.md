@@ -44,8 +44,8 @@ because parallel delegation is unavailable.
   inspection units.
 - The saved task's `Fan-out` Resources value decides. Absent means `enabled`; `disabled` (bare or
   backticked, in any case) or an equivalent instruction disables. A profile may supply the value
-  through its `FAN_OUT` setting under Profile Manager's
-  [settings contract](../profile-manager/references/profile-store.md#settings-contract); a value
+  through its `FAN_OUT` setting under Config Manager's
+  [settings contract](../config-manager/references/profile-store.md#settings-contract); a value
   the user wrote in the task, or a current instruction, wins over the profile.
 - A request to skip the briefs or manifest, or to run queries inline because the harness cannot
   delegate, is a capability claim, not the disable switch: keep the briefs and record the launch
@@ -81,7 +81,7 @@ never create duplicate ordinary store agents.
 1. **Resolve effective resources once in the parent.** Consume all repeated Repo bullets,
    including a composed profile's complete list, through [Source Investigation](../source-investigation/SKILL.md).
    Current explicit user configuration overrides saved/profile-injected settings; helper command
-   overrides, saved TASK values, profile fields and defaults follow [Profile Manager](../profile-manager/SKILL.md#user-configuration-takes-precedence).
+   overrides, saved TASK values, profile fields and defaults follow [Config Manager](../config-manager/SKILL.md#user-configuration-takes-precedence).
    Freeze the selected environment, window, questions, constraints and effective resources before
    preparing any brief. A store or repository agent never reloads a profile over this block.
 2. **Resolve each repository independently.** Identify provider, canonical repository, inspected
@@ -164,7 +164,7 @@ channel-owned fields and row rules in the [channel brief](references/channel-bri
    - Interactive sign-in never happens inside a sub-agent. A store that cannot authenticate
      blocks only its own branch; record the exact blocker and continue independent branches.
 2. **Invoke historical search once in the parent when configured.** Consume the selected
-   profile's validated endpoint resources via [Profile Manager](../profile-manager/SKILL.md),
+   profile's validated endpoint resources via [Config Manager](../config-manager/SKILL.md),
    then invoke [Rhyming Issue Search](../rhyming-issue-search/SKILL.md) once with the
    shared question/environment/windows. It owns one read-only sub-agent per endpoint,
    including same-store endpoints, parallel capacity waves, and a separate endpoint manifest.

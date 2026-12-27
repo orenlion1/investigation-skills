@@ -10,7 +10,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-HELPER = ROOT / 'skills' / 'profile-manager' / 'scripts' / 'profile_env.py'
+HELPER = ROOT / 'skills' / 'config-manager' / 'scripts' / 'profile_env.py'
 TEMPLATE = ROOT / 'templates' / 'TASK.md'
 
 
@@ -385,7 +385,7 @@ class ProfileStoreTests(unittest.TestCase):
         self.assertIn('duplicate Generate PDF', self.fails('load', '--profile', 'example',
                                                         '--task', str(task), '--replace'))
 
-    def test_profile_manager_delegation_mentions_are_only_fan_out_help(self):
+    def test_config_manager_delegation_mentions_are_only_fan_out_help(self):
         import re
         registry = json.loads((ROOT / 'policy/delegation-contract.json').read_text())
         pattern = re.compile(registry['delegation_signature'], re.IGNORECASE)

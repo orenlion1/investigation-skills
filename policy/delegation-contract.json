@@ -39,8 +39,8 @@
   "required_caller_sentinel": "Delegating skills in this catalog share one delegation contract: copying any of them means copying the `per-store-fan-out` package too.",
   "exemptions": [
     {
-      "path": "skills/profile-manager",
-      "reason": "The FAN_OUT help text and commented settings example describe delegation. Profile Manager only resolves and displays this setting. It never launches or directs agents."
+      "path": "skills/config-manager",
+      "reason": "The FAN_OUT help text and commented settings example describe delegation. Config Manager only resolves and displays this setting. It never launches or directs agents."
     },
     {
       "path": "skills/gcx-cli",

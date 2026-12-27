@@ -2,24 +2,24 @@
 
 ## Setup
 
-Add the following bullet to the Resources section of the host’s Profile Manager template.
+Add the following bullet to the Resources section of the host’s Config Manager template.
 
 ```markdown
 - Document storage: `<GitHub or Bitbucket repository URL or file URI>`
 ```
-Profile Manager derives the scalar field
+Config Manager derives the scalar field
 `DOCUMENT_STORAGE` from the label and keeps its value in a private store. Without `--profile`,
-this package reads the `default` group in `.settings` with Profile Manager's `settings-show`
+this package reads the `default` group in `.settings` with Config Manager's `settings-show`
 command, and no `.env` file or profile is needed:
 
 ```bash
-python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . \
+python3 -B skills/config-manager/scripts/profile_env.py --repository-root . \
   settings-set --group default --field DOCUMENT_STORAGE=https://github.com/OWNER/delivery-docs
 ```
 
 With `--profile NAME`, it reads that profile with the `show` command, where the `default` group
 still takes precedence. It does not read a legacy Agent Tasks mapping, shell variables or a
-saved task's Publish entries. A profile does not have to be loaded into a task for this workflow. A host with Profile Manager in a
+saved task's Publish entries. A profile does not have to be loaded into a task for this workflow. A host with Config Manager in a
 different location may pass its script with `--profile-helper`.
 
 Choose a GitHub repository URL such as `https://github.com/OWNER/delivery-docs`, a Bitbucket

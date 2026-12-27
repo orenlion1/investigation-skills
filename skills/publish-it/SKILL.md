@@ -36,7 +36,7 @@ Use for authorized Confluence or Grafana Page creation or updates from saved con
 ## Hydrate and store on publish
 
 For hosts exposing `Hydrate and store on publish` in their TASK template, resolve
-`HYDRATE_AND_STORE_ON_PUBLISH` through Profile Manager. Use the current instruction,
+`HYDRATE_AND_STORE_ON_PUBLISH` through Config Manager. Use the current instruction,
 then the saved TASK, then effective settings (including workspace and named groups).
 Default to `enabled` when omitted. Reject invalid or duplicate values before writes.
 For `disabled`, page-only requests or hosts without the field, skip this preparation.

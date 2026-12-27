@@ -8,7 +8,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 STORAGE = ROOT / 'skills/doc-storage/scripts/doc_storage.py'
-PROFILE = ROOT / 'skills/profile-manager/scripts/profile_env.py'
+PROFILE = ROOT / 'skills/config-manager/scripts/profile_env.py'
 
 
 class DocStorageTests(unittest.TestCase):

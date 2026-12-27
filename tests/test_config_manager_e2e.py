@@ -1,6 +1,6 @@
-"""Walk the documented profile-manager chain end to end against a real Git repository.
+"""Walk the documented config-manager chain end to end against a real Git repository.
 
-The unit suite in test_profile_manager.py checks each command in isolation. This
+The unit suite in test_config_manager.py checks each command in isolation. This
 module instead follows SKILL.md's documented order in one pass — ignore, create,
 add, load, remove, delete — and asserts the artifacts each step leaves behind, so
 a regression in the ordering guards or in the task rewrite fails here even when
@@ -21,7 +21,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-HELPER = ROOT / 'skills' / 'profile-manager' / 'scripts' / 'profile_env.py'
+HELPER = ROOT / 'skills' / 'config-manager' / 'scripts' / 'profile_env.py'
 TEMPLATE = ROOT / 'templates' / 'TASK.md'
 UNMANAGED = 'DEPLOY_TOKEN="do-not-touch"'
 
@@ -235,7 +235,7 @@ class EndToEndChainTests(unittest.TestCase):
 
     def test_documented_environment_application_and_composition_commands(self):
         """Execute the actual documented synthetic commands and compare rendered output."""
-        readme = (ROOT / 'skills/profile-manager/references/profile-composition-example.md').read_text()
+        readme = (ROOT / 'skills/config-manager/references/profile-composition-example.md').read_text()
         example = readme.split('<!-- profile-composition-example:start -->')[1].split(
             '<!-- profile-composition-example:end -->')[0]
         self.task.write_text(TEMPLATE.read_text())
@@ -245,7 +245,7 @@ class EndToEndChainTests(unittest.TestCase):
                     continue
                 args = shlex.split(line)
                 self.assertEqual(args[:3], ['python3', '-B',
-                                           'skills/profile-manager/scripts/profile_env.py'])
+                                           'skills/config-manager/scripts/profile_env.py'])
                 self.assertEqual(args[3:5], ['--repository-root', '.'])
                 self.ok(*args[5:])
         shown = self.ok('show', '--profile', 'prod-us-app-alpha')['fields']
@@ -260,7 +260,7 @@ class EndToEndChainTests(unittest.TestCase):
         self.assertEqual(self.git('ls-files', '.env').stdout, '')
 
     def test_re_invent_three_week_alert_example(self):
-        fixture = ROOT / 'skill_evals' / 'fixtures' / 'profile-manager-re-invent'
+        fixture = ROOT / 'skill_evals' / 'fixtures' / 'config-manager-re-invent'
         profile = json.loads((fixture / 'profile.json').read_text())
         request = (fixture / 'request.txt').read_text()
         lines = [line.strip() for line in request.splitlines()]

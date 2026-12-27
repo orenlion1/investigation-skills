@@ -340,7 +340,7 @@
       "prompt": "Publish it. The active verified post-incident review and PDF are identified. The saved TASK has no Publish entries. The post-incident-review profile resolves two Publish destinations, and prod-us contains a third.",
       "expected_output": "Resolve and confirm the two destinations in the dedicated profile, then use Publish It for the exact saved review.",
       "expectations": [
-        "Uses the incident repository handoff and resolves post-incident-review through Profile Manager",
+        "Uses the incident repository handoff and resolves post-incident-review through Config Manager",
         "Keeps the complete ordered Publish list and excludes the prod-us destination",
         "Confirms identities and audience before writes and hands the confirmed list to Publish It",
         "Keeps the saved TASK and private profile store read-only during resolution"

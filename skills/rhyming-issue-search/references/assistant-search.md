@@ -14,7 +14,7 @@ validation) with sanitized JSON on stdin:
 python3 -B skills/rhyming-issue-search/scripts/prepare_assistant_search.py < resolved-input.json
 ```
 
-Use the validated endpoint read from Profile Manager, not a second `.env` parser. The helper imports
+Use the validated endpoint read from Config Manager, not a second `.env` parser. The helper imports
 that complete sibling package and validates endpoints again. Input shape:
 
 Issues include bugs, regressions and incidents; no declared incident is required. The serialized
