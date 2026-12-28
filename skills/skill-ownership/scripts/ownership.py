@@ -70,7 +70,9 @@ def check_skill_validation(repository: Path) -> tuple[list[str], str]:
 def skills_dir_of(repository: Path) -> str:
     policy = repository / ROOT_POLICY
     if policy.is_file():
-        return json.loads(policy.read_text(encoding='utf-8')).get('skills_dir', 'skills')
+        skills_dir = json.loads(policy.read_text(encoding='utf-8')).get('skills_dir', 'skills')
+        root_contract.inside(repository, skills_dir)
+        return skills_dir
     return 'skills'
 
 
@@ -247,6 +249,9 @@ def run_ratchet(repository: Path, record: bool) -> int:
 
 
 def run_preserve(repository: Path, args, parser) -> int:
+    # Declared removals are reviewed with the rewrite, so they belong to the repository.
+    if args.removals and not args.removals.resolve().is_relative_to(repository):
+        raise ValueError(f'{args.removals}: expected a removals file inside the repository')
     if args.base and args.skill and not (args.before or args.after):
         errors = guardrails.preservation_errors_from_git(repository, args.base, args.skill,
                                                          args.removals)
