@@ -1,4 +1,24 @@
-# Workspace defaults. Uncomment only the overrides you want.
+# Workflow settings: how a run behaves. Managed by the config-manager skill.
+# This file is private to this checkout. Never commit it or put credentials in it.
+#
+# Ask your coding agent:
+#   show settings
+#   set fan-out to disabled for every profile
+#   update settings
+#
+# Or run these from the repository root, with your own names and values:
+#   Show every setting, its effective value and its source:
+#     python3 -B skills/config-manager/scripts/profile_env.py --repository-root . settings-show
+#   Preview a change for every profile, then repeat without --dry-run:
+#     python3 -B skills/config-manager/scripts/profile_env.py --repository-root . settings-set --group default --field 'FAN_OUT=disabled' --dry-run
+#   Save the change:
+#     python3 -B skills/config-manager/scripts/profile_env.py --repository-root . settings-set --group default --field 'FAN_OUT=disabled'
+#   Add examples for new settings after an upgrade:
+#     python3 -B skills/config-manager/scripts/profile_env.py --repository-root . settings-update
+#   Remove the workspace defaults:
+#     python3 -B skills/config-manager/scripts/profile_env.py --repository-root . settings-remove --group default
+
+# Workspace defaults. Or edit by hand: uncomment only the overrides you want.
 # Toggles accept enabled or disabled. Destinations have no default.
 
 # Allow Grafana Assistant prompts, which can incur fees.

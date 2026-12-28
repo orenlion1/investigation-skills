@@ -1,6 +1,7 @@
 ---
 name: publish-it
 description: "Publish an existing task or investigation report as a readable Confluence page or Grafana Page and verify the result. Link to files already verified in Doc Storage. Use when the user says publish it, publish-it, or requests page publication."
+compatibility: "Requires Python 3.11+"
 ---
 
 # Publish It

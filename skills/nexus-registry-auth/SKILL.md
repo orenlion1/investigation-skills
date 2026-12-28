@@ -1,6 +1,7 @@
 ---
 name: nexus-registry-auth
 description: "Authenticate to Sonatype Nexus Repository with credentials from a local .secrets file. Use when verifying Nexus repository-catalog access or reading an exact OCI or Docker image manifest through a Nexus registry connector."
+compatibility: "Requires Python 3.11+"
 ---
 
 # Nexus Registry Authentication
@@ -17,7 +18,7 @@ both from authorized inputs before sending credentials.
 - Verify credentials against the selected Nexus repository catalog.
 - Verify read access to a digest-pinned image on an authorized Docker connector.
 
-Use Python 3.10+ to run the [probe](scripts/nexus_auth.py). The repository-local `.secrets` file
+Run the [probe](scripts/nexus_auth.py). The repository-local `.secrets` file
 uses literal `username=value` and `password=value` assignments. Provide a different local path
 with `--secrets-file` when requested. The helper reads values in-process and prints only probe
 statuses and aggregate catalog counts.

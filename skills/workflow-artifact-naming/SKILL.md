@@ -1,6 +1,7 @@
 ---
 name: workflow-artifact-naming
 description: "Name and place TASK, SPEC, PLAN, REPORT, LOG and supporting workflow artifacts. Use when resolving artifact paths, creating or updating workflow documents, or renaming artifacts in scope. Excludes production source and test filenames."
+compatibility: "Requires Python 3.11+"
 ---
 
 # Workflow Artifact Naming
@@ -12,7 +13,7 @@ when resolving, creating, updating, or explicitly renaming workflow artifacts. R
 target repository's applicable instructions and preserve its approved destinations.
 
 Resolve identity and location before a dependent write. The packaged
-[read-only resolver](scripts/resolve_artifact_names.py) needs Python 3.8 or newer and
+[read-only resolver](scripts/resolve_artifact_names.py) needs Python and
 only its standard library. It works from any copied skill location with an explicit
 target repository root, without a TASK, lifecycle skill, ticket, or external service.
 

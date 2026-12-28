@@ -65,6 +65,12 @@ TASK, explicit profile/Region and expected account/role, a reviewed JSON command
 fresh evidence output. Inspect its help, plan validation and transport compatibility before
 use. It uses AWS API MCP with read-only enforcement; follow the
 [connection setup](mcp-connection-setup.md) for server selection and protection requirements.
+The explorer runs every planned read, then exits nonzero if any failed; `failed_reads` in the
+output lists their positions in `results`.
+Each read returns at most 100 results. Set `--max-items`, `--max-results` or `--limit` in the
+planned command for another cap, up to 1,000. `truncated_reads` lists the reads that stopped
+early; report those as incomplete, then narrow the filters or raise the cap. The cap counts
+results, not scanned data, so keep a narrow time window on log reads.
 Keep the driver's read-only protections enabled when an operation is unavailable.
 
 ## Interpret the audited operation

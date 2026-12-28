@@ -55,7 +55,7 @@ install defaults, reset choices, silently migrate artifacts or create a competin
 
 ## Resolution Helper
 
-From the complete copied skill directory, use Python 3.8+ (standard library only):
+From the complete copied skill directory, use Python (standard library only):
 
 ```bash
 python3 scripts/resolve_artifact_names.py \

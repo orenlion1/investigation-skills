@@ -337,7 +337,8 @@ duplicates. Discover the live schemas and use the matching execution risk tier.
 For the observed catalog, `createBitbucketRepoPullRequest` used `executeWrite` and
 `mergeBitbucketRepoPullRequest` used `executeDestructive`. Keep `cloudId` at the top
 level, and workspace, repository and operation parameters in `inputs`.
-The bundled `call-tool` transport accepts structured JSON arguments; construct them
+The bundled `call-tool` transport refuses both without `--allow-write`; add it only for
+the confirmed operation. It accepts structured JSON arguments; construct them
 with an argument array rather than shell interpolation, especially for PR prose.
 
 Read back the created PR and confirm its exact source and destination. Query

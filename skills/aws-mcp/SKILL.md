@@ -1,15 +1,16 @@
 ---
 name: aws-mcp
 description: "Authenticate a supplied AWS profile, including browser sign-in, verify AWS MCP access, and investigate root causes with scoped read-only AWS queries. Use when handling AWS MCP connectivity, expired sessions, or read-only AWS troubleshooting."
+compatibility: "Requires Python 3.11+"
 ---
 
 # AWS MCP Authentication and Investigation
 
 ## Overview
 
-Accept an AWS profile, such as `production-readonly` (an example, not a default), for
-authentication or a read-only root-cause investigation. Keep profile login, CLI identity,
-MCP identity, resource access, and diagnostic findings separate.
+Accept an AWS profile, such as `production-readonly` (an example, not a default), for sign-in
+or a read-only investigation. Keep login, CLI identity, MCP identity, resource access and
+findings separate.
 
 Example agent requests:
 
@@ -24,9 +25,9 @@ boundary and shared evidence. Provider setup alone requires no investigation wor
 
 ## When to Use
 
-- Authenticating a supplied AWS profile and verifying AWS MCP access.
+- Signing in with a supplied AWS profile and verifying AWS MCP access.
 - Recovering an expired or broken AWS MCP session.
-- Read-only AWS root-cause investigation through scoped resource queries.
+- Read-only AWS root-cause investigation.
 
 ## Resolve profile and Region
 
@@ -46,8 +47,7 @@ waits until the Resources line changes. Log in through the profile's configured 
 Identity Center SSO Region; do not override it to make login succeed. Use global calls
 only when necessary, without discovering or enabling other Regions.
 
-Use task-local variables and explicit arguments; preserve defaults and unrelated
-settings. Replace the placeholders with resolved values:
+Use task-local variables and explicit arguments; preserve defaults and unrelated settings:
 
 ```bash
 AWS_TASK_PROFILE='<selected-profile>'
@@ -61,8 +61,8 @@ aws sts get-caller-identity --profile "$AWS_TASK_PROFILE" \
   --region "$AWS_TASK_REGION" --output json --no-cli-pager
 ```
 
-Missing tools are setup work under repository Required Dependencies: reuse working
-installations, otherwise use documented user-scoped installers and verify versions.
+Missing tools are setup work under repository Required Dependencies: reuse working installs,
+otherwise use documented user-scoped installers and verify versions.
 `aws login` needs AWS CLI 2.32.0 or later. Report installed/updated tools, sources,
 and runtime changes.
 
@@ -76,10 +76,9 @@ explicit no-login request stops at the diagnostic result.
 An absent AWS MCP tool or connection does not defer authentication. After resolving
 the profile, its login method, and the resource and SSO Regions, recover expired
 credentials through the supported flow while preparing permitted MCP setup independently.
-Before declaring AWS unavailable, record an authentication attempt or its explicit
-blocker and a separate connection/tool setup attempt or blocker. The status-only/no-login
-exception and the credential-owner and setup safeguards still apply; never change
-authentication methods or weaken controls to make either step succeed.
+Before declaring AWS unavailable, record an authentication attempt or blocker and a separate
+connection/tool setup attempt or blocker. The status-only/no-login exception, credential-owner
+and setup safeguards still apply; never change authentication methods or weaken controls to succeed.
 
 - **IAM Identity Center:** after validating its configured SSO Region, run
   `aws sso login --profile "$AWS_TASK_PROFILE" --region "$AWS_TASK_REGION"`.
@@ -88,26 +87,26 @@ authentication methods or weaken controls to make either step succeed.
   requested console-login setup, run
   `aws login --profile "$AWS_TASK_PROFILE" --region "$AWS_TASK_REGION"`.
   This may update the selected profile; never overwrite a different authentication
-  method or create a missing profile merely to repair a session.
+  method or create a missing profile just to repair a session.
 - **Assume-role/source-profile, credential process, MFA, or other federation:**
   follow the configured credential owner's renewal flow. Trace only the required
   source profile and validate its Regions. Do not replace it with console login,
   create access keys, or change role trust/permissions. Ask for the missing setup
   choice when the credential owner or login method cannot be determined.
 
-Run the login client in a tracked interactive session. It normally opens the browser;
-if opening fails, use the platform URL opener (on macOS, `open`) with the exact
-authorization-start URL issued by that live client, passed as an argument safely.
+Run the login client in a tracked interactive session. If it does not open the browser, pass
+the exact authorization-start URL it issued safely as an argument to the platform URL opener
+(on macOS, `open`).
 Promptly provide that validated link as **Sign in to AWS**, naming the profile and
 the check that will resume. Validate it against the selected AWS/SSO provider; do
 not fabricate a URL. Share only the intended start link and sanitized status, never
 raw debug output, tokens, codes, cookies, or callback URLs. Keep transient links out
-of saved files. Do not choose `aws login --remote` just to obtain a link: it requires
-manual authorization-code entry. Let the client own credentials and callbacks.
+of saved files. Do not use `aws login --remote` just to get a link: it needs
+manual code entry. Let the client own credentials and callbacks.
 
-Keep the same client and callback listener alive while the user completes sign-in
-and consent. Poll the tracked process in short waits and provide progress updates;
-do not treat browser opening, elapsed time, or a user message as completed login.
+Keep the same client and callback listener alive during sign-in and consent. Poll it in
+short waits with updates; browser opening, elapsed time, or a user message is not
+completed login.
 Proceed only after the client exits successfully and the same explicit-profile STS
 check succeeds. If cancelled, expired, or failed, report the sanitized blocker and
 stop dependent reads. Do not reuse a dead link or start repeated competing flows.
@@ -139,8 +138,8 @@ Through the selected MCP connection, invoke STS `GetCallerIdentity` using the li
 schema (for example, a minimal identity script if `run_script` is exposed). Compare
 Account and principal/role with the explicit-profile CLI result and any expected
 account. Session suffixes may differ; an unexpected account or role blocks queries.
-Then perform one bounded metadata read of the requested resource through MCP.
-Catalog visibility or STS success alone does not prove resource access.
+Then make one bounded metadata read of the resource through MCP; a visible tool or STS success
+does not prove access.
 
 Record missing MCP capability and its recovery step. For authorized investigations,
 use the [AWS CLI fallback](references/investigation-evidence.md#read-only-aws-cli-fallback)
@@ -149,22 +148,29 @@ when eligible. MCP connectivity checks require MCP evidence.
 ## Run scoped AWS investigations
 
 For investigation plans and findings, follow [resource validation and evidence handoff](references/investigation-evidence.md).
-Return raw evidence, provenance, limitations and any caller-requested report or diagram handoff.
-The host selects authoring and rendering; AWS access requires neither workflow.
+State each that applies, in plans and findings:
 
-Resolve symptoms, resource identifiers, account, the task's Region, and time window
-with timezone. Ask only for missing scope that changes the investigation. For an
+- **Account correction:** change only that field through the host's profile mechanism, such as
+  Config Manager, and read it back. Then recheck CLI identity, MCP identity and resource access.
+- **EKS:** discover the control-plane log groups and whether they hold Kubernetes audit logs.
+  CloudTrail covers AWS APIs and cannot rule out a Kubernetes change.
+- **Transport:** run reads, including generated code and audit queries, through read-only MCP with
+  the account and Region named. Use the CLI only under the fallback, never to bypass a denial.
+- **Handoff:** pass evidence, event times and query provenance to the host's report and diagram
+  owners, such as Report Authoring and Diagramming Style. AWS access requires neither.
+
+Resolve symptoms, resources, account, the task's Region, and time window with timezone.
+Ask only for missing scope that changes the investigation. For an
 authentication-only request, stop after verified MCP identity and the bounded
 resource-access probe; do not start an unrelated investigation.
 
-Use the live tool catalog and operation schemas rather than guessing tool names.
-For script tools, inspect the execution contract and permitted libraries first;
-explicitly select the resource Region for every client/API. Use only reviewed read
-operations and selected fields. Avoid secret values, decrypted parameters, user
+Use the live tool catalog and schemas; do not guess tool names. For script tools, check the
+execution contract and permitted libraries first, and set the Region on every client. Use
+only reviewed read operations and selected fields. Avoid secret values, decrypted parameters, user
 data, full environment dumps, and unrelated accounts. Log/metric query initiation
-may be needed for reading telemetry; do not enable logging or create infrastructure.
+may be needed to read telemetry; do not enable logging or create infrastructure.
 
-Follow the symptom's dependency path and test competing explanations. Examples:
+Follow the symptom's dependencies and test competing explanations:
 
 | Symptom | Useful bounded evidence |
 | --- | --- |
@@ -173,19 +179,17 @@ Follow the symptom's dependency path and test competing explanations. Examples:
 | RDS latency or connection failures | Instance/cluster state, events, connection/latency metrics, and relevant network configuration. |
 | Recent regression | Deployment/configuration timestamps and scoped CloudTrail events correlated with the symptom window. |
 
-Discover actual resource/log-group/metric identifiers before querying. Bound filters,
-time windows, returned fields, page counts, and log volume. Follow pagination within
+Discover actual identifiers before querying. Bound filters, time windows, fields, pages
+and log volume. Follow pagination within
 the agreed scope or disclose caps and remaining cursors; empty or sampled results
-do not prove absence. Handle rate limits with bounded retries. Correlate timestamps
-and identifiers across configuration, events, metrics, and logs; a configuration
-risk or one error string alone does not establish root cause.
+do not prove absence. Bound retries on rate limits. Correlate timestamps and identifiers
+across sources; one configuration risk or error string does not establish root cause.
 
-Return observed facts, the supported cause or ranked hypotheses, evidence, gaps,
-and the next discriminating check. State when root cause remains unconfirmed.
+Return facts, the supported cause or ranked hypotheses, evidence, gaps and the next
+discriminating check. State when root cause remains unconfirmed.
 Recommendations do not authorize restarts, deployments, security changes, writes,
-or remediation. For saved investigations, follow the caller's configured authoring, naming, accounting
-and selected-format contracts. Without them, return the requested evidence and limitations
-to the caller; do not install an investigation workflow.
+or remediation. For saved investigations, follow the caller's authoring, naming, accounting and
+format contracts. Without them, return the evidence and limitations; do not install a workflow.
 
 ## Verification
 
@@ -195,9 +199,9 @@ Report login success, CLI identity, MCP identity, object access, and behavioral
 evidence as separate outcomes, including a pending sign-in or required host reload.
 Successful login is not proof of MCP access or root cause. A status-only report gives
 authentication and MCP tool availability their own lines, each with its observed result,
-user-reported state, or reason it was not checked. When the MCP tool is
-absent, report authentication recovery and connection setup separately; do not
-replace an authorized renewal attempt with an immediate capability-unavailable result.
+user-reported state, or why it was not checked. When the MCP tool is
+absent, report authentication recovery and connection setup separately; still make an
+authorized renewal attempt.
 
 ## Common Rationalizations
 

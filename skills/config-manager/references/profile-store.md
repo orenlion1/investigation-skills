@@ -100,6 +100,7 @@ sanitized line to standard error and exit `2`.
 | `lint --fix` | `.env`, task | Rewrite fixable findings canonically; the rest are left. |
 | `ignore` | `.gitignore` | Ensure Git ignores the store, then verify it. |
 | `init` | `.env` | Create an empty owner-only store. |
+| `setup` | `.gitignore`, `.env`, `.settings` | Create whichever default store is missing, ignored first. `--dry-run` only checks. |
 | `set --profile NAME --field FIELD=value` | `.env` | Merge fields; `--replace` discards unmentioned fields; an empty value clears one. |
 | `compose --profile A --profile B --into NAME` | `.env` | Persist a combined snapshot; `--replace` replaces an existing target. |
 | `remove --profile NAME` | `.env` | Delete one profile's keys and marker. |
@@ -511,3 +512,21 @@ write, even with a command-line override. Adoption and updates never edit this c
 After setup, run `python3 -B skills/config-manager/scripts/profile_env.py --repository-root . schema`
 (with `--template` before `schema` when selected explicitly) and confirm the reported template
 and fields. This read-only check creates no profile store and activates no publication workflow.
+
+### Close the setup gap
+
+Skill Sync copies skill folders only. `.env` and `.settings` are private to each checkout, so a
+repository that has just received the skills has neither. Never copy them from the source
+repository. Once `schema` succeeds, an adoption or setup request covers these steps:
+
+1. **Check.** Run `setup --dry-run`. It writes nothing and reports `missing` stores, `unignored`
+   stores, `profile_count` and `ready`. A missing template fails here; resolve it as above.
+2. **Close.** Report the gap, then run `setup`. It adds the ignore rules first, then creates each
+   missing file with mode `0600` and only comments: example values and management commands. Existing stores keep their bytes, and a
+   repeat run changes nothing. A tracked store stops the command before any write.
+3. **Confirm.** Repeat `setup --dry-run` and expect `ready: true`. This means the files exist and
+   are ignored, not that resources are configured. With `profile_count` 0, ask for the actual
+   values and add a profile with `set` before `load`.
+
+`setup` covers only the default paths. For a custom `--env` or `--settings-file`, arrange ignore
+coverage and use `init` or `settings-init`. A plan-only request stops after step 1.

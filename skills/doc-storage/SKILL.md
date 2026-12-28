@@ -1,6 +1,7 @@
 ---
 name: doc-storage
 description: 'Configure document storage and store selected workflow TASK, REPORT, log and asset snapshots in a separate GitHub or Bitbucket repository or filesystem data store. Use when setting up doc-storage, archiving snapshots, or verifying stored files.'
+compatibility: "Requires Python 3.11+"
 metadata:
   version: "0.1.10"
 ---
@@ -52,6 +53,7 @@ incomplete steps. Local working files stay available throughout.
 ## Red Flags
 
 - A destination URL with embedded credentials, or a checkout whose origin differs from the configured destination.
+- Passing `--allow-public` to clear a blocked transfer without authority to publish the documents.
 - An unrelated destination file at a selected path, or a manifest that no longer matches its source.
 
 ## Verification

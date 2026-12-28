@@ -111,10 +111,9 @@ path.
 
 ## Provenance
 
-The attribution, deduplication, compaction, legacy-delta, and duration rules follow Agent Tasks
-at commit `f274648836361bfa05a62f86d88a0191a708632f`:
-[analysis-processing.md](https://github.com/orenlion1/agent-tasks/blob/f274648836361bfa05a62f86d88a0191a708632f/skills/agent-task/references/analysis-processing.md)
-and [collect_local_usage.py](https://github.com/orenlion1/agent-tasks/blob/f274648836361bfa05a62f86d88a0191a708632f/skills/agent-task/scripts/collect_local_usage.py).
+The attribution, deduplication, compaction, legacy-delta, and duration rules follow the Agent Tasks
+[analysis guidance](https://github.com/orenlion1/agent-tasks/blob/main/skills/agent-task/references/analysis-processing.md)
+and [local collector](https://github.com/orenlion1/agent-tasks/blob/main/skills/agent-task/scripts/collect_local_usage.py).
 This focused implementation adds investigation request/continuation bindings and observed
 conversation endpoints. It does not invoke the Agent Tasks lifecycle or alter frozen logs.
 

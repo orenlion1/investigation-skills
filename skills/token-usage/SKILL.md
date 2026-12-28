@@ -1,6 +1,7 @@
 ---
 name: token-usage
 description: "Derive an investigation's duration and token usage from explicitly selected local Codex conversation files, with verified task and turn boundaries and sanitized evidence. Use when reporting or checking investigation effort. Does not query billing or remote telemetry."
+compatibility: "Requires Python 3.11+"
 ---
 
 # Token Usage
@@ -8,7 +9,7 @@ description: "Derive an investigation's duration and token usage from explicitly
 ## Overview
 
 Use local conversation evidence to report an observed wall-clock interval and the tokens
-recorded for that investigation. The Python 3.8+ [collector](scripts/collect_token_usage.py) uses the standard library. It
+recorded for that investigation. The Python [collector](scripts/collect_token_usage.py) uses the standard library. It
 supports Codex and Claude Code JSONL through native adapters; unsupported hosts skip telemetry
 collection. Provider counters are normalized explicitly, never reinterpreted using Codex semantics.
 

@@ -1,6 +1,7 @@
 ---
 name: config-manager
-description: "Manage local .env profiles and .settings. Show, init or update settings. Create, inspect, compose, lint and remove profiles, derive the profile schema from the TASK template, and load a profile into a task's Resources. Use when managing .env profiles or their ignore rules, storing repositories, Slack channels, publish destinations or settings, composing environment and application profiles, or loading task Resources. Credentials stay in their own stores."
+description: "Manage local .env profiles and .settings. Set up stores missing after adoption. Show, init or update settings. Create, inspect, compose, lint and remove profiles, derive the profile schema from the TASK template, and load a profile into a task's Resources. Use when managing .env profiles or their ignore rules, storing repositories, Slack channels, publish destinations or settings, composing environment and application profiles, or loading task Resources. Credentials stay in their own stores."
+compatibility: "Requires Python 3.11+"
 ---
 
 # Config Manager
@@ -22,7 +23,7 @@ end-to-end run is in [profile-composition-example.md](references/profile-composi
   A template change changes the schema on the next command; an undeclared field is rejected.
   Verify the derived schema before trusting a stored profile. See
   [schema derivation](references/profile-store.md#schema-derivation).
-- **Helper.** The bundled Python 3.8+ [helper](scripts/profile_env.py) uses only the standard
+- **Helper.** The bundled [helper](scripts/profile_env.py) uses only the standard
   library and works from any copied skill location with an explicit repository root. Every
   write supports `--dry-run`, reports what it changed, and reads the result back. Resolve paths
   for saved supporting artifacts through
@@ -33,10 +34,10 @@ end-to-end run is in [profile-composition-example.md](references/profile-composi
 
 ## When to Use
 
-- Adding, updating, inspecting, composing, or removing a named profile in the local `.env` store.
+- Adding, updating, inspecting, composing or removing a named `.env` profile.
 - `show settings`, `init settings`, `update settings`, or `.env` examples. Follow [examples](references/split-settings.md#example-commands).
-- Filling a task's Resources section from a saved profile instead of retyping identifiers.
-- Checking which profile fields exist, because the TASK template's Resources section changed.
+- Filling a task's Resources section from a saved profile.
+- Checking which profile fields exist after the TASK template's Resources change.
 - `lint profiles` or `lint task <path>`: updating hand-edited or legacy settings.
 
 ## Commands
@@ -51,6 +52,7 @@ python3 -B skills/config-manager/scripts/profile_env.py --repository-root . sche
 
 ```text
 schema
+setup [--dry-run]
 ignore [--settings] [--dry-run]
 init [--examples]
 update-env [--dry-run]
@@ -82,13 +84,14 @@ an actual resource), and that an invalid or duplicate value in a profile, the TA
 
 ## Keep the store out of Git, then create it
 
-Ignore coverage comes first, because a store created before it is ignored can be staged by an
-unrelated `git add`: run `ignore --dry-run`, `ignore`, then `init`. The helper refuses to write
-a store that Git does not ignore or already tracks. `ignore` appends the `.env` patterns only
-when the path is not already ignored, keeps an existing `.env.example` trackable, and verifies
-coverage afterward. An already-tracked store is a repository problem, not a profile problem:
-untrack it and confirm its history before storing anything. After every write, run `list` and
-report that the store is ignored and untracked.
+After skills are carried into a repository, run `setup --dry-run`, report the gap, then `setup`.
+It ignores and creates only missing stores ([contract](references/profile-store.md#close-the-setup-gap)).
+
+Ignore coverage comes first: an unrelated `git add` can stage an unignored store. For one store,
+run `ignore --dry-run`, `ignore`, then `init`. The helper refuses to write a store that Git
+tracks or does not ignore. `ignore` keeps `.env.example` trackable and verifies coverage.
+Untrack a tracked store and confirm its history before storing anything. After every write,
+run `list` and report that the store is ignored and untracked.
 
 ## Add, update, inspect, and remove a profile
 
@@ -269,7 +272,7 @@ credential or authorization. Old profiles need no change.
   request later; `grafana-assistant-conversations` keeps list/get reads of existing history.
   Profile operations do not send prompts.
 - The host selects the historical-search workflow to dispatch these endpoints. Profile management never starts a history search.
-- Configuring endpoints needs only the Python 3.8+ standard library and Git, no integration
+- Configuring endpoints needs only Python and Git, no integration
   connection. Executing them needs the integrations their kinds select; authentication belongs
   to those integrations, and a dependency absent during execution is reported per endpoint.
 

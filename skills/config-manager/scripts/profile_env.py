@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local .env resource-profile store whose schema comes from the TASK template (Python 3.8+)."""
+"""Local .env resource-profile store whose schema comes from the TASK template."""
 import argparse
 from contextlib import contextmanager
 import fcntl
@@ -1113,6 +1113,32 @@ def command_ignore(arguments, context):
     return result
 
 
+def command_setup(arguments, context):
+    """Check a receiving repository for missing local stores; create only what is absent."""
+    root = context['root']
+    stores = ((context['env_path'], 'init'), (context['settings_path'], 'settings-init'))
+    if [path for path, _ in stores] != [root / '.env', root / '.settings']:
+        raise ProfileError('setup covers only the default .env and .settings stores')
+    # Refuse a tracked store before either file or .gitignore changes.
+    relatives = [require_untracked(root, path) for path, _ in stores]
+    unignored = [relative for relative in relatives if ignored(root, relative) is not True]
+    missing = [(path, command) for path, command in stores if not os.path.lexists(path)]
+    result = {'template': context['template_relative'], 'unignored': unignored,
+              'missing': [path.name for path, _ in missing], 'created': [],
+              'profile_count': len(profiles(context['managed'])),
+              'ready': not (unignored or missing), 'dry_run': arguments.dry_run}
+    if arguments.dry_run or result['ready']:
+        return result
+    if unignored:
+        command_ignore(argparse.Namespace(settings=True, dry_run=False), context)
+    for path, command in missing:
+        command_examples(argparse.Namespace(command=command, dry_run=False), context)
+        result['created'].append(path.name)
+    result['ready'] = all(ignored(root, relative) is True and os.path.lexists(path)
+                          for relative, (path, _) in zip(relatives, stores))
+    return result
+
+
 def command_render(arguments, context):
     known, unknown = resolve_selection(arguments.profile, context)
     bullets = render_section(context['schema'], known)
@@ -1596,6 +1622,8 @@ SETTING_HELP = {
     'RHYMING_ENDPOINTS': 'Historical search destinations as a JSON array.',
     HISTORICAL_WINDOW: 'Days to search when historical endpoints are configured.',
 }
+HELPER_COMMAND = 'python3 -B skills/config-manager/scripts/profile_env.py --repository-root . '
+SETTING_LABELS = {FAN_OUT: 'fan-out'}
 RESOURCE_EXAMPLES = {
     'REPO': 'example-service',
     'ARTIFACT_REPO': 'https://artifacts.example.org/repository/demo',
@@ -1627,18 +1655,53 @@ def command_settings_show(arguments, context):
     return {'settings': settings}
 
 
+def example_guide(settings, field, value):
+    """Explain how to manage a new store, using a field this host's template declares."""
+    assignment = " --field '" + field + '=' + value + "'"
+    if settings:
+        title = 'Workflow settings: how a run behaves. Managed by the config-manager skill.'
+        requests = ('show settings', 'set ' + SETTING_LABELS.get(field, field) + ' to ' + value + ' for every profile',
+                    'update settings')
+        commands = (('Show every setting, its effective value and its source', 'settings-show'),
+                    ('Preview a change for every profile, then repeat without --dry-run',
+                     'settings-set --group default' + assignment + ' --dry-run'),
+                    ('Save the change', 'settings-set --group default' + assignment),
+                    ('Add examples for new settings after an upgrade', 'settings-update'),
+                    ('Remove the workspace defaults', 'settings-remove --group default'))
+    else:
+        title = 'Resource profiles: what a task points at. Managed by the config-manager skill.'
+        requests = ('add profile example', 'show profile example',
+                    'load profile: example into docs/tasks/TASK.md')
+        commands = (('Show the fields this repository supports', 'schema'),
+                    ('Preview a profile, then repeat without --dry-run',
+                     'set --profile example' + assignment + ' --dry-run'),
+                    ('Save the profile', 'set --profile example' + assignment),
+                    ('List profile names', 'list'),
+                    ('Show one profile', 'show --profile example'),
+                    ('Fill in the Resources section of a task',
+                     'load --profile example --task docs/tasks/TASK.md'),
+                    ('Add examples for new fields after an upgrade', 'update-env'),
+                    ('Remove a profile', 'remove --profile example'))
+    lines = [title, 'This file is private to this checkout. Never commit it or put credentials in it.', '',
+             'Ask your coding agent:', *('  ' + request for request in requests), '',
+             'Or run these from the repository root, with your own names and values:']
+    for purpose, command in commands:
+        lines += ['  ' + purpose + ':', '    ' + HELPER_COMMAND + command]
+    return ''.join(('# ' + line).rstrip() + '\n' for line in lines)
+
+
 def example_block(settings, fields, existing=''):
     """Generate only inert comments for this host, preserving every existing byte."""
     if settings:
         prefix = settings_namespace(DEFAULT_SETTINGS_GROUP)
         examples = {**SETTING_DEFAULTS, HISTORICAL_WINDOW: DEFAULT_HISTORICAL_WINDOW_DAYS,
                     'DOCUMENT_STORAGE': 'https://github.com/example-org/investigation-docs'}
-        header = ('# Workspace defaults. Uncomment only the overrides you want.\n'
+        header = ('# Workspace defaults. Or edit by hand: uncomment only the overrides you want.\n'
                   '# Toggles accept enabled or disabled. Destinations have no default.')
     else:
         prefix = namespace('example')
         examples = RESOURCE_EXAMPLES
-        header = ('# Synthetic resource profile. Replace EXAMPLE and the values before uncommenting.\n'
+        header = ('# Synthetic resource profile. Or edit by hand: replace EXAMPLE and the values before uncommenting.\n'
                   '# Keep credentials out of this file. Put workflow settings in .settings.')
     seen = set()
     for line in existing.splitlines():
@@ -1656,7 +1719,9 @@ def example_block(settings, fields, existing=''):
     if not added:
         return '', []
     if not existing:
-        lines.insert(0, header + '\n')
+        field = FAN_OUT if FAN_OUT in added else added[0]
+        value = DISABLED if field in CONTROL_DEFAULTS else examples[field]
+        lines.insert(0, example_guide(settings, field, value) + '\n' + header + '\n')
     newline = '\r\n' if '\r\n' in existing else '\n'
     separator = '' if not existing or existing.endswith(('\n', '\r')) else newline
     return separator + ('\n'.join(lines) + '\n').replace('\n', newline), added
@@ -1854,7 +1919,7 @@ def command_migrate_settings(arguments, context):
 def store_write_lock(arguments):
     """Serialize store mutations in the receiving worktree."""
     if arguments.command not in {
-        'set', 'remove', 'remove-env', 'ignore', 'init', 'compose', 'lint',
+        'set', 'remove', 'remove-env', 'ignore', 'init', 'setup', 'compose', 'lint',
         'settings-init', 'settings-update', 'update-env', 'settings-set', 'settings-remove', 'migrate-settings',
     } or getattr(arguments, 'dry_run', False) or (
             arguments.command == 'migrate-settings' and not arguments.apply) or (
@@ -1864,7 +1929,7 @@ def store_write_lock(arguments):
     result = subprocess.run(['git', '-C', arguments.repository_root, 'rev-parse',
                              '--absolute-git-dir'], capture_output=True, text=True, check=False)
     if result.returncode != 0:
-        if arguments.command in {'settings-init', 'settings-update', 'update-env',
+        if arguments.command in {'setup', 'settings-init', 'settings-update', 'update-env',
                                   'settings-set', 'settings-remove', 'migrate-settings'}:
             raise ProfileError('split store writes require an initialized Git worktree')
         yield
@@ -1879,7 +1944,7 @@ def store_write_lock(arguments):
 
 COMMANDS = {'schema': command_schema, 'list': command_list, 'show': command_show,
             'set': command_set, 'remove': command_remove, 'init': command_init,
-            'remove-env': command_remove_env, 'ignore': command_ignore,
+            'remove-env': command_remove_env, 'ignore': command_ignore, 'setup': command_setup,
             'render': command_render, 'load': command_load, 'endpoints': command_endpoints,
             'compose': command_compose, 'lint': command_lint,
             'settings-show': command_settings_show, 'settings-init': command_examples,
@@ -2012,6 +2077,11 @@ def build_context(arguments):
     env_path = store_path(root, arguments.env)
     template = host_template(root, arguments.template)
     lines, managed, exists = ([], {}, False) if workspace_only(arguments) else load_store(env_path)
+    if not exists and getattr(arguments, 'profile', None) and arguments.command in {
+            'show', 'render', 'endpoints', 'load', 'compose', 'settings-show'}:
+        raise ProfileError('profile store does not exist: ' + env_path.relative_to(root).as_posix()
+                           + '; run ' + ('setup' if env_path == root / '.env' else 'init')
+                           + ' to create it, then add the profile')
     settings_value = arguments.settings_file or ('.settings' if env_path == root / '.env' else None)
     settings_path = store_path(root, settings_value) if settings_value else None
     if settings_path == env_path or (settings_path is not None and settings_path.exists()
@@ -2019,7 +2089,7 @@ def build_context(arguments):
         raise ProfileError('profile and settings stores must be distinct files')
     schema = parse_template(read_text(template, 'TASK template', MAX_TEMPLATE_BYTES))
     settings_body = read_store_bytes(settings_path) if settings_path else None
-    if settings_body is not None and arguments.command != 'ignore':
+    if settings_body is not None and arguments.command not in {'ignore', 'setup'}:
         require_ignored(root, settings_path)
     schema['settings_groups'] = parse_settings(settings_body or '', schema)
     return {'root': root, 'env_path': env_path, 'exists': exists, 'lines': lines,
