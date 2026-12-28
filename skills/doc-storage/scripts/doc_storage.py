@@ -12,7 +12,9 @@ import re
 import subprocess
 import tempfile
 import sys
+from urllib.error import HTTPError, URLError
 from urllib.parse import quote, unquote, urlsplit
+from urllib.request import Request, urlopen
 
 class DocsError(ValueError):
     """A safe diagnostic; never include credentials or provider response bodies."""
@@ -386,8 +388,9 @@ def validate_manifest(info, manifest, *, historical=False):
     return prefix
 
 
-def stage_snapshot(source, info, manifest):
+def stage_snapshot(source, info, manifest, allow_public=False):
     prefix = validate_manifest(info, manifest)
+    require_not_public(info, allow_public)
     # Serialize cooperating writers even when they use different profiles for this directory.
     target_root = Path(info['root'])
     lock = os.open(target_root, os.O_RDONLY)
@@ -460,6 +463,36 @@ def github_repository(info):
     if info['kind'] != 'github':
         raise DocsError('gate is GitHub-only; review Bitbucket pull requests in the host workflow')
     return urlsplit(info['destination']).path.lstrip('/')
+
+
+def anonymous_status(url):
+    """Return the HTTP status an unauthenticated reader gets."""
+    try:
+        with urlopen(Request(url, headers={'User-Agent': 'doc-storage'}), timeout=30) as response:
+            return response.status
+    except HTTPError as error:
+        error.close()
+        return error.code
+    except (URLError, OSError) as error:
+        raise DocsError('cannot determine whether the storage repository is public') from error
+
+
+def require_not_public(info, allow_public=False):
+    """Working documents can hold private evidence, so an unknown visibility also stops the transfer."""
+    if allow_public or info['kind'] == 'directory':
+        return
+    if info['kind'] == 'github':
+        visibility = gh_json('api', 'repos/' + github_repository(info)).get('visibility')
+        public = {'public': True, 'private': False, 'internal': False}.get(visibility)
+    else:
+        # The endpoint an anonymous `git clone` reads first.
+        status = anonymous_status(info['destination'] + '/info/refs?service=git-upload-pack')
+        public = {200: True, 401: False, 403: False, 404: False}.get(status)
+    if public is None:
+        raise DocsError('cannot determine whether the storage repository is public')
+    if public:
+        raise DocsError('storage repository is public; pass --allow-public only when publishing '
+                        'these documents is authorized')
 
 
 def verify_git_snapshot(remote, files, revision, branch=None, base_branch=None, prefix=Path()):
@@ -547,13 +580,15 @@ def verify_snapshot(info, manifest, revision=None, branch=None):
             'archive_prefix': prefix.as_posix(), 'files': len(manifest['files'])}
 
 
-def delivery_gate(info, manifest, pull_request, expected_head):
+def delivery_gate(info, manifest, pull_request, expected_head, allow_public=False):
     if not isinstance(expected_head, str) or not re.fullmatch(r'[0-9a-f]{40}', expected_head):
         raise DocsError('gate requires an exact reviewed head SHA')
     if not isinstance(pull_request, int) or isinstance(pull_request, bool) or pull_request < 1:
         raise DocsError('gate requires a positive pull-request number')
     prefix = validate_manifest(info, manifest)
     repo = github_repository(info)
+    # Visibility can change between staging and merge.
+    require_not_public(info, allow_public)
     pr = gh_json('pr', 'view', str(pull_request), '--repo', repo, '--json',
                  'state,isDraft,headRefOid,baseRefName,mergeStateStatus,mergeable,reviewDecision,url')
     if (pr['state'] != 'OPEN' or pr['isDraft'] or pr['headRefOid'] != expected_head
@@ -634,6 +669,9 @@ def main():
     for name in ('stage', 'gate', 'verify'):
         command = commands.add_parser(name, help='GitHub pull request merge checks' if name == 'gate' else None)
         command.add_argument('--manifest', type=Path, required=True)
+        if name != 'verify':
+            command.add_argument('--allow-public', action='store_true',
+                                 help='Permit a public storage repository for documents authorized for publication')
         if name == 'gate':
             command.add_argument('--pull-request', required=True, type=int)
             command.add_argument('--expected-head', required=True)
@@ -652,9 +690,10 @@ def main():
         else:
             manifest = read_manifest(args.manifest)
             if args.command == 'stage':
-                result = stage_snapshot(source, info, manifest)
+                result = stage_snapshot(source, info, manifest, args.allow_public)
             elif args.command == 'gate':
-                result = delivery_gate(info, manifest, args.pull_request, args.expected_head)
+                result = delivery_gate(info, manifest, args.pull_request, args.expected_head,
+                                       args.allow_public)
             else:
                 result = verify_snapshot(info, manifest, args.revision, args.branch)
         print(json.dumps(result, sort_keys=True))

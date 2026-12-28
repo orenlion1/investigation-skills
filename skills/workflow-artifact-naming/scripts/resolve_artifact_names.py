@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only workflow identity and repository location resolution (Python 3.8+)."""
+"""Read-only workflow identity and repository location resolution."""
 import argparse
 import json
 import os

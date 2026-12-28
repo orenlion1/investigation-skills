@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "fcfe972acb68220bd996f1307bc549dcb537b80b",
+  "commit": "fb8066a27d588d4dd35c9698062dc163f060d256",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -8,7 +8,7 @@
     },
     "skills/aws-mcp/SKILL.md": {
       "mode": 420,
-      "sha256": "cb7045a9540d50d9786ce42a00b9104be699766da3a2fbab8c5f8f96c273d273"
+      "sha256": "348f327abad8a2e17f2b2da6ca254482b170722b2fa21b4527937da1d2c55672"
     },
     "skills/aws-mcp/agents/openai.yaml": {
       "mode": 420,
@@ -16,7 +16,7 @@
     },
     "skills/aws-mcp/references/investigation-evidence.md": {
       "mode": 420,
-      "sha256": "851679e54ce3844f49e11cf3041ddc45340222984c8cbc7ea38f4ee637d5073e"
+      "sha256": "a88639cabfb174535634d7d4e07c086340eee7e9331f7665664c9771094aed59"
     },
     "skills/aws-mcp/references/mcp-connection-setup.md": {
       "mode": 420,
@@ -24,7 +24,7 @@
     },
     "skills/aws-mcp/scripts/aws_mcp_explore.py": {
       "mode": 420,
-      "sha256": "12ae66d1c763d5279563ee5de8704945d5aecde05b8f81edfd25a66fa51d7d07"
+      "sha256": "83010278ae0202c22d418c21dfa20c01b4ef26208633891137e7590a270a7ebb"
     },
     "skills/config-manager/LICENSE": {
       "mode": 420,
@@ -32,7 +32,7 @@
     },
     "skills/config-manager/SKILL.md": {
       "mode": 420,
-      "sha256": "7b2e51e8a1de3063eebc2802554356214e024fb42b13616de9025cbb3b452bee"
+      "sha256": "97e97a590d59fa89344d20f72791bc31d43e5793c27763d918f0f4835495884d"
     },
     "skills/config-manager/agents/openai.yaml": {
       "mode": 420,
@@ -44,23 +44,23 @@
     },
     "skills/config-manager/references/profile-store.md": {
       "mode": 420,
-      "sha256": "406c7359225ab06e322d9fb0c361f2da35dac6a69ab488f104623c0e6c381747"
+      "sha256": "9c255ec5f880c04de75c69710acf419139f40ab888346ff565e144b1a830e4ad"
     },
     "skills/config-manager/references/split-settings.md": {
       "mode": 420,
-      "sha256": "b341ee32e72ee561bf18421e858349fe4a0ecb3c024d6d4cb248074d2fbb7abb"
+      "sha256": "088d1fef2298d09bc8ea858ec138b820136d245e4478d43ff3eae851afafb59a"
     },
     "skills/config-manager/scripts/profile_env.py": {
       "mode": 420,
-      "sha256": "70404cfaeaedb171277ca800e3ab3309cdc681f4415c5ab5cf4d01caba0d93e3"
+      "sha256": "5cfda949e02dbee84299d3f8e0ab10e14b6a9af736e5c81ffcdf897754da5ce1"
     },
     "skills/config-manager/templates/.env.example": {
       "mode": 420,
-      "sha256": "83510f6d1fcb3fb668f5cc55f4020a41c2a05b7a202d88709084bb09b8a3723a"
+      "sha256": "c708a2401ad5c0dc83861d2d4ce51ae34c64c682e8ab7afa42e59f7055450fc6"
     },
     "skills/config-manager/templates/.settings.example": {
       "mode": 420,
-      "sha256": "3702187503d0e4adf7f8dbe9f443b7291e372895cec9e39a8777fa83f6264d60"
+      "sha256": "ec058245a6ba2fc0c88f13c337fc85474500d76dfa787d228652be5ce785bf2b"
     },
     "skills/doc-storage/LICENSE": {
       "mode": 420,
@@ -68,15 +68,15 @@
     },
     "skills/doc-storage/SKILL.md": {
       "mode": 420,
-      "sha256": "d4c8920356ad3098a6b6764caf78bcc6902b8fe4791b36e9c3eb6b5d394b56f3"
+      "sha256": "430377f37e89eec855b2cddea3b47ace44d39733f67a432a7715a5c704276ff6"
     },
     "skills/doc-storage/references/storage.md": {
       "mode": 420,
-      "sha256": "ae4a63769d713fb4a94c11148d9a50fe9848b3aef753907a1f1b2b7594d057fb"
+      "sha256": "505e660d02aa8f676c38e635333b94c8990f7a402b4dfc2f2c03ef689926f2e7"
     },
     "skills/doc-storage/scripts/doc_storage.py": {
       "mode": 420,
-      "sha256": "2032fcbf55b8144856cf2bbaec28d97c6d393d6b99ee20a2413f50baa8037acb"
+      "sha256": "7f9964b0b87ae414ccb7407ee610a9d47b23de0040e9cd431bb223006bc4e177"
     },
     "skills/gcx-cli/LICENSE": {
       "mode": 420,
@@ -116,7 +116,7 @@
     },
     "skills/nexus-registry-auth/SKILL.md": {
       "mode": 420,
-      "sha256": "0a8d900218ed5d0f5b3c0727a5608e229d8e6b89842242dc329dbd13f356f144"
+      "sha256": "728d989560f70af0993ab44867e579d7d1c56c56a9a000c399a07d9f1fc98cff"
     },
     "skills/nexus-registry-auth/scripts/nexus_auth.py": {
       "mode": 420,
@@ -148,7 +148,7 @@
     },
     "skills/publish-it/SKILL.md": {
       "mode": 420,
-      "sha256": "d11c3b75b3c442d8371391022ef586876bbe04d0aa45edbb9939937566bf5f60"
+      "sha256": "ca140ef279c186a35b8b78b21bc6782a6afd67d74c4b252ba5b40e7115240f01"
     },
     "skills/publish-it/assets/timeline.css": {
       "mode": 420,
@@ -252,7 +252,7 @@
     },
     "skills/rovo-dev-mcp/SKILL.md": {
       "mode": 420,
-      "sha256": "230578576fc8fe4ff80ac9670cae3fa5acb127936706a2f227a4183152494008"
+      "sha256": "50cec346f5b8880e8f41a5473f8eea75b16a7f383bd87595ad4ec44e7cb62fa9"
     },
     "skills/rovo-dev-mcp/agents/openai.yaml": {
       "mode": 420,
@@ -260,7 +260,7 @@
     },
     "skills/rovo-dev-mcp/references/bitbucket-access.md": {
       "mode": 420,
-      "sha256": "075d5da71924360d6e74946e23b3de077229e4b28d6e042cd54fc19cf18dae70"
+      "sha256": "9bc970279450087883ef360219efaf1a1e103fb55247bd35b2d553ddd66def1a"
     },
     "skills/rovo-dev-mcp/references/helper-and-handshake.md": {
       "mode": 420,
@@ -268,7 +268,7 @@
     },
     "skills/rovo-dev-mcp/scripts/rovo-bitbucket-mcp.mjs": {
       "mode": 420,
-      "sha256": "ded2cbe0abf6562c06faeeb67c8921692f487398c41cd12a01bd8b0a58ed6a31"
+      "sha256": "e4011fafebdccc1c3834412de8ef1b9071ef730e426bc68500edf504abe58958"
     },
     "skills/slack-mcp/LICENSE": {
       "mode": 420,
@@ -288,11 +288,11 @@
     },
     "skills/token-usage/SKILL.md": {
       "mode": 420,
-      "sha256": "9931b578e5f66e898b9eae263c8ea7f633910d5d82e2f7b76f08e0df2fb29d96"
+      "sha256": "4e9aaf2f05bedd41667121a221b65d511e86d27e4364e47d44542ab81802de5c"
     },
     "skills/token-usage/references/accounting-evidence.md": {
       "mode": 420,
-      "sha256": "86bb66a2034a571a535df4d4685478ed131e93e32b7979f202b41588d861b8fb"
+      "sha256": "a47678d754b77b9f9a6d856ba0bb7c9b6450a79d7484f027ddc84bbf7b1f50f6"
     },
     "skills/token-usage/references/context-telemetry.md": {
       "mode": 420,
@@ -300,7 +300,7 @@
     },
     "skills/token-usage/scripts/collect_token_usage.py": {
       "mode": 420,
-      "sha256": "14bfcb32b0f150652e9bf8665a7e53fc7daea4228341fd273bc676710f61a654"
+      "sha256": "3e5819a75c8d1814352ebcd650f50c728a672e57b6ff20d07a7d98847c36034e"
     },
     "skills/token-usage/scripts/context_usage.py": {
       "mode": 420,
@@ -320,7 +320,7 @@
     },
     "skills/workflow-artifact-naming/SKILL.md": {
       "mode": 420,
-      "sha256": "baa9af4bc94e8821342de96b3f3e7becd8f6a10e3e5c8c53c36646b51511ddbc"
+      "sha256": "08f67bce115aedf15320781219e16d7d49c09fd99e439d03448b82704b791787"
     },
     "skills/workflow-artifact-naming/agents/openai.yaml": {
       "mode": 420,
@@ -328,11 +328,11 @@
     },
     "skills/workflow-artifact-naming/references/workflow-artifact-naming.md": {
       "mode": 420,
-      "sha256": "cdd48aab757e3a94baf099f351d26685fce4dc87bac2f4ddc292b041b5e6231d"
+      "sha256": "3abfa25e77ebe1fdc85ce51e553e46e464e709d85bd6b9b47a417b881cbd6fc1"
     },
     "skills/workflow-artifact-naming/scripts/resolve_artifact_names.py": {
       "mode": 493,
-      "sha256": "1ac76ec8edd4f364fc9b23627760e52a78d4ef1ecdfbc0b9088638c79d4e887e"
+      "sha256": "9530c22ce3f69f0321393aa03f2135c0cb9019b24db1a4c7c1a020fa1f5dcc09"
     }
   },
   "local_adaptations": [],
@@ -368,5 +368,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.43"
+  "version": "0.1.48"
 }

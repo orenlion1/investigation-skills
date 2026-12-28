@@ -69,7 +69,8 @@ node "$ROVO_BITBUCKET_HELPER" call-tool executeRead '{"cloudId":"<cloudId>","nam
 ```
 
 Any primary or deferred v2 tool takes the same form with its live schema:
-`call-tool <toolName> '<jsonArgs>'`. The helper has no project, repository, or workspace default
+`call-tool <toolName> '<jsonArgs>'`. Tools not named as reads also need `--allow-write`, after the
+user confirms that change. The helper has no project, repository, or workspace default
 and accepts only the official v2 endpoint. Its other options (`--env PATH`, `--mcp-config PATH`,
 `--url URL`), request deadline, cache safeguards, credential order without `--oauth-cache`, and the
 helper-free handshake are in the [helper and handshake reference](references/helper-and-handshake.md).

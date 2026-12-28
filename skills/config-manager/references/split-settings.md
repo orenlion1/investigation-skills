@@ -34,6 +34,7 @@ fields from the selected host template.
 
 | User request | Helper command | Behavior |
 | --- | --- | --- |
+| `set up the missing .env and .settings` | `setup --dry-run`, then `setup` | Report the gap, then ignore and create only the missing files. |
 | `show settings` | `settings-show` | Show each supported setting, description, built-in default, effective value and source. Repeat `--profile NAME` for a live selection. Without profiles show workspace defaults. |
 | `init settings` | `settings-init` | Create a private, commented `.settings` if missing. |
 | `update settings` | `settings-update` | Append missing commented workspace examples to an existing file. |

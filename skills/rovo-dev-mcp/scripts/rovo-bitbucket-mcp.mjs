@@ -17,6 +17,8 @@ const READ_SCOPES = new Set([
   'search:confluence:agent-interface',
 ]);
 const REQUEST_TIMEOUT_MS = 30_000;
+// Tools whose names say they only read. Anything else, including a new tool, needs --allow-write.
+const READ_TOOL = /^(?:discover|executeRead|(?:get|search|list|lookup)[A-Z][A-Za-z]*)$/;
 
 function usage(exitCode = 0) {
   const text = [
@@ -25,7 +27,8 @@ function usage(exitCode = 0) {
     '  rovo-bitbucket-mcp.mjs resources [--env PATH] [--mcp-config PATH] [--url URL]',
     '  rovo-bitbucket-mcp.mjs discover QUERY [--env PATH] [--mcp-config PATH] [--url URL]',
     '  rovo-bitbucket-mcp.mjs execute-read --cloud CLOUD_ID --name OPERATION --inputs JSON [--env PATH] [--mcp-config PATH] [--url URL]',
-    '  rovo-bitbucket-mcp.mjs call-tool TOOL_NAME JSON_ARGS [--env PATH] [--mcp-config PATH] [--url URL]',
+    '  rovo-bitbucket-mcp.mjs call-tool TOOL_NAME JSON_ARGS [--allow-write] [--env PATH] [--mcp-config PATH] [--url URL]',
+    '  call-tool runs read tools only; --allow-write permits any other tool after the user confirms that change.',
     '  Add --oauth-cache PATH to use one valid scoped mcp-remote credential exclusively.',
     '  Optional --oauth-scope SCOPE selects a Jira/Confluence read/search grant; default: ' + BITBUCKET_READ_SCOPE,
   ].join('\n');
@@ -38,7 +41,9 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--help' || arg === '-h') usage(0);
-    if (arg.startsWith('--')) {
+    if (arg === '--allow-write') {
+      out['allow-write'] = true;
+    } else if (arg.startsWith('--')) {
       const key = arg.slice(2);
       const next = argv[i + 1];
       if (!next || next.startsWith('--')) out[key] = true;
@@ -402,6 +407,12 @@ async function main() {
 
   // Reject destinations before sourcing an environment file or reading credentials.
   const url = requireOfficialEndpoint(args.url || DEFAULT_URL);
+  if (command === 'call-tool') {
+    const toolName = requireArg(args, 1, 'TOOL_NAME');
+    if (!READ_TOOL.test(toolName) && !args['allow-write']) {
+      throw new Error(toolName + ' is not a known read tool; add --allow-write only after the user confirms this change');
+    }
+  }
   if (args['oauth-cache'] === undefined) loadEnvFile(args.env);
   const authorization = authorizationHeader({
     mcpConfigPath: args['mcp-config'] || DEFAULT_MCP_CONFIG_PATH,

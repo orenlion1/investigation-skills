@@ -52,7 +52,13 @@ class ExplorerTests(unittest.TestCase):
 
     def test_adds_authorized_region_and_preserves_quoted_query(self):
         result = explorer.command("aws eks list-clusters --query 'clusters'", "eu-central-1")
-        self.assertEqual(result, "aws eks list-clusters --query clusters --region eu-central-1 --output json --no-paginate")
+        self.assertEqual(result, "aws eks list-clusters --query clusters --region eu-central-1 --output json")
+
+    def test_mcp_result_limit_defaults_to_100_and_caps_requested_size(self):
+        for options, expected in (("", 100), (" --max-items 12", 12), (" --max-items=1500", 1000)):
+            with self.subTest(options=options):
+                command = explorer.command("aws eks list-clusters" + options, "eu-central-1")
+                self.assertEqual(explorer.result_limit(command), expected)
 
     def test_refuses_abbreviated_identity_and_transport_overrides(self):
         for option in ("--prof other", "--reg us-east-1", "--endp https://example.com",

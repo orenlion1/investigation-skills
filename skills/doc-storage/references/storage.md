@@ -45,6 +45,8 @@ of saving the setting. GitHub CLI is only needed for hosted repository checks an
 2. For a repository, verify its identity, visibility and selected base branch. Use a clean feature
    worktree from that remote branch. Preserve other worktrees and reconcile matching
    publication branches or PRs before creating new ones. Directory stores need no Git worktree.
+   `stage` and `gate` stop if the storage repository is public or its visibility cannot be
+   determined. Pass `--allow-public` only when the user authorized publishing these documents.
 3. Use the same destination arguments throughout. Review the manifest before staging. The
    manifest is private and must be outside the selected file set. A different file at the
    destination blocks preparation by default. Only pass `--replace-owned` after verifying that

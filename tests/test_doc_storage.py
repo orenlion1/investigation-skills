@@ -1,10 +1,12 @@
 """Exercise profile-backed snapshots across real temporary stores."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 STORAGE = ROOT / 'skills/doc-storage/scripts/doc_storage.py'
@@ -101,7 +103,24 @@ class DocStorageTests(unittest.TestCase):
         self.git_init(self.target, 'delivery-docs')
         self.configure('https://github.com/archive-test/delivery-docs')
         self.prepare()
-        self.storage('stage', '--manifest', self.manifest)
+        # Exercise the visibility check without using a developer's GitHub account.
+        gh = self.workspace / 'gh'
+        gh.write_text(
+            '#!/bin/sh\n'
+            '[ "$*" = "api repos/archive-test/delivery-docs" ] || exit 1\n'
+            'printf \'{"visibility":"%s"}\\n\' "$TEST_VISIBILITY"\n',
+            encoding='utf-8')
+        gh.chmod(0o700)
+        with patch.dict(os.environ, PATH=str(self.workspace) + os.pathsep + os.environ['PATH']):
+            for visibility, reason in (('public', 'storage repository is public'),
+                                       ('unknown', 'cannot determine whether')):
+                with self.subTest(visibility=visibility):
+                    os.environ['TEST_VISIBILITY'] = visibility
+                    error = self.storage('stage', '--manifest', self.manifest, expected=2)
+                    self.assertIn(reason, error['error'])
+                    self.assertFalse(self.archive.exists())
+            os.environ['TEST_VISIBILITY'] = 'private'
+            self.storage('stage', '--manifest', self.manifest)
         self.assertTrue((self.archive / self.report).is_file())
         result = subprocess.check_output(['git', '-C', self.target, 'ls-files'])
         self.assertEqual(result, b'')
