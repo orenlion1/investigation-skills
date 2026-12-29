@@ -5,6 +5,7 @@ import argparse
 import base64
 import hashlib
 import json
+import os
 import re
 import stat
 import sys
@@ -47,6 +48,12 @@ def origin(value):
     return urlunsplit(("https", url.netloc, "", "", ""))
 
 
+def endpoint_key(value):
+    """Identify an origin by host and port, so letter case and an explicit :443 do not matter."""
+    url = urlsplit(origin(value))
+    return url.hostname, url.port or 443
+
+
 def image_path(value):
     repository, separator, digest = value.partition("@")
     if not separator or not DIGEST.fullmatch(digest) or not all(
@@ -55,32 +62,49 @@ def image_path(value):
     return f"/v2/{repository}/manifests/{digest}", digest
 
 
+def read_private(path):
+    """Check and read one open file, so it cannot be swapped between the two steps."""
+    descriptor = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
+    with os.fdopen(descriptor, "rb") as stream:
+        status = os.fstat(stream.fileno())
+        if not stat.S_ISREG(status.st_mode):
+            raise ProbeError("The local credential file must be a regular file.")
+        if hasattr(os, "getuid") and (status.st_uid != os.getuid() or status.st_mode & 0o077):
+            raise ProbeError("Other users can reach the local credential file. "
+                             "Own it and run chmod 600 on it.")
+        return stream.read(MAX_SECRETS_BYTES + 1)
+
+
 def credentials(path):
-    if not stat.S_ISREG(path.stat().st_mode):
-        raise ProbeError("The local credential file must be a regular file.")
-    with path.open("rb") as stream:
-        raw = stream.read(MAX_SECRETS_BYTES + 1)
+    """Return the Authorization header and the only origins that may receive it."""
+    raw = read_private(path)
     if len(raw) > MAX_SECRETS_BYTES:
         raise ProbeError("The local credential file exceeds the size limit.")
-    fields = {}
+    fields, approved = {}, set()
     for line in raw.decode("utf-8").splitlines():
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         key, sep, value = line.partition("=")
         key, value = key.strip(), value.strip()
-        if not sep or key not in ("username", "password") or key in fields or not value:
-            raise ProbeError("Expected one username and one password assignment.")
+        if not sep or key not in ("username", "password", "url") or key in fields or not value:
+            raise ProbeError("Expected one username, one password and at least one url assignment.")
         if value[0] in ("'", '"'):
             if len(value) < 2 or value[-1] != value[0]:
                 raise ProbeError("Credential quoting is incomplete.")
             value = value[1:-1]
         if not value or any(ord(c) < 32 or ord(c) == 127 for c in value):
             raise ProbeError("Credential values must be nonempty and free of control characters.")
-        fields[key] = value
+        if key == "url":
+            approved.add(endpoint_key(value))
+        else:
+            fields[key] = value
     if fields.keys() != {"username", "password"} or ":" in fields["username"]:
         raise ProbeError("Expected a valid username and password.")
+    if not approved:
+        raise ProbeError("The local credential file approves no origin. "
+                         "The user must add a url= line for each Nexus and Docker origin.")
     pair = f"{fields['username']}:{fields['password']}".encode("utf-8")
-    return "Basic " + base64.b64encode(pair).decode("ascii")
+    return "Basic " + base64.b64encode(pair).decode("ascii"), approved
 
 
 def request(opener, url, accept, authorization=None):
@@ -145,7 +169,10 @@ def main():
             raise ProbeError("Supply the Docker registry origin and image digest together.")
         registry = origin(args.registry_url) if args.registry_url else None
         manifest = image_path(args.image) if registry else None
-        authorization = credentials(args.secrets_file)
+        authorization, approved = credentials(args.secrets_file)
+        if any(endpoint_key(url) not in approved for url in (nexus, registry) if url):
+            raise ProbeError("A probe origin is not approved for these credentials. "
+                             "Only the user may add its url= line to the credential file.")
         opener = build_opener(NoRedirect())
         result = {"catalog": check_catalog(opener, nexus, authorization)}
         if manifest:

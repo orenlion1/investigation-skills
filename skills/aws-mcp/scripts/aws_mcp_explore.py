@@ -126,9 +126,49 @@ def server_environment(profile, region, environ):
                 AWS_PAGER="", FASTMCP_LOG_LEVEL="ERROR")
 
 
-async def run(args):
+async def explore(args, commands, env, receipt):
+    """Run the reads in order, adding each response to the receipt."""
     from mcp import ClientSession, StdioServerParameters
     from mcp.client.stdio import stdio_client
+
+    # Always verify server identity before executing the supplied discovery plan.
+    identity = command("aws sts get-caller-identity", args.region)
+    async with asyncio.timeout(240):
+        params = StdioServerParameters(command="uvx", args=[SERVER], env=env)
+        async with stdio_client(params) as (reader, writer):
+            async with ClientSession(reader, writer) as session:
+                info = await session.initialize()
+                receipt["server"] = info.serverInfo.model_dump(mode="json")
+                catalog = await session.list_tools()
+                tool = next((t for t in catalog.tools if t.name == "call_aws"), None)
+                if tool is None:
+                    receipt["catalog"] = [t.model_dump(mode="json") for t in catalog.tools]
+                    raise ValueError("call_aws unavailable; inspect saved live catalog")
+                receipt["tool_schema"] = tool.inputSchema
+                properties = tool.inputSchema.get("properties", {})
+                if not {"cli_command", "max_results"} <= properties.keys():
+                    raise ValueError("unsupported live call_aws schema; inspect receipt")
+                for index, cli in enumerate([identity] + commands):
+                    async with asyncio.timeout(65):
+                        result = await session.call_tool(
+                            "call_aws", {"cli_command": cli, "max_results": result_limit(cli)})
+                    data = result.model_dump(mode="json")
+                    receipt["results"].append({"command": cli, "response": data})
+                    if index == 0:
+                        verify_identity(data, args.expected_account, args.expected_role)
+                    failed = failed_read(data)
+                    if failed:
+                        receipt["failed_reads"].append(index)
+                    truncated = truncated_read(data)
+                    if truncated:
+                        receipt["truncated_reads"].append(index)
+                    print("Saved result " + str(index) + (" (read failed)" if failed else "")
+                          + (" (more results remain)" if truncated else ""), flush=True)
+
+
+def run(args):
+    """Validate the plan, run it, and always save the receipt. File access stays off the event loop."""
+    import mcp.client.stdio  # Fail before reserving the output if mcp is missing
 
     scope(args.task.read_text(), args.profile, args.region)
     commands = json.loads(args.plan.read_text())
@@ -136,8 +176,6 @@ async def run(args):
         raise ValueError("plan must contain 1–12 read commands")
     requested_commands = commands
     commands = [command(c, args.region) for c in requested_commands]
-    # Always verify server identity before executing the supplied discovery plan.
-    identity = command("aws sts get-caller-identity", args.region)
     env = server_environment(args.profile, args.region, os.environ)
     receipt = {"started_at": datetime.now(timezone.utc).isoformat(), "profile": args.profile,
                "region": args.region, "server_package": SERVER, "read_operations_only": True,
@@ -146,37 +184,7 @@ async def run(args):
     # Exclusive, private output reserved before any remote work.
     fd = os.open(args.output, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
     try:
-        async with asyncio.timeout(240):
-            params = StdioServerParameters(command="uvx", args=[SERVER], env=env)
-            async with stdio_client(params) as (reader, writer):
-                async with ClientSession(reader, writer) as session:
-                    info = await session.initialize()
-                    receipt["server"] = info.serverInfo.model_dump(mode="json")
-                    catalog = await session.list_tools()
-                    tool = next((t for t in catalog.tools if t.name == "call_aws"), None)
-                    if tool is None:
-                        receipt["catalog"] = [t.model_dump(mode="json") for t in catalog.tools]
-                        raise ValueError("call_aws unavailable; inspect saved live catalog")
-                    receipt["tool_schema"] = tool.inputSchema
-                    properties = tool.inputSchema.get("properties", {})
-                    if not {"cli_command", "max_results"} <= properties.keys():
-                        raise ValueError("unsupported live call_aws schema; inspect receipt")
-                    for index, cli in enumerate([identity] + commands):
-                        async with asyncio.timeout(65):
-                            result = await session.call_tool(
-                                "call_aws", {"cli_command": cli, "max_results": result_limit(cli)})
-                        data = result.model_dump(mode="json")
-                        receipt["results"].append({"command": cli, "response": data})
-                        if index == 0:
-                            verify_identity(data, args.expected_account, args.expected_role)
-                        failed = failed_read(data)
-                        if failed:
-                            receipt["failed_reads"].append(index)
-                        truncated = truncated_read(data)
-                        if truncated:
-                            receipt["truncated_reads"].append(index)
-                        print("Saved result " + str(index) + (" (read failed)" if failed else "")
-                              + (" (more results remain)" if truncated else ""), flush=True)
+        asyncio.run(explore(args, commands, env, receipt))
     except BaseException as exc:
         receipt["failure_type"] = type(exc).__name__
         raise
@@ -197,7 +205,7 @@ def main():
     parser.add_argument("--expected-role", required=True)
     parser.add_argument("--plan", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    failed = asyncio.run(run(parser.parse_args()))
+    failed = run(parser.parse_args())
     if failed:
         raise SystemExit("Failed reads: " + ", ".join(map(str, failed)) + "; inspect the saved results")
 

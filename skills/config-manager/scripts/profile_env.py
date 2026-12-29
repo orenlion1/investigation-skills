@@ -89,7 +89,7 @@ KEY = re.compile(r'[A-Za-z_][A-Za-z0-9_]*\Z')
 BULLET = re.compile(r'- (?P<label>[^:`]+): (?P<rest>.+)\Z')
 PLACEHOLDER = re.compile(r'`<[^`>]*>`\Z')
 SUBFIELD = re.compile(r'(?P<sublabel>[A-Za-z][A-Za-z0-9 /]*) (?P<placeholder>`<[^`>]*>`)\Z')
-EXAMPLES = re.compile(r'\s*\(examples?:.*\)\s*\Z')
+EXAMPLES = re.compile(r'\(examples?:')
 ASSIGNMENT = re.compile(r'(?:export\s+)?(?P<key>[A-Za-z_][A-Za-z0-9_]*)=(?P<value>.*)\Z')
 QUOTED = re.compile(r'`([^`]*)`')
 # Resource profiles hold resource identifiers; credentials belong in their own stores.
@@ -100,6 +100,13 @@ CREDENTIAL = re.compile(
 
 class ProfileError(ValueError):
     """Invalid schema, profile, store or destination; never repaired implicitly."""
+
+
+def without_examples(line):
+    """Drop a trailing "(example: ...)" note and the space before it."""
+    line = line.rstrip()
+    note = EXAMPLES.search(line)
+    return line[:note.start()].rstrip() if note and line.endswith(')') else line
 
 
 def regular_file(path, description, limit):
@@ -202,7 +209,7 @@ def parse_template(text):
     for _, line in active_lines(lines[start + 1:end]):
         if not line.startswith('- '):
             continue
-        match = BULLET.fullmatch(EXAMPLES.sub('', line.rstrip()))
+        match = BULLET.fullmatch(without_examples(line))
         if not match:
             raise ProfileError('resource bullet is not "- Label: `<placeholder>`": ' + line.strip())
         label = match.group('label').strip()
@@ -273,7 +280,7 @@ def supplied_values(section_lines):
     for _, line in active_lines(section_lines):
         if not line.startswith('- '):
             continue
-        for value in QUOTED.findall(EXAMPLES.sub('', line.rstrip())):
+        for value in QUOTED.findall(without_examples(line)):
             if value and not (value.startswith('<') and value.endswith('>')):
                 supplied.append(value)
     return supplied
@@ -1257,7 +1264,7 @@ def task_fields(lines, schema):
     values, preserved, seen = {}, [], set()
     lists = {field: [] for field in LIST_FIELDS}
     for _, line in active_lines(lines):
-        match = BULLET.fullmatch(EXAMPLES.sub('', line.rstrip()))
+        match = BULLET.fullmatch(without_examples(line))
         # A malformed known label must not be silently replaced by a profile.
         label = line[2:].split(':', 1)[0].strip() if line.startswith('- ') else None
         key = squash(label) if label else None
@@ -1393,7 +1400,7 @@ def lint_task(lines, schema):
     findings, replace, drop, first = [], {}, set(), {}
     for index in range(start + 1, end):
         line = lines[index]
-        match = BULLET.fullmatch(EXAMPLES.sub('', line.rstrip()))
+        match = BULLET.fullmatch(without_examples(line))
         if not match or squash(match.group('label')) not in definitions:
             continue
         bullet = definitions[squash(match.group('label'))]

@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "fb8066a27d588d4dd35c9698062dc163f060d256",
+  "commit": "23b7ef9434bf7bc0746d4c03a763406b23738d4b",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -24,7 +24,7 @@
     },
     "skills/aws-mcp/scripts/aws_mcp_explore.py": {
       "mode": 420,
-      "sha256": "83010278ae0202c22d418c21dfa20c01b4ef26208633891137e7590a270a7ebb"
+      "sha256": "29711f1015fd9ced18c8dc2f044f5bfac1e0ab20a4a4e047ec646d79496063b9"
     },
     "skills/config-manager/LICENSE": {
       "mode": 420,
@@ -52,7 +52,7 @@
     },
     "skills/config-manager/scripts/profile_env.py": {
       "mode": 420,
-      "sha256": "5cfda949e02dbee84299d3f8e0ab10e14b6a9af736e5c81ffcdf897754da5ce1"
+      "sha256": "11d8113aa11d901481057cb11c8dab00e5ec66cdef7098cdc4ebc30f18fdb9d2"
     },
     "skills/config-manager/templates/.env.example": {
       "mode": 420,
@@ -76,7 +76,7 @@
     },
     "skills/doc-storage/scripts/doc_storage.py": {
       "mode": 420,
-      "sha256": "7f9964b0b87ae414ccb7407ee610a9d47b23de0040e9cd431bb223006bc4e177"
+      "sha256": "068dcb5061af86fb59509919c523faabc4eb9c290199d0a2357f1aa2082c5564"
     },
     "skills/gcx-cli/LICENSE": {
       "mode": 420,
@@ -116,11 +116,11 @@
     },
     "skills/nexus-registry-auth/SKILL.md": {
       "mode": 420,
-      "sha256": "728d989560f70af0993ab44867e579d7d1c56c56a9a000c399a07d9f1fc98cff"
+      "sha256": "9cc2ba75e5f0b457a83f7ea6a3e8f73bada4d219cb8c37c62424cbbe6536a94a"
     },
     "skills/nexus-registry-auth/scripts/nexus_auth.py": {
       "mode": 420,
-      "sha256": "e563f32c75492f2c6a634f072a6c5091ba0221e81867ca7dad1e73552208ab77"
+      "sha256": "d97d8abb86fcb6a10b068de073488e2daccfe30e220a830a8521fa1e0a5e0ceb"
     },
     "skills/open-edit-close-execute/LICENSE": {
       "mode": 420,
@@ -200,7 +200,7 @@
     },
     "skills/publish-it/scripts/check_report_visibility.mjs": {
       "mode": 420,
-      "sha256": "475e23fae0bbec2ae2f9aa6e05422569ea90a53eb202e3595eae6465a93af851"
+      "sha256": "dc1724efc7724b4a2f583e06d31f9664c6e9951fc8a3d440a775be9c63196a21"
     },
     "skills/publish-it/scripts/confluence_figures.py": {
       "mode": 420,
@@ -268,7 +268,7 @@
     },
     "skills/rovo-dev-mcp/scripts/rovo-bitbucket-mcp.mjs": {
       "mode": 420,
-      "sha256": "e4011fafebdccc1c3834412de8ef1b9071ef730e426bc68500edf504abe58958"
+      "sha256": "8909a55789a883bdc1f94e9d1f66b0247b0df6d06235057b546be1dc08db586d"
     },
     "skills/slack-mcp/LICENSE": {
       "mode": 420,
@@ -368,5 +368,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.48"
+  "version": "0.1.50"
 }
