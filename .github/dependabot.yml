@@ -1,0 +1,23 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions-updates:
+        patterns: ["*"]
+  - package-ecosystem: pip
+    directories:
+      - /.github
+      - /skills/investigation-delivery/scripts
+      - /skill_evals/fixtures/investigation-correlation-paths
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      pip-updates:
+        patterns: ["*"]
