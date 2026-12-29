@@ -91,6 +91,9 @@ This preparation does not launch or replace endpoint children.
 ## Delegate one child per endpoint
 
 Use the [endpoint brief and result contract](references/endpoint-probes.md#brief-and-output).
+For repository reports, include the [report format order](references/endpoint-probes.md#report-format-order)
+in the child brief and apply it during verification. Process only the first matching group
+per endpoint, trying Markdown first, then HTML, then other formats.
 Embed the same resolved block in every brief, with only that endpoint's validated object,
 provider instructions and questions. Do not send unrelated endpoints, profile values or secrets
 to a child. Children are read-only: no resource writes, acknowledgments, messages or publication. Only
