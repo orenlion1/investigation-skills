@@ -1,3 +1,7 @@
+# Agent fix for skill ownership audit findings. Copy to
+# .github/workflows/skill-ownership-fix.yml. See references/ci.md for setup, opt-out and limits.
+# Pin each action to a full commit SHA before committing this file.
+#
 # On a same-repository pull request whose audit has a blocking finding, an agent applies the
 # refactor workflow and a second job pushes one commit to the pull request branch, but only when
 # the audit then passes. It runs by default; turn it off for the repository with the variable
@@ -196,7 +200,9 @@ jobs:
             gh pr comment "$PR_NUMBER" --body "Skill ownership fix discarded because it changed a protected or unrelated path. $MARKER"
             exit 1
           done < <(git diff --cached --no-renames --raw -z)
-          cmp AGENTS.md CLAUDE.md
+          if git cat-file -e HEAD:AGENTS.md 2>/dev/null && git cat-file -e HEAD:CLAUDE.md 2>/dev/null; then
+            cmp AGENTS.md CLAUDE.md
+          fi
           if ! python3 -I .skill-ownership-base/skills/skill-ownership/scripts/ownership.py audit \
               --repository . --fail-on-findings > "$RUNNER_TEMP/after.md"; then
             cat "$RUNNER_TEMP/after.md" >> "$GITHUB_STEP_SUMMARY"
