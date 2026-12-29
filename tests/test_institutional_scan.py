@@ -137,6 +137,12 @@ class InstitutionalScanTests(unittest.TestCase):
         unknown = json.dumps([{'length': 3, 'sha256': digest, 'match': 'unknown'}])
         self.assertEqual(self.scan('--staged', private=unknown).returncode, 2)
 
+    def test_dependabot_signoff_is_allowed(self):
+        signoff = 'Signed-off-by: dependabot[bot] <' + 'support' + '@' + 'github.com>'
+        self.git('commit', '--allow-empty', '-qm', 'Bump actions\n\n' + signoff)
+        result = self.scan()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_github_merge_bot_is_allowed_without_allowing_other_github_addresses(self):
         self.git('-c', 'user.email=noreply@github.com', 'commit', '--allow-empty', '-qm',
                  'Public merge fixture')
