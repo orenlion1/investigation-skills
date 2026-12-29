@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -24,6 +25,20 @@ def only_dependabot_commits(repository, number):
         and commit['commit']['verification']['verified'] for commit in commits)
 
 
+def changes_third_party_action(repository, number):
+    """Workflows can hold secrets, so a person reviews any action that GitHub does not own."""
+    files = json.loads(gh('api', f'repos/{repository}/pulls/{number}/files?per_page=100'))
+    for file in files:
+        if not file['filename'].startswith('.github/') or not file['filename'].endswith(('.yml', '.yaml')):
+            continue
+        if 'patch' not in file:
+            return True
+        added = re.findall(r'^\+.*\buses[\'"]?\s*:\s*[\'"]?([^\s\'"]+)', file['patch'], re.M)
+        if any(not action.startswith(('actions/', 'github/')) for action in added):
+            return True
+    return len(files) >= 100
+
+
 def attempt(repository, number):
     """Return (settled, message). Unsettled pull requests need a person."""
     pull = json.loads(gh('pr', 'view', str(number), '--repo', repository, '--json', FIELDS))
@@ -32,6 +47,8 @@ def attempt(repository, number):
     if pull['author']['login'] != BOT or pull['isCrossRepository'] \
             or not only_dependabot_commits(repository, number):
         return False, 'contains commits that Dependabot did not make'
+    if changes_third_party_action(repository, number):
+        return False, 'changes an action that GitHub does not own; review and merge it yourself'
     if pull['mergeStateStatus'] == 'BEHIND':
         return False, 'is behind main; comment "@dependabot rebase" on it'
     results = [check.get('conclusion') or check.get('state') or '' for check in pull['statusCheckRollup']]
