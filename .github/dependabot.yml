@@ -23,3 +23,7 @@ updates:
     groups:
       pip-updates:
         patterns: ["*"]
+    ignore:
+      # 2.x needs onnxruntime, which the hash-pinned CI requirements do not include.
+      - dependency-name: pymupdf
+        versions: [">=2"]
