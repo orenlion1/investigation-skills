@@ -33,8 +33,8 @@ export async function checkReportVisibility(plan) {
     const anchor = link.getClientRects()[0];
     const style = getComputedStyle(link);
     const gap = title && anchor && (style.direction === 'rtl'
-      ? title.left - anchor.right + parseFloat(style.paddingRight)
-      : anchor.left - title.right + parseFloat(style.paddingLeft));
+      ? title.left - anchor.right + Number.parseFloat(style.paddingRight)
+      : anchor.left - title.right + Number.parseFloat(style.paddingLeft));
     if (!Number.isFinite(gap) || Math.abs(gap - 8) > 0.5 ||
         anchor.top >= title.bottom || anchor.bottom <= title.top) {
       throw new Error('Expected 8px permalink gap on final title line: ' + toggle + ' (got ' + gap + ')');

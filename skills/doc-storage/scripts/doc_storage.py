@@ -178,7 +178,9 @@ def digest(data):
 
 
 def git_blob(data):
-    return hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data).hexdigest()
+    # Git names objects by SHA-1; this matches those names and protects nothing.
+    return hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data,
+                        usedforsecurity=False).hexdigest()
 
 
 def task_logs(root, slug, log_directory):

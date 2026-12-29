@@ -119,7 +119,7 @@ function timestampMs(value) {
     const numeric = Number(value);
     return numeric < 1e12 ? numeric * 1000 : numeric;
   }
-  return typeof value === 'string' ? Date.parse(value) : NaN;
+  return typeof value === 'string' ? Date.parse(value) : Number.NaN;
 }
 
 function requireOfficialEndpoint(url) {
