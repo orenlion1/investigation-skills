@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bounded AWS reads over AWS API MCP; never invokes diagnostic AWS CLI directly.
 
-Run with: uv run --with mcp==1.30.0 python skills/aws-mcp/scripts/aws_mcp_explore.py --help
+Run with: uv run --with mcp==2.4.0 python skills/aws-mcp/scripts/aws_mcp_explore.py --help
 Plans are JSON lists of reviewed AWS read commands. Responses may contain private
 metadata: use an ignored evidence directory. Existing outputs are never replaced.
 The child server is pinned and restricted with READ_OPERATIONS_ONLY=true.
@@ -138,21 +138,21 @@ async def explore(args, commands, env, receipt):
         async with stdio_client(params) as (reader, writer):
             async with ClientSession(reader, writer) as session:
                 info = await session.initialize()
-                receipt["server"] = info.serverInfo.model_dump(mode="json")
+                receipt["server"] = info.server_info.model_dump(mode="json", by_alias=True)
                 catalog = await session.list_tools()
                 tool = next((t for t in catalog.tools if t.name == "call_aws"), None)
                 if tool is None:
-                    receipt["catalog"] = [t.model_dump(mode="json") for t in catalog.tools]
+                    receipt["catalog"] = [t.model_dump(mode="json", by_alias=True) for t in catalog.tools]
                     raise ValueError("call_aws unavailable; inspect saved live catalog")
-                receipt["tool_schema"] = tool.inputSchema
-                properties = tool.inputSchema.get("properties", {})
+                receipt["tool_schema"] = tool.input_schema
+                properties = tool.input_schema.get("properties", {})
                 if not {"cli_command", "max_results"} <= properties.keys():
                     raise ValueError("unsupported live call_aws schema; inspect receipt")
                 for index, cli in enumerate([identity] + commands):
                     async with asyncio.timeout(65):
                         result = await session.call_tool(
                             "call_aws", {"cli_command": cli, "max_results": result_limit(cli)})
-                    data = result.model_dump(mode="json")
+                    data = result.model_dump(mode="json", by_alias=True)
                     receipt["results"].append({"command": cli, "response": data})
                     if index == 0:
                         verify_identity(data, args.expected_account, args.expected_role)
