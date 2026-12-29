@@ -127,7 +127,19 @@ class GitHubTextScanTest(unittest.TestCase):
         self.assertNotIn('write', workflow)
         self.assertNotIn('--show-locations', workflow)
         expressions = set(re.findall(r'\$\{\{\s*(.*?)\s*\}\}', workflow))
-        self.assertEqual({'secrets.DISCLOSURE_PRIVATE_FINGERPRINTS', 'github.token'}, expressions)
+        self.assertEqual({'secrets.DISCLOSURE_PRIVATE_FINGERPRINTS', 'github.token',
+                          'github.event.workflow_run.created_at'}, expressions)
+
+    def test_pull_request_text_is_scanned_through_an_event_github_allows(self):
+        # GitHub blocks pull_request_target on public repositories, which silently disabled this scan.
+        workflow = (ROOT / '.github/workflows/github-text.yml').read_text(encoding='utf-8')
+        triggers = workflow.split('\non:\n', 1)[1].split('\npermissions:', 1)[0]
+        self.assertNotIn('pull_request_target', triggers)
+        self.assertIn('workflows: [Security]', triggers)
+        self.assertIn("github.event.workflow_run.event == 'pull_request'", workflow)
+        self.assertIn('github.event.workflow_run.head_repository.id == github.repository_id', workflow)
+        security = (ROOT / '.github/workflows/security.yml').read_text(encoding='utf-8')
+        self.assertIn('types: [opened, synchronize, reopened, edited]', security)
 
 
 if __name__ == '__main__':

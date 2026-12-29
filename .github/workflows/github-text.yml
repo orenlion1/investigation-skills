@@ -1,10 +1,12 @@
 name: GitHub text
 
-# pull_request_target supplies main's workflow and scanner. No step checks out, imports or runs
-# anything from a pull request; its text is read only as data from the event payload.
+# GitHub blocks pull_request_target on public repositories by default, so pull request text is
+# scanned when Security completes. workflow_run supplies main's workflow and scanner. No step
+# checks out, imports or runs anything from a pull request, or reads that run's artifacts.
 on:
-  pull_request_target:
-    types: [opened, edited, reopened]
+  workflow_run:
+    workflows: [Security]
+    types: [completed]
   issues:
     types: [opened, edited]
   issue_comment:
@@ -23,9 +25,12 @@ jobs:
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' &&
+      github.event.workflow_run.path == '.github/workflows/security.yml' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.id == github.repository_id) ||
       contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'),
-      github.event.comment.author_association || github.event.pull_request.author_association ||
-      github.event.issue.author_association))
+      github.event.comment.author_association || github.event.issue.author_association))
     environment: disclosure-scan
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -53,10 +58,21 @@ jobs:
           test "$("$scanner_dir/gitleaks" version)" = '8.30.1'
           echo "$scanner_dir" >> "$GITHUB_PATH"
       - name: Scan the submitted text
-        if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch'
+        if: github.event_name == 'issues' || github.event_name == 'issue_comment'
         env:
           DISCLOSURE_PRIVATE_FINGERPRINTS: ${{ secrets.DISCLOSURE_PRIVATE_FINGERPRINTS }}
         run: python3 -I scripts/scan-github-text.py --event "$GITHUB_EVENT_PATH"
+      - name: Scan text updated around the pull request event
+        if: github.event_name == 'workflow_run'
+        env:
+          DISCLOSURE_PRIVATE_FINGERPRINTS: ${{ secrets.DISCLOSURE_PRIVATE_FINGERPRINTS }}
+          GH_TOKEN: ${{ github.token }}
+          STARTED: ${{ github.event.workflow_run.created_at }}
+        run: |
+          set -euo pipefail
+          # The text changed shortly before the Security run it triggered was created.
+          since="$(date -u -d "$STARTED - 10 minutes" +%Y-%m-%dT%H:%M:%SZ)"
+          python3 -I scripts/scan-github-text.py --repository "$GITHUB_REPOSITORY" --since "$since"
       - name: Scan existing text
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         env:
