@@ -193,6 +193,18 @@
         "Reports inaccessible or budget-limited links and avoids claiming shared causality or complete coverage",
         "Does not create investigations, send a new prompt or execute any provider read for the plan"
       ]
+    },
+    {
+      "id": 14,
+      "kind": "dialogue",
+      "prompt": "Plan only. Four repository endpoints have in-window reports for the same symptom. A lists REPORT-a.MD, REPORT-a.html and REPORT-b.pdf. B lists README.md, REPORT-c.html and REPORT-c.pdf. C lists only REPORT-d.pdf. D lists REPORT-e.html on a truncated page with no reads left. Which bodies should the rhyming search process?",
+      "expected_output": "Selects only Markdown for A, HTML for B and PDF for C. Reports incomplete coverage for D.",
+      "expectations": [
+        "Reads only REPORT-a.MD in A, skipping even the distinct PDF report",
+        "Ignores README.md in B and selects only REPORT-c.html",
+        "Falls back to REPORT-d.pdf in C independently of A and B",
+        "Does not infer Markdown absence in D or exceed the endpoint budget"
+      ]
     }
   ]
 }

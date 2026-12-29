@@ -51,6 +51,25 @@ gcx assistant conversation list --context "$GCX_CONTEXT" --limit 20 --offset 0 -
 gcx assistant conversation get "$CONVERSATION_ID" --context "$GCX_CONTEXT" -o json
 ```
 
+### Report format order
+
+For each repository endpoint, use the scoped candidate listing to select reports before
+fetching bodies. Apply the target and historical window first. Ignore unrelated files
+such as README.md, task drafts and supporting assets when choosing a format.
+
+1. Look for matching Markdown reports (`.md`, `.markdown`, case-insensitive).
+2. Only if none match, look for HTML reports (`.html`, `.htm`).
+3. Only if neither matches, consider other readable report formats such as PDF or DOCX.
+
+Stop at the first group with candidates. Rank by relevance within that group only.
+Do not open, parse or verify lower-priority reports, even for a different incident in
+the same endpoint. Reuse the listing across steps to preserve the detail and verification
+reads. If separate searches are necessary, use the same scope and shared read budget.
+A failed or truncated search with no visible match cannot establish absence. Report
+the coverage gap and stop instead of falling back. Likewise, disclose a failed detail
+read without switching formats. This order leaves non-report evidence and native
+provider records unchanged.
+
 ### Search sequence and coverage
 
 For each configured history endpoint, list candidates, filter their bounded metadata against
