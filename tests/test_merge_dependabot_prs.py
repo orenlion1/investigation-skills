@@ -16,7 +16,7 @@ SPEC.loader.exec_module(MERGE)
 
 class MergeDependabotPullRequests(unittest.TestCase):
     def run_script(self, *arguments, author='app/dependabot', committer='dependabot[bot]', verified=True,
-                   merge_error=None, **changes):
+                   merge_error=None, files=(), **changes):
         pull = {'number': 7, 'state': 'OPEN', 'author': {'login': author}, 'headRefOid': 'a' * 40,
                 'isCrossRepository': False, 'mergeStateStatus': 'CLEAN',
                 'statusCheckRollup': [{'conclusion': 'SUCCESS'}], **changes}
@@ -30,6 +30,8 @@ class MergeDependabotPullRequests(unittest.TestCase):
             if args[0] == 'api' and args[1].endswith('/commits?per_page=100'):
                 return json.dumps([{'author': {'login': committer},
                                     'commit': {'verification': {'verified': verified}}}])
+            if args[0] == 'api' and args[1].endswith('/files?per_page=100'):
+                return json.dumps(list(files))
             merges.append(args)
             if merge_error:
                 raise subprocess.CalledProcessError(1, 'gh', stderr=merge_error)
@@ -53,6 +55,23 @@ class MergeDependabotPullRequests(unittest.TestCase):
         for changes in ({'committer': 'someone'}, {'verified': False}, {'isCrossRepository': True}):
             with self.subTest(changes=changes):
                 self.assertEqual(self.run_script('--fail-on-unmerged', **changes)[:2], (1, []))
+
+    def test_third_party_actions_need_a_person(self):
+        def workflow(action, sign='+'):
+            return [{'filename': '.github/workflows/fix.yml',
+                     'patch': f'@@ -1 +1 @@\n{sign}      - uses: {action}@{"b" * 40} # v2'}]
+
+        for files in (workflow('anthropics/claude-code-action'), workflow('"actions-lookalike/checkout'),
+                      workflow('actions/checkout') + workflow('someone/tool'),
+                      [{'filename': '.github/workflows/large.yml'}]):
+            with self.subTest(files=files):
+                self.assertEqual(self.run_script('--fail-on-unmerged', files=files)[:2], (1, []))
+        for files in (workflow('actions/checkout'), workflow('github/codeql-action/init'),
+                      workflow('anthropics/claude-code-action', sign=' '),
+                      [{'filename': 'requirements.txt', 'patch': '+package==2'}]):
+            with self.subTest(files=files):
+                status, merges, _ = self.run_script('--fail-on-unmerged', files=files)
+                self.assertEqual((status, len(merges)), (0, 1))
 
     def test_running_checks_wait_without_an_alert(self):
         status, merges, _ = self.run_script('--fail-on-unmerged', mergeStateStatus='BLOCKED',

@@ -9,6 +9,8 @@ updates:
     groups:
       github-actions-updates:
         patterns: ["*"]
+        # A person reviews third-party actions, so each gets its own pull request.
+        exclude-patterns: ["anthropics/*"]
   - package-ecosystem: pip
     directories:
       - /.github
