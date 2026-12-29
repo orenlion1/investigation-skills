@@ -2,6 +2,8 @@ name: Security
 
 on:
   pull_request:
+    # `edited` also starts the GitHub text scan, which follows this workflow.
+    types: [opened, synchronize, reopened, edited]
   merge_group:
     types: [checks_requested]
   push:

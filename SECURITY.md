@@ -177,10 +177,27 @@ It keeps a versioned scanner outside the checkout and inspects the outgoing ref 
 Before posting a PR, scan its title and description from a private local file with the
 installed helper `"$(git config --get core.hooksPath)/check-public-text" PATH`.
 
+## Dependencies and the agent fix
+
+[Dependency Audit](.github/workflows/dependency-audit.yml) runs daily, and on pull requests that
+change a pinned set. It checks every hash-pinned Python set CI installs, including the ones
+Dependabot does not read. `scripts/audit-dependencies.sh` lists each reviewed deferral with its
+reason and last day; after that day the audit fails again.
+
+[Skill Ownership Fix](.github/workflows/skill-ownership-fix.yml) runs a model over pull request
+text, which can carry injected instructions. The model's job holds the `ANTHROPIC_API_KEY`
+secret and a read-only token, and its file tools are limited to the checkout. A separate job
+with write access treats the resulting patch as untrusted: it refuses protected paths, symlinks
+and special files, then audits with the base branch's checks before it pushes. Give that key its
+own workspace with a spend limit, because the live-evaluation cap does not cover it.
+
 ## GitHub text and code scanning
 
 [GitHub text](.github/workflows/github-text.yml) scans pull request, issue and comment text
-from the owner and collaborators, plus a daily sweep that adds reviews and releases. It runs
+from the owner and collaborators, plus a daily sweep that adds reviews and releases. GitHub
+blocks `pull_request_target` on public repositories by default, so opening, editing or pushing
+to a same-repository pull request starts the scan when Security completes; a failure appears
+on the GitHub text run, not on the pull request. It runs
 `main`'s scanner in the protected `disclosure-scan` environment, never checks out pull request
 code and never logs what matched. Text from anyone else is skipped, so nobody can test guesses
 against the private fingerprints. GitHub publishes text before this scan runs, so treat it as
