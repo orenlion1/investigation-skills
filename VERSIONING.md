@@ -57,7 +57,7 @@ changes, including MIT attribution and local-output exclusion. Commit only autho
 Run `bash scripts/check-disclosure.sh` before pushing; it needs no local private fingerprint
 file, because the required CI check below holds them. Push
 the preparation branch, open a PR, and wait for `Tests`, `Skill Quality Gate`, `Secret scan`,
-and `Trusted institutional data`.
+`Trusted institutional data`, and `CodeQL`.
 Immediately reread protection, mergeability, review threads, checks, and head SHA.
 Use `gh pr merge --squash --match-head-commit <reviewed-head>` without bypass flags.
 
