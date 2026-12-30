@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "7d62aa2ce19d6a1117a45e23b34849bbef37b4c7",
+  "commit": "491426ccb21da63cc9a7c4978d1f95f41954a577",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -52,7 +52,7 @@
     },
     "skills/config-manager/scripts/profile_env.py": {
       "mode": 420,
-      "sha256": "4c68005ec55727537c0de58f86f4b1093f686bee21211aa35a2d491697607e4c"
+      "sha256": "dcfc60914a8debf2d818eba8dc49db4bc90b95af0e8de65a2f5425663062afb8"
     },
     "skills/config-manager/templates/.env.example": {
       "mode": 420,
@@ -372,5 +372,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.60"
+  "version": "0.1.61"
 }

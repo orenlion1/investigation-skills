@@ -569,7 +569,8 @@ def parse_store(text, prefix=PREFIX):
 def load_store(path):
     if not os.path.lexists(path):
         return [], {}, False
-    return (*parse_store(read_text(path, STORE_DESCRIPTION, MAX_ENV_BYTES)), True)
+    lines, managed = parse_store(read_text(path, STORE_DESCRIPTION, MAX_ENV_BYTES))
+    return lines, managed, True
 
 
 def profiles(managed):
