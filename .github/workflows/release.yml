@@ -32,7 +32,7 @@ jobs:
           fi
           graphviz_root="$RUNNER_TEMP/graphviz-16.1.1"
           package="$RUNNER_TEMP/graphviz-16.1.1.deb"
-          curl --fail --location --retry 2 --connect-timeout 20 --max-time 90 \
+          curl --fail --location --proto '=https' --proto-redir '=https' --retry 2 --connect-timeout 20 --max-time 90 \
             https://gitlab.com/api/v4/projects/4207231/packages/generic/graphviz-releases/16.1.1/ubuntu_24.04_graphviz-16.1.1-cmake.deb \
             --output "$package"
           printf '%s  %s\n' a662640725bc5375e6baafefcfb4444d62d174dc31eb0c35746f6cf1b9dd21fc "$package" | sha256sum --check -
