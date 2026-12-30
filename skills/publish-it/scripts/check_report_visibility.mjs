@@ -41,24 +41,55 @@ export async function checkReportVisibility(plan) {
     }
   };
   if (document.fonts) await document.fonts.ready;
-  const results = [];
-  for (const {tab, toggle, content} of plan) {
-    if (!content?.length || !toggle) throw new Error('Expected a subsection and source content');
-    if (tab) {
+  // Use report coordinates even when fragment navigation has already scrolled.
+  const reach = (node, selector) => {
+    const screens = (node.getBoundingClientRect().top + window.scrollY) / window.innerHeight;
+    if (!Number.isFinite(screens) || screens > 2) {
+      throw new Error('Section exceeds two viewports or cannot be measured: ' + selector);
+    }
+    return screens;
+  };
+  const select = async (entry, arrival = false) => {
+    const path = Array.isArray(entry.tab) ? entry.tab : [entry.tab].filter(Boolean);
+    for (const tab of path) {
       const control = single(tab);
       if (!visible(control)) throw new Error('Hidden tab: ' + tab);
-      control.click();
-      await settle();
+      if (!arrival) {
+        // Measure sticky navigation at its starting position, before following a link.
+        window.scrollTo({top: 0, behavior: 'instant'});
+        reach(control, tab);
+        control.click();
+        await settle();
+      }
       // Script-free HTML exports select their panel through a fragment link.
       const active = control.matches('a[href^="#"]')
         ? control.hash && control.hash === location.hash
         : control.getAttribute('aria-selected') === 'true';
       if (!active) throw new Error('Inactive tab: ' + tab);
     }
-    const button = single(toggle);
-    if (!visible(button)) throw new Error('Hidden control: ' + toggle);
-    const expanded = () => button.matches('summary')
-      ? button.parentElement.open : button.getAttribute('aria-expanded') === 'true';
+    const button = single(entry.toggle);
+    if (!visible(button)) throw new Error('Hidden control: ' + entry.toggle);
+    const heading = button.closest('summary,h1,h2,h3,h4,h5,h6,[role="heading"]') || button;
+    const screens = reach(heading, entry.toggle);
+    if (entry.permalink) {
+      const link = heading.querySelector('a.section-link,a.heading-permalink,a.section-permalink');
+      if (link?.href !== entry.permalink) throw new Error('Wrong saved permalink: ' + entry.toggle);
+    }
+    return {button, screens};
+  };
+  const expanded = button => button.matches('summary')
+    ? button.parentElement.open : button.getAttribute('aria-expanded') === 'true';
+  const arrivals = plan.filter(entry => entry.arrival);
+  if (arrivals.length > 1) throw new Error('Use a fresh viewer for each arrival');
+  for (const entry of arrivals) {
+    const {button} = await select(entry, true);
+    if (!expanded(button)) throw new Error('Linked section is closed: ' + entry.toggle);
+  }
+  const results = [];
+  for (const entry of plan) {
+    const {toggle, content} = entry;
+    if (!content?.length || !toggle) throw new Error('Expected a subsection and source content');
+    const {button, screens} = await select(entry);
     const inspect = () => content.map(({selector, count, text, href}) => {
       if (!Number.isInteger(count) || count < 1) throw new Error('Expected a positive source count');
       const nodes = [...document.querySelectorAll(selector)].filter(visible);
@@ -73,23 +104,27 @@ export async function checkReportVisibility(plan) {
       return nodes.length;
     });
     checkSpacing(button, toggle);
-    if (!expanded()) { button.click(); await settle(); }
-    if (!expanded()) throw new Error('Did not expand: ' + toggle);
+    if (!expanded(button)) { button.click(); await settle(); }
+    if (!expanded(button)) throw new Error('Did not expand: ' + toggle);
     checkSpacing(button, toggle);
     const counts = inspect();
     button.click();
     await settle();
     checkSpacing(button, toggle);
-    if (expanded() || content.some(({selector}) => [...document.querySelectorAll(selector)].some(visible))) {
+    if (expanded(button) || content.some(({selector}) => [...document.querySelectorAll(selector)].some(visible))) {
       throw new Error('Did not collapse: ' + toggle);
     }
     button.click();
     await settle();
-    if (!expanded()) throw new Error('Did not reopen: ' + toggle);
+    if (!expanded(button)) throw new Error('Did not reopen: ' + toggle);
     checkSpacing(button, toggle);
     inspect();
     inventory();
-    results.push({toggle, counts});
+    results.push({toggle, counts, screens});
+  }
+  // A long sibling may have opened after an earlier entry was measured.
+  for (const [index, entry] of plan.entries()) {
+    results[index].expandedScreens = (await select(entry)).screens;
   }
   return results;
 }
