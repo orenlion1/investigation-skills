@@ -6,8 +6,8 @@ same saved artifacts and evidence cutoff as the other Publish It destinations.
 
 ## Resolve the stack, page and audience
 
-- Accept an explicit HTTPS Grafana Pages URL on the destination stack, or the same URL in a saved
-  `Publish:` entry. The catalog has path `/a/grafana-assistant-app/pages`. A catalog URL with a
+- Use the HTTPS URL on the destination stack from the request, saved TASK or confirmed
+  Config Manager [destination list](destinations.md). The catalog has path `/a/grafana-assistant-app/pages`. A catalog URL with a
   `folder` query parameter names that exact folder UID. A published page URL has a page ID or slug
   after `/pages/` and selects an update. Match IDs and slugs to hosted records. Resolve malformed,
   ambiguous or unsupported URLs before writing, including Assistant workspaces and draft URLs.

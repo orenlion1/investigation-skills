@@ -1,8 +1,8 @@
 # Split profile and workflow settings
 
 Config Manager can read a legacy mixed `.env` or a profile store with explicit links to
-named groups in `.settings`. The TASK template still defines the accepted fields. Its
-resource and authorization semantics are independent of file placement.
+named groups in `.settings`. The `default` group needs no links. The TASK template still
+defines the accepted fields. File placement never grants authority.
 
 | Store | Fields |
 | --- | --- |
@@ -16,13 +16,52 @@ cover the default path before its first write. When using a separate `--env` pat
 coverage for that path. Real credentials still belong to their integration's credential store.
 
 `.settings` works without `.env`. `settings-list`, `settings-init`, `settings-update` and
-`settings-show` without `--profile` never read the profile store. A consumer that needs one
-workspace value, such as Doc Storage, reads it from `settings-show`.
+`settings-show` without `--profile` never read the profile store. Use `destinations` for ordered
+publication targets and `endpoints` for historical search.
+Without a profile both read only workspace settings and any supplied TASK. Doc Storage reads
+`DOCUMENT_STORAGE` independently through `settings-show`.
 
 A known setting that the host's template does not offer has no effect there. Commands ignore it,
 name it in `unsupported_settings` and keep its line when they write the file, so one file can be
 shared by repositories with different templates. `settings-remove` deletes the whole group. An
 unknown setting name is still an error.
+
+## Automatic TASK loading
+
+For both TASK creation and editing, the host resolves the actual draft or saved path and
+protects unsaved changes. Before the editor opens, use the following procedure if the repository
+has `.settings` or the user selected profiles. Skip it otherwise. Do not create stores.
+Read `schema` first. It derives fields from the selected host template independently of either
+store. Run the helper with the same repository root and template throughout.
+
+1. Run `prepare-task --task PATH --dry-run`. Include repeated `--profile NAME` only for
+   selected profiles and `--field FIELD=value` for explicit instructions. Keep these options
+   throughout. No profile means no read of `.env`. No approval is needed to load valid settings.
+   With profiles, retain the populated Resources guard and use `--replace` only for an
+   authorized reload. Without profiles, fill gaps in place, including on a draft with no actual
+   resources. Keep explicit TASK values above workspace settings, then routes, profile values
+   and defaults. Settings alone never satisfy a requirement for an actual resource.
+2. Review `warnings` by line. Explain each reason and propose a valid correction in one
+   request for approval. Do not expose rejected values. For example, propose `disabled` for
+   a toggle written as off. Ask which value to keep when ambiguous. Identical assignments
+   count once per group. Conflicting valid assignments for one key are skipped until resolved.
+   A bad line never discards other valid settings. For a field absent from this host template,
+   explain that it may be shared with other hosts and offer to leave it alone.
+3. For proposed changes, preview again with one `--repair 'LINE=SETTINGS__GROUP__FIELD=value'`
+   per replacement or `--repair 'LINE='` to comment out that line. Only flagged lines qualify.
+   Example: `prepare-task --task TASK.md --repair '4=SETTINGS__DEFAULT__FAN_OUT=disabled' --dry-run`.
+   Show the proposed edits and ask for explicit approval before writing. The preview's
+   `approval` digest binds the store path, original bytes and exact changes. It cannot grant
+   consent. For partial approval, preview only the approved subset. If the file changed,
+   review the new preview with the user first.
+4. Apply once without `--dry-run`. For approved edits repeat the reviewed repairs and pass
+   `--approve DIGEST`. The helper writes only those edits, reads the file back, reruns the
+   loader from disk and merges against the original TASK before writing it once. For a refusal
+   or no approval omit all repair and approval options. Continue with valid settings even
+   when none survive. Do not ask again for declined changes. Verify the TASK read-back.
+5. Open the editor. Preserve the normal close and check barrier. Never reapply defaults
+   after editing. A malformed TASK, an invalid explicit override or an unsafe store still
+   blocks writing. Ordinary configuration commands retain strict validation.
 
 ## Example commands
 
@@ -47,11 +86,26 @@ values, examples, comments and unknown lines intact. They never refresh a previo
 default in place. Use `settings-show` to check current defaults. A null destination
 means none is configured. The historical window applies only with endpoints.
 
-The synthetic Document Storage URL is illustrative. Replace it with an approved store
-before uncommenting it. Publication and historical search destinations are omitted
-from the starter file. Creating examples never authorizes a transfer, query or publication.
+Replace the synthetic storage, publication and historical search examples with approved
+values before uncommenting them. Creating examples never authorizes a transfer, query or publication.
 
 ## Apply settings across the workspace
+
+Set shared page and historical search destinations once in `.settings`. Preview with
+`settings-set --group default --field FIELD=value --dry-run`, then apply the approved
+values and verify with `destinations` and `endpoints`. See the
+[worked example](profile-composition-example.md) for the full command sequence.
+
+| Workspace key | Value |
+| --- | --- |
+| `SETTINGS__DEFAULT__PUBLISH` | One page destination or an ordered JSON array of unique destinations |
+| `SETTINGS__DEFAULT__RHYMING_ENDPOINTS` | A validated JSON array of historical search endpoints |
+| `SETTINGS__DEFAULT__RHYMING_HISTORICAL_WINDOW_DAYS` | Positive integer days, normally `7`, applied only with endpoints |
+
+Do not copy shared values into each `.env` profile or add inheritance for the shared window.
+Keep distinct fallbacks and routes unless removal is requested. When retiring a redundant
+inheritance field, preserve the other selections and clear the link only if none remain.
+Changing a workspace value affects every profile. For a one-task change use `load --field`.
 
 Use the reserved `default` group for fields that should apply to every profile without
 profile links. For example, `settings-set --group default --field FAN_OUT=disabled`

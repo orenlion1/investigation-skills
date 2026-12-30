@@ -37,5 +37,9 @@
 # SETTINGS__DEFAULT__HYDRATE_AND_STORE_ON_PUBLISH='enabled'
 # Archive destination. Replace this synthetic URL before enabling.
 # SETTINGS__DEFAULT__DOCUMENT_STORAGE='https://github.com/example-org/investigation-docs'
+# Page destinations in order. Replace these synthetic URLs before enabling.
+# SETTINGS__DEFAULT__PUBLISH='["https://example.atlassian.net/wiki/spaces/OPS/pages/123","https://example.grafana.net/a/grafana-assistant-app/pages?folder=demo"]'
+# Historical search endpoints. Replace these synthetic targets before enabling.
+# SETTINGS__DEFAULT__RHYMING_ENDPOINTS='[{"id":"prior","kind":"confluence","target":"https://example.atlassian.net/wiki/spaces/OPS/pages/456"}]'
 # Days to search when historical endpoints are configured.
 # SETTINGS__DEFAULT__RHYMING_HISTORICAL_WINDOW_DAYS='7'

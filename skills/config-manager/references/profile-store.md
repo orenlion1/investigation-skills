@@ -1,7 +1,7 @@
 # Resource profile store and schema contract
 
 The profile store is `.env` at the repository root: local, untracked, owner-only.
-Use [split settings](split-settings.md) for optional named groups in `.settings`.
+Use [split settings](split-settings.md) for workspace defaults and named groups in `.settings`.
 This contract covers how it is parsed and written, how the schema is derived from the task
 template, and what each command accepts. Rules stated once apply to every field of that kind.
 A tested end-to-end run is in [profile-composition-example.md](profile-composition-example.md).
@@ -95,7 +95,8 @@ sanitized line to standard error and exit `2`.
 | `list` | no | Profile names and the store's existence, ignore and tracking status. |
 | `show --profile NAME` | no | Stored fields, unknown keys, missing fields and `effective_*` setting values. |
 | `render --profile NAME` | no | The rendered `## Resources` section. |
-| `endpoints --profile NAME` | no | Validated historical-search endpoints only. |
+| `destinations [--profile NAME] [--task PATH]` | no | Ordered `destinations` from `PUBLISH` and their `source`, or an empty list and `unset`. |
+| `endpoints [--profile NAME] [--task PATH]` | no | Validated historical-search endpoints and effective window in days. |
 | `lint` | no | Hand-edited or legacy settings in the store, and in a task with `--task PATH`. |
 | `lint --fix` | `.env`, task | Rewrite fixable findings canonically; the rest are left. |
 | `ignore` | `.gitignore` | Ensure Git ignores the store, then verify it. |
@@ -105,6 +106,7 @@ sanitized line to standard error and exit `2`.
 | `compose --profile A --profile B --into NAME` | `.env` | Persist a combined snapshot; `--replace` replaces an existing target. |
 | `remove --profile NAME` | `.env` | Delete one profile's keys and marker. |
 | `remove-env` | `.env` | Delete the store; `--force` when it holds unmanaged keys. |
+| `prepare-task --task PATH [--profile NAME]` | task, approved repairs only in `.settings` | [Automatic TASK loading](split-settings.md#automatic-task-loading) before opening the editor. |
 | `load --profile NAME --task PATH` | task | Load effective Resources; `--replace` permits rewriting a populated section. |
 
 Write guards:
@@ -149,7 +151,7 @@ python3 -B skills/config-manager/scripts/profile_env.py --repository-root . set 
 ## Precedence
 
 Highest first: the user's current instructions; explicit `--field` overrides; values already
-saved in the task; profile fields; defaults. A template placeholder counts as absent.
+saved in the task; workspace settings; routes; profile fields; built-in defaults. A template placeholder counts as absent.
 
 - `load` keeps every explicit task field, even with `--replace`, and preserves bullets whose
   label is not in the template. `--replace` only permits rewriting a section that already
@@ -188,9 +190,15 @@ exposes the limits.
 
 ## Live selection
 
-Repeat `--profile` in one `show`, `render`, `endpoints` or `load` command to read the
+For `destinations` and `endpoints`, omit `--profile` to read the default group without opening
+`.env`. Add `--task PATH` to apply the saved TASK's explicit Resources above that group.
+A task list replaces the entire configured list. A missing requested profile or invalid input
+stops resolution. Neither command publishes, queries, writes or grants permission.
+
+Repeat `--profile` in one `show`, `render`, `destinations`, `endpoints` or `load` command to read the
 current sources together. Each name must exist and appear once. JSON results identify
-a single selection with `profile` and multiple selections with `profiles`. Neither store
+a single selection with `profile` and multiple selections with `profiles`, except that
+`destinations` reports only the list and its source. Neither store
 changes. To save a named snapshot instead, use [compose](#profile-composition).
 
 List fields use the ordered union below. Other fields must agree unless resolved explicitly.
@@ -461,10 +469,12 @@ endpoints when loading profiles into a task, build the complete list before pass
 `endpoints --profile NAME` and read the task's saved list when present. Preserve the task's
 existing order, then append missing entries in the requested profile order and finally the
 user's additions. For an addition to a profile, start with that profile's effective list.
+When the default group owns the endpoints, update it only for a workspace-wide request.
+Read `endpoints` first and write the complete array with `settings-set --group default`.
 
 Keep one copy of each identical endpoint. If two different definitions use the same ID,
 surface the conflict before writing. Validate the resulting array with the helper's dry run,
-then read back the saved list. Pass the combined list to the target task or profile only.
+then read back the saved list. Change only the requested task, profile or settings group.
 A user instruction to replace, remove, or restrict endpoints changes the list as specified.
 
 ## Rhyming historical window
@@ -473,8 +483,10 @@ A user instruction to replace, remove, or restrict endpoints changes the list as
 zeroes or whitespace. `schema` reports type `positive-integer-days`, default `7` and
 `render_requires: RHYMING_ENDPOINTS`.
 
-- **Persistence.** `set` writes the missing default when it creates a non-empty profile, even
-  before endpoints exist, and when it updates a profile that has endpoints. An explicit value
+- **Persistence.** Keep the shared window in `SETTINGS__DEFAULT__RHYMING_HISTORICAL_WINDOW_DAYS`.
+  With a split store, `set` does not inject seven days into `.env`. Existing profile windows
+  remain fallbacks. In a legacy mixed store only, `set` writes the missing default when it
+  creates a non-empty profile, even before endpoints exist, and when it updates a profile that has endpoints. An explicit value
   wins and is preserved. `--replace` applies the same rule to the new field set. An empty
   assignment clears the key for that command, after which reads use seven days and a later
   endpoint-profile update may persist the default again. Setting `7` persists it. An empty
@@ -506,9 +518,11 @@ This skill was named `profile-manager` before the rename. A repository's existin
 `profile-manager.json` with schema `profile-manager-host/v1` still works. To migrate, rename the
 file to `config-manager.json` and set the schema above; keeping both files fails.
 
-Relative template paths resolve against that receiving root; absolute selections remain
-explicit. Malformed, duplicate or unknown configuration keys fail before any store or task
-write, even with a command-line override. Adoption and updates never edit this config file.
+Relative template paths resolve against the receiving root. Templates selected by a
+configuration file or the default must stay within that root, including through parent
+directory symlinks. Use an explicit `--template` to select an external file. The template
+itself must be a regular file and cannot be a symlink. Malformed, duplicate or unknown
+configuration keys fail before any store or task write, even with a command-line override. Adoption and updates never edit this config file.
 After setup, run `python3 -B skills/config-manager/scripts/profile_env.py --repository-root . schema`
 (with `--template` before `schema` when selected explicitly) and confirm the reported template
 and fields. This read-only check creates no profile store and activates no publication workflow.

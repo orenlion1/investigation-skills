@@ -1,6 +1,6 @@
 interface:
   display_name: "Config Manager"
   short_description: "Maintain local .env profiles and .settings, and load profiles into a task"
-  default_prompt: "Use $config-manager to manage the local .env resource profiles and .settings, and load the requested profile into the task."
+  default_prompt: "Use $config-manager to manage the local .env resource profiles and .settings, and prepare the task with repository settings and any requested profiles before editing."
 policy:
   allow_implicit_invocation: true

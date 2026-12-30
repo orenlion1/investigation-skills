@@ -1,6 +1,6 @@
 ---
 name: config-manager
-description: "Manage local .env profiles and .settings. Set up stores missing after adoption. Show, init or update settings. Create, inspect, compose, lint and remove profiles, derive the profile schema from the TASK template, and load a profile into a task's Resources. Use when managing .env profiles or their ignore rules, storing repositories, Slack channels, publish destinations or settings, composing environment and application profiles, or loading task Resources. Credentials stay in their own stores."
+description: "Prepare new and existing TASKs with repository .settings and optional .env profiles. Set up stores. Show or update settings. Create, inspect, compose, lint and remove profiles, derive the profile schema from the TASK template, and load a profile into a task's Resources. Use when managing .env profiles or their ignore rules, storing repositories, Slack channels, publish destinations or settings, composing environment and application profiles, or loading task Resources."
 compatibility: "Requires Python 3.11+"
 ---
 
@@ -8,13 +8,11 @@ compatibility: "Requires Python 3.11+"
 
 ## Overview
 
-A resource profile holds named TASK Resources, including Grafana and Grafana IRM contexts.
-This skill owns the store, schema and ignore rules. The
-[store and schema contract](references/profile-store.md) holds the file format, value rules,
-limits and per-command behavior; read the linked section before a dependent operation. A tested
-end-to-end run is in [profile-composition-example.md](references/profile-composition-example.md).
+Config Manager owns TASK resource profiles, schema and ignore rules. Read the relevant
+[store contract](references/profile-store.md) before use. See the tested
+[composition example](references/profile-composition-example.md).
 
-- **Stores.** Keep `.env` and optional `.settings` local, untracked and owner-only. Read stores
+- **Stores.** Keep `.env` and `.settings` local, untracked and owner-only. Read stores
   through the helper. See the [store format](references/profile-store.md#store-format) and
   [split settings](references/split-settings.md) for groups and example commands.
 - **Schema.** Derived, never hardcoded: each labeled bullet in the `## Resources` section of
@@ -36,7 +34,7 @@ end-to-end run is in [profile-composition-example.md](references/profile-composi
 
 - Adding, updating, inspecting, composing or removing a named `.env` profile.
 - `show settings`, `init settings`, `update settings`, or `.env` examples. Follow [examples](references/split-settings.md#example-commands).
-- Filling a task's Resources section from a saved profile.
+- Preparing a new or existing TASK before editing, with or without a profile.
 - Checking which profile fields exist after the TASK template's Resources change.
 - `lint profiles` or `lint task <path>`: updating hand-edited or legacy settings.
 
@@ -63,8 +61,10 @@ set --profile example --field REPO=example-service --field GRAFANA_CONTEXT=examp
 list
 show --profile example
 render --profile example
-endpoints --profile example
+destinations [--profile example] [--task PATH]
+endpoints [--profile example] [--task PATH]
 compose --profile prod-us --profile app-alpha --into prod-us-app-alpha [--field F=v] [--replace] [--dry-run]
+prepare-task --task PATH [--profile example] [--field F=v] [--replace] [--dry-run]
 load --profile example [--profile app-alpha] --task docs/tasks/TASK.md [--field F=v] [--replace] [--dry-run]
 lint [--profile example] [--task docs/tasks/TASK.md] [--fix] [--dry-run]
 remove --profile example
@@ -148,19 +148,19 @@ Arrays render and load as one bullet per entry; never drop all but the first. Ea
 most 512 characters and the field at most 8192 bytes. A stored scalar stays valid and reads
 never migrate it. Entry rules are in [list fields](references/profile-store.md#list-fields).
 
-- `set` replaces the field; it never appends. To add an entry to a list that already has one,
-  read the stored value with `show` and set the complete array, keeping every existing entry
-  unless the user asked to remove it.
-- `PUBLISH` names readable Confluence or Grafana Page destinations. A legacy repository value
-  can still be read and edited as saved configuration, but it is not a page destination.
-  Use `DOCUMENT_STORAGE` for file archives. Saving a destination grants no authority.
+- `set` replaces the field; it never appends. Read the current list and keep all entries
+  unless the user requests removal. Write the complete array to its owning store.
+- Keep shared `PUBLISH`, `RHYMING_ENDPOINTS` and `RHYMING_HISTORICAL_WINDOW_DAYS` in
+  [the default settings group](references/split-settings.md#apply-settings-across-the-workspace).
+  Use `settings-set --group default` and read back with `destinations` and `endpoints`.
+  Keep distinct profile fallbacks. A repository is never a page. Use `DOCUMENT_STORAGE` for archives.
 - Profile operations never query Slack. The parent resolves actual workspace/channel
   identities and cardinality after user overrides, then applies its explicitly selected channel workflow. Profile storage installs no fan-out workflow.
 
 ## Compose environmental and application profiles
 
 For `load profile: prod-us, app-alpha`, pass `--profile prod-us --profile app-alpha` in
-one `load`. Repeat both flags on `show`, `render` and `endpoints`. See
+one `load`. Repeat both flags on `show`, `render`, `destinations` and `endpoints`. See
 [live selection and routing](references/profile-store.md#live-selection).
 
 For a [saved snapshot](references/profile-store.md#profile-composition), preview `compose`
@@ -179,8 +179,8 @@ names `prod-us` and `app-alpha`.
 Explicit user configuration wins over injected profiles, for every field (Slack, repositories,
 AWS, Grafana, publication and dependent fields, not only PDF). Order, highest first: current
 user instructions; `--field FIELD=value` overrides; explicit values already in the TASK;
-selected profile fields; defaults. Resolve current user instructions before investigation
-shared inputs, and never reload a profile over a user-selected resource. Existing TASK values
+workspace `.settings` defaults; pair routes; selected profiles; built-in defaults.
+Resolve current user instructions before investigation shared inputs, and never reload a profile over a user-selected resource. Existing TASK values
 count as user configuration on later loads. Details are in
 [precedence](references/profile-store.md#precedence).
 
@@ -201,14 +201,19 @@ count as user configuration on later loads. Details are in
   change it: a newer `load --field` overrides a TASK value, and a TASK value overrides the
   profile.
 
+## Prepare a TASK before editing
+
+For TASK creation or editing with `.settings` or selected profiles, follow
+[automatic loading](references/split-settings.md#automatic-task-loading) before opening the editor.
+Run `prepare-task` without prompting. Ask before repairing invalid settings, then reload once.
+
 ## Load resolved resources
 
 `load` writes the effective Resources (user fields layered above the profile) and reads them
 back; preview with `--dry-run`. Its guards are in the
 [command reference](references/profile-store.md#commands).
 
-- Load into the draft the repository created for `open task`, before the editor opens, so the
-  person edits resolved values rather than placeholders. The editor and check barrier stays
+- For `open task`, use the preparation flow above. The editor and check barrier stays
   with Open/Edit/Close/Execute (when supplied by the host); loading a profile is
   not a close signal and does not start execution.
 - A saved finalized task is an existing artifact: change its resources through that editor
@@ -278,13 +283,9 @@ credential or authorization. Old profiles need no change.
 
 ## Rhyming historical window
 
-The template-derived `RHYMING_HISTORICAL_WINDOW_DAYS` field takes positive integer days,
-default `7`, persisted in a new profile when omitted; override it with
-`--field RHYMING_HISTORICAL_WINDOW_DAYS=30`; `--dry-run` shows the persisted default without
-writing. Render and load inject it into task Resources only when validated `RHYMING_ENDPOINTS`
-exist; a window without endpoints is configuration, never an actual resource, and never
-injected. Persistence, reset, validation and the `endpoints` output are in
-[the window contract](references/profile-store.md#rhyming-historical-window).
+Use positive integer days (default `7`). In split stores, keep the window in `.settings`.
+Render or load it only with validated endpoints. Use `endpoints --task PATH` to check saved
+overrides. See [the window contract](references/profile-store.md#rhyming-historical-window).
 
 ## Common Rationalizations
 
