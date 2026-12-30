@@ -11,7 +11,7 @@ candidate="$scratch/candidate.git"
 git clone --quiet --mirror --shared -- "$repo" "$candidate"
 head=$(git -C "$repo" rev-parse HEAD)
 git -C "$candidate" update-ref --no-deref HEAD "$head"
-while read -r local_ref source destination previous; do
+while read -r _ source destination _; do
   if [[ "$source" =~ ^0+$ ]]; then continue; fi
   git check-ref-format "$destination" >/dev/null 2>&1
   git -C "$candidate" update-ref "refs/outgoing/$destination" "$source" 2>/dev/null
