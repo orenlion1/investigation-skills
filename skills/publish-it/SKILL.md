@@ -20,15 +20,12 @@ Use for authorized Confluence or Grafana Page creation or updates from saved con
 
 - Accept explicit local TASK or report paths. Resolve an omitted companion from a verified link
   or matching artifact identity. Honor any active editor barrier.
-- Use explicit Confluence parent or existing page and Grafana Pages destinations in the request.
-  Otherwise read the saved TASK's `Publish:` lines, list the selected page destinations and their
-  audiences, and confirm the saved list before writing unless already confirmed in the conversation.
-- A Confluence parent selects a new child. An explicit existing page selects an update. A Grafana
-  folder or catalog selects a new Page. A verified Page ID or URL selects an update.
-- A repository, directory, or `Document storage:` setting is a file store. If legacy `Publish:`
-  entries name stores, report them and process the authorized page destinations independently.
-  If no page destination remains, ask for one or route a separate explicit archive request to
-  Doc Storage. Resolve ambiguity before dependent writes. There is no default destination.
+- Follow [destination selection](references/destinations.md). Use the current request, then
+  saved TASK `Publish:` entries, then Config Manager's `destinations` command for `PUBLISH`
+  in `.settings` or a selected profile. Confirm the saved or configured list and audiences
+  before writing unless already confirmed. Never infer page targets from history settings.
+- Treat repositories and directories as file stores. Report legacy entries separately and
+  continue with authorized pages. If none remain, ask for a page destination.
 - Follow the destination workflow for [Confluence](references/confluence-publication.md) or
   [Grafana Pages](references/grafana-pages-publication.md). Use approved provider access and
   verify the intended audience and placement. If an explicitly requested destination is unsupported,

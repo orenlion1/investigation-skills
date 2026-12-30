@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "81f877ec96fb089f9f6b05ce258c67fc58bacd60",
+  "commit": "b99d9dc64fe6d2f65fad7ead7a9c28a424468292",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -32,27 +32,27 @@
     },
     "skills/config-manager/SKILL.md": {
       "mode": 420,
-      "sha256": "97e97a590d59fa89344d20f72791bc31d43e5793c27763d918f0f4835495884d"
+      "sha256": "d69f5524c075e297d0a9d99aaad2e970d7a57096e08f3c25638fe1061b625a3b"
     },
     "skills/config-manager/agents/openai.yaml": {
       "mode": 420,
-      "sha256": "1474b1ce4bb8511da22030ad2f6271a92e2aaf13d779885968728d8caf3006a7"
+      "sha256": "4e4f9917a8b0d1763f9f51a6b4b47a4d169ce56e9d434ef085f84c06a78e6d43"
     },
     "skills/config-manager/references/profile-composition-example.md": {
       "mode": 420,
-      "sha256": "a27b833e99e57c2d81b2cd1d839ac935533f4fbaf51c120513b7b1329515943c"
+      "sha256": "ea87e916b18e4ce4bf1ee8563dbcfdc70d9723a367d2a256ce0b39b16ec3d342"
     },
     "skills/config-manager/references/profile-store.md": {
       "mode": 420,
-      "sha256": "9c255ec5f880c04de75c69710acf419139f40ab888346ff565e144b1a830e4ad"
+      "sha256": "f55cee897bd267f2914e3d5bb9f6b29e1bd821cbb6a1bbe96fc84c5ca2b80bf3"
     },
     "skills/config-manager/references/split-settings.md": {
       "mode": 420,
-      "sha256": "088d1fef2298d09bc8ea858ec138b820136d245e4478d43ff3eae851afafb59a"
+      "sha256": "f0cec5b85af648b8e4a42d7fb466780eb0861fb3312f528735164256ad56d3bb"
     },
     "skills/config-manager/scripts/profile_env.py": {
       "mode": 420,
-      "sha256": "11d8113aa11d901481057cb11c8dab00e5ec66cdef7098cdc4ebc30f18fdb9d2"
+      "sha256": "463b1140030c5dc5ffc54ce84c6883cdb21479e71657bcf0cb432845b25eb5ff"
     },
     "skills/config-manager/templates/.env.example": {
       "mode": 420,
@@ -60,7 +60,7 @@
     },
     "skills/config-manager/templates/.settings.example": {
       "mode": 420,
-      "sha256": "ec058245a6ba2fc0c88f13c337fc85474500d76dfa787d228652be5ce785bf2b"
+      "sha256": "56a11bcba3d797036debbc23a73ce860ac0ecaf08f4d3b2a4dd48ee43ef595d1"
     },
     "skills/doc-storage/LICENSE": {
       "mode": 420,
@@ -72,7 +72,7 @@
     },
     "skills/doc-storage/references/storage.md": {
       "mode": 420,
-      "sha256": "505e660d02aa8f676c38e635333b94c8990f7a402b4dfc2f2c03ef689926f2e7"
+      "sha256": "4cb175c4ac3c227b3305596d5d6a0d20d2c44d59763c1d4d2954fc4f07c0603b"
     },
     "skills/doc-storage/scripts/doc_storage.py": {
       "mode": 420,
@@ -116,11 +116,11 @@
     },
     "skills/nexus-registry-auth/SKILL.md": {
       "mode": 420,
-      "sha256": "9cc2ba75e5f0b457a83f7ea6a3e8f73bada4d219cb8c37c62424cbbe6536a94a"
+      "sha256": "f2441966ef5328262047c3fddc77270ebb3647dd504c0a3864b0384f02ee86a3"
     },
     "skills/nexus-registry-auth/scripts/nexus_auth.py": {
       "mode": 420,
-      "sha256": "d97d8abb86fcb6a10b068de073488e2daccfe30e220a830a8521fa1e0a5e0ceb"
+      "sha256": "6ed1b5481de19bca309cd6133399f06abc049da2d55108b92af307a705b2b0b8"
     },
     "skills/open-edit-close-execute/LICENSE": {
       "mode": 420,
@@ -128,7 +128,7 @@
     },
     "skills/open-edit-close-execute/SKILL.md": {
       "mode": 420,
-      "sha256": "039fc58fd49acd8c7fe3bdee6425c8c606271db1464c0aa23d3e0e47f83684d9"
+      "sha256": "0dcd653cefce6fe846b14e65efe63a2b03693fda2e02218e749e6295adc2583d"
     },
     "skills/open-edit-close-execute/agents/openai.yaml": {
       "mode": 420,
@@ -148,7 +148,7 @@
     },
     "skills/publish-it/SKILL.md": {
       "mode": 420,
-      "sha256": "ca140ef279c186a35b8b78b21bc6782a6afd67d74c4b252ba5b40e7115240f01"
+      "sha256": "45b7814e68722d4a193ec08cbe9bfbddbebacff3c5d8987a23a7538a070d7cf2"
     },
     "skills/publish-it/assets/timeline.css": {
       "mode": 420,
@@ -160,11 +160,15 @@
     },
     "skills/publish-it/references/confluence-publication.md": {
       "mode": 420,
-      "sha256": "2da1dadd3e08c8eaeed14fb5b2450cecff45666744bb97e97125b9671924c13a"
+      "sha256": "48985344024f4064a5151f50c76d39cdbc3f2a02e92a0098ff33bfa1fc5fb6b0"
+    },
+    "skills/publish-it/references/destinations.md": {
+      "mode": 420,
+      "sha256": "91eb08f8f917b1ecbfc81a6563bf68ea6b945caf4d6b8f8568fe5dd1af436805"
     },
     "skills/publish-it/references/grafana-pages-publication.md": {
       "mode": 420,
-      "sha256": "86014f6e0df5274630d77c9a1eb0b35f02fe13823f6b29674f6a5d985e877e72"
+      "sha256": "ea18cea20a4da406303570a55b9b77e98b29de74e900db54d5c0602483f874bc"
     },
     "skills/publish-it/references/graph-coverage.md": {
       "mode": 420,
@@ -180,7 +184,7 @@
     },
     "skills/publish-it/references/repository-publication.md": {
       "mode": 420,
-      "sha256": "0739d0c645347640201bc9c408ad17f80fbcf6977056fb0cafefa61a2d0008c8"
+      "sha256": "f571ed928ce303a8b363e25d71dfed90f8e64ef46439520d3786f8a4f9b5c8d9"
     },
     "skills/publish-it/references/timelines.md": {
       "mode": 420,
@@ -368,5 +372,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.52"
+  "version": "0.1.58"
 }

@@ -8,8 +8,8 @@ writes against the stable page identity before retrying.
 
 ## Prepare the page
 
-Read the saved TASK and report inputs. Confirm the destination when selected from the
-saved TASK. For HTML-only reports use [HTML-only Confluence publication](confluence-html-only.md).
+Read the saved inputs. Follow [destination selection](destinations.md) for TASK and
+Config Manager targets, including confirmation of the audience and placement. For HTML-only reports use [HTML-only Confluence publication](confluence-html-only.md).
 The page contains readable findings, proposed actions, timeline and supporting references.
 File snapshots belong in Doc Storage. Page writes don't upload TASK, REPORT, LOG, HTML, PDF,
 images, source files, or evidence as attachments.

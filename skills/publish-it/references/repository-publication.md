@@ -7,9 +7,10 @@ does not authorize these operations.
 
 ## Resolve the destination
 
-Use the saved task's Doc Storage destination or a caller-provided existing archive receipt. The
-`Document storage:` entry identifies a store. Look up the exact stored snapshot, path, revision
-or manifest, and relevant file list. A GitHub or Bitbucket `Publish:` value that refers to a
+Use an existing archive receipt or the saved TASK's `Document storage:` destination.
+If neither is present, resolve `DOCUMENT_STORAGE` through Doc Storage using the selected
+profiles or workspace settings. Verify the exact stored snapshot, path, revision or manifest
+and file list. A configured destination alone does not prove storage. A GitHub or Bitbucket `Publish:` value that refers to a
 repository cannot act as a page destination.
 
 ## Validate the package

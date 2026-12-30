@@ -7,21 +7,14 @@ description: "Open a TASK, PROMPT, INTENT, or other input file for editing, wait
 
 ## Overview
 
-Use the [canonical editor and execution contract](references/open-edit-close-execute.md) to open
-an existing input, wait for editing to finish, and automatically process the saved requirements.
-Ordinary `agent-skills` discovery and host skill invocation remain supported; explicit invocation
-and all six TASK aliases enter this same contract. Keep automatic discovery enabled.
+Follow the [editor contract](references/open-edit-close-execute.md) for every input.
+Keep automatic discovery enabled. Explicit invocation and all six TASK aliases enter the same
+procedure. Resolve the supplied or unambiguous active path. Clarify missing or competing
+targets. Never create or rename inputs.
 
-Take the supplied input path or the unambiguous active input from the caller's context. Clarify a
-missing or competing target before opening anything. Every input label uses the same procedure.
-The aliases name an operation, not a literal slash-separated path. This skill does not create or
-rename the input.
-
-After the editor/check barrier succeeds, continue directly into the caller-authorized processing
-of the saved requirements. A caller can supply its own continuation, such as the remaining initialization procedure;
-that continuation retains its scope and gates. No Agent Tasks lifecycle, Jira, or sibling skill is
-required. Prerequisites exist only when supplied by the caller. Copy this complete runtime folder
-so both local references remain available.
+After closure and checks, continue directly into the authorized saved requirements or
+caller-supplied continuation within its scope and gates. Only the caller supplies prerequisites.
+No Agent Tasks lifecycle, Jira or sibling skill is required. Copy the complete runtime folder.
 
 ## When to Use
 
@@ -30,6 +23,12 @@ so both local references remain available.
 - A caller-supplied continuation must run automatically after the editor/check barrier.
 
 ## Caller integration
+
+For TASK creation or editing in a host using Config Manager, run its `prepare-task` procedure
+before opening the editor whenever `.settings` exists or profiles were selected. Load valid
+settings without prompting or requiring a profile. Propose fixes for malformed settings and
+ask before updating `.settings`. On approval reload once without duplicates. On refusal keep
+valid settings. Never reapply defaults after close. Other inputs need no Config Manager.
 
 The host creates templates or drafts, resolves profiles and artifact names, and supplies the
 continuation to run after closure. Keep that work with the caller. Copying this skill installs

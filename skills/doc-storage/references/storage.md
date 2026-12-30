@@ -19,8 +19,9 @@ python3 -B skills/config-manager/scripts/profile_env.py --repository-root . \
 
 With `--profile NAME`, it reads that profile with the `show` command, where the `default` group
 still takes precedence. It does not read a legacy Agent Tasks mapping, shell variables or a
-saved task's Publish entries. A profile does not have to be loaded into a task for this workflow. A host with Config Manager in a
-different location may pass its script with `--profile-helper`.
+saved task's Publish entries. Neither `PUBLISH` nor a repository in `RHYMING_ENDPOINTS`
+selects an archive, even when configured in the same workspace group. A profile need not be loaded into a task. A host with Config Manager
+in a different location may pass its script with `--profile-helper`.
 
 Choose a GitHub repository URL such as `https://github.com/OWNER/delivery-docs`, a Bitbucket
 Cloud URL such as `https://bitbucket.org/example-org/observability-config/src/master/`, or a file URI

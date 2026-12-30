@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local .env resource-profile store whose schema comes from the TASK template."""
+"""Local .env profiles and .settings groups derived from the host TASK template."""
 import argparse
 from contextlib import contextmanager
 import fcntl
@@ -13,6 +13,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+from typing import NamedTuple
 from urllib.parse import unquote, urlsplit
 
 SCHEMA = 'config-manager/v1'
@@ -109,21 +110,33 @@ def without_examples(line):
     return line[:note.start()].rstrip() if note and line.endswith(')') else line
 
 
+def check_file(info, description, limit):
+    if not stat.S_ISREG(info.st_mode):
+        raise ProfileError(description + ' must be a regular non-symlink file')
+    if info.st_size > limit:
+        raise ProfileError(description + ' exceeds ' + str(limit) + ' bytes')
+
+
 def regular_file(path, description, limit):
-    """Reject symlinks, non-regular files and oversized inputs before reading."""
-    if path.is_symlink() or not stat.S_ISREG(path.stat().st_mode):
-        raise ProfileError(description + ' must be a regular non-symlink file: ' + str(path))
-    if path.stat().st_size > limit:
-        raise ProfileError(description + ' exceeds ' + str(limit) + ' bytes: ' + str(path))
+    check_file(path.lstat(), description, limit)
     return path
 
 
-def read_text(path, description, limit):
-    regular_file(path, description, limit)
+def read_text(path, description, limit, *, newline=None):
+    """Check and read the same descriptor, without following a substituted symlink."""
     try:
-        return path.read_text(encoding='utf-8')
-    except (OSError, UnicodeError) as error:
-        raise ProfileError('cannot read ' + description + ': ' + str(path)) from error
+        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(descriptor, 'rb') as stream:
+            check_file(os.fstat(stream.fileno()), description, limit)
+            data = stream.read(limit + 1)
+        if len(data) > limit:
+            raise ProfileError(description + ' exceeds ' + str(limit) + ' bytes')
+        text = data.decode('utf-8')
+        return text if newline == '' else text.replace('\r\n', '\n').replace('\r', '\n')
+    except OSError as error:
+        raise ProfileError(description + ' must be a readable regular non-symlink file') from error
+    except UnicodeError as error:
+        raise ProfileError('cannot read ' + description) from error
 
 
 def repository_root(value):
@@ -247,7 +260,7 @@ def parse_template(text):
                                max_bytes=MAX_RESOURCE_LIST_BYTES)
     if HISTORICAL_WINDOW in fields:
         fields[HISTORICAL_WINDOW].update(
-            type='positive-integer-days', default=DEFAULT_HISTORICAL_WINDOW_DAYS,
+            type='positive-integer-days', default=DEFAULT_HISTORICAL_WINDOW_DAYS, resource=False,
             render_requires='RHYMING_ENDPOINTS')
     for key, default in SETTING_DEFAULTS.items():
         if key in fields:
@@ -603,11 +616,11 @@ def resource_rank(field, schema):
     return 2 if definition.get('resource') is False else 0
 
 
-def render_section(schema, values):
+def render_section(schema, values, *, selected=None):
     """Render the Resources section body from resolved values, omitting unset bullets."""
     values = dict(values)
     for field, default in SETTING_DEFAULTS.items():
-        if field in schema['fields']:
+        if selected is None and field in schema['fields']:
             values.setdefault(field, default)
     actual_resources = False
     if 'RHYMING_ENDPOINTS' in values and HISTORICAL_WINDOW in schema['fields']:
@@ -620,7 +633,7 @@ def render_section(schema, values):
     for bullet in sorted(schema['bullets'],
                          key=lambda item: resource_rank(item['keys'][0], schema)):
         primary = bullet['keys'][0]
-        if primary not in values:
+        if primary not in values or (selected is not None and primary not in selected):
             continue
         if primary == HISTORICAL_WINDOW and 'RHYMING_ENDPOINTS' not in values:
             continue
@@ -635,7 +648,7 @@ def render_section(schema, values):
             if key in values:
                 text += '; ' + bullet['sublabels'][key] + ' `' + values[key] + '`'
         bullets.append(text)
-    if not actual_resources:
+    if selected is None and not actual_resources:
         raise ProfileError('profile supplies no actual resource for the Resources section')
     return bullets
 
@@ -716,6 +729,8 @@ def resolve_profile(store_values, schema, name, sources=None):
                     raise ProfileError('profile ' + source + ' conflicts with its settings group on ' + field)
                 inherited_value = legacy_value
             if inherited_value is None:
+                if (environment.get(SETTINGS_LINK), field) in schema.get('skipped_settings', ()):
+                    continue
                 raise ProfileError('environment profile ' + source + ' lacks ' + field)
             if field not in known:
                 known[field] = inherited_value
@@ -928,7 +943,8 @@ def command_set(arguments, context):
         raise ProfileError('edit linked workflow settings with settings-set')
     inherited = inheritance(values[INHERIT], schema)[1] if INHERIT in values else []
     legacy = SETTINGS_LINK not in values and not workspace and arguments.route_for is None
-    if (legacy and values and HISTORICAL_WINDOW in schema['fields'] and HISTORICAL_WINDOW not in cleared
+    if (legacy and values and not context['settings_exists'] and not arguments.settings_file
+            and HISTORICAL_WINDOW in schema['fields'] and HISTORICAL_WINDOW not in cleared
             and HISTORICAL_WINDOW not in inherited and HISTORICAL_WINDOW not in workspace
             and (not existing or 'RHYMING_ENDPOINTS' in values)):
         values.setdefault(HISTORICAL_WINDOW, DEFAULT_HISTORICAL_WINDOW_DAYS)
@@ -1153,20 +1169,15 @@ def command_render(arguments, context):
     return None
 
 
-def command_endpoints(arguments, context):
-    """Read only selected, validated endpoint resources; do not authenticate or query."""
-    require_ignored(context['root'], context['env_path'])
-    known, unknown = resolve_selection(arguments.profile, context)
-    if unknown:
-        raise ProfileError('profile has unknown fields; verify the intended template')
-    value = known.get('RHYMING_ENDPOINTS')
-    return {**selection_label(arguments.profile),
-            'endpoints': validate_rhyming_endpoints(value) if value else [],
-            'historical_window_days': int(known.get(HISTORICAL_WINDOW,
-                                                   DEFAULT_HISTORICAL_WINDOW_DAYS)) if value else None}
+class TaskResources(NamedTuple):
+    path: Path
+    lines: list[str]
+    section: slice
+    trailing_newline: bool
+    values: dict[str, str]
 
 
-def command_load(arguments, context):
+def read_task_resources(arguments, context):
     task_path = Path(arguments.task)
     if not task_path.is_absolute():
         task_path = context['root'] / task_path
@@ -1175,27 +1186,220 @@ def command_load(arguments, context):
     text = read_text(task_path, 'task', MAX_TASK_BYTES)
     lines = text.splitlines()
     start, end = section_bounds(lines, 'task')
-    section = lines[start + 1:end]
-    task_values, _ = task_fields(section, context['schema'])
-    task_values.update(explicit_fields(arguments.field, context['schema']))
-    known, unknown = resolve_selection(arguments.profile, context, task_values)
-    bullets = render_section(context['schema'], known)
-    toggles = {squash(bullet['label']) for bullet in context['schema']['bullets']
-               if bullet['keys'][0] in SETTING_DEFAULTS}
+    section = slice(start + 1, end)
+    task_values, _ = task_fields(lines[section], context['schema'])
+    return TaskResources(task_path, lines, section, text.endswith('\n'), task_values)
+
+
+def destination_settings(arguments, context):
+    """Use only the selected stores and let explicit TASK fields replace settings."""
+    schema = context['schema']
+    task = read_task_resources(arguments, context).values if arguments.task is not None else {}
+    if not arguments.profile:
+        workspace = workspace_settings(schema)
+        values = {**workspace, **task}
+        sources = dict.fromkeys(workspace, 'settings:' + DEFAULT_SETTINGS_GROUP)
+    else:
+        require_ignored(context['root'], context['env_path'])
+        sources = {}
+        values, unknown = resolve_selection(arguments.profile, context, task, sources)
+        if unknown:
+            raise ProfileError('profile has unknown fields; verify the intended template')
+    sources.update(dict.fromkeys(task, 'task'))
+    return values, sources
+
+
+def command_destinations(arguments, context):
+    """Return only the configured Publish entries, preserving their order."""
+    values, sources = destination_settings(arguments, context)
+    value = values.get('PUBLISH')
+    return {'destinations': resource_values(value, 'PUBLISH') if value else [],
+            'source': sources.get('PUBLISH', 'unset')}
+
+
+def command_endpoints(arguments, context):
+    """Read only selected, validated endpoint resources; do not authenticate or query."""
+    known, _ = destination_settings(arguments, context)
+    value = known.get('RHYMING_ENDPOINTS')
+    selection = selection_label(arguments.profile) if arguments.profile else {}
+    return {**selection,
+            'endpoints': validate_rhyming_endpoints(value) if value else [],
+            'historical_window_days': int(known.get(HISTORICAL_WINDOW,
+                                                   DEFAULT_HISTORICAL_WINDOW_DAYS)) if value else None}
+
+
+def task_settings(body, schema):
+    """Read managed lines independently. Never include rejected input in diagnostics."""
+    groups, warnings, entries = {}, [], {}
+    for number, line in enumerate(body.splitlines(), 1):
+        stripped = re.sub(r'^export\s+', '', line.strip())
+        if not stripped.startswith(SETTINGS_PREFIX):
+            continue
+        key = stripped.partition('=')[0].strip()
+        issue = {'line': number, 'reason': 'invalid settings assignment',
+                 'proposal': 'Correct the key and value or comment out this line.'}
+        try:
+            group, field = settings_key(key)
+        except ProfileError:
+            warnings.append(issue)
+            continue
+        if field in SETTINGS_FIELDS:
+            issue.update(field=field, group=group)
+        groups.setdefault(group, {})
+        if field not in SETTINGS_FIELDS or field not in schema['fields']:
+            warnings.append(dict(issue, reason='unknown or unsupported setting',
+                                 proposal='Leave out of this TASK or comment out the line.'))
+            continue
+        value = None
+        try:
+            _, managed = parse_store(line, SETTINGS_PREFIX)
+            if not managed:
+                raise ProfileError('malformed assignment')
+            value = managed[0][1]
+            value = check_field(field, value)
+        except ProfileError:
+            warnings.append(dict(issue, reason='invalid assignment or value',
+                                 proposal=setting_proposal(field, value)))
+            continue
+        entries.setdefault((group, field), []).append((number, value))
+
+    for (group, field), items in entries.items():
+        unique = {value for _, value in items}
+        if len(unique) == 1:
+            groups[group][field] = items[0][1]
+            items = items[1:]
+        for number, _ in items:
+            warnings.append({'line': number, 'field': field, 'group': group,
+                             'reason': 'conflicting settings' if len(unique) > 1 else 'duplicate setting',
+                             'proposal': 'Keep one assignment and comment out the others.'})
+    return groups, sorted(warnings, key=lambda item: item['line'])
+
+
+def setting_proposal(field, value):
+    if field in CONTROL_DEFAULTS:
+        alternative = {'off': DISABLED, 'on': ENABLED}.get((value or '').strip().lower())
+        return 'Replace with ' + alternative + '.' if alternative else 'Choose enabled or disabled.'
+    return {HTML_THEME: 'Choose unique light, dark or system themes.',
+            HISTORICAL_WINDOW: 'Supply a positive whole number of days.',
+            'RHYMING_ENDPOINTS': 'Supply a valid endpoint array with unique IDs.',
+            'PUBLISH': 'Supply a destination or a unique list of destinations.'
+            }.get(field, 'Supply a valid storage destination.')
+
+
+def repaired_line(line, assignment, schema):
+    """An empty replacement disables a reviewed line without deleting its contents."""
+    if not assignment:
+        return '# ' + line
+    key, separator, value = assignment.partition('=')
+    if not separator or not key.startswith(SETTINGS_PREFIX) or not KEY.fullmatch(key):
+        raise ProfileError('expected a managed settings assignment')
+    if any(char in value for char in "'\r\n") or len(value.splitlines()) != 1:
+        raise ProfileError('expected a single-line setting')
+    replacement = key + "='" + value + "'"
+    groups, warnings = task_settings(replacement, schema)
+    if warnings or not groups:
+        raise ProfileError('invalid proposed setting')
+    ending = line[len(line.rstrip('\r\n')):]
+    return replacement + ending
+
+
+def plan_repairs(arguments, context):
+    path, _ = require_settings_store(context)
+    body = context['settings_body']
+    lines = body.splitlines(keepends=True)
+    eligible = {item['line'] for item in context['warnings']}
+    changed = set()
+    for repair in arguments.repair:
+        number, separator, assignment = repair.partition('=')
+        if not separator or not re.fullmatch('[1-9][0-9]{0,8}', number):
+            raise ProfileError('expected --repair LINE=KEY=value or LINE=')
+        index = int(number)
+        if index not in eligible or index in changed:
+            raise ProfileError('repair must identify a distinct flagged line')
+        lines[index - 1] = repaired_line(lines[index - 1], assignment, context['schema'])
+        changed.add(index)
+    proposed = ''.join(lines)
+    validate_store_size(proposed)
+    groups, warnings = task_settings(proposed, context['schema'])
+    if any(item['line'] in changed or item['line'] not in eligible for item in warnings):
+        raise ProfileError('repair leaves a duplicate or conflicting assignment')
+    review = json.dumps([str(path), body, proposed]).encode()
+    approval = hashlib.sha256(review).hexdigest()
+    if not arguments.dry_run and arguments.approve != approval:
+        raise ProfileError('approval missing or settings changed; review a fresh preview')
+    return proposed, groups, warnings, approval
+
+
+def command_prepare_task(arguments, context):
+    """Preview first, then reload approved repairs before writing the TASK once."""
+    if arguments.approve and not arguments.repair:
+        raise ProfileError('approval requires proposed repairs')
+    if not arguments.repair:
+        return prepare_resources(arguments, context)
+    body, groups, warnings, approval = plan_repairs(arguments, context)
+    preview = dict(context, schema=dict(context['schema'], settings_groups=groups), warnings=warnings)
+    result = prepare_resources(argparse.Namespace(**{**vars(arguments), 'dry_run': True}), preview)
+    if arguments.dry_run:
+        return dict(result, approval=approval)
+    path = context['settings_path']
+    if read_store_bytes(path) != context['settings_body']:
+        raise ProfileError('settings changed during the operation')
+    write_file(path, body, enforce=True)
+    fresh = build_context(arguments)
+    if fresh['settings_body'] != body:
+        raise ProfileError('settings did not read back as written')
+    return prepare_resources(arguments, fresh)
+
+
+def prepare_resources(arguments, context):
+    context['schema']['skipped_settings'] = {
+        (item['group'], item['field']) for item in context['warnings'] if 'group' in item}
+    if arguments.profile:
+        require_ignored(context['root'], context['env_path'])
+    result = command_load(arguments, context)
+    return dict(result, warnings=context['warnings'])
+
+
+def command_load(arguments, context):
+    task = read_task_resources(arguments, context)
+    task_path, section, task_values = task.path, task.lines[task.section], task.values
+    task_values = {**task_values, **explicit_fields(arguments.field, context['schema'])}
+    schema = context['schema']
+    if arguments.profile:
+        known, unknown = resolve_selection(arguments.profile, context, task_values)
+        bullets = render_section(schema, known)
+    else:
+        known, unknown = {**workspace_settings(schema), **task_values}, []
+        updates = {schema['fields'][key]['requires'] or key for key, value in known.items()
+                   if task.values.get(key) != value}
+        if 'RHYMING_ENDPOINTS' not in known:
+            updates.discard(HISTORICAL_WINDOW)
+        bullets = render_section(schema, known, selected=updates)
+        schema = {'bullets': [b for b in schema['bullets'] if b['keys'][0] in updates],
+                  'fields': schema['fields']}
+    settings = {squash(field['label']) for field in context['schema']['fields'].values()
+                if field.get('resource') is False}
     supplied = supplied_values([line for _, line in active_lines(section)
-                                if squash(line[2:].split(':', 1)[0]) not in toggles])
-    if supplied and not arguments.replace:
+                                if squash(line[2:].split(':', 1)[0]) not in settings])
+    if arguments.profile and supplied and not arguments.replace:
         raise ProfileError('task Resources already supplies ' + ', '.join(supplied) +
                            '; re-run with --replace to rewrite while preserving user fields')
-    section = replace_resource_bullets(section, bullets, context['schema'])
+    if bullets:
+        section = replace_resource_bullets(section, bullets, schema)
     resources = [line for _, line in active_lines(section) if line.startswith('- ')]
-    updated = lines[:start + 1] + section + lines[end:]
-    body = '\n'.join(updated) + ('\n' if text.endswith('\n') or not text else '')
-    result = {**selection_label(arguments.profile), 'task': str(task_path), 'fields': known,
+    original = '\n'.join(task.lines) + ('\n' if task.trailing_newline else '')
+    task.lines[task.section] = section
+    body = '\n'.join(task.lines) + ('\n' if task.trailing_newline else '')
+    result = {**selection_label(arguments.profile or []), 'task': str(task_path), 'fields': known,
               'unknown_fields': unknown, 'resources': resources, 'replaced': bool(supplied),
               'dry_run': arguments.dry_run}
     if not arguments.dry_run:
-        write_file(task_path, body)
+        if body != original:
+            if len(body.encode('utf-8')) > MAX_TASK_BYTES:
+                raise ProfileError('prepared task exceeds maximum bytes')
+            if read_text(task_path, 'task', MAX_TASK_BYTES) != original:
+                raise ProfileError('task changed during the operation')
+            write_file(task_path, body)
         verified = read_text(task_path, 'task', MAX_TASK_BYTES).splitlines()
         start, end = section_bounds(verified, 'task')
         if [line for _, line in active_lines(verified[start + 1:end])
@@ -1524,26 +1728,29 @@ def command_lint(arguments, context):
 def read_store_bytes(path):
     if not os.path.lexists(path):
         return None
-    regular_file(path, 'store', MAX_ENV_BYTES)
-    with path.open(encoding='utf-8', newline='') as stream:
-        return stream.read()
+    return read_text(path, 'store', MAX_ENV_BYTES, newline='')
 
 
 def settings_namespace(group):
     return SETTINGS_PREFIX + profile_name(group).replace('-', '_').upper() + SEPARATOR
 
 
+def settings_key(key):
+    parts = key[len(SETTINGS_PREFIX):].split(SEPARATOR)
+    if len(parts) != 2:
+        raise ProfileError('invalid settings key: ' + key)
+    raw_group, field = parts
+    group = raw_group.lower().replace('_', '-')
+    if not NAME.fullmatch(group) or key != settings_namespace(group) + field:
+        raise ProfileError('invalid settings key: ' + key)
+    return group, field
+
+
 def parse_settings(body, schema):
     groups = {}
     _, managed = parse_store(body, SETTINGS_PREFIX)
     for key, value in managed.values():
-        parts = key[len(SETTINGS_PREFIX):].split(SEPARATOR)
-        if len(parts) != 2:
-            raise ProfileError('invalid settings key: ' + key)
-        raw_group, field = parts
-        group = raw_group.lower().replace('_', '-')
-        if not NAME.fullmatch(group) or key != settings_namespace(group) + field:
-            raise ProfileError('invalid settings key: ' + key)
+        group, field = settings_key(key)
         if field not in SETTINGS_FIELDS:
             raise ProfileError('field is not allowed in the settings store: ' + field)
         values = groups.setdefault(group, {})
@@ -1625,8 +1832,8 @@ SETTING_HELP = {
     GENERATE_PDF: 'Generate the PDF report.',
     HYDRATE_AND_STORE_ON_PUBLISH: 'Prepare a verified TASK and archive before publishing. Requires a store and authorization.',
     'DOCUMENT_STORAGE': 'Archive destination. Replace this synthetic URL before enabling.',
-    'PUBLISH': 'Confluence or Grafana Page destination.',
-    'RHYMING_ENDPOINTS': 'Historical search destinations as a JSON array.',
+    'PUBLISH': 'Page destinations in order. Replace these synthetic URLs before enabling.',
+    'RHYMING_ENDPOINTS': 'Historical search endpoints. Replace these synthetic targets before enabling.',
     HISTORICAL_WINDOW: 'Days to search when historical endpoints are configured.',
 }
 HELPER_COMMAND = 'python3 -B skills/config-manager/scripts/profile_env.py --repository-root . '
@@ -1702,7 +1909,11 @@ def example_block(settings, fields, existing=''):
     if settings:
         prefix = settings_namespace(DEFAULT_SETTINGS_GROUP)
         examples = {**SETTING_DEFAULTS, HISTORICAL_WINDOW: DEFAULT_HISTORICAL_WINDOW_DAYS,
-                    'DOCUMENT_STORAGE': 'https://github.com/example-org/investigation-docs'}
+                    'DOCUMENT_STORAGE': 'https://github.com/example-org/investigation-docs',
+                    'PUBLISH': '["https://example.atlassian.net/wiki/spaces/OPS/pages/123",'
+                               '"https://example.grafana.net/a/grafana-assistant-app/pages?folder=demo"]',
+                    'RHYMING_ENDPOINTS': '[{"id":"prior","kind":"confluence",'
+                                          '"target":"https://example.atlassian.net/wiki/spaces/OPS/pages/456"}]'}
         header = ('# Workspace defaults. Or edit by hand: uncomment only the overrides you want.\n'
                   '# Toggles accept enabled or disabled. Destinations have no default.')
     else:
@@ -1926,17 +2137,18 @@ def command_migrate_settings(arguments, context):
 def store_write_lock(arguments):
     """Serialize store mutations in the receiving worktree."""
     if arguments.command not in {
-        'set', 'remove', 'remove-env', 'ignore', 'init', 'setup', 'compose', 'lint',
+        'set', 'remove', 'remove-env', 'ignore', 'init', 'setup', 'compose', 'lint', 'prepare-task',
         'settings-init', 'settings-update', 'update-env', 'settings-set', 'settings-remove', 'migrate-settings',
     } or getattr(arguments, 'dry_run', False) or (
             arguments.command == 'migrate-settings' and not arguments.apply) or (
             arguments.command == 'lint' and not arguments.fix):
         yield
         return
-    result = subprocess.run(['git', '-C', arguments.repository_root, 'rev-parse',
-                             '--absolute-git-dir'], capture_output=True, text=True, check=False)
+    result = subprocess.run(['git', 'rev-parse', '--absolute-git-dir'],
+                            cwd=repository_root(arguments.repository_root),
+                            capture_output=True, text=True, check=False)
     if result.returncode != 0:
-        if arguments.command in {'setup', 'settings-init', 'settings-update', 'update-env',
+        if arguments.command in {'setup', 'settings-init', 'settings-update', 'update-env', 'prepare-task',
                                   'settings-set', 'settings-remove', 'migrate-settings'}:
             raise ProfileError('split store writes require an initialized Git worktree')
         yield
@@ -1952,7 +2164,8 @@ def store_write_lock(arguments):
 COMMANDS = {'schema': command_schema, 'list': command_list, 'show': command_show,
             'set': command_set, 'remove': command_remove, 'init': command_init,
             'remove-env': command_remove_env, 'ignore': command_ignore, 'setup': command_setup,
-            'render': command_render, 'load': command_load, 'endpoints': command_endpoints,
+            'render': command_render, 'load': command_load, 'prepare-task': command_prepare_task, 'endpoints': command_endpoints,
+            'destinations': command_destinations,
             'compose': command_compose, 'lint': command_lint,
             'settings-show': command_settings_show, 'settings-init': command_examples,
             'settings-update': command_examples, 'update-env': command_examples,
@@ -1969,11 +2182,14 @@ def build_parser():
     subparsers = parser.add_subparsers(dest='command', required=True)
     for command in COMMANDS:
         sub = subparsers.add_parser(command)
-        if command == 'settings-show':
+        if command == 'prepare-task':
+            sub.add_argument('--repair', action='append', default=[], metavar='LINE=KEY=value')
+            sub.add_argument('--approve', metavar='REVIEW_DIGEST')
+        if command in {'settings-show', 'destinations', 'endpoints', 'prepare-task'}:
             sub.add_argument('--profile', action='append')
         if command == 'init':
             sub.add_argument('--examples', action='store_true')
-        if command in {'show', 'render', 'load', 'endpoints'}:
+        if command in {'show', 'render', 'load'}:
             sub.add_argument('--profile', required=True, action='append',
                              help='repeat for live composition without a saved profile')
         if command in {'set', 'remove'}:
@@ -1989,7 +2205,7 @@ def build_parser():
             mode = sub.add_mutually_exclusive_group()
             mode.add_argument('--apply', action='store_true')
             mode.add_argument('--dry-run', action='store_true')
-        if command in {'set', 'compose', 'load', 'settings-set'}:
+        if command in {'set', 'compose', 'load', 'prepare-task', 'settings-set'}:
             sub.add_argument('--field', action='append', default=[], metavar='FIELD=value')
         if command == 'set':
             sub.add_argument('--inherit', metavar='PROFILE:FIELD[,FIELD]',
@@ -1998,11 +2214,11 @@ def build_parser():
                              help='set application Slack or historical search fields for one environment')
             sub.add_argument('--settings', metavar='GROUP',
                              help='link an existing settings group; empty clears the link')
-        if command in {'set', 'load', 'compose', 'settings-set'}:
+        if command in {'set', 'load', 'prepare-task', 'compose', 'settings-set'}:
             sub.add_argument('--replace', action='store_true',
                              help='discard values this command would otherwise preserve')
-        if command == 'load':
-            sub.add_argument('--task', required=True)
+        if command in {'load', 'prepare-task', 'destinations', 'endpoints'}:
+            sub.add_argument('--task', required=command in {'load', 'prepare-task'})
         if command == 'lint':
             sub.add_argument('--profile', help='limit store findings to one profile')
             sub.add_argument('--task', help='also lint this task\'s Resources section')
@@ -2016,7 +2232,7 @@ def build_parser():
         if command == 'remove-env':
             sub.add_argument('--force', action='store_true',
                              help='delete the store even though it holds unmanaged keys')
-        if command not in {'schema', 'list', 'show', 'render', 'endpoints', 'settings-list', 'settings-show',
+        if command not in {'schema', 'list', 'show', 'render', 'endpoints', 'destinations', 'settings-list', 'settings-show',
                            'migrate-settings'}:
             sub.add_argument('--dry-run', action='store_true')
     return parser
@@ -2053,6 +2269,11 @@ def host_template(root, explicit):
     template = Path(selected)
     if not template.is_absolute():
         template = root / template
+    # A checked-in host file cannot authorize reading paths outside its repository.
+    parent = template.parent.resolve()
+    if not explicit and (not parent.is_relative_to(root) or template.name in ('', '.', '..')):
+        raise ProfileError('configured TASK template must be inside the repository root')
+    template = parent / template.name
     if not os.path.lexists(template):
         raise ProfileError('TASK template does not exist: ' + str(template))
     return template
@@ -2075,8 +2296,8 @@ def store_path(root, value):
 
 def workspace_only(arguments):
     """Settings commands that never depend on the profile store."""
-    return (arguments.command in {'settings-list', 'settings-init', 'settings-update'}
-            or arguments.command == 'settings-show' and not arguments.profile)
+    return (arguments.command in {'schema', 'settings-list', 'settings-init', 'settings-update'}
+            or arguments.command in {'settings-show', 'endpoints', 'destinations', 'prepare-task'} and not arguments.profile)
 
 
 def build_context(arguments):
@@ -2085,7 +2306,7 @@ def build_context(arguments):
     template = host_template(root, arguments.template)
     lines, managed, exists = ([], {}, False) if workspace_only(arguments) else load_store(env_path)
     if not exists and getattr(arguments, 'profile', None) and arguments.command in {
-            'show', 'render', 'endpoints', 'load', 'compose', 'settings-show'}:
+            'show', 'render', 'endpoints', 'destinations', 'load', 'prepare-task', 'compose', 'settings-show'}:
         raise ProfileError('profile store does not exist: ' + env_path.relative_to(root).as_posix()
                            + '; run ' + ('setup' if env_path == root / '.env' else 'init')
                            + ' to create it, then add the profile')
@@ -2095,13 +2316,17 @@ def build_context(arguments):
                                       and env_path.exists() and settings_path.samefile(env_path)):
         raise ProfileError('profile and settings stores must be distinct files')
     schema = parse_template(read_text(template, 'TASK template', MAX_TEMPLATE_BYTES))
-    settings_body = read_store_bytes(settings_path) if settings_path else None
+    settings_body = read_store_bytes(settings_path) if settings_path and arguments.command != 'schema' else None
     if settings_body is not None and arguments.command not in {'ignore', 'setup'}:
         require_ignored(root, settings_path)
-    schema['settings_groups'] = parse_settings(settings_body or '', schema)
+    warnings = []
+    if arguments.command == 'prepare-task':
+        schema['settings_groups'], warnings = task_settings(settings_body or '', schema)
+    else:
+        schema['settings_groups'] = parse_settings(settings_body or '', schema)
     return {'root': root, 'env_path': env_path, 'exists': exists, 'lines': lines,
             'settings_path': settings_path, 'settings_body': settings_body or '',
-            'settings_exists': settings_body is not None,
+            'settings_exists': settings_body is not None, 'warnings': warnings,
             'managed': managed, 'template_path': template,
             'template_relative': Path(os.path.relpath(template, root)).as_posix(),
             'env_relative': Path(os.path.relpath(env_path, root)).as_posix(),
@@ -2118,7 +2343,8 @@ def main():
         # Every other command reports, but never repairs, a store that needs linting.
         notice = (lint_notice(context) if arguments.command != 'lint' and not workspace_only(arguments)
                   else None)
-        unsupported = unsupported_settings(context['settings_body'], context['schema'])
+        unsupported = ([] if arguments.command == 'prepare-task' else
+                       unsupported_settings(context['settings_body'], context['schema']))
         if unsupported and isinstance(result, dict):
             result['unsupported_settings'] = unsupported
         elif unsupported:

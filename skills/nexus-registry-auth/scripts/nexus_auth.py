@@ -62,9 +62,44 @@ def image_path(value):
     return f"/v2/{repository}/manifests/{digest}", digest
 
 
+def local_entry(directory, name, *, folder):
+    """Select an existing entry of the requested type before opening it."""
+    with os.scandir(directory) as entries:
+        for entry in entries:
+            if entry.name == name:
+                matches = entry.is_dir if folder else entry.is_file
+                if matches(follow_symlinks=False):
+                    return entry.name
+                break
+    raise ProbeError("Expected a local credential file in a directory without symlinks.")
+
+
+def open_local_file(path):
+    """Open each component relative to its verified parent, without following links."""
+    if path.is_absolute():
+        path = path.relative_to(Path.cwd())
+    if not path.parts or ".." in path.parts:
+        raise ProbeError("Select a credential file within the working directory.")
+    if (os.open not in os.supports_dir_fd or os.scandir not in os.supports_fd
+            or not hasattr(os, "O_NOFOLLOW")):
+        raise ProbeError("This platform cannot safely open local credential files.")
+    directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    directory = os.open(".", directory_flags)
+    try:
+        for part in path.parts[:-1]:
+            name = local_entry(directory, part, folder=True)
+            child = os.open(name, directory_flags, dir_fd=directory)
+            os.close(directory)
+            directory = child
+        name = local_entry(directory, path.name, folder=False)
+        return os.open(name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW, dir_fd=directory)
+    finally:
+        os.close(directory)
+
+
 def read_private(path):
     """Check and read one open file, so it cannot be swapped between the two steps."""
-    descriptor = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
+    descriptor = open_local_file(path)
     with os.fdopen(descriptor, "rb") as stream:
         status = os.fstat(stream.fileno())
         if not stat.S_ISREG(status.st_mode):
