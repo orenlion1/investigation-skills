@@ -1,6 +1,6 @@
 {
   "catalog": "skill-ownership",
-  "commit": "e3da66a89f9468f28e876e261830efe3de6a7387",
+  "commit": "28acb01aea068ff55e34a5bd1b645f9a4fec46c6",
   "files": {
     "skills/skill-ownership/LICENSE": {
       "mode": 420,
@@ -8,7 +8,7 @@
     },
     "skills/skill-ownership/SKILL.md": {
       "mode": 420,
-      "sha256": "8804a43190d4cda6f25a286aea14ba41797cbb8e2429897342eca9dc0e5dbb33"
+      "sha256": "9e2699e38a2b4551cead047dff4c97f3af6fd24e66f2c7d256db9fce6a12c4d8"
     },
     "skills/skill-ownership/references/carrying.md": {
       "mode": 420,
@@ -44,43 +44,43 @@
     },
     "skills/skill-ownership/scripts/audit.py": {
       "mode": 420,
-      "sha256": "792087f9be759576054e8610759d960596793b6614e150e7b3ff95e7af2b9f50"
+      "sha256": "83212edbfa874eb5c7bad361957b00ad4195889f9983f3e4b746e1c92dcf2a41"
     },
     "skills/skill-ownership/scripts/delegation_contract.py": {
       "mode": 493,
-      "sha256": "f37c3fa7195eab3d0c1afaf3f1fc7a9e13b4fa87ed2cc74bc1825404f1042450"
+      "sha256": "bae0093010169b376095a9cd03e7ccf4732b2c4d303f4712eff9d4dd1d25ba33"
     },
     "skills/skill-ownership/scripts/docs_contract.py": {
       "mode": 420,
-      "sha256": "53b342ae4cdbac77f979f2a1df85a2eb4e15a744fe4606ecd9d13efcc8321c13"
+      "sha256": "8b190ca830de78d714ec5537415feeabc16b040b339738ca4be702b2e74a5956"
     },
     "skills/skill-ownership/scripts/guardrails.py": {
       "mode": 420,
-      "sha256": "0a254d749e57c3833bdd09619bc5c8a80a80d4f5497db6a22b3e4da2d0a1c0cb"
+      "sha256": "d33a7972c5bf16adde40831d82a8a1ed5bf3afd23088668080c628161988ac16"
     },
     "skills/skill-ownership/scripts/ownership.py": {
       "mode": 420,
-      "sha256": "46ffc986b1350d8f14df0f87664cc4182f69518bf2707df8cfd3801c6a6c83f2"
+      "sha256": "763956ff9022a2abd2ca9d2f73810f3c0164f6e40e92fb05372dbbdef41260f3"
     },
     "skills/skill-ownership/scripts/root_contract.py": {
       "mode": 420,
-      "sha256": "1d14154c171f585a6d47fb643bb7e9fa556df6e01aaeb0906ae8b4a38afa8589"
+      "sha256": "5e7026d846573812d52e6bd381d22852a94ed70443997888e8fd070d38e491d3"
     },
     "skills/skill-ownership/scripts/run-skill-quality-gate.sh": {
       "mode": 493,
-      "sha256": "5714af53f7d0830ee68fe4cc2143599cfcc97666aab60f7ead80fbbc3d33dc3b"
+      "sha256": "e3db7d73b7c2a760197bbbf16602aa8023daf90d3b025d62a1ce70a363dbf5f5"
     },
     "skills/skill-ownership/scripts/skill_validation.py": {
       "mode": 493,
-      "sha256": "7a378dc9c3f5815d53aae95ddc5c04a8d537aaa2e7bdcbbcf203c811d242a7a5"
+      "sha256": "eeaa5f62c7857093a66a580e56ffdc0ae8e9c8c437ba6ad3ca438afc157ebb9c"
     },
     "skills/skill-ownership/scripts/vendored_imports.py": {
       "mode": 420,
-      "sha256": "97855c4bae9d10fde94f2c3d4e6e5b3f9031d0084e7f058a67e010a8994434e5"
+      "sha256": "9eaa3a84d0c5455b2e2cfd0dc4ff292308651b05b2cabd24b82e79eb293c2b46"
     },
     "skills/skill-ownership/scripts/versioning.py": {
       "mode": 420,
-      "sha256": "75828225b703008dc493104eb0e0b18a813b12a70ca8e75b9b5bca4f3e159b44"
+      "sha256": "4020d9dc476013a9a812c689efc0c41938302bb867a77e4ae3071e129483fbab"
     },
     "skills/skill-ownership/scripts/workflow_copies.py": {
       "mode": 420,
@@ -124,5 +124,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/skill-ownership",
-  "version": "0.1.28"
+  "version": "0.1.30"
 }
