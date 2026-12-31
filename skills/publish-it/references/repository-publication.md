@@ -3,7 +3,8 @@
 This reference owns the read-only handoff from file storage to a published page. For transferring
 files, opening a storage pull request, merging an archive, or repairing missing evidence, use the
 Doc Storage workflow under separate authorization. A Publish It request
-does not authorize these operations.
+does not authorize these operations. An enabled `DOC_STORAGE_ARCHIVE` setting adds an archive step
+before the page write and still needs approval for its files and destination.
 
 ## Resolve the destination
 

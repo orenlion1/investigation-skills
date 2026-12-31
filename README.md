@@ -204,7 +204,8 @@ Optional lines in the task's Resources section adjust how a run behaves:
 | --- | --- | --- |
 | `Publish: <page destination>` | none | Confluence or Grafana Page destination. Repeat for several destinations. See [Publish the report](#publish-the-report). |
 | `Document storage: <destination>` | none | GitHub or Bitbucket repository or local directory URI for authorized snapshots. |
-| `Hydrate and store on publish: disabled` | enabled | Skip TASK hydration and archive preparation when publishing. Required file links still need verification. |
+| `Hydrate on publish: disabled` | enabled | Skip updating the TASK before publishing. |
+| `Doc storage archive: disabled` | enabled | Skip archiving the files before publishing. Required file links still need verification. |
 | `Grafana Assistant: disabled` | enabled | Skips Grafana Assistant prompts, which can incur fees beyond ordinary Grafana usage; direct queries still run. |
 | `Fan-out: disabled` | enabled | Investigates in one session instead of parallel sub-agents. Can be saved in a profile. |
 | `Generate Markdown: disabled` | disabled | Skips the Markdown report artifact; PDF and HTML remain independent. |
@@ -282,12 +283,13 @@ Identical verified snapshots can be reused.
 To skip both steps across the workspace, ask the agent:
 
 ```text
-set Hydrate and store on publish to disabled in the workspace settings
+set Hydrate on publish and Doc storage archive to disabled in the workspace settings
 ```
 
-The agent saves the default in `.settings`; `show settings` confirms it.
+Name only one setting to keep the other step. The agent saves the default in `.settings`; `show settings` confirms it.
 
-Use `Hydrate and store on publish: disabled` in TASK Resources for one investigation.
+To skip a step for one investigation, set `Hydrate on publish: disabled` or
+`Doc storage archive: disabled` in TASK Resources.
 Page-only delivery still requires verified links for cited files.
 
 Incident, infrastructure and remediation timelines use the same

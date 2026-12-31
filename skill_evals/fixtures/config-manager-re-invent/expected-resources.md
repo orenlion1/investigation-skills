@@ -16,4 +16,5 @@
 - HTML theme: `light, dark`
 - Generate PDF: `disabled`
 - Fan-out: `enabled`
-- Hydrate and store on publish: `enabled`
+- Hydrate on publish: `enabled`
+- Doc storage archive: `enabled`

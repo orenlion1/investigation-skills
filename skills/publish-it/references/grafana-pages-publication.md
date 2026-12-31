@@ -56,8 +56,15 @@ Apply the [timeline contract](timelines.md) to each event sequence and verify th
 
 ## Report tabs
 
+For every report, measure the distance to each section at desktop and phone sizes using
+the [visible content gate](visible-content.md). When a reader must scroll more than two
+viewport heights to reach a heading, move that section into a directly accessible tab.
+Keep the tab list near the top and reachable while scrolling long tables. Keep the
+overview first. Give each distant section its own labelled tab, preserve its content
+and ID, and show the content on first selection. Keep all sections visible in print.
+
 For new and updated investigation reports, keep the title and metadata above exactly three
-tabs. Remove the “In this report” menu from the Page, including any copy imported from HTML.
+primary tabs. Place additional subsection tabs inside the appropriate primary panel. Remove the “In this report” menu from the Page, including any copy imported from HTML.
 Preserve the original report date and verified token counts. Omit “Token count
 unavailable” from the header. Show **Last Updated Month D, YYYY** using the publication date
 in the report timezone (UTC if unspecified). Refresh it on every publication and verify it
@@ -110,7 +117,10 @@ tab destinations and internal links together.
 Add a real heading permalink beside the heading with an accessible name such as “Link to Next
 steps”. Its href is the canonical published Page URL with `section=<heading-id>` set using
 `URLSearchParams`. Preserve relevant viewer state from the hosted URL and use a URL that works
-outside the Page iframe. In a new project, resolve the published identity from the supported
+outside the Page iframe. For updates, build links from the verified catalog identity. A temporary build UID can
+differ from the published ID. Preserve existing section-only links. A later explicit tab
+choice must survive reload even when an earlier section parameter remains in the address.
+In a new project, resolve the published identity from the supported
 host context when available, then verify the final canonical URL after first publication.
 In an SDK project, use `grafana.navigate({ kind: 'page', id: pageId, section: headingId })` for
 ordinary in-page activation and scroll to the matching heading. Preserve the anchor's native
@@ -128,7 +138,8 @@ Before publishing, check that each permalink and internal link maps to exactly o
 rendered target and opens it in the preview. After publishing, open a copied section link
 directly in a fresh viewer tab, including a repeated-title heading when present. Verify the
 correct heading or remediation row is visible and the URL remains on the intended Page.
-Check every remediation link and open a copied row URL in a fresh viewer tab. Record the checked URLs
+Switch to a different tab, reload the resulting address and verify that tab is still selected
+before clicking anything. Check every remediation link and open a copied row URL in a fresh viewer tab. Record the checked URLs
 and any unavailable browser or viewer checks against the exact revision.
 
 ## Publish the verified build

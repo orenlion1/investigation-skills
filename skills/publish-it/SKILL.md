@@ -33,24 +33,29 @@ Use for authorized Confluence or Grafana Page creation or updates from saved con
 
 ## Hydrate and store on publish
 
-For hosts exposing `Hydrate and store on publish` in their TASK template, resolve
-`HYDRATE_AND_STORE_ON_PUBLISH` through Config Manager. Use the current instruction,
-then the saved TASK, then effective settings (including workspace and named groups).
-Default to `enabled` when omitted. Reject invalid or duplicate values before writes.
-For `disabled`, page-only requests or hosts without the field, skip this preparation.
+Two independent settings prepare saved files. Each applies only when the host's TASK
+template offers it:
+
+- `HYDRATE_ON_PUBLISH` updates the saved TASK. Skip it when publishing a report alone.
+- `DOC_STORAGE_ARCHIVE` stores the selected files, with or without a TASK.
+
+A template that still offers `HYDRATE_AND_STORE_ON_PUBLISH` sets both with that value.
+Resolve each through Config Manager. Use the current instruction, then the saved TASK,
+then effective settings. Default to `enabled`. Reject invalid or duplicate values before
+writes. Skip a `disabled` step, and both for page-only requests.
 Standalone hydration and storage requests remain independent.
 
 Before writing any selected page, prepare once for all destinations:
 
-1. Verify the saved TASK, current outputs, page targets, Document storage destination,
-   editor closure and disclosure scope. Require Hydrate Task and Doc Storage. Resolve
+1. Verify the saved files, page targets, editor closure and disclosure scope. Hydration
+   requires Hydrate Task. Archiving requires Doc Storage and its destination. Resolve
    missing inputs or authority before editing. The default and saved settings grant
    no permission. If needed, ask once for the TASK edit and separate archive transfer
    alongside page confirmation. Honor existing grants and separate Git merge gates.
-2. Use Hydrate Task to update and reread the TASK. Preserve the evidence and accounting
+2. To hydrate, use Hydrate Task to update and reread the TASK. Preserve the evidence and accounting
    cutoffs. Reuse a current verified handoff without rewriting it on retry.
-3. Use Doc Storage to prepare, store and verify that TASK with selected current REPORT
-   formats, required assets and authorized logs under the same task identity. Reuse
+3. To archive, use Doc Storage to prepare, store and verify any TASK with selected current
+   REPORT formats, required assets and authorized logs under one identity. Reuse
    a verified identical snapshot after checking destination, manifest and bytes.
 4. Stop before page writes on failure. Preserve completed work and resume at the first
    incomplete step after revalidation. Use the verified archive for links below.

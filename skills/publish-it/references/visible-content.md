@@ -13,8 +13,14 @@ padding and a word joiner before # to prevent wrapping on its own. Use section-l
 heading-permalink or section-permalink as the link class. Keep the chevron at the edge
 independently. Never distribute the title and link with space-between.
 
-Check 1280, 390 and 320 CSS pixels, including long titles. The gate measures the last
-line to the link content edge (8px ±0.5px) initially, expanded, collapsed and reopened.
+Test at 1280 × 800, 390 × 844 and 320 × 640 CSS pixels in the report frame, including
+long titles. The gate measures each tab and section heading from the document top in
+viewport heights, accounting for any automatic scroll. A distance of exactly two viewport
+heights is allowed. Anything farther blocks publication. Move each distant section to its own tab and retest.
+Measure the default view and repeat with preceding sections expanded in source order.
+Check that sticky controls never cover a target. Record both distances with the revision.
+
+The gate measures the gap from the last line to the link content edge (8px ±0.5px) initially, expanded, collapsed and reopened.
 Only a standalone timeline chart switch needs no heading link. Check the exact draft
 and repeat on the saved revision. Missing, wrapped or misplaced links block publication
 or verification. Preserve the last verified revision and report any failed read-back.
@@ -34,6 +40,14 @@ exact positive visible count from the source, plus optional text or href. For ex
   {"selector":"#breakdown a.source","count":1,"href":"#source-1"}
 ]}]
 ```
+
+For nested tabs, supply `tab` as an array of selectors from outermost to innermost.
+For Grafana, supply each entry's `permalink` from the canonical published URL and stable
+section ID. Compare the actual link with this independent expectation. For a fresh
+section link or tab reload, mark the expected entry with `arrival: true`. The gate checks
+the selected path and expanded heading before any click can mask a navigation error.
+Run each arrival in a new viewer. Verify that the target is in view and the address
+remains on the intended publication. Record `screens` and `expandedScreens` per heading.
 
 Use an isolated report document. Inventory all native summaries and expanded-state buttons,
 including resource trees and controls inside widgets. Require one plan entry per control.

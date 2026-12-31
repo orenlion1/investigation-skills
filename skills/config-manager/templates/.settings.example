@@ -33,7 +33,11 @@
 # SETTINGS__DEFAULT__HTML_THEME='light, dark'
 # Generate the PDF report.
 # SETTINGS__DEFAULT__GENERATE_PDF='disabled'
-# Prepare a verified TASK and archive before publishing. Requires a store and authorization.
+# Update the saved TASK before publishing. Requires Hydrate Task and authorization.
+# SETTINGS__DEFAULT__HYDRATE_ON_PUBLISH='enabled'
+# Store the selected files in DOCUMENT_STORAGE before publishing. Requires authorization.
+# SETTINGS__DEFAULT__DOC_STORAGE_ARCHIVE='enabled'
+# Retired. Sets both HYDRATE_ON_PUBLISH and DOC_STORAGE_ARCHIVE.
 # SETTINGS__DEFAULT__HYDRATE_AND_STORE_ON_PUBLISH='enabled'
 # Archive destination. Replace this synthetic URL before enabling.
 # SETTINGS__DEFAULT__DOCUMENT_STORAGE='https://github.com/example-org/investigation-docs'

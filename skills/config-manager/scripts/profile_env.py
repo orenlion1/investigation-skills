@@ -59,9 +59,17 @@ DEFAULT_GENERATE_PDF = DISABLED
 DEFAULT_GRAFANA_ASSISTANT = ENABLED
 FAN_OUT = 'FAN_OUT'
 DEFAULT_FAN_OUT = ENABLED
+HYDRATE_ON_PUBLISH = 'HYDRATE_ON_PUBLISH'
+DEFAULT_HYDRATE_ON_PUBLISH = ENABLED
+DOC_STORAGE_ARCHIVE = 'DOC_STORAGE_ARCHIVE'
+DEFAULT_DOC_STORAGE_ARCHIVE = ENABLED
+# Retired: one value for both settings above. Hosts whose template still offers it keep it.
 HYDRATE_AND_STORE_ON_PUBLISH = 'HYDRATE_AND_STORE_ON_PUBLISH'
 DEFAULT_HYDRATE_AND_STORE_ON_PUBLISH = ENABLED
-CONTROL_DEFAULTS = {HYDRATE_AND_STORE_ON_PUBLISH: DEFAULT_HYDRATE_AND_STORE_ON_PUBLISH,
+SUCCESSORS = {HYDRATE_AND_STORE_ON_PUBLISH: (HYDRATE_ON_PUBLISH, DOC_STORAGE_ARCHIVE)}
+CONTROL_DEFAULTS = {HYDRATE_ON_PUBLISH: DEFAULT_HYDRATE_ON_PUBLISH,
+                    DOC_STORAGE_ARCHIVE: DEFAULT_DOC_STORAGE_ARCHIVE,
+                    HYDRATE_AND_STORE_ON_PUBLISH: DEFAULT_HYDRATE_AND_STORE_ON_PUBLISH,
                     GENERATE_MARKDOWN: DEFAULT_GENERATE_MARKDOWN,
                     GENERATE_HTML: DEFAULT_GENERATE_HTML,
                     GENERATE_PDF: DEFAULT_GENERATE_PDF,
@@ -182,6 +190,25 @@ def squash(name):
     return re.sub(r'[^A-Za-z0-9]+', '', re.sub(r'\([^)]*\)', ' ', name)).upper()
 
 
+def successors(field, schema):
+    """Name the offered replacements for a retired setting this template no longer offers."""
+    if field in schema['fields']:
+        return ()
+    return tuple(new for new in SUCCESSORS.get(field, ()) if new in schema['fields'])
+
+
+def with_successors(values, schema):
+    """Apply a retired setting to its replacements; an explicit replacement wins."""
+    current = dict(values)
+    for field, value in values.items():
+        targets = successors(field, schema)
+        if targets:
+            del current[field]
+        for target in targets:
+            current.setdefault(target, value)
+    return current
+
+
 def resolve_field(name, schema):
     """Match a field name or template label regardless of case, spaces, hyphens or underscores."""
     wanted = squash(name)
@@ -292,6 +319,10 @@ def parse_template(text):
         add_template_bullet(line, fields, bullets)
     if not fields:
         raise ProfileError('template Resources section declares no resource bullets')
+    for retired, replacements in SUCCESSORS.items():
+        if retired in fields and fields.keys() & set(replacements):
+            raise ProfileError('template offers retired ' + retired + ' with its replacement; remove '
+                               + retired)
     describe_resource_fields(fields)
     describe_setting_fields(fields)
     return {'schema': SCHEMA, 'fields': fields, 'bullets': bullets}
@@ -573,7 +604,7 @@ def load_store(path):
     return lines, managed, True
 
 
-def profiles(managed):
+def profiles(managed, schema):
     found = {}
     for key, value in managed.values():
         name, field = profile_from_key(key)
@@ -583,7 +614,7 @@ def profiles(managed):
         if ROUTE.fullmatch(field) and field in fields:
             raise ProfileError('duplicate profile route for ' + name)
         fields[field] = value
-    return found
+    return {name: with_successors(fields, schema) for name, fields in found.items()}
 
 
 def tracked(root, relative):
@@ -863,7 +894,7 @@ def command_schema(arguments, context):
 
 
 def command_list(arguments, context):
-    store = profiles(context['managed'])
+    store = profiles(context['managed'], context['schema'])
     return {'store': context['env_relative'], 'exists': context['exists'],
             'ignored': ignored(context['root'], context['env_relative']),
             'tracked': tracked(context['root'], context['env_relative']),
@@ -947,7 +978,7 @@ def store_list_values(values, lists):
 
 def resolve_selection(names, context, overrides=None, sources=None):
     """Resolve all selected profiles once, without persisting a combined profile."""
-    store, schema = profiles(context['managed']), context['schema']
+    store, schema = profiles(context['managed'], context['schema']), context['schema']
     overrides = overrides or {}
     if len(names) == 1:
         known, unknown = resolve_profile(store, schema, names[0], sources)
@@ -981,7 +1012,7 @@ def add_default_sources(context, known, sources):
 
 
 def command_show(arguments, context):
-    store = profiles(context['managed'])
+    store = profiles(context['managed'], context['schema'])
     sources = {}
     known, unknown = resolve_selection(arguments.profile, context, sources=sources)
     values = store[arguments.profile[0]] if len(arguments.profile) == 1 else {}
@@ -1005,6 +1036,10 @@ def command_show(arguments, context):
             'effective_grafana_assistant': known.get(GRAFANA_ASSISTANT,
                                                     DEFAULT_GRAFANA_ASSISTANT)
             if GRAFANA_ASSISTANT in context['schema']['fields'] else None,
+            'effective_hydrate_on_publish': known.get(HYDRATE_ON_PUBLISH, DEFAULT_HYDRATE_ON_PUBLISH)
+            if HYDRATE_ON_PUBLISH in context['schema']['fields'] else None,
+            'effective_doc_storage_archive': known.get(DOC_STORAGE_ARCHIVE, DEFAULT_DOC_STORAGE_ARCHIVE)
+            if DOC_STORAGE_ARCHIVE in context['schema']['fields'] else None,
             'effective_hydrate_and_store_on_publish': known.get(
                 HYDRATE_AND_STORE_ON_PUBLISH, DEFAULT_HYDRATE_AND_STORE_ON_PUBLISH)
             if HYDRATE_AND_STORE_ON_PUBLISH in context['schema']['fields'] else None,
@@ -1100,7 +1135,7 @@ def command_set(arguments, context):
     name = profile_name(arguments.profile)
     schema = context['schema']
     updates, cleared = profile_edits(arguments, schema)
-    store = profiles(context['managed'])
+    store = profiles(context['managed'], context['schema'])
     existing = store.get(name, {})
     if arguments.route_for is not None:
         updates, cleared = route_edits(arguments, store, name, updates, cleared)
@@ -1124,27 +1159,27 @@ def command_set(arguments, context):
         result['mode'] = oct(write_file(context['env_path'],
                                         '\n'.join(lines) + ('\n' if lines else ''), enforce=True))
         _, written = parse_store(read_text(context['env_path'], STORE_DESCRIPTION, MAX_ENV_BYTES))
-        if profiles(written).get(name, {}) != values:
+        if profiles(written, context['schema']).get(name, {}) != values:
             raise ProfileError('stored profile did not read back as written: ' + name)
     return result
 
 
 def command_remove(arguments, context):
     name = profile_name(arguments.profile)
-    store = profiles(context['managed'])
+    store = profiles(context['managed'], context['schema'])
     if name not in store:
         raise ProfileError(MISSING_PROFILE + name)
     verify_profile_change(store, context['schema'], name, {})
     relative = require_untracked(context['root'], context['env_path'])
     lines = render_store(context['lines'], context['managed'], name, {})
-    remaining = sorted(profiles(parse_store('\n'.join(lines))[1]))
+    remaining = sorted(profiles(parse_store('\n'.join(lines))[1], context['schema']))
     result = {'profile': name, 'store': relative, 'removed': True,
               'remaining_profiles': remaining, 'dry_run': arguments.dry_run}
     if not arguments.dry_run:
         result['mode'] = oct(write_file(context['env_path'],
                                         '\n'.join(lines) + ('\n' if lines else ''), enforce=True))
         _, written = parse_store(read_text(context['env_path'], STORE_DESCRIPTION, MAX_ENV_BYTES))
-        if name in profiles(written):
+        if name in profiles(written, context['schema']):
             raise ProfileError('profile remained in the store after removal: ' + name)
     return result
 
@@ -1205,7 +1240,7 @@ def command_compose(arguments, context):
     target = profile_name(arguments.into)
     if len(names) < 2 or len(set(names)) != len(names) or target in names:
         raise ProfileError('compose needs at least two unique sources and a separate target')
-    store = profiles(context['managed'])
+    store = profiles(context['managed'], context['schema'])
     if target in store and not arguments.replace:
         raise ProfileError('target profile already exists; use --replace to replace it')
     schema = context['schema']
@@ -1231,7 +1266,7 @@ def command_compose(arguments, context):
         result['mode'] = oct(write_file(context['env_path'], body, enforce=True))
         _, written = parse_store(read_text(context['env_path'], STORE_DESCRIPTION, MAX_ENV_BYTES))
         expected = dict(store, **{target: values})
-        if profiles(written) != expected:
+        if profiles(written, context['schema']) != expected:
             raise ProfileError('composed profile did not read back as written')
         result['verified'] = True
     return result
@@ -1261,7 +1296,7 @@ def command_remove_env(arguments, context):
         raise ProfileError('store holds unmanaged keys (' + ', '.join(unmanaged) +
                            '); re-run with --force to delete the whole file')
     result = {'store': relative, 'deleted': not arguments.dry_run,
-              'profiles': sorted(profiles(context['managed'])), 'unmanaged_keys': unmanaged,
+              'profiles': sorted(profiles(context['managed'], context['schema'])), 'unmanaged_keys': unmanaged,
               'dry_run': arguments.dry_run}
     if not arguments.dry_run:
         regular_file(context['env_path'], STORE_DESCRIPTION, MAX_ENV_BYTES)
@@ -1320,7 +1355,7 @@ def command_setup(arguments, context):
     missing = [(path, command) for path, command in stores if not os.path.lexists(path)]
     result = {'template': context['template_relative'], 'unignored': unignored,
               'missing': [path.name for path, _ in missing], 'created': [],
-              'profile_count': len(profiles(context['managed'])),
+              'profile_count': len(profiles(context['managed'], context['schema'])),
               'ready': not (unignored or missing), 'dry_run': arguments.dry_run}
     if arguments.dry_run or result['ready']:
         return result
@@ -1430,7 +1465,7 @@ def task_settings(body, schema):
         if field in SETTINGS_FIELDS:
             issue.update(field=field, group=group)
         groups.setdefault(group, {})
-        if field not in SETTINGS_FIELDS or field not in schema['fields']:
+        if field not in SETTINGS_FIELDS or not (field in schema['fields'] or successors(field, schema)):
             warnings.append(dict(issue, reason='unknown or unsupported setting',
                                  proposal='Leave out of this TASK or comment out the line.'))
             continue
@@ -1448,6 +1483,7 @@ def task_settings(body, schema):
         entries.setdefault((group, field), []).append((number, value))
 
     resolve_setting_duplicates(entries, groups, warnings)
+    groups = {group: with_successors(values, schema) for group, values in groups.items()}
     return groups, sorted(warnings, key=lambda item: item['line'])
 
 
@@ -1568,7 +1604,7 @@ def command_load(arguments, context):
         schema = {'bullets': [b for b in schema['bullets'] if b['keys'][0] in updates],
                   'fields': schema['fields']}
     settings = {squash(field['label']) for field in context['schema']['fields'].values()
-                if field.get('resource') is False}
+                if field.get('resource') is False} | {squash(field) for field in SUCCESSORS}
     supplied = supplied_values([line for _, line in active_lines(section)
                                 if squash(line[2:].split(':', 1)[0]) not in settings])
     if arguments.profile and supplied and not arguments.replace:
@@ -1675,6 +1711,8 @@ def task_fields(lines, schema):
     """Collect explicit task fields; keep unrecognized settings such as Fan-out."""
     # Task labels match the template regardless of case, spaces, hyphens or underscores.
     definitions = {squash(bullet['label']): bullet for bullet in schema['bullets']}
+    definitions.update({squash(field): {'label': field, 'keys': [field], 'sublabels': {}}
+                        for field in SUCCESSORS if successors(field, schema)})
     values, preserved, seen = {}, [], set()
     lists = {field: [] for field in LIST_FIELDS}
     for _, line in active_lines(lines):
@@ -1694,7 +1732,7 @@ def task_fields(lines, schema):
         parsed = parse_task_bullet(bullet, match, primary)
         collect_task_values(bullet, parsed, lists, values)
     store_list_values(values, lists)
-    return values, preserved
+    return with_successors(values, schema), preserved
 
 
 def finding(rule, location, line, fixable, **details):
@@ -1760,6 +1798,11 @@ def lint_store_entry(index, managed, schema, only, findings):
     if only is not None and name != only:
         return None
     where = {'profile': name}
+    replacements = successors(raw_field, schema)
+    if replacements:
+        findings.append(finding('retired-setting', 'store', index + 1, False, field=raw_field,
+                                replacements=list(replacements), **where))
+        return None
     try:
         field = (raw_field if raw_field in {INHERIT, SETTINGS_LINK} or ROUTE.fullmatch(raw_field)
                  else resolve_field(raw_field, schema))
@@ -1991,19 +2034,20 @@ def parse_settings(body, schema):
         if field not in SETTINGS_FIELDS:
             raise ProfileError('field is not allowed in the settings store: ' + field)
         values = groups.setdefault(group, {})
-        if field not in schema['fields']:
+        if field not in schema['fields'] and not successors(field, schema):
             continue  # Reported by unsupported_settings and preserved by every write.
         if field in values:
             raise ProfileError('duplicate settings field ' + field + ' in group ' + group)
         values[field] = check_field(field, value)
-    return groups
+    return {group: with_successors(values, schema) for group, values in groups.items()}
 
 
 def unsupported_settings(body, schema):
     """Name known settings that this host's template does not offer."""
     _, managed = parse_store(body, SETTINGS_PREFIX)
     fields = {key.rsplit(SEPARATOR, 1)[1] for key, _ in managed.values()}
-    return sorted((fields & SETTINGS_FIELDS) - set(schema['fields']))
+    return sorted(field for field in (fields & SETTINGS_FIELDS) - set(schema['fields'])
+                  if not successors(field, schema))
 
 
 def settings_body_with_group(body, group, values, keep=()):
@@ -2067,7 +2111,9 @@ SETTING_HELP = {
     GENERATE_HTML: 'Generate the HTML report.',
     HTML_THEME: 'Choose one or more HTML themes (light, dark, system).',
     GENERATE_PDF: 'Generate the PDF report.',
-    HYDRATE_AND_STORE_ON_PUBLISH: 'Prepare a verified TASK and archive before publishing. Requires a store and authorization.',
+    HYDRATE_ON_PUBLISH: 'Update the saved TASK before publishing. Requires Hydrate Task and authorization.',
+    DOC_STORAGE_ARCHIVE: 'Store the selected files in DOCUMENT_STORAGE before publishing. Requires authorization.',
+    HYDRATE_AND_STORE_ON_PUBLISH: 'Retired. Sets both HYDRATE_ON_PUBLISH and DOC_STORAGE_ARCHIVE.',
     'DOCUMENT_STORAGE': 'Archive destination. Replace this synthetic URL before enabling.',
     'PUBLISH': 'Page destinations in order. Replace these synthetic URLs before enabling.',
     'RHYMING_ENDPOINTS': 'Historical search endpoints. Replace these synthetic targets before enabling.',
@@ -2256,7 +2302,7 @@ def command_settings_set(arguments, context):
         raise ProfileError('use settings-remove to delete a group')
     groups[group] = values
     proposed = dict(schema, settings_groups=groups)
-    store = profiles(context['managed'])
+    store = profiles(context['managed'], context['schema'])
     affected = sorted(store) if group == DEFAULT_SETTINGS_GROUP else settings_users(store, schema, group)
     for name in affected:
         known, _ = resolve_profile(store, proposed, name)
@@ -2274,7 +2320,7 @@ def command_settings_remove(arguments, context):
     groups = dict(schema['settings_groups'])
     if group not in groups:
         raise ProfileError('settings group is not in the store: ' + group)
-    store = profiles(context['managed'])
+    store = profiles(context['managed'], context['schema'])
     linked = settings_users(store, schema, group)
     if linked:
         raise ProfileError('settings group is linked by: ' + ', '.join(linked))
@@ -2349,7 +2395,9 @@ def migration_target(index, managed, replacements):
     if index not in managed:
         return None
     name, field = profile_from_key(managed[index][0])
-    if name in replacements and (field == SETTINGS_LINK or field in replacements[name]):
+    moved = replacements.get(name, set())
+    if name in replacements and (field == SETTINGS_LINK or field in moved
+                                 or moved.intersection(SUCCESSORS.get(field, ()))):
         return name
     return None
 
@@ -2372,7 +2420,7 @@ def migrated_store_body(original_body, managed, replacements, prospective):
 
 def command_migrate_settings(arguments, context):
     schema = context['schema']
-    store = profiles(context['managed'])
+    store = profiles(context['managed'], context['schema'])
     selected = sorted(store) if not arguments.profile else [profile_name(arguments.profile)]
     if any(name not in store for name in selected):
         raise ProfileError(MISSING_PROFILE + selected[0])
@@ -2396,7 +2444,7 @@ def command_migrate_settings(arguments, context):
         raise ProfileError('profile store changed during migration')
     env_body = migrated_store_body(original_body, managed, replacements, prospective)
     validate_store_size(env_body)
-    if profiles(parse_store(env_body)[1]) != prospective:
+    if profiles(parse_store(env_body)[1], schema) != prospective:
         raise ProfileError('planned profile store differs from the migration result')
     # A retry reuses unreferenced groups written before the atomic .env replacement.
     relative = publish_settings(context, proposed, body, dry_run)
@@ -2404,7 +2452,7 @@ def command_migrate_settings(arguments, context):
         if read_store_bytes(env_path) != original_body:
             raise ProfileError('profile store changed during migration; rerun the preview')
         write_file(env_path, env_body, enforce=True)
-        if profiles(parse_store(read_store_bytes(env_path))[1]) != prospective:
+        if profiles(parse_store(read_store_bytes(env_path))[1], schema) != prospective:
             raise ProfileError('migrated profiles did not read back as written')
     return {'profiles': changes, 'settings_store': relative, 'dry_run': dry_run, 'verified': True}
 

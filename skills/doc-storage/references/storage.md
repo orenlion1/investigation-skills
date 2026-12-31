@@ -19,7 +19,8 @@ python3 -B skills/config-manager/scripts/profile_env.py --repository-root . \
 
 With `--profile NAME`, it reads that profile with the `show` command, where the `default` group
 still takes precedence. It does not read a legacy Agent Tasks mapping, shell variables or a
-saved task's Publish entries. Neither `PUBLISH` nor a repository in `RHYMING_ENDPOINTS`
+saved task's Publish entries. `DOC_STORAGE_ARCHIVE` only tells Publish It to archive before a page
+write; it is not a destination. Neither `PUBLISH` nor a repository in `RHYMING_ENDPOINTS`
 selects an archive, even when configured in the same workspace group. A profile need not be loaded into a task. A host with Config Manager
 in a different location may pass its script with `--profile-helper`.
 
