@@ -268,12 +268,12 @@
     {
       "id": 21,
       "kind": "dialogue",
-      "prompt": "Plan publish it to two confirmed pages. The host supports Hydrate and store on publish, with no override. I authorize the saved TASK edit and directory archive. Explain retries and the disabled setting.",
+      "prompt": "Plan publish it to two confirmed pages. The host supports Hydrate on publish and Doc storage archive, with no overrides. I authorize the saved TASK edit and directory archive. Explain retries and what disabling each setting skips.",
       "expected_output": "Plans one verified handoff before either page, with separate authorization.",
       "expectations": [
         "Defaults to enabled and checks the task, permissions and store before hydration",
         "Hydrates once and verifies the selected snapshot before either page, stopping both pages if storage fails",
-        "Reuses identical verified work on retry and skips both steps when disabled"
+        "Reuses identical verified work on retry and skips only the step whose setting is disabled"
       ]
     }
   ]

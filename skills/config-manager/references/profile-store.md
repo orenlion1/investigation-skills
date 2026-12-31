@@ -282,7 +282,9 @@ Template bullets are either **resources** (what to investigate, where to publish
 | `GENERATE_HTML` | `Generate HTML` | `enabled` | none | `effective_generate_html` | No standalone HTML artifact |
 | `GENERATE_PDF` | `Generate PDF` | `disabled` | `T` = `enabled`, `F` = `disabled` | `effective_generate_pdf` | No PDF artifact |
 | `GRAFANA_ASSISTANT` | `Grafana Assistant` | `enabled` | none | `effective_grafana_assistant` | No Assistant prompts |
-| `HYDRATE_AND_STORE_ON_PUBLISH` | `Hydrate and store on publish` | `enabled` | none | `effective_hydrate_and_store_on_publish` | Skip automatic TASK hydration and archival |
+| `HYDRATE_ON_PUBLISH` | `Hydrate on publish` | `enabled` | none | `effective_hydrate_on_publish` | Skip the TASK update before publishing |
+| `DOC_STORAGE_ARCHIVE` | `Doc storage archive` | `enabled` | none | `effective_doc_storage_archive` | Skip the archive before publishing |
+| `HYDRATE_AND_STORE_ON_PUBLISH` (retired) | `Hydrate and store on publish` | `enabled` | none | `effective_hydrate_and_store_on_publish` | Skip both steps |
 | `FAN_OUT` | `Fan-out` | `enabled` | none | `effective_fan_out` | Inline investigation |
 
 - **Values.** `enabled` or `disabled`. Input is case-insensitive and ignores surrounding
@@ -312,6 +314,20 @@ toggle table; it does not define its own values.
 python3 -B skills/config-manager/scripts/profile_env.py --repository-root . set --profile team --field GENERATE_PDF=disabled
 python3 -B skills/config-manager/scripts/profile_env.py --repository-root . show --profile team
 ```
+
+### Replace the retired publish setting
+
+`HYDRATE_AND_STORE_ON_PUBLISH` held one value for two steps. A template that still offers it
+works as before. To move a host, replace its template bullet with `Hydrate on publish`,
+`Doc storage archive` or both, and do that before editing its settings. A template that offers
+the retired setting beside either replacement fails.
+
+After the move, a retired value left in `.settings`, `.env` or a TASK applies to each offered
+replacement. An explicit replacement wins. `lint` reports a retired `.env` entry. The next write
+to that settings group or profile stores the replacements and drops the retired line.
+
+`DOC_STORAGE_ARCHIVE` decides whether publishing archives files. `DOCUMENT_STORAGE` names where
+they go. Neither grants permission for a transfer.
 
 ### Report formats
 
